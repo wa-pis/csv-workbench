@@ -12,7 +12,7 @@
     "physical_database_block_size": 16384,
     "physical_batch_payload_bytes": 8388608,
     "stream_fetch_rows": 201,
-    "warning": "Prototype data only; final public query_csv measurements pending. Query-only timings exclude ingestion; resident memory is process peak."
+    "warning": "Prototype data only; completed public query_csv measurements are in after-600.json and after-6000.json. Query-only timings exclude ingestion; resident memory is process peak."
   },
   "prototypes": [
     {
@@ -321,7 +321,7 @@
     ],
     "unchanged_budget": "DuckDB512MiB;widequerythreads1;preserve_insertion_order=true;disabled_optimizers=late_materialization. This is an engine budget, not a512MiB wholeprocess RSSguarantee.",
     "removed": "OptionalCancellationdatabase API,16KiBphysicalDuckDBtable,all per-batchINSERTs and CHECKPOINTs.",
-    "final_fresh_public_acceptance": "Delegated benchmark rerun pending after fulltests; prototype timings below do not replace it."
+    "final_fresh_public_acceptance": "Completed in after-600.json and after-6000.json after full tests; prototype timings below do not replace those fresh-process measurements."
   },
   "native_sample_cause": {
     "source": "2secondmacOSsample during checkpoint5/1500prefixprobe; diagnosticelapsed includes sampling and is not finalacceptance.",
