@@ -4,7 +4,7 @@ import csv
 import ctypes
 import json
 from concurrent.futures import CancelledError, ThreadPoolExecutor
-from contextlib import closing
+from contextlib import closing, contextmanager, nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -12,7 +12,8 @@ from time import monotonic
 
 from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtGui import QAccessible
-from PySide6.QtWidgets import QApplication, QLineEdit, QTableView
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QAbstractItemDelegate, QApplication, QLineEdit, QTableView
 
 from csv_workbench import core
 from csv_workbench.accessibility import MAX_CELLS
@@ -26,6 +27,63 @@ def phase(name, **details):
     """Flush one JSON record so a stalled native call leaves its last phase visible."""
     print(json.dumps({'accessibility_phase': name,
                       'elapsed_seconds': monotonic() - _started, **details}), flush=True)
+
+
+@contextmanager
+def _cell_editor(table, index):
+    pane = table.pinned if index.column() in table.pinned_sections else table
+    owner = 'pinned' if pane is table.pinned else 'main'
+    assert pane.visualRect(index).intersects(pane.viewport().rect()), 'edit target is offscreen'
+    phase('editor-open-start', owner=owner, column=index.column(),
+          horizontal_offset=table.horizontalScrollBar().value(), pane_state=pane.state().name,
+          window_active=table.isActiveWindow(),
+          active_window_type=type(QApplication.activeWindow()).__name__)
+    _activate_window(table)
+    table.setCurrentIndex(index)
+    table.setFocus()
+    pane.edit(index)
+    QApplication.processEvents()
+    try:
+        editors = [child for child in pane.findChildren(QLineEdit)
+                   if child.parentWidget() is pane.viewport() and child.isVisible()]
+        phase('editor-created', owner=owner, focus_type=type(QApplication.focusWidget()).__name__,
+              window_active=table.isActiveWindow(),
+              active_window_type=type(QApplication.activeWindow()).__name__,
+              editor_geometries=[child.geometry().getRect() for child in editors])
+        assert len(editors) == 1, 'expected one visible editor in the owning pane'
+        editor = editors[0]
+        editor.setFocus()
+        QApplication.processEvents()
+        phase('editor-open-ready', owner=owner,
+              focus_type=type(QApplication.focusWidget()).__name__, pane_state=pane.state().name,
+              window_active=table.isActiveWindow(), editor_visible=editor.isVisible(),
+              editor_geometry=editor.geometry().getRect())
+        assert QApplication.focusWidget() is editor and editor.parentWidget() is pane.viewport()
+        assert editor.isVisible(), 'native cell editor is not visible in its owning pane'
+        yield editor
+    finally:
+        for editor in pane.findChildren(QLineEdit):
+            if editor.parentWidget() is pane.viewport() and editor.isVisible():
+                pane.closeEditor(editor, QAbstractItemDelegate.EndEditHint.RevertModelCache)
+        table.setFocus()
+        QApplication.processEvents()
+        phase('editor-closed', owner=owner, pane_state=pane.state().name)
+
+
+def _activate_window(table):
+    window = table.windowHandle()
+    assert window is not None, 'native test window is missing'
+    phase('window-activate-start', window_active=table.isActiveWindow(),
+          native_window_active=window.isActive(),
+          active_window_type=type(QApplication.activeWindow()).__name__)
+    table.activateWindow()
+    window.requestActivate()
+    assert QTest.qWaitForWindowActive(table, 2000), 'native test window did not become active'
+    assert QTest.qWaitForWindowFocused(table, 2000), 'native test window did not receive focus'
+    phase('window-activate-end', window_active=table.isActiveWindow(),
+          native_window_active=window.isActive(),
+          native_window_focused=QApplication.focusWindow() is window,
+          active_window_type=type(QApplication.activeWindow()).__name__)
 
 
 def check_tables():
@@ -205,10 +263,9 @@ def check_tables():
                 try:
                     assert worker_started.wait(10), 'CSV worker did not enter its real scan'
                     phase('worker-scan-ready')
-                    table.activateWindow()
-                    QApplication.setActiveWindow(table)
                     for step, (column, editing) in enumerate(((1, False), (0, False), (1, True))):
                         phase('busy-focus-events-start', column=column, editing=editing)
+                        _activate_window(table)
                         index = model.index(0, column)
                         if step == 0:
                             selection_change('busy-current-index',
@@ -216,21 +273,27 @@ def check_tables():
                         else:
                             table.setCurrentIndex(index)
                         table.setFocus()
-                        if editing:
-                            table.edit(index)
-                        app.processEvents()
-                        if editing:
-                            editor = QApplication.focusWidget()
-                            assert isinstance(editor, QLineEdit) and table.isAncestorOf(editor)
-                        else:
-                            assert table.hasFocus(), 'native busy query needs real keyboard focus'
-                        phase('busy-focus-events-end', busy_native_column=column,
-                              busy_native_editor=editing)
-                        assert not worker.done(), 'CSV workload ended before native query'
-                        counts.append(timed_walk())
-                        assert not worker.done(), 'CSV workload ended during native query'
-                        assert 10 < counts[-1] < MAX_CELLS * 4
-                    table.closePersistentEditor(model.index(0, 1))
+                        with _cell_editor(table, index) if editing else nullcontext():
+                            app.processEvents()
+                            focused = QApplication.focusWidget()
+                            phase('busy-focus-ready', column=column, editing=editing,
+                                  focus_type=type(focused).__name__,
+                                  focus_is_main=focused is table,
+                                  focus_is_pinned=focused is table.pinned,
+                                  focus_window_type=type(QApplication.focusWindow()).__name__,
+                                  focus_window_is_table=QApplication.focusWindow() is table.windowHandle(),
+                                  window_active=table.isActiveWindow())
+                            if editing:
+                                editor = QApplication.focusWidget()
+                                assert isinstance(editor, QLineEdit) and table.isAncestorOf(editor)
+                            else:
+                                assert table.hasFocus(), 'native busy query needs real keyboard focus'
+                            phase('busy-focus-events-end', busy_native_column=column,
+                                  busy_native_editor=editing)
+                            assert not worker.done(), 'CSV workload ended before native query'
+                            counts.append(timed_walk())
+                            assert not worker.done(), 'CSV workload ended during native query'
+                            assert 10 < counts[-1] < MAX_CELLS * 4
                     table.setFocus()
                 finally:
                     phase('worker-cancel-start')
@@ -252,15 +315,13 @@ def check_tables():
             iface = QAccessible.queryAccessibleInterface(view)
             assert iface.role() == QAccessible.Role.Grouping
             assert iface.childCount() <= MAX_CELLS + 5
-        table.setCurrentIndex(model.index(0, 0))
-        table.edit(model.index(0, 0))
-        app.processEvents()
-        assert any(editor.isVisible() for editor in table.findChildren(QLineEdit))
-        roles = []
-        assert timed_walk(roles=roles) < MAX_CELLS * 4
-        assert b'AXTextField' in roles, 'native cell editor missing'
-        table.closePersistentEditor(model.index(0, 0))
-        table.setFocus()
+        visible_column = table.columnAt(table.pinned.width() + 10)
+        assert visible_column >= 0 and visible_column not in table.pinned_sections
+        for column in (0, visible_column):
+            with _cell_editor(table, model.index(0, column)):
+                roles = []
+                assert timed_walk(roles=roles) < MAX_CELLS * 4
+                assert b'AXTextField' in roles, 'native cell editor missing'
     model.edits.clear()
     model.replace(['a', 'b'], [('new', 'value')])
     app.processEvents()

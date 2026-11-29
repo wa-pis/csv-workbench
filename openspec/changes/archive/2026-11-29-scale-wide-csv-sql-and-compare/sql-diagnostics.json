@@ -1,0 +1,391 @@
+{
+  "fixture": {
+    "path": "/private/tmp/csv-ci-3aaaa24/manual-wide.csv",
+    "rows": 600,
+    "columns": 4000,
+    "bytes": 247005190,
+    "sha256": "ad6fd50de169e04f87f8dbcb28645a8ab6818fdf0d5de2363323d01f6738c37f"
+  },
+  "method": {
+    "memory_limit": "512MiB",
+    "preserve_insertion_order": true,
+    "physical_database_block_size": 16384,
+    "physical_batch_payload_bytes": 8388608,
+    "stream_fetch_rows": 201,
+    "warning": "Prototype data only; final public query_csv measurements pending. Query-only timings exclude ingestion; resident memory is process peak."
+  },
+  "prototypes": [
+    {
+      "backend": "one VARCHAR JSON+json_extract_string view",
+      "storage": "memory",
+      "query": "count(*)",
+      "success": true,
+      "total_seconds": 2.660662584,
+      "peak_rss_bytes": 709083136
+    },
+    {
+      "backend": "one VARCHAR JSON+json_extract_string view",
+      "storage": "disk",
+      "query": "SELECT n0 ORDER BY n0 DESC",
+      "fetch": "fetchall or fetchmany(201)",
+      "success": false,
+      "error": "OutOfMemoryException:16MiB allocation at509.6/512MiB"
+    },
+    {
+      "backend": "one VARCHAR JSON+json_extract_string view",
+      "storage": "disk",
+      "query": "SELECT *",
+      "fetch": "fetchall or fetchmany(201)",
+      "success": false,
+      "error": "OutOfMemoryException:4MiB allocation at510.1/512MiB"
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "stage": "8MiB Polars Parquet INSERT",
+      "storage": "disk",
+      "ingestion_seconds": 16.950169958,
+      "database_bytes_after_checkpoint": 30457856,
+      "success": true
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "query": "SELECT * LIMIT201",
+      "optimizer": "default late_materialization",
+      "fetch": "fetchmany(201)",
+      "success": false,
+      "error": "OutOfMemoryException:256KiB allocation at511.9/512MiB",
+      "plan": "scan rowid → streaming_limit → semijoin full-width → order_by rowid → projection"
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "query": "SELECT * without outer LIMIT",
+      "optimizer": "default",
+      "fetch": "fetchmany(201)",
+      "success": true,
+      "query_seconds": 0.2690169159322977,
+      "peak_rss_bytes": 618397696,
+      "display_rows": 201,
+      "result_columns": 4000,
+      "first_value": "000001"
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "query": "SELECT * LIMIT201",
+      "optimizer": "disabled_optimizers=late_materialization only",
+      "fetch": "fetchmany(201)",
+      "success": true,
+      "query_seconds": 0.24586950009688735,
+      "peak_rss_bytes": 548372480,
+      "display_rows": 201,
+      "result_columns": 4000,
+      "first_value": "000001",
+      "plan": "streaming_limit → seq_scan"
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "stage": "8MiB per-column UNNEST arrays",
+      "success": false,
+      "reason": "No ingestion-complete phase after >60s on same600-row fixture; rejected and terminated own prototype process. No final time/RSS result."
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "optimizer": "disabled_optimizers=late_materialization only",
+      "fetch": "fetchmany(201)",
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "block_size": 16384,
+      "success": false,
+      "error": "OutOfMemoryException:failed to pin256KiB at511.8/512MiB",
+      "note": "Existing600-rowdatabase query-only probe; not a fresh final public-API benchmark."
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "optimizer": "disabled_optimizers=late_materialization only",
+      "extra_setting": "debug_force_external=true",
+      "fetch": "fetchmany(201)",
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "preserve_insertion_order": true,
+      "block_size": 16384,
+      "success": false,
+      "exact_error": "Out of Memory Error: failed to pin block of size 256.0 KiB (511.8 MiB/512.0 MiB used)",
+      "note": "Read-only query against existing600-row physicaldatabase; excludes ingestion and final fresh-childpublic-API benchmarks."
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "optimizer": "disabled_optimizers=late_materialization only",
+      "extra_setting": "enable_fsst_vectors=true",
+      "fetch": "fetchmany(201)",
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "preserve_insertion_order": true,
+      "block_size": 16384,
+      "success": false,
+      "exact_error": "Out of Memory Error: failed to pin block of size 256.0 KiB (511.8 MiB/512.0 MiB used)",
+      "note": "Read-only query against existing600-row physicaldatabase; excludes ingestion and final fresh-childpublic-API benchmarks."
+    }
+  ],
+  "not_measured_here": [
+    "6000-row final public API (delegated to final benchmark)",
+    "final cancellation timings",
+    "final disk/RSS acceptance"
+  ],
+  "artifact_logs": [
+    "/private/tmp/csv-sql-create-db.log",
+    "/private/tmp/csv-sql-query-nolimit.log",
+    "/private/tmp/csv-sql-query-no-late.log",
+    "/private/tmp/csv-sql-unnest-db.log",
+    "/private/tmp/csv-sql-query-order.log",
+    "/private/tmp/csv-sql-query-order-external.log",
+    "/private/tmp/csv-sql-query-order-fsst.log"
+  ],
+  "notes": [
+    "csv-sql-query-no-late.py flag named --fsst was repurposed to disable late_materialization; it did NOT enable FSST vectors. Runtime does not set enable_fsst_vectors."
+  ],
+  "compatibility": {
+    "minimum_duckdb": "1.2",
+    "default_block_size_present_by": "1.1.0",
+    "late_materialization_absent_in": [
+      "1.1.0",
+      "1.1.3"
+    ],
+    "late_materialization_present_in": "1.2.0",
+    "tagged_sources": [
+      "https://raw.githubusercontent.com/duckdb/duckdb/v1.1.0/src/include/duckdb/main/settings.hpp",
+      "https://raw.githubusercontent.com/duckdb/duckdb/v1.1.3/src/include/duckdb/common/enums/optimizer_type.hpp",
+      "https://raw.githubusercontent.com/duckdb/duckdb/v1.2.0/src/common/enums/optimizer_type.cpp"
+    ]
+  },
+  "additional_prototypes": [
+    {
+      "backend": "physical4000VARCHAR;16KiBDBblock",
+      "checkpoint_every_batches": 5,
+      "fixture_rows": 600,
+      "success": true,
+      "seconds": 18.311245624907315,
+      "peak_rss_bytes": 1553956864,
+      "after_temp_bytes": 0,
+      "result": [
+        [
+          "keep",
+          300
+        ],
+        [
+          "other",
+          300
+        ]
+      ]
+    },
+    {
+      "backend": "physical4000VARCHAR;16KiBDBblock",
+      "checkpoint_every_batches": 5,
+      "fixture": "first1500rows of6000source fed throughsameparser",
+      "success": true,
+      "seconds": 148.35328483302146,
+      "peak_rss_bytes": 1793720320,
+      "result": [
+        [
+          "keep",
+          750
+        ],
+        [
+          "other",
+          750
+        ]
+      ],
+      "decision": "Rejected performance fix: correctdata but148.353s/1500rows is superlinear; periodicCHECKPOINT repeatedly destroys tiny overflowblocks."
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "block_size": 262144,
+      "success": false,
+      "seconds": 1.643343583215028,
+      "committed_batches": 1,
+      "error": "could not allocate32KiB at511.9/512MiB"
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "block_size": 65536,
+      "success": false,
+      "seconds": 1.6602226248942316,
+      "committed_batches": 1,
+      "error": "could not allocate32KiB at511.9/512MiB"
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "block_size": 65536,
+      "checkpoint_every_batches": 1,
+      "success": false,
+      "seconds": 1.4461482092738152,
+      "committed_batches": 1,
+      "error": "Failed to commit:could not allocate64KiB at511.9/512MiB"
+    },
+    {
+      "backend": "physical4000VARCHAR",
+      "block_size": 32768,
+      "fixture_rows": 600,
+      "success": true,
+      "seconds": 41.278652667067945,
+      "peak_rss_bytes": 1827209216,
+      "decision": "rejected; slower than16KiBbaseline,no measuredscalingbenefit"
+    }
+  ],
+  "lazy_parquet_proof": {
+    "method": "onefreshprocess per600or6000fixture; stageonce then sequentialGROUP,narrowDESC,SELECT*,userLIMIT queries. Querytimesexclude staging. Diagnosticproofnotfinalfresh-processpublicAPImeasurement.",
+    "config": {
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "disabled_optimizers": "late_materialization",
+      "allowed_paths": "exactprivategeneratedParquetslicesonly",
+      "row_batch_limit": 1024,
+      "target_utf8_batch_bytes": 8388608,
+      "compression": "Polarsdefaultzstd"
+    },
+    "600": {
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "stage_seconds": 3.3982846247963607,
+      "parts": 30,
+      "stage_peak_rss_bytes": 705462272,
+      "group_seconds": 0.16968150017783046,
+      "narrow_seconds": 0.1585576250217855,
+      "all_seconds": 2.0350364590995014,
+      "limit_seconds": 1.9215673333965242,
+      "sequential_peak_rss_bytes": 1592213504,
+      "stage_parquet_bytes_observed": 97341792
+    },
+    "6000": {
+      "source_sha256": "8f0c9b69589601ceaa12944e580f5f35ebdd7e5e288f5b7bce416b85e0ea364d",
+      "stage_seconds": 34.25033187493682,
+      "parts": 300,
+      "stage_peak_rss_bytes": 712982528,
+      "group_seconds": 1.792425415944308,
+      "narrow_seconds": 1.1740417499095201,
+      "all_seconds": 2.1202111658640206,
+      "limit_seconds": 1.9183041667565703,
+      "sequential_peak_rss_bytes": 1730674688,
+      "stage_parquet_bytes_observed": 973417944
+    },
+    "correctness": "GROUPcounts sum600/6000; narrowfirst000600/006000; fullqueries201rows×4000columns withfirst000001",
+    "fresh_public_sort_boundary": {
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "disabled_optimizers": "late_materialization",
+      "backend": "lazy ordered immutable Parquet slices; exact allowed_paths only",
+      "method": "fresh-process actualpublic query_csv; diagnostic50ms temp sampling; includes all ingestion+query+cleanup",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: could not allocate block of size 392.0 KiB (511.6 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 15.793498291168362,
+      "peak_rss_bytes": 1409400832,
+      "peak_temp_bytes_observed": 97636704,
+      "peak_file_count_observed": 32,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true
+    }
+  },
+  "additional_artifacts": [
+    "/private/tmp/csv-sql-checkpoint600-default.log",
+    "/private/tmp/csv-sql-checkpoint1500-default.log",
+    "/private/tmp/csv-sql-checkpoint-sample.txt",
+    "/private/tmp/csv-sql-block256600-default.log",
+    "/private/tmp/csv-sql-block64600-default.log",
+    "/private/tmp/csv-sql-block64cp1600-default.log",
+    "/private/tmp/csv-sql-block32600-default.log",
+    "/private/tmp/csv-sql-view600.log",
+    "/private/tmp/csv-sql-view6000.log",
+    "/private/tmp/csv-sql-parquet-view-probe.py",
+    "/private/tmp/csv-sql-public-sort600.json"
+  ],
+  "final_decision": {
+    "backend": "ordered immutable Parquet slices plus lazy DuckDB csv_data view",
+    "why": "Avoids full-width mutable append storage and16KiB spillfile churn; scans only query-referenced columns without JSON parsing or eager parameterizedquerymaterialization.",
+    "runtime_pattern": [
+      "Validate one SELECT statement.",
+      "Stream nullable UTF8 rows into ordered slices,target8MiB/1024rows; one oversizedrecord may exceedtarget.",
+      "connection.read_parquet(parts,hive_partitioning=False).create_view(csv_data)",
+      "SET allowed_paths = ? with exactabsolute generatedpartfiles only.",
+      "SET enable_external_access=false;SET lock_configuration=true.",
+      "Execute userSQL unchanged;fetchmany201 for200displayrows plushas_more.",
+      "Closequery/connection before removing all parts."
+    ],
+    "unchanged_budget": "DuckDB512MiB;widequerythreads1;preserve_insertion_order=true;disabled_optimizers=late_materialization. This is an engine budget, not a512MiB wholeprocess RSSguarantee.",
+    "removed": "OptionalCancellationdatabase API,16KiBphysicalDuckDBtable,all per-batchINSERTs and CHECKPOINTs.",
+    "final_fresh_public_acceptance": "Delegated benchmark rerun pending after fulltests; prototype timings below do not replace it."
+  },
+  "native_sample_cause": {
+    "source": "2secondmacOSsample during checkpoint5/1500prefixprobe; diagnosticelapsed includes sampling and is not finalacceptance.",
+    "main_thread_samples": 1512,
+    "chain": [
+      {
+        "frame": "DuckTransactionManager::Checkpoint -> SingleFileCheckpointWriter -> DataTable::Checkpoint",
+        "samples": 1112
+      },
+      {
+        "frame": "RowGroup::~RowGroup",
+        "samples": 982
+      },
+      {
+        "frame": "BlockHandle::~BlockHandle",
+        "samples": 974
+      },
+      {
+        "frame": "BlockMemory::~BlockMemory",
+        "samples": 972
+      },
+      {
+        "frame": "StandardBufferManager::DeleteTemporaryFile -> LocalFileSystem::RemoveFile",
+        "samples": 574
+      },
+      {
+        "frame": "unlink",
+        "samples": 503
+      },
+      {
+        "frame": "DeleteTemporaryFile -> open",
+        "samples": 268
+      }
+    ],
+    "conclusion": "Time is dominated by deleting/opening many tiny overflowblocks, not by codeccomputation. Checkpoint5 hides transientfiles aftercompletion but does not remove filechurn."
+  },
+  "rejected_eager_parameterized_view": {
+    "api": "connection.sql(SELECT*FROMread_parquet(?),params=[paths]).create_view(csv_data)",
+    "proof": {
+      "error_raised_during_sql_call_before_fetch": true,
+      "error": "Invalid Input Error: EAGER_PROBE",
+      "conclusion": "Do not use connection.sql(params=...) for wide source staging."
+    },
+    "additional_proof": "View remained queryable after originalParquet deletion; result had been materialized. Not used in finalruntime."
+  },
+  "exact_allowlist_security_proof": {
+    "method": "Tiny local probe only; no wide-memory/performance acceptance.",
+    "fixture_bytes": 1966,
+    "confirmed_lazy": "Deleting an allowedpart causes nextviewquery tofail; no eagerdata copy.",
+    "allowed": [
+      "csv_data SELECT",
+      "CTE",
+      "selfjoin",
+      "exactgeneratedpart file"
+    ],
+    "denied": [
+      "originalCSV path",
+      "otherParquet path",
+      "same-directoryglob",
+      "traversal tootherfile",
+      "changeallowed_paths afterlock",
+      "reenableexternalaccess afterlock"
+    ],
+    "csv_readonly": "SingleSELECTvalidation retained; allowed_paths are not a writeban by themselves.",
+    "source_report": "OpenSpec copied securityreport; original /private/tmp/csv-sql-security-probe.json"
+  }
+}

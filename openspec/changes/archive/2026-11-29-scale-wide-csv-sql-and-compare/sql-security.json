@@ -1,0 +1,152 @@
+{
+  "duckdb": "1.5.6",
+  "python": "3.12.13 (main, Jun 11 2026, 03:55:21) [Clang 22.1.3 ]",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "scope": "Tiny local probe only; no wide-memory/performance acceptance.",
+  "primary_sources": [
+    {
+      "url": "https://github.com/duckdb/duckdb-web/blob/main/docs/1.2/configuration/overview.md",
+      "supports": "allowed_paths is documented in official DuckDB 1.2 configuration documentation; its introduction version was not determined."
+    },
+    {
+      "url": "https://www.duckdb.org/docs/current/operations_manual/securing_duckdb/overview",
+      "supports": "Exact file allowlists with external access disabled, followed by configuration locking."
+    },
+    {
+      "url": "https://duckdb.org/docs/preview/operations_manual/securing_duckdb/overview",
+      "supports": "Allowlisted paths can also be written; the application must retain its single-SELECT/read-only validation."
+    }
+  ],
+  "pattern": [
+    "files = [str(path.resolve()) for path in parts]",
+    "paths_sql = '[' + ','.join(\"'\" + path.replace(\"'\", \"''\") + \"'\" for path in files) + ']'",
+    "connection.execute(f'CREATE VIEW csv_data AS SELECT * FROM read_parquet({paths_sql})')",
+    "connection.execute('SET allowed_paths = ?', [files])",
+    "connection.execute('SET enable_external_access = false')",
+    "connection.execute('SET lock_configuration = true')"
+  ],
+  "fixture_bytes": 1966,
+  "parameterized_sql_is_eager": {
+    "error_raised_during_sql_call_before_fetch": true,
+    "error": "Invalid Input Error: EAGER_PROBE",
+    "conclusion": "Do not use connection.sql(params=...) for wide source staging."
+  },
+  "cases": {
+    "select": {
+      "sql": "SELECT * FROM csv_data ORDER BY id",
+      "parameters": null,
+      "status": "success",
+      "rows": [
+        [
+          "001",
+          "ёж"
+        ],
+        [
+          "002",
+          null
+        ]
+      ]
+    },
+    "cte": {
+      "sql": "WITH x AS (SELECT * FROM csv_data) SELECT count(*) FROM x",
+      "parameters": null,
+      "status": "success",
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    "self_join": {
+      "sql": "SELECT a.id,b.note FROM csv_data a JOIN csv_data b USING(id) ORDER BY a.id",
+      "parameters": null,
+      "status": "success",
+      "rows": [
+        [
+          "001",
+          "ёж"
+        ],
+        [
+          "002",
+          null
+        ]
+      ]
+    },
+    "own_exact_part": {
+      "sql": "SELECT * FROM read_parquet(?)",
+      "parameters": [
+        "/private/tmp/csv-sql-security-6f8dh8hb/part'0.parquet"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          "001",
+          "ёж"
+        ]
+      ]
+    },
+    "other_parquet": {
+      "sql": "SELECT * FROM read_parquet(?)",
+      "parameters": [
+        "/private/tmp/csv-sql-security-6f8dh8hb/other.parquet"
+      ],
+      "status": "error",
+      "error_type": "PermissionException",
+      "error": "Permission Error: Cannot access file \"/private/tmp/csv-sql-security-6f8dh8hb/other.parquet\" - file system operations are disabled by configuration\n\nLINE 1: SELECT * FROM read_parquet(?)\n                      ^"
+    },
+    "original_csv": {
+      "sql": "SELECT * FROM read_csv(?)",
+      "parameters": [
+        "/private/tmp/csv-sql-security-6f8dh8hb/original.csv"
+      ],
+      "status": "error",
+      "error_type": "PermissionException",
+      "error": "Permission Error: Cannot access file \"/private/tmp/csv-sql-security-6f8dh8hb/original.csv\" - file system operations are disabled by configuration\n\nLINE 1: SELECT * FROM read_csv(?)\n                      ^"
+    },
+    "directory_glob": {
+      "sql": "SELECT * FROM read_parquet(?)",
+      "parameters": [
+        "/private/tmp/csv-sql-security-6f8dh8hb/*.parquet"
+      ],
+      "status": "error",
+      "error_type": "PermissionException",
+      "error": "Permission Error: Cannot access file \"/private/tmp/csv-sql-security-6f8dh8hb/*.parquet\" - file system operations are disabled by configuration\n\nLINE 1: SELECT * FROM read_parquet(?)\n                      ^"
+    },
+    "path_traversal": {
+      "sql": "SELECT * FROM read_parquet(?)",
+      "parameters": [
+        "/private/tmp/csv-sql-security-6f8dh8hb/nested/../other.parquet"
+      ],
+      "status": "error",
+      "error_type": "PermissionException",
+      "error": "Permission Error: Cannot access file \"/private/tmp/csv-sql-security-6f8dh8hb/nested/../other.parquet\" - file system operations are disabled by configuration\n\nLINE 1: SELECT * FROM read_parquet(?)\n                      ^"
+    },
+    "change_allowlist": {
+      "sql": "SET allowed_paths = ?",
+      "parameters": [
+        [
+          "/private/tmp/csv-sql-security-6f8dh8hb/other.parquet"
+        ]
+      ],
+      "status": "error",
+      "error_type": "InvalidInputException",
+      "error": "Invalid Input Error: Cannot change configuration option \"allowed_paths\" - the configuration has been locked"
+    },
+    "enable_external_access": {
+      "sql": "SET enable_external_access = true",
+      "parameters": null,
+      "status": "error",
+      "error_type": "InvalidInputException",
+      "error": "Invalid Input Error: Cannot change configuration option \"enable_external_access\" - the configuration has been locked"
+    }
+  },
+  "lazy_read_verification": {
+    "deleted_one_part_before_next_query": true,
+    "query_failed_after_deletion": true,
+    "conclusion": "The literal-list view retains file-backed data, not an eager in-memory copy.",
+    "status": "error",
+    "error_type": "PermissionException",
+    "error": "Permission Error: Cannot access file \"/private/tmp/csv-sql-security-6f8dh8hb/part'0.parquet/**/*.parquet\" - file system operations are disabled by configuration"
+  },
+  "temporary_fixture_cleanup_complete": true
+}

@@ -1,0 +1,317 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.13",
+  "duckdb": "1.5.6",
+  "duckdb_memory_limit": "512MiB",
+  "runtime": {
+    "core": "/Users/agrudin/dev/csv-workbench/src/csv_workbench/core.py",
+    "core_sha256": "9873e56c81e97a9032ed36b99ab130a321520a6d3c61254276ac826f485093b1",
+    "compare": "/Users/agrudin/dev/csv-workbench/src/csv_workbench/compare.py",
+    "compare_sha256": "54d588f1a563570939f10d7a1ad4164a9d0f2a4c2b110206a0b2b65884ccea0d",
+    "sql_source": "/Users/agrudin/dev/csv-workbench/src/csv_workbench/sql_source.py",
+    "sql_source_sha256": "2aa75643f5a9a1da9a84f37ddd64319b4581715ad9736dd8e07a2eef332b407d"
+  },
+  "source": {
+    "path": "/private/tmp/csv-wide-consumers-fixtures/6000/left.csv",
+    "bytes": 2469779891,
+    "sha256": "8f0c9b69589601ceaa12944e580f5f35ebdd7e5e288f5b7bce416b85e0ea364d",
+    "rows": 6000,
+    "columns": 4000,
+    "preview_sample": [
+      [
+        "000001",
+        "keep",
+        "row-000001",
+        ""
+      ],
+      [
+        "000002",
+        "other",
+        "row-000002",
+        "Привет"
+      ],
+      [
+        "000003",
+        "keep",
+        "row-000003",
+        null
+      ]
+    ],
+    "preview_rows_hashed": 200,
+    "preview_rows_sha256": "57a71e9f58f8d6715912aa58eb41f232e3dbd1dfb1af6d1962d7df4afeaec516",
+    "groups": [
+      [
+        "keep",
+        3000
+      ],
+      [
+        "other",
+        3000
+      ]
+    ],
+    "first_row_sample": [
+      "000001",
+      "keep",
+      "row-000001",
+      "",
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "first_row_sha256": "de64962f85e5e6388ffa4521d067d1bf92ec66d96ab99f8ab5125026d8d90ad0",
+    "second_row_sample": [
+      "000002",
+      "other",
+      "row-000002",
+      "Привет",
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "second_row_sha256": "f7e577d42b1d78abfbd3685ffb9a0fa334da62cadefe557f2a379400ef6e4756",
+    "last_row_sample": [
+      "006000",
+      "other",
+      "row-000600",
+      null,
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "last_row_sha256": "8651ce97794092d2d0a1270db4850cc775da2c0cb3bb86c480a751bd4b450a02"
+  },
+  "right": {
+    "path": "/private/tmp/csv-wide-consumers-fixtures/6000/right.csv",
+    "bytes": 2469779879,
+    "sha256": "3e677162ea2078c4de5348166d16272ab40472c93c7e5374d8bfa70b99251b85",
+    "rows": 6000,
+    "columns": 4000,
+    "preview_sample": [
+      [
+        "000001",
+        "keep",
+        "changed-ёж",
+        ""
+      ],
+      [
+        "000003",
+        "keep",
+        "row-000003",
+        null
+      ],
+      [
+        "000004",
+        "other",
+        "row-000004",
+        ""
+      ]
+    ],
+    "preview_rows_hashed": 200,
+    "preview_rows_sha256": "955bbf71d1881f8041d6416c57c69e40444f05905082a08ae4379d617836ee06",
+    "groups": [
+      [
+        "keep",
+        3000
+      ],
+      [
+        "other",
+        3000
+      ]
+    ],
+    "first_row_sample": [
+      "000001",
+      "keep",
+      "changed-ёж",
+      "",
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "first_row_sha256": "24b9707259d9b3589e2fa211f80dab35f14ad2b116095739cd39d9b484452b3e",
+    "second_row_sample": [
+      "000003",
+      "keep",
+      "row-000003",
+      null,
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "second_row_sha256": "162aaed99834db7b9ecb9aaffbcd88a9816e4c033bda0731df3ebfb8073c6bdb",
+    "last_row_sample": [
+      "006001",
+      "other",
+      "added-ёж",
+      null,
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "last_row_sha256": "ce9faf3808adaed8660ec575d6c7edaff1749a762778ea293a7a749c5fe50bbd"
+  },
+  "reused_metadata": "/private/tmp/csv-wide-consumers-final/6000-private-metadata.json",
+  "queries": {
+    "sql-group": "SELECT n1, count(*) AS n FROM csv_data GROUP BY n1 ORDER BY n1",
+    "sql-narrow": "SELECT n0, n2 FROM csv_data ORDER BY n0 DESC",
+    "sql-preview": "SELECT * FROM csv_data",
+    "cancel-sql-query": "SELECT sum(length(a.n2 || b.n2 || CAST(r.i AS VARCHAR))) AS n FROM csv_data a CROSS JOIN csv_data b CROSS JOIN range(1000) r(i)"
+  },
+  "operation_timeout_seconds": 180.0,
+  "temporary_disk_poll_minimum_sleep_seconds": 0.01,
+  "temporary_disk_poll_scan_sleep_multiplier": 9,
+  "method": {
+    "process": "Fresh child per operation; imports before operation timer.",
+    "operation_scope": "Public API, result verification and scratch cleanup; input metadata/hash prepasses are outside the timer.",
+    "filesystem_cache": "Not reset; OS-managed warm cache, not cold I/O. Saved fixture descriptions reused without fresh parsing prepasses; source hashes checked before workers and again after operations.",
+    "rss": "resource.ru_maxrss process-lifetime peak, macOS bytes/Linux KiB.",
+    "temporary_disk": "Visible file-size scan followed by sleep(max(0.01s, 9*scan_wall_seconds)), targeting <=10% monitoring wall time; variable interval and observed peak only. Allocated blocks and open-unlinked files unmeasured; inputs excluded.",
+    "preview_hash": "First200 rows, ordered compact JSON arrays, UTF-8 without ASCII escapes, one LF after each row; strings and NULL distinct.",
+    "cancel": "Actual delegated DuckDB read or real streaming row observed; 50ms later require active call and unfinished future before cancel."
+  },
+  "results": [
+    {
+      "operation": "sql-group",
+      "parent_seconds": 34.56236833287403,
+      "observed_peak_temporary_file_bytes": 973417944,
+      "temporary_poll_samples": 1646,
+      "temporary_poll_scan_seconds": 2.7565215127542615,
+      "temporary_poll_sleep_seconds": 28.266393273249133,
+      "temporary_poll_max_scan_seconds": 0.42984295869246125,
+      "status": "success",
+      "verified_result_rows": 2,
+      "verified_result_columns": 2,
+      "seconds": 34.408545792102814,
+      "peak_rss_bytes": 966049792,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "sql-narrow",
+      "parent_seconds": 34.43740416690707,
+      "observed_peak_temporary_file_bytes": 973417944,
+      "temporary_poll_samples": 1846,
+      "temporary_poll_scan_seconds": 2.643755768891424,
+      "temporary_poll_sleep_seconds": 27.357898250706363,
+      "temporary_poll_max_scan_seconds": 0.014152375049889088,
+      "status": "success",
+      "verified_result_rows": 200,
+      "verified_result_columns": 2,
+      "seconds": 34.2929014172405,
+      "peak_rss_bytes": 784334848,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "sql-preview",
+      "parent_seconds": 34.83844874985516,
+      "observed_peak_temporary_file_bytes": 973417944,
+      "temporary_poll_samples": 1878,
+      "temporary_poll_scan_seconds": 2.630139742977917,
+      "temporary_poll_sleep_seconds": 27.370583762097997,
+      "temporary_poll_max_scan_seconds": 0.008468999993056059,
+      "status": "success",
+      "verified_result_rows": 200,
+      "verified_result_columns": 4000,
+      "verified_preview_rows_sha256": "57a71e9f58f8d6715912aa58eb41f232e3dbd1dfb1af6d1962d7df4afeaec516",
+      "seconds": 34.623182457871735,
+      "peak_rss_bytes": 1361657856,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "compare",
+      "parent_seconds": 74.37886208295822,
+      "observed_peak_temporary_file_bytes": 4968142336,
+      "temporary_poll_samples": 5728,
+      "temporary_poll_scan_seconds": 2.2815031008794904,
+      "temporary_poll_sleep_seconds": 65.40102726774013,
+      "temporary_poll_max_scan_seconds": 0.540772333741188,
+      "status": "success",
+      "verified_counts": {
+        "Changed": 1,
+        "Removed": 1,
+        "Added": 1
+      },
+      "verified_result_columns": 8000,
+      "seconds": 74.18254262488335,
+      "peak_rss_bytes": 459669504,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "cancel-sql",
+      "parent_seconds": 0.625371458940208,
+      "observed_peak_temporary_file_bytes": 8263393,
+      "temporary_poll_samples": 57,
+      "temporary_poll_scan_seconds": 0.009787422139197588,
+      "temporary_poll_sleep_seconds": 0.5700000000000003,
+      "temporary_poll_max_scan_seconds": 0.0004270416684448719,
+      "requested_cancel_phases": [
+        "duckdb-source-scan",
+        "streaming-source-ingestion"
+      ],
+      "active_cancellation": true,
+      "status": "cancelled",
+      "active_phase": "streaming-source-ingestion",
+      "cancellation_seconds": 0.011591457761824131,
+      "cancel_phase_reached": true,
+      "seconds": 0.2410619999282062,
+      "peak_rss_bytes": 396476416,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "cancel-compare",
+      "parent_seconds": 0.4649544581770897,
+      "observed_peak_temporary_file_bytes": 8263393,
+      "temporary_poll_samples": 42,
+      "temporary_poll_scan_seconds": 0.009562248829752207,
+      "temporary_poll_sleep_seconds": 0.4200000000000002,
+      "temporary_poll_max_scan_seconds": 0.00044879084452986717,
+      "requested_cancel_phases": [
+        "duckdb-source-scan",
+        "streaming-source-ingestion"
+      ],
+      "active_cancellation": true,
+      "status": "cancelled",
+      "active_phase": "streaming-source-ingestion",
+      "cancellation_seconds": 0.027210542000830173,
+      "cancel_phase_reached": true,
+      "seconds": 0.33255545794963837,
+      "peak_rss_bytes": 355631104,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "cancel-sql-query",
+      "parent_seconds": 33.27994991699234,
+      "observed_peak_temporary_file_bytes": 973417944,
+      "temporary_poll_samples": 1901,
+      "temporary_poll_scan_seconds": 2.629581048619002,
+      "temporary_poll_sleep_seconds": 27.083852012511212,
+      "temporary_poll_max_scan_seconds": 0.02377183409407735,
+      "requested_cancel_phases": [
+        "duckdb-query"
+      ],
+      "active_cancellation": true,
+      "status": "cancelled",
+      "active_phase": "duckdb-query",
+      "cancellation_seconds": 0.0237018340267241,
+      "cancel_phase_reached": true,
+      "seconds": 33.1413610833697,
+      "peak_rss_bytes": 715046912,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "cancel-compare-merge",
+      "parent_seconds": 60.50839166622609,
+      "observed_peak_temporary_file_bytes": 4966463512,
+      "temporary_poll_samples": 4176,
+      "temporary_poll_scan_seconds": 1.949102535378188,
+      "temporary_poll_sleep_seconds": 51.969107875487104,
+      "temporary_poll_max_scan_seconds": 0.5742419171147048,
+      "requested_cancel_phases": [
+        "comparison-merge"
+      ],
+      "active_cancellation": true,
+      "status": "cancelled",
+      "active_phase": "comparison-merge",
+      "cancellation_seconds": 0.1344250412657857,
+      "cancel_phase_reached": true,
+      "seconds": 59.4616704583168,
+      "peak_rss_bytes": 517996544,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    }
+  ],
+  "sources_unchanged": true
+}

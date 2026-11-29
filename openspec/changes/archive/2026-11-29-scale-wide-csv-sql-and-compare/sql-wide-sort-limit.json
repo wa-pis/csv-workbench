@@ -1,0 +1,24 @@
+{
+  "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+  "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+  "rows": 600,
+  "columns": 4000,
+  "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+  "memory_limit": "512MiB",
+  "threads": 1,
+  "disabled_optimizers": "late_materialization",
+  "backend": "lazy ordered immutable Parquet slices; exact allowed_paths only",
+  "method": "fresh-process actualpublic query_csv; diagnostic50ms temp sampling; includes all ingestion+query+cleanup",
+  "success": false,
+  "error_type": "OutOfMemoryException",
+  "error": "Out of Memory Error: could not allocate block of size 392.0 KiB (511.6 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+  "seconds": 15.793498291168362,
+  "peak_rss_bytes": 1409400832,
+  "peak_temp_bytes_observed": 97636704,
+  "peak_file_count_observed": 32,
+  "temp_after": [
+    0,
+    0
+  ],
+  "source_unchanged": true
+}

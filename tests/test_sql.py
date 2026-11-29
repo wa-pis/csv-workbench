@@ -1,8 +1,13 @@
 from concurrent.futures import CancelledError
+from contextlib import closing, contextmanager
+from datetime import date
+from decimal import Decimal
+from threading import Timer
 
 import duckdb
 import pytest
 
+from csv_workbench import core, sql_source
 from csv_workbench.core import PAGE_SIZE, Cancellation, query_csv
 
 
@@ -56,3 +61,204 @@ def test_sql_chain_feeds_rows_from_one_step_into_the_next(source):
         SELECT label, count(*) AS n FROM filtered GROUP BY label
         """,
     ) == (["label", "n"], [("Привет", 2)], False)
+
+
+@pytest.fixture
+def wide_source(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "WIDE_CSV_COLUMNS", 3)
+    path = tmp_path / "wide.csv"
+    path.write_text(
+        "id,label,missing,empty\n"
+        + "".join(f'{index:04},ёж,,""\n' for index in range(205)),
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_wide_sql_keeps_whole_source_types_cte_and_self_join(wide_source):
+    original = wide_source.read_bytes()
+    assert query_csv(
+        wide_source,
+        """WITH tail AS (SELECT * FROM csv_data WHERE CAST(id AS INTEGER) >= 203)
+        SELECT a.label, count(*) AS n, sum(CAST(a.id AS INTEGER)) AS total,
+               CAST('1.25' AS DECIMAL(4,2)) AS amount, DATE '2026-01-02' AS day
+        FROM tail a JOIN csv_data b ON a.id = b.id GROUP BY a.label""",
+    ) == (["label", "n", "total", "amount", "day"],
+          [("ёж", 2, 407, Decimal("1.25"), date(2026, 1, 2))], False)
+    headers, rows, more = query_csv(wide_source, "SELECT * FROM csv_data ORDER BY id DESC")
+    assert headers == ["id", "label", "missing", "empty"]
+    assert rows == [(f"{index:04}", "ёж", None, "") for index in range(204, 4, -1)]
+    assert more
+    assert wide_source.read_bytes() == original
+
+
+def test_wide_sql_respects_format_nulls_empty_strings_and_no_header(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "WIDE_CSV_COLUMNS", 3)
+    path = tmp_path / "source.tsv"
+    path.write_text("001|^ёж|строка^||^^\n002|^цитата^^^|x|y\n", encoding="cp1251")
+    fmt = core.CsvFormat(delimiter="|", quote="^", header=False, encoding="cp1251")
+    assert query_csv(path, "SELECT * FROM csv_data LIMIT 1", fmt=fmt) == (
+        ["column0", "column1", "column2", "column3"],
+        [("001", "ёж|строка", None, "")], False,
+    )
+
+
+@pytest.mark.parametrize("sql", ["SELECT * FROM csv_data", "SELECT * FROM csv_data LIMIT 201"])
+def test_real_4000_column_sql_preview_retains_fixed_memory_budget(tmp_path, monkeypatch, sql):
+    path = tmp_path / "wide.csv"
+    columns = [f"n{index}" for index in range(4000)]
+    row = ["ёж"] * 3998 + [None, ""]
+    core.write_csv_records(columns, (row for _ in range(205)), path, core.CsvFormat(), Cancellation())
+    connect = core.duckdb.connect
+
+    def checked_connect(*args, **kwargs):
+        assert kwargs["config"]["memory_limit"] == "512MiB"
+        return connect(*args, **kwargs)
+
+    monkeypatch.setattr(core.duckdb, "connect", checked_connect)
+    assert query_csv(path, sql) == (columns, [tuple(row)] * PAGE_SIZE, True)
+
+
+@pytest.mark.parametrize("sql", ["DROP TABLE csv_data", "SELECT 1; SELECT 2"])
+def test_wide_sql_rejects_side_effects_before_staging(wide_source, monkeypatch, sql):
+    def unexpected(*_):
+        pytest.fail("Invalid SQL must not stage a CSV.")
+
+    monkeypatch.setattr(sql_source, "load_csv_view", unexpected)
+    with pytest.raises(ValueError, match="one SELECT"):
+        query_csv(wide_source, sql)
+
+
+@pytest.mark.parametrize("external", ["source", "other", "glob"])
+def test_wide_sql_disables_external_access_and_cleans_error_scratch(
+    wide_source, tmp_path, monkeypatch, external,
+):
+    scratch = sql_source.TemporaryDirectory()
+    path = core.Path(scratch.name)
+    monkeypatch.setattr(sql_source, "TemporaryDirectory", lambda **_: scratch)
+    other = tmp_path / "other.parquet"
+    sql_source.pl.DataFrame({"secret": ["unrelated"]}).write_parquet(other)
+    sql = {
+        "source": f"SELECT * FROM read_csv('{wide_source.as_posix()}')",
+        "other": f"SELECT * FROM read_parquet('{other.as_posix()}')",
+        "glob": f"SELECT * FROM read_parquet('{path.as_posix()}/*.parquet')",
+    }[external]
+    with pytest.raises(duckdb.PermissionException):
+        query_csv(wide_source, sql)
+    assert not path.exists()
+
+
+@pytest.mark.parametrize("count", [False, True])
+def test_wide_sql_header_only_file_has_typed_empty_relation(tmp_path, monkeypatch, count):
+    monkeypatch.setattr(core, "WIDE_CSV_COLUMNS", 3)
+    source = tmp_path / "empty.csv"
+    source.write_text("id,label,missing,empty\n")
+    sql = "SELECT count(*) AS n FROM csv_data" if count else "SELECT * FROM csv_data"
+    expected = (["n"], [(0,)], False) if count else (["id", "label", "missing", "empty"], [], False)
+    assert query_csv(source, sql) == expected
+
+
+@pytest.mark.parametrize("cancel_after_slices", [False, True])
+def test_wide_sql_multiple_slices_keep_all_rows_and_cleanup(tmp_path, monkeypatch, cancel_after_slices):
+    monkeypatch.setattr(core, "WIDE_CSV_COLUMNS", 3)
+    source = tmp_path / "wide.csv"
+    source.write_text(
+        "id,label,missing,empty\n" + "".join(f'{index:04},ёж,,""\n' for index in range(6000)),
+        encoding="utf-8",
+    )
+    original_bytes = source.read_bytes()
+    scratch = sql_source.TemporaryDirectory()
+    scratch_path = core.Path(scratch.name)
+    monkeypatch.setattr(sql_source, "TemporaryDirectory", lambda **_: scratch)
+    token, written = Cancellation(), []
+    write = sql_source.pl.DataFrame.write_parquet
+
+    def track_slices(frame, path, *args, **kwargs):
+        write(frame, path, *args, **kwargs)
+        written.append(path)
+        if cancel_after_slices and len(written) == 5:
+            token.cancel()
+
+    monkeypatch.setattr(sql_source.pl.DataFrame, "write_parquet", track_slices)
+    sql = (
+        "SELECT count(*), max(id), count(missing), count(empty), min(label), "
+        "sum(CAST(id AS BIGINT)) FROM csv_data"
+    )
+    if cancel_after_slices:
+        with pytest.raises(CancelledError):
+            query_csv(source, sql, cancel=token)
+    else:
+        assert query_csv(source, sql, cancel=token)[1:] == (
+            [(6000, "5999", 0, 6000, "ёж", 17997000)], False,
+        )
+    assert len(written) >= 5
+    assert token.active is None
+    assert not scratch_path.exists()
+    assert source.read_bytes() == original_bytes
+
+
+@pytest.mark.parametrize("phase", ["staging", "query"])
+def test_wide_sql_cancellation_interrupts_work_and_cleans_scratch(wide_source, monkeypatch, phase):
+    original_bytes = wide_source.read_bytes()
+    token = Cancellation()
+    scratch = sql_source.TemporaryDirectory()
+    path = core.Path(scratch.name)
+    monkeypatch.setattr(sql_source, "TemporaryDirectory", lambda **_: scratch)
+    observed = []
+    if phase == "staging":
+        original_rows = sql_source.iter_csv_rows
+
+        def cancelling_rows(*args):
+            with closing(original_rows(*args)) as rows:
+                for row in rows:
+                    observed.append(True)
+                    yield row
+                    token.cancel()
+
+        monkeypatch.setattr(sql_source, "iter_csv_rows", cancelling_rows)
+    else:
+        original_connection = token.connection
+
+        class Query:
+            def __init__(self, query):
+                self.query = query
+
+            def __getattr__(self, name):
+                return getattr(self.query, name)
+
+            def fetchmany(self, count):
+                observed.append(True)
+                timer = Timer(0.02, token.cancel)
+                timer.start()
+                try:
+                    return self.query.fetchmany(count)
+                finally:
+                    timer.join()
+
+        class Connection:
+            def __init__(self, connection):
+                self.connection = connection
+
+            def __getattr__(self, name):
+                return getattr(self.connection, name)
+
+            def sql(self, sql):
+                return Query(self.connection.sql(sql))
+
+        @contextmanager
+        def monitored_connection(*args):
+            with original_connection(*args) as connection:
+                yield Connection(connection)
+
+        monkeypatch.setattr(token, "connection", monitored_connection)
+    with pytest.raises(CancelledError):
+        query_csv(
+            wide_source,
+            "SELECT sum(length(a.label || b.label || CAST(r.i AS VARCHAR))) "
+            "FROM csv_data a CROSS JOIN csv_data b CROSS JOIN range(1000000) r(i)",
+            cancel=token,
+        )
+    assert observed and token.cancelled
+    assert token.active is None
+    assert not path.exists()
+    assert wide_source.read_bytes() == original_bytes

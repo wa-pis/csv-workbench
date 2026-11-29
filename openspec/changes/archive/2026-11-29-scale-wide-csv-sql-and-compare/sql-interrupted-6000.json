@@ -1,0 +1,50 @@
+{
+  "status": "interrupted-by-investigation",
+  "reason": "Root requested investigation of slow spilling and aggressive polling; no timeout or successful operation claimed. Initial group also had possible overlap with a1.8second root CPU check.",
+  "recorded_epoch": 1795978506.540087,
+  "processes_before_stop": [
+    {
+      "pid": 75345,
+      "ppid": 71914,
+      "current_rss_bytes": 137084928,
+      "elapsed": "09:09",
+      "cpu_time": "6:43.06",
+      "cpu_percent": 94.2,
+      "command": ".venv/bin/python scripts/benchmark_wide_consumers.py /private/tmp/csv-wide-consumers-fixtures/6000/left.csv /private/tmp/csv-wide-consumers-fixtures/6000/right.csv /private/tmp/csv-wide-consumers-final/6000.json --timeout 600"
+    },
+    {
+      "pid": 75383,
+      "ppid": 75345,
+      "current_rss_bytes": 1861386240,
+      "elapsed": "08:31",
+      "cpu_time": "8:35.35",
+      "cpu_percent": 91.3,
+      "command": "/Users/agrudin/dev/csv-workbench/.venv/bin/python /Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py --worker sql-group /private/tmp/csv-wide-consumers-fixtures/6000/left.csv /private/tmp/csv-wide-consumers-fixtures/6000/right.csv /var/folders/kh/0kc0tcyj5z5_lg7s2qdzc3rm0000gn/T/csv-wide-consumer-control-y0jxt56l/metadata.json"
+    }
+  ],
+  "peak_rss_bytes": null,
+  "peak_temporary_file_bytes": null,
+  "scratch": "/var/folders/kh/0kc0tcyj5z5_lg7s2qdzc3rm0000gn/T/csv-wide-consumer-gvyx5_qr",
+  "post_exit_temporary_snapshot": {
+    "visible_file_bytes": 567002274,
+    "file_count": 31239,
+    "spill_block_files": 31236,
+    "spill_block_bytes": 512270400,
+    "non_spill_files": [
+      {
+        "name": "csv-workbench-sql-d4uz6d80/source.duckdb.wal",
+        "bytes": 16249260
+      },
+      {
+        "name": "csv-workbench-sql-d4uz6d80/batch.parquet",
+        "bytes": 3244726
+      },
+      {
+        "name": "csv-workbench-sql-d4uz6d80/source.duckdb",
+        "bytes": 35237888
+      }
+    ],
+    "classification": "Current retained visible files after external termination, not an observed operation peak."
+  },
+  "external_cleanup_complete": true
+}

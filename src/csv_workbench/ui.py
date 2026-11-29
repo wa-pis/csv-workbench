@@ -2155,7 +2155,7 @@ class MainWindow(QMainWindow):
             + " • ".join(f"{name}: {counts.get(name, 0):,}"
                          for name in ("Added", "Removed", "Changed"))
         ))
-        table = QTableView(dialog)
+        table = AccessibleTableView(dialog)
         model = PageModel()
         model.setParent(table)
         table.setModel(model)
@@ -2306,7 +2306,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(
             QLabel(f"{len(rows)} rows shown" + (" • More rows available" if has_more else ""))
         )
-        table = QTableView(dialog)
+        table = AccessibleTableView(dialog)
         model = PageModel()
         model.setParent(table)
         model.replace(headers, rows)

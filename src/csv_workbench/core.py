@@ -614,19 +614,24 @@ def read_page(
 
 def query_csv(path: Path, sql: str, *, fmt=CsvFormat(), cancel: Cancellation | None = None):
     cancel = cancel or Cancellation()
-    with cancel.connection() as connection:
-        with utf8_source(path, cancel, fmt) as source:
+    with utf8_source(path, cancel, fmt) as source:
+        columns = source_columns(source, cancel, fmt)
+        if len(columns) > WIDE_CSV_COLUMNS:
+            from csv_workbench.sql_source import query_wide_csv
+
+            return query_wide_csv(source, columns, sql, cancel, fmt)
+        with cancel.connection() as connection:
             connection.execute(
                 f"CREATE TABLE csv_data AS SELECT * FROM {fmt.source}", [csv_pattern(source)]
             )
-        cancel.check()
-        connection.execute("SET enable_external_access = false")
-        connection.execute("SET lock_configuration = true")
-        statements = connection.extract_statements(sql)
-        if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
-            raise ValueError("Enter one SELECT statement.")
-        cursor = connection.sql(statements[0].query).limit(PAGE_SIZE + 1)
-        return page_result(cursor)
+            cancel.check()
+            connection.execute("SET enable_external_access = false")
+            connection.execute("SET lock_configuration = true")
+            statements = connection.extract_statements(sql)
+            if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
+                raise ValueError("Enter one SELECT statement.")
+            cursor = connection.sql(statements[0].query).limit(PAGE_SIZE + 1)
+            return page_result(cursor)
 
 
 def write_csv_rows(cursor, output, fmt, cancel, *, skip=0):

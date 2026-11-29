@@ -198,6 +198,60 @@ def test_pinned_shared_selection_and_native_editor_remain_reachable(grid):
     assert visible_cells(view.pinned) == []
 
 
+def test_native_smoke_editor_uses_visible_owning_pane_after_scrolling(grid):
+    from csv_workbench.accessibility_smoke import _cell_editor
+
+    app, view, model = grid
+    view.set_pins(('n0',))
+    view.activateWindow()
+    app.processEvents()
+    for position in (0, 90000, 180000, 0):
+        view.horizontalScrollBar().setValue(position)
+        app.processEvents()
+        ordinary = view.columnAt(view.pinned.width() + 10)
+        assert ordinary >= 0 and ordinary not in view.pinned_sections
+        if position:
+            assert not view.visualRect(model.index(0, 0)).intersects(view.viewport().rect())
+        for column in (0, ordinary):
+            pane = view.pinned if column == 0 else view
+            with _cell_editor(view, model.index(0, column)) as editor:
+                assert editor.parentWidget() is pane.viewport()
+                # Cocoa may deliver this layout after edit(); an offscreen main
+                # editor is then hidden, while the real pinned editor stays visible.
+                pane.updateEditorGeometries()
+                app.processEvents()
+                assert editor.isVisible() and editor.hasFocus()
+                assert editor.geometry().intersects(pane.viewport().rect())
+            assert not any(editor.isVisible() for editor in view.findChildren(QLineEdit))
+
+
+@pytest.mark.parametrize('failed_wait', ['active', 'focused'])
+def test_native_smoke_requires_one_bounded_activation_before_editing(grid, monkeypatch, failed_wait):
+    from csv_workbench import accessibility_smoke
+
+    _, view, model = grid
+    waits = []
+
+    def active(window, timeout):
+        waits.append(('active', window, timeout))
+        return failed_wait != 'active'
+
+    def focused(window, timeout):
+        waits.append(('focused', window, timeout))
+        return False
+
+    monkeypatch.setattr(accessibility_smoke.QTest, 'qWaitForWindowActive', active)
+    monkeypatch.setattr(accessibility_smoke.QTest, 'qWaitForWindowFocused', focused)
+    monkeypatch.setattr(view, 'edit', lambda *_: pytest.fail('edited before native activation'))
+    with (
+        pytest.raises(AssertionError, match='native test window did not (become active|receive focus)'),
+        accessibility_smoke._cell_editor(view, model.index(0, 0)),
+    ):
+        pytest.fail('editor opened without native activation')
+    assert waits == ([('active', view, 2000)] if failed_wait == 'active' else
+                     [('active', view, 2000), ('focused', view, 2000)])
+
+
 @pytest.mark.parametrize('pinned', [False, True])
 def test_cell_focus_follows_keyboard_owner_and_native_editor(grid, pinned):
     app, view, model = grid

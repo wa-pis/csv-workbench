@@ -1,0 +1,276 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.13",
+  "duckdb": "1.5.6",
+  "duckdb_memory_limit": "512MiB",
+  "runtime": {
+    "core": "/private/tmp/csv-wide-consumers-baseline-38c673d/src/csv_workbench/core.py",
+    "core_sha256": "7765bd6d5e740e327ce3b572df6ad24da1472b60253aced3a87f7383c94660ed",
+    "compare": "/private/tmp/csv-wide-consumers-baseline-38c673d/src/csv_workbench/compare.py",
+    "compare_sha256": "737adfb7cc054a958a21a24f0214d601937dcafe5516a8c8a625d07594db6df3",
+    "sql_source": null,
+    "sql_source_sha256": null
+  },
+  "source": {
+    "path": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+    "bytes": 247005791,
+    "sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+    "rows": 600,
+    "columns": 4000,
+    "preview_sample": [
+      [
+        "000001",
+        "keep",
+        "row-000001",
+        ""
+      ],
+      [
+        "000002",
+        "other",
+        "row-000002",
+        "Привет"
+      ],
+      [
+        "000003",
+        "keep",
+        "row-000003",
+        null
+      ]
+    ],
+    "groups": [
+      [
+        "keep",
+        300
+      ],
+      [
+        "other",
+        300
+      ]
+    ],
+    "first_row_sample": [
+      "000001",
+      "keep",
+      "row-000001",
+      "",
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "first_row_sha256": "de64962f85e5e6388ffa4521d067d1bf92ec66d96ab99f8ab5125026d8d90ad0",
+    "second_row_sample": [
+      "000002",
+      "other",
+      "row-000002",
+      "Привет",
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "second_row_sha256": "f7e577d42b1d78abfbd3685ffb9a0fa334da62cadefe557f2a379400ef6e4756",
+    "last_row_sample": [
+      "000600",
+      "other",
+      "row-000600",
+      null,
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "last_row_sha256": "070cd5954d53cca784ddc4b42df310e65062d9b29e25aad4ca4288dd1704befc"
+  },
+  "right": {
+    "path": "/private/tmp/csv-wide-consumers-fixtures/600/right.csv",
+    "bytes": 247005779,
+    "sha256": "e138bb40a6873ff57877cd58cc9177e7598b0c6fd7c23f60e8bf323ac8da73d5",
+    "rows": 600,
+    "columns": 4000,
+    "preview_sample": [
+      [
+        "000001",
+        "keep",
+        "changed-ёж",
+        ""
+      ],
+      [
+        "000003",
+        "keep",
+        "row-000003",
+        null
+      ],
+      [
+        "000004",
+        "other",
+        "row-000004",
+        ""
+      ]
+    ],
+    "groups": [
+      [
+        "keep",
+        300
+      ],
+      [
+        "other",
+        300
+      ]
+    ],
+    "first_row_sample": [
+      "000001",
+      "keep",
+      "changed-ёж",
+      "",
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "first_row_sha256": "24b9707259d9b3589e2fa211f80dab35f14ad2b116095739cd39d9b484452b3e",
+    "second_row_sample": [
+      "000003",
+      "keep",
+      "row-000003",
+      null,
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "second_row_sha256": "162aaed99834db7b9ecb9aaffbcd88a9816e4c033bda0731df3ebfb8073c6bdb",
+    "last_row_sample": [
+      "000601",
+      "other",
+      "added-ёж",
+      null,
+      "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    ],
+    "last_row_sha256": "c030d9996022d15ce43a799734b3932d2597a8e1ed8bb78579b9eae9ed3e1f97"
+  },
+  "operation_timeout_seconds": 60.0,
+  "method": {
+    "process": "Fresh child per operation; imports before operation timer.",
+    "rss": "resource.ru_maxrss process-lifetime peak, macOS bytes/Linux KiB.",
+    "temporary_disk": "Visible file sizes polled every10ms; observed peak, not allocated blocks/open-unlinked files. Inputs excluded.",
+    "cancel": "Actual delegated DuckDB read or real streaming row observed; 50ms later require active call and unfinished future before cancel."
+  },
+  "results": [
+    {
+      "operation": "sql-group",
+      "parent_seconds": 0.7775149592198431,
+      "observed_peak_temporary_file_bytes": 0,
+      "status": "failed",
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: could not allocate block of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 320, in worker\n    details.update(status='success', **run())\n                                       ^^^^^\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 237, in run\n    headers, rows, more = core.query_csv(source, query, cancel=token)\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/csv-wide-consumers-baseline-38c673d/src/csv_workbench/core.py\", line 619, in query_csv\n    connection.execute(\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 199, in execute\n    result = connection.execute(statement, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_duckdb.OutOfMemoryException: Out of Memory Error: could not allocate block of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads\n",
+      "seconds": 0.7110332078300416,
+      "peak_rss_bytes": 576651264,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "sql-narrow",
+      "parent_seconds": 0.7648418331518769,
+      "observed_peak_temporary_file_bytes": 0,
+      "status": "failed",
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: could not allocate block of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 320, in worker\n    details.update(status='success', **run())\n                                       ^^^^^\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 237, in run\n    headers, rows, more = core.query_csv(source, query, cancel=token)\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/csv-wide-consumers-baseline-38c673d/src/csv_workbench/core.py\", line 619, in query_csv\n    connection.execute(\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 199, in execute\n    result = connection.execute(statement, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_duckdb.OutOfMemoryException: Out of Memory Error: could not allocate block of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads\n",
+      "seconds": 0.6935067092999816,
+      "peak_rss_bytes": 576192512,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "sql-preview",
+      "parent_seconds": 0.7562770000658929,
+      "observed_peak_temporary_file_bytes": 0,
+      "status": "failed",
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: could not allocate block of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 320, in worker\n    details.update(status='success', **run())\n                                       ^^^^^\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 237, in run\n    headers, rows, more = core.query_csv(source, query, cancel=token)\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/csv-wide-consumers-baseline-38c673d/src/csv_workbench/core.py\", line 619, in query_csv\n    connection.execute(\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 199, in execute\n    result = connection.execute(statement, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_duckdb.OutOfMemoryException: Out of Memory Error: could not allocate block of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads\n",
+      "seconds": 0.6978784580715001,
+      "peak_rss_bytes": 576913408,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "compare",
+      "parent_seconds": 0.8537986250594258,
+      "observed_peak_temporary_file_bytes": 8263393,
+      "status": "failed",
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to allocate data of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 320, in worker\n    details.update(status='success', **run())\n                                       ^^^^^\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 251, in run\n    result, counts, (headers, rows, more) = compare_csv(source, right, 'n0', cancel=token)\n                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/csv-wide-consumers-baseline-38c673d/src/csv_workbench/compare.py\", line 36, in compare_csv\n    connection.execute(\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 199, in execute\n    result = connection.execute(statement, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_duckdb.OutOfMemoryException: Out of Memory Error: failed to allocate data of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads\n",
+      "seconds": 0.780693749897182,
+      "peak_rss_bytes": 492814336,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "cancel-sql",
+      "parent_seconds": 0.7478564577177167,
+      "observed_peak_temporary_file_bytes": 0,
+      "requested_cancel_phases": [
+        "duckdb-source-scan",
+        "streaming-source-ingestion"
+      ],
+      "active_cancellation": true,
+      "status": "cancelled",
+      "active_phase": "duckdb-source-scan",
+      "cancellation_seconds": 0.6234775828197598,
+      "cancel_phase_reached": true,
+      "seconds": 0.6850709579885006,
+      "peak_rss_bytes": 381861888,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "cancel-compare",
+      "parent_seconds": 0.8142549996264279,
+      "observed_peak_temporary_file_bytes": 8263393,
+      "requested_cancel_phases": [
+        "duckdb-source-scan",
+        "streaming-source-ingestion"
+      ],
+      "active_cancellation": true,
+      "status": "cancelled",
+      "active_phase": "duckdb-source-scan",
+      "cancellation_seconds": 0.611934999935329,
+      "cancel_phase_reached": true,
+      "seconds": 0.751891499850899,
+      "peak_rss_bytes": 391905280,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "cancel-sql-query",
+      "parent_seconds": 0.7824877500534058,
+      "observed_peak_temporary_file_bytes": 0,
+      "requested_cancel_phases": [
+        "duckdb-query"
+      ],
+      "active_cancellation": false,
+      "status": "failed",
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: could not allocate block of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 299, in worker\n    future.result()\n  File \"/Users/agrudin/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/agrudin/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/Users/agrudin/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py\", line 59, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 237, in run\n    headers, rows, more = core.query_csv(source, query, cancel=token)\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/csv-wide-consumers-baseline-38c673d/src/csv_workbench/core.py\", line 619, in query_csv\n    connection.execute(\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 199, in execute\n    result = connection.execute(statement, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_duckdb.OutOfMemoryException: Out of Memory Error: could not allocate block of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads\n",
+      "cancel_phase_reached": false,
+      "seconds": 0.7177316667512059,
+      "peak_rss_bytes": 576782336,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    },
+    {
+      "operation": "cancel-compare-merge",
+      "parent_seconds": 0.8389442921616137,
+      "observed_peak_temporary_file_bytes": 8263393,
+      "requested_cancel_phases": [
+        "comparison-merge"
+      ],
+      "active_cancellation": false,
+      "status": "failed",
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to allocate data of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "traceback": "Traceback (most recent call last):\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 299, in worker\n    future.result()\n  File \"/Users/agrudin/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/agrudin/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/Users/agrudin/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py\", line 59, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 251, in run\n    result, counts, (headers, rows, more) = compare_csv(source, right, 'n0', cancel=token)\n                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/tmp/csv-wide-consumers-baseline-38c673d/src/csv_workbench/compare.py\", line 36, in compare_csv\n    connection.execute(\n  File \"/Users/agrudin/dev/csv-workbench/scripts/benchmark_wide_consumers.py\", line 199, in execute\n    result = connection.execute(statement, *args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_duckdb.OutOfMemoryException: Out of Memory Error: failed to allocate data of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads\n",
+      "cancel_phase_reached": false,
+      "seconds": 0.7763312081806362,
+      "peak_rss_bytes": 499613696,
+      "retained_temporary_files": [],
+      "temporary_cleanup_complete": true
+    }
+  ],
+  "sources_unchanged": true,
+  "queries": {
+    "sql-group": "SELECT n1, count(*) AS n FROM csv_data GROUP BY n1 ORDER BY n1",
+    "sql-narrow": "SELECT n0, n2 FROM csv_data ORDER BY n0 DESC",
+    "sql-preview": "SELECT * FROM csv_data",
+    "cancel-sql-query": "SELECT sum(length(a.n2 || b.n2 || CAST(r.i AS VARCHAR))) AS n FROM csv_data a CROSS JOIN csv_data b CROSS JOIN range(1000) r(i)"
+  }
+}
