@@ -37,3 +37,7 @@ CTE, JOIN, DISTINCT, группировки, модификаторы звёзд
 - Polars читает целиком только нужную порцию → отмена проверяется до чтения и при извлечении каждой строки; максимальная задержка зависит от отдельной порции/поля.
 - Бюджет DuckDB не ограничивает RSS Python, Polars и страницы UI → замеры RSS и временного диска публикуются отдельно.
 - AST зависит от диалекта DuckDB → функциональные тесты сравнивают исходный SQL и узкую выборку, CI проверяет замороженные приложения на четырёх платформах.
+
+## CI Runner
+
+Windows, Linux и macOS Intel прошли CI коммита `f6b2098`. Apple Silicon на `macos-15` не получил runner за 15 минут: annotations фиксируют `The job was not acquired by Runner of type hosted even after multiple attempts` и ограниченную ёмкость macOS ARM64; код job не запускался. Адресный повтор также остался в очереди. ARM-сборка переведена на поддерживаемый фиксированный образ `macos-26`, с сохранением Intel на `macos-15-intel`. [Официальная таблица GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories) относит его к стандартным бесплатным ARM64/M1 runners для публичных репозиториев; отдельная физическая ёмкость этого образа не предполагается гарантированной. Локальные native-тесты прошли на macOS 26.6.2, зависимости не меняются.
