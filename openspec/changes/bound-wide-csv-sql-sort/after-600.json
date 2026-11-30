@@ -1,0 +1,108 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.13",
+  "duckdb": "1.5.6",
+  "duckdb_memory_limit": "512MiB",
+  "effective_wide_query_config": {
+    "threads": 1,
+    "disabled_optimizers": "late_materialization"
+  },
+  "runtime": {
+    "core": {
+      "path": "/Users/agrudin/dev/csv-workbench/src/csv_workbench/core.py",
+      "sha256": "9873e56c81e97a9032ed36b99ab130a321520a6d3c61254276ac826f485093b1"
+    },
+    "sql_source": {
+      "path": "/Users/agrudin/dev/csv-workbench/src/csv_workbench/sql_source.py",
+      "sha256": "bd065a1b05e009b96e16f0f82ef4e0b5ca835f3b756f1ec6615992b3f4ff7d8e"
+    },
+    "sql_sort": {
+      "path": "/Users/agrudin/dev/csv-workbench/src/csv_workbench/sql_sort.py",
+      "sha256": "b5c99ee0e6cbfce76aea42e75a2211fc8dd800423cdb7b38052dc7f95f5e3f95"
+    }
+  },
+  "source": {
+    "path": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+    "bytes": 247005791,
+    "sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+    "rows": 600,
+    "columns": 4000
+  },
+  "queries": {
+    "sort": "SELECT * FROM csv_data ORDER BY n0 DESC",
+    "sort-limit-offset": "SELECT * FROM csv_data ORDER BY n0 DESC LIMIT 201 OFFSET 10",
+    "cancel-query": "SELECT * FROM csv_data ORDER BY n0 DESC"
+  },
+  "operation_timeout_seconds": 180,
+  "expected_page_signatures_sha256": {
+    "sort": "9c9ef62a0801e6efd183d8dc8425d6f920e7bd71756c50ac9a72d757ff3fc6f0",
+    "sort-limit-offset": "1b22ab53ddc4f4ef5933adbbdfa132ab0d23a426af0bdbade57e7807db0ca942"
+  },
+  "method": {
+    "scope": "Fresh child; imports before timer; public query_csv, verification and cleanup timed.",
+    "correctness": "Each complete nullable row is compact UTF-8 JSON followed by LF, SHA256; all200(key,rowhash) pairs must equal the independently streamed DESC oracle.",
+    "cache": "OS cache not reset; metadata/hash prepasses outside operation timer.",
+    "rss": "resource.ru_maxrss process-lifetime peak; macOS bytes/Linux KiB. 512MiB is the DuckDB budget, not a process RSS bound.",
+    "temporary_disk": "Visible file bytes; scan then sleep(max(10ms,9*scan_wall_seconds)); observed peak only; inputs, allocated blocks and open-unlinked files excluded.",
+    "cancel": "Actual delegated query fetch starts;50ms later require call still active and future unfinished. Completed-before-cancel is not a successful cancellation."
+  },
+  "results": [
+    {
+      "operation": "sort",
+      "worker_pid": 27159,
+      "parent_seconds": 3.7665267498232424,
+      "observed_peak_temporary_file_bytes": 97341792,
+      "temporary_poll_samples": 294,
+      "temporary_poll_scan_seconds": 0.09784904541447759,
+      "status": "success",
+      "verified_rows": 200,
+      "verified_columns": 4000,
+      "verified_cells": 800000,
+      "verified_page_signature_sha256": "9c9ef62a0801e6efd183d8dc8425d6f920e7bd71756c50ac9a72d757ff3fc6f0",
+      "seconds": 3.6539390408433974,
+      "peak_rss_bytes": 777043968,
+      "retained_temporary_file_count": 0,
+      "temporary_cleanup_complete": true,
+      "parent_temporary_cleanup_complete": true
+    },
+    {
+      "operation": "sort-limit-offset",
+      "worker_pid": 27162,
+      "parent_seconds": 3.8048133747652173,
+      "observed_peak_temporary_file_bytes": 97341792,
+      "temporary_poll_samples": 299,
+      "temporary_poll_scan_seconds": 0.10054237535223365,
+      "status": "success",
+      "verified_rows": 200,
+      "verified_columns": 4000,
+      "verified_cells": 800000,
+      "verified_page_signature_sha256": "1b22ab53ddc4f4ef5933adbbdfa132ab0d23a426af0bdbade57e7807db0ca942",
+      "seconds": 3.697647084016353,
+      "peak_rss_bytes": 780255232,
+      "retained_temporary_file_count": 0,
+      "temporary_cleanup_complete": true,
+      "parent_temporary_cleanup_complete": true
+    },
+    {
+      "operation": "cancel-query",
+      "worker_pid": 27173,
+      "parent_seconds": 3.405432792380452,
+      "observed_peak_temporary_file_bytes": 97341792,
+      "temporary_poll_samples": 265,
+      "temporary_poll_scan_seconds": 0.093810492195189,
+      "fetch_method": "fetchmany",
+      "statement_prefix": "SELECT csv_data.__csv_workbench_row FROM (SELECT (row_number() OVER () - 1) AS __csv_workbench_row, * FROM csv_data) AS csv_data ORDER BY n0 DESC",
+      "statement_sha256": "f45c231ca6a087c96b0b3541d4894b6bf54f1f4a4a8246864b3b7207afdef76b",
+      "status": "cancelled",
+      "active_cancellation": true,
+      "cancellation_seconds": 0.004796124994754791,
+      "seconds": 3.299244042020291,
+      "peak_rss_bytes": 671154176,
+      "retained_temporary_file_count": 0,
+      "temporary_cleanup_complete": true,
+      "query_phase_reached": true,
+      "parent_temporary_cleanup_complete": true
+    }
+  ],
+  "source_unchanged": true
+}

@@ -103,6 +103,85 @@ def test_wide_sql_respects_format_nulls_empty_strings_and_no_header(tmp_path, mo
     )
 
 
+@pytest.fixture(params=["narrow", "wide"])
+def ordered_source(tmp_path, monkeypatch, request):
+    monkeypatch.setattr(core, "WIDE_CSV_COLUMNS", 3 if request.param == "wide" else 2048)
+    path = tmp_path / "ordered.csv"
+    rows = [
+        (f"{index:04}", ("z", "Ёж", "ёж", None, "")[index % 5],
+         str(index % 25 - 12), None, "")
+        for index in range(405)
+    ]
+    core.write_csv_records(
+        ["id", "bucket", "amount", "missing", "empty"], rows, path,
+        core.CsvFormat(), Cancellation(),
+    )
+    return path, rows
+
+
+@pytest.mark.parametrize(("clause", "first", "count", "more"), [
+    ("", 404, PAGE_SIZE, True),
+    ("LIMIT 200 OFFSET 201", 203, PAGE_SIZE, False),
+    ("LIMIT 202 OFFSET 201", 203, PAGE_SIZE, True),
+    ("LIMIT 7 OFFSET 399", 5, 6, False),
+    ("LIMIT 0", 0, 0, False),
+    ("OFFSET 201", 203, PAGE_SIZE, True),
+])
+def test_sql_preview_cap_applies_after_user_limit_and_offset(ordered_source, clause, first, count, more):
+    path, _ = ordered_source
+    assert query_csv(path, f"SELECT id FROM csv_data ORDER BY id DESC {clause}") == (
+        ["id"], [(f"{index:04}",) for index in range(first, first - count, -1)], more,
+    )
+
+
+def test_sql_cte_keeps_nested_order_limit_and_offset(ordered_source):
+    path, _ = ordered_source
+    assert query_csv(path, """
+        WITH tail AS (
+            SELECT * FROM csv_data ORDER BY id DESC LIMIT 9 OFFSET 201
+        )
+        SELECT id FROM tail ORDER BY id ASC LIMIT 3 OFFSET 2
+    """) == (["id"], [("0197",), ("0198",), ("0199",)], False)
+
+
+def test_sql_multikey_sort_preserves_unicode_null_and_empty_values(ordered_source):
+    path, source_rows = ordered_source
+    assert query_csv(path, "SELECT DISTINCT bucket FROM csv_data ORDER BY bucket ASC NULLS LAST") == (
+        ["bucket"], [("",), ("z",), ("Ёж",), ("ёж",), (None,)], False,
+    )
+    expected = sorted(source_rows, key=lambda row: (
+        row[1] is None, row[1] or "", -int(row[2]), -int(row[0]),
+    ))[203:403]
+    assert query_csv(path, """
+        SELECT * FROM csv_data
+        ORDER BY bucket ASC NULLS LAST, CAST(amount AS INTEGER) DESC, id DESC
+        LIMIT 201 OFFSET 203
+    """) == (["id", "bucket", "amount", "missing", "empty"], expected, True)
+
+
+def test_sql_sort_keeps_expression_alias_ordinal_and_result_types(ordered_source):
+    path, source_rows = ordered_source
+    expected = [
+        (int(row[0]), Decimal(row[2]), date(2026, 11, 30), row[1], row[3], row[4],
+         abs(int(row[0])) % 7, row[3] is None)
+        for row in sorted(source_rows, key=lambda row: (
+            int(row[2]), -(abs(int(row[0])) % 7), -int(row[0]),
+        ))[7:207]
+    ]
+    headers, rows, more = query_csv(path, """
+        SELECT CAST(id AS INTEGER) AS row_number, CAST(amount AS DECIMAL(6,2)) AS amount,
+               DATE '2026-11-30' AS day, bucket, missing, empty,
+               abs(CAST(id AS INTEGER)) % 7 AS magnitude, missing IS NULL AS absent
+        FROM csv_data ORDER BY amount ASC, 7 DESC, 1 DESC LIMIT 203 OFFSET 7
+    """)
+    assert headers == ["row_number", "amount", "day", "bucket", "missing", "empty", "magnitude", "absent"]
+    assert rows == expected and more
+    assert type(rows[0][0]) is int
+    assert type(rows[0][1]) is Decimal
+    assert type(rows[0][2]) is date
+    assert type(rows[0][7]) is bool
+
+
 @pytest.mark.parametrize("sql", ["SELECT * FROM csv_data", "SELECT * FROM csv_data LIMIT 201"])
 def test_real_4000_column_sql_preview_retains_fixed_memory_budget(tmp_path, monkeypatch, sql):
     path = tmp_path / "wide.csv"
@@ -117,6 +196,87 @@ def test_real_4000_column_sql_preview_retains_fixed_memory_budget(tmp_path, monk
 
     monkeypatch.setattr(core.duckdb, "connect", checked_connect)
     assert query_csv(path, sql) == (columns, [tuple(row)] * PAGE_SIZE, True)
+
+
+def test_real_4000_column_sql_sort_reads_unloaded_rows_with_fixed_memory_budget(tmp_path, monkeypatch):
+    path = tmp_path / "wide-sorted.csv"
+    columns = [f"n{index}" for index in range(4000)]
+    payload = ["x" * 100] * 3997 + [None, ""]
+    core.write_csv_records(
+        columns, ([f"{index:06}", *payload] for index in range(600)), path,
+        core.CsvFormat(), Cancellation(),
+    )
+    connect = core.duckdb.connect
+
+    def checked_connect(*args, **kwargs):
+        assert kwargs["config"]["memory_limit"] == "512MiB"
+        return connect(*args, **kwargs)
+
+    monkeypatch.setattr(core.duckdb, "connect", checked_connect)
+    assert query_csv(path, "SELECT * FROM csv_data ORDER BY n0 DESC") == (
+        columns, [(f"{index:06}", *payload) for index in range(599, 399, -1)], True,
+    )
+
+
+def test_wide_sql_hydrates_only_selected_immutable_parts(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "WIDE_CSV_COLUMNS", 3)
+    source = tmp_path / "snapshot.csv"
+    source.write_text("id,label,missing,empty\n" + "".join(
+        f'{index:04},ёж,,""\n' for index in range(6000)
+    ), encoding="utf-8")
+    token, manifest, reads = Cancellation(), [], []
+    load, hydrate, read = sql_source.load_csv_view, sql_source.read_selected_rows, sql_source.pl.read_parquet
+
+    def staging(*args):
+        slices = load(*args)
+        manifest.extend(slices)
+        return slices
+
+    def selected(slices, wanted, cancel):
+        assert token.active is None, "Release the engine before loading wide values."
+        # An external edit must not mix the staged order with new source values.
+        source.write_text("id,label,missing,empty\nchanged,new,,\"\"\n")
+        return hydrate(slices, wanted, cancel)
+
+    def observed_read(path, *args, **kwargs):
+        reads.append(path)
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(sql_source, "load_csv_view", staging)
+    monkeypatch.setattr(sql_source, "read_selected_rows", selected)
+    monkeypatch.setattr(sql_source.pl, "read_parquet", observed_read)
+    assert query_csv(source, "SELECT * FROM csv_data ORDER BY id DESC", cancel=token) == (
+        ["id", "label", "missing", "empty"],
+        [(f"{index:04}", "ёж", None, "") for index in range(5999, 5799, -1)], True,
+    )
+    assert len(manifest) == 6
+    assert reads == [manifest[-1][0]]
+    assert not any(path.exists() for path, _, _ in manifest)
+
+
+@pytest.mark.parametrize("failure", ["cancel", "read-error"])
+def test_wide_sql_hydration_failure_cleans_snapshot(wide_source, monkeypatch, failure):
+    original = wide_source.read_bytes()
+    token = Cancellation()
+    scratch = sql_source.TemporaryDirectory()
+    path = core.Path(scratch.name)
+    monkeypatch.setattr(sql_source, "TemporaryDirectory", lambda **_: scratch)
+    read = sql_source.pl.read_parquet
+
+    def failing_read(*args, **kwargs):
+        assert token.active is None
+        if failure == "read-error":
+            raise OSError("Cannot read snapshot")
+        frame = read(*args, **kwargs)
+        token.cancel()
+        return frame
+
+    monkeypatch.setattr(sql_source.pl, "read_parquet", failing_read)
+    with pytest.raises(CancelledError if failure == "cancel" else OSError):
+        query_csv(wide_source, "SELECT * FROM csv_data ORDER BY id DESC", cancel=token)
+    assert token.active is None
+    assert not path.exists()
+    assert wide_source.read_bytes() == original
 
 
 @pytest.mark.parametrize("sql", ["DROP TABLE csv_data", "SELECT 1; SELECT 2"])

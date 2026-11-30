@@ -1,0 +1,681 @@
+{
+  "date": "2026-11-30",
+  "duckdb_version": "1.5.6",
+  "status": "Causal production-path proof succeeds6000x4000 underfixed512MiB DuckDB budget; targeted/full-suite/final uninstrumented benchmark owned by parent. No production edits by investigator.",
+  "method": {
+    "process": "Fresh Python child per candidate; actual core.query_csv and actual staging/SELECT used; delegating connection wrapper adds native relation.limit(201) and specified SQL/config only.",
+    "timing": "Includes UTF8/metadata/staging/query/assertions/cleanup. SHA256 before/after outside timed region. OS file cache uncontrolled.",
+    "memory": "macOS getrusage(RUSAGE_SELF).ru_maxrss bytes, whole-process lifetime peak. Engine memory_limit remains512MiB; processRSS may exceed it.",
+    "temporary_disk": "Observed file-size peak, sampled nominal50ms on early probes and adaptive50–500ms on JSON candidates; includes generated Parquet+DuckDB spill. Not guaranteed exact transient peak.",
+    "assertions": "Successful runs assert 200 rows, more=True, correct first-column ordered values across whole600/6000 source including unloaded rows,4000 cells per row,text type; cleanupzero/sourceSHAunchanged on every run.",
+    "scope": "Exploratory causal probes, not final controlled benchmark. No arbitrary SQL text parsing."
+  },
+  "primary_source": {
+    "topn": "https://raw.githubusercontent.com/duckdb/duckdb/v1.5.6/src/execution/operator/order/physical_top_n.cpp",
+    "vector_size": "https://raw.githubusercontent.com/duckdb/duckdb/v1.5.6/src/include/duckdb/common/vector_size.hpp",
+    "facts": [
+      "STANDARD_VECTOR_SIZE is compile-time2048; no runtime vector-size config.",
+      "TopN InitialHeapAllocSize=min(2048*100,max(2048*5,2*(limit+offset)))+2048 =12288 forlimit201offset0.",
+      "heap_data.Initialize(...payload_types,12288) allocates192KiB perVARCHARcolumn:4000columns imply~750MiB before scan, explaining fixed192KiB OOM.",
+      "Native outerLIMIT201 alone cannot shrink that minimum; LIST packing alone still fails its child-buffer allocation."
+    ]
+  },
+  "results": [
+    {
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to allocate data of size 192.0 KiB (511.8 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 3.1657655420713127,
+      "peak_rss_bytes": 658669568,
+      "peak_temp_bytes_observed": 97341792,
+      "peak_file_count_observed": 30,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization",
+        "enable_external_file_cache": true,
+        "debug_force_external": false,
+        "disable_parquet_prefetching": false
+      },
+      "raw_result_file": "csv-sql-outerlimit-sort.json",
+      "source_bytes": 247005791
+    },
+    {
+      "option": "block16",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to allocate data of size 192.0 KiB (511.8 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 3.370240292046219,
+      "peak_rss_bytes": 699564032,
+      "peak_temp_bytes_observed": 97341792,
+      "peak_file_count_observed": 30,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization",
+        "enable_external_file_cache": true,
+        "debug_force_external": false,
+        "disable_parquet_prefetching": false,
+        "default_block_size_connect_config": 16384
+      },
+      "raw_result_file": "csv-sql-option-block16.json",
+      "source_bytes": 247005791
+    },
+    {
+      "option": "force-external",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to allocate data of size 192.0 KiB (511.8 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 3.311948750168085,
+      "peak_rss_bytes": 699514880,
+      "peak_temp_bytes_observed": 97341792,
+      "peak_file_count_observed": 30,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization",
+        "enable_external_file_cache": true,
+        "debug_force_external": true,
+        "disable_parquet_prefetching": false
+      },
+      "raw_result_file": "csv-sql-option-external.json",
+      "source_bytes": 247005791
+    },
+    {
+      "option": "no-cache",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to allocate data of size 192.0 KiB (511.8 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 3.303388000000268,
+      "peak_rss_bytes": 674332672,
+      "peak_temp_bytes_observed": 97341792,
+      "peak_file_count_observed": 30,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization",
+        "enable_external_file_cache": false,
+        "debug_force_external": false,
+        "disable_parquet_prefetching": false
+      },
+      "raw_result_file": "csv-sql-option-nocache.json",
+      "source_bytes": 247005791
+    },
+    {
+      "option": "force-external-no-topn",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to pin block of size 392.0 KiB (511.7 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 14.323467041365802,
+      "peak_rss_bytes": 1671921664,
+      "peak_temp_bytes_observed": 124032320,
+      "peak_file_count_observed": 96,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization,top_n",
+        "enable_external_file_cache": true,
+        "debug_force_external": true,
+        "disable_parquet_prefetching": false
+      },
+      "raw_result_file": "csv-sql-option-external-notopn.json",
+      "source_bytes": 247005791
+    },
+    {
+      "option": "late",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: could not allocate block of size 392.0 KiB (511.6 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 14.091173333115876,
+      "peak_rss_bytes": 1369931776,
+      "peak_temp_bytes_observed": 97440096,
+      "peak_file_count_observed": 32,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "top_n",
+        "enable_external_file_cache": true,
+        "debug_force_external": false,
+        "disable_parquet_prefetching": false,
+        "late_materialization_max_rows": 201
+      },
+      "raw_result_file": "csv-sql-option-late.json",
+      "source_bytes": 247005791
+    },
+    {
+      "option": "none",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT [*COLUMNS(*)] AS payload FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to allocate data of size 64.0 MiB (503.3 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 6.993639292195439,
+      "peak_rss_bytes": 1288142848,
+      "peak_temp_bytes_observed": 97341792,
+      "peak_file_count_observed": 30,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization",
+        "enable_external_file_cache": true,
+        "debug_force_external": false,
+        "disable_parquet_prefetching": false
+      },
+      "raw_result_file": "csv-sql-packed-sort.json",
+      "source_bytes": 247005791
+    },
+    {
+      "option": "force-external-no-topn",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT [*COLUMNS(*)] AS payload FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": true,
+      "display_rows": 200,
+      "has_more": true,
+      "first_values": [
+        "000600",
+        "000599",
+        "000598"
+      ],
+      "last_values": [
+        "000403",
+        "000402",
+        "000401"
+      ],
+      "seconds": 14.09436995908618,
+      "peak_rss_bytes": 1557168128,
+      "peak_temp_bytes_observed": 105829024,
+      "peak_file_count_observed": 51,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization,top_n",
+        "enable_external_file_cache": true,
+        "debug_force_external": true,
+        "disable_parquet_prefetching": false
+      },
+      "raw_result_file": "csv-sql-packed-external-notopn.json",
+      "source_bytes": 247005791
+    },
+    {
+      "option": "no-topn",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT [*COLUMNS(*)] AS payload FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": true,
+      "display_rows": 200,
+      "has_more": true,
+      "first_values": [
+        "000600",
+        "000599",
+        "000598"
+      ],
+      "last_values": [
+        "000403",
+        "000402",
+        "000401"
+      ],
+      "seconds": 7.42086841724813,
+      "peak_rss_bytes": 1562984448,
+      "peak_temp_bytes_observed": 97341792,
+      "peak_file_count_observed": 30,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization,top_n",
+        "enable_external_file_cache": true,
+        "debug_force_external": false,
+        "disable_parquet_prefetching": false
+      },
+      "raw_result_file": "csv-sql-packed-notopn.json",
+      "source_bytes": 247005791
+    },
+    {
+      "option": "no-topn",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/6000/left.csv",
+      "source_sha256": "8f0c9b69589601ceaa12944e580f5f35ebdd7e5e288f5b7bce416b85e0ea364d",
+      "rows": 6000,
+      "columns": 4000,
+      "query": "SELECT [*COLUMNS(*)] AS payload FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: could not allocate block of size 408.0 KiB (511.7 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 35.66702466737479,
+      "peak_rss_bytes": 1334591488,
+      "peak_temp_bytes_observed": 973417944,
+      "peak_file_count_observed": 300,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization,top_n",
+        "enable_external_file_cache": true,
+        "debug_force_external": false,
+        "disable_parquet_prefetching": false
+      },
+      "raw_result_file": "csv-sql-packed-6000-notopn.json",
+      "source_bytes": 2469779891
+    },
+    {
+      "option": "force-external-no-topn",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/6000/left.csv",
+      "source_sha256": "8f0c9b69589601ceaa12944e580f5f35ebdd7e5e288f5b7bce416b85e0ea364d",
+      "rows": 6000,
+      "columns": 4000,
+      "query": "SELECT [*COLUMNS(*)] AS payload FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to pin block of size 408.0 KiB (511.6 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 146.19844275014475,
+      "peak_rss_bytes": 2909585408,
+      "peak_temp_bytes_observed": 3251347720,
+      "peak_file_count_observed": 5732,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization,top_n",
+        "enable_external_file_cache": true,
+        "debug_force_external": true,
+        "disable_parquet_prefetching": false
+      },
+      "raw_result_file": "csv-sql-packed-6000-external-notopn.json",
+      "source_bytes": 2469779891
+    },
+    {
+      "option": "combined",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/600/left.csv",
+      "source_sha256": "546f72fc0c29ef2d5d4974317dc6d203b1a24f1d8ae8a3c8324875c07b0333d6",
+      "rows": 600,
+      "columns": 4000,
+      "query": "SELECT to_json([*COLUMNS(*)]) AS payload FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": true,
+      "display_rows": 200,
+      "has_more": true,
+      "first_values": [
+        "000600",
+        "000599",
+        "000598"
+      ],
+      "last_values": [
+        "000403",
+        "000402",
+        "000401"
+      ],
+      "seconds": 7.8240288333036005,
+      "peak_rss_bytes": 1284882432,
+      "peak_temp_bytes_observed": 126018992,
+      "peak_file_count_observed": 100,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization,top_n",
+        "enable_external_file_cache": false,
+        "debug_force_external": true,
+        "disable_parquet_prefetching": true
+      },
+      "raw_result_file": "csv-sql-packed-json-600-combined.json",
+      "source_bytes": 247005791
+    },
+    {
+      "option": "combined",
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/6000/left.csv",
+      "source_sha256": "8f0c9b69589601ceaa12944e580f5f35ebdd7e5e288f5b7bce416b85e0ea364d",
+      "rows": 6000,
+      "columns": 4000,
+      "query": "SELECT to_json([*COLUMNS(*)]) AS payload FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy appendingnative .limit201; noSQLparsing/rewrite. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to pin block of size 404.0 KiB (511.7 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 138.8078979998827,
+      "peak_rss_bytes": 1504083968,
+      "peak_temp_bytes_observed": 3249771560,
+      "peak_file_count_observed": 5782,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization,top_n",
+        "debug_force_external": true,
+        "enable_external_file_cache": false,
+        "disable_parquet_prefetching": true
+      },
+      "raw_result_file": "csv-sql-packed-json-6000-combined.json",
+      "source_bytes": 2469779891
+    },
+    {
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/6000/left.csv",
+      "source_sha256": "8f0c9b69589601ceaa12944e580f5f35ebdd7e5e288f5b7bce416b85e0ea364d",
+      "rows": 6000,
+      "columns": 4000,
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy implementing exactfixedORDERn0desc narrow streamingrow_number IDs201 then streamingfullwidth WHEREridIN hydration andPythonreorder. NoASTorSQLtextparsing. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: could not allocate block of size 392.0 KiB (511.6 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 42.09861108334735,
+      "peak_rss_bytes": 1434320896,
+      "peak_temp_bytes_observed": 973483480,
+      "peak_file_count_observed": 301,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization"
+      },
+      "raw_result_file": "csv-sql-rowid-6000.json",
+      "source_bytes": 2469779891,
+      "exclude_from_algorithm_comparison": true,
+      "diagnosis": "Prototype incorrectly called close() on original metadata-only relation; DuckDB executed full wide ORDER there, before narrow-ID algorithm. This is not evidence of a narrow-ID algorithm failure."
+    },
+    {
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/6000/left.csv",
+      "source_sha256": "8f0c9b69589601ceaa12944e580f5f35ebdd7e5e288f5b7bce416b85e0ea364d",
+      "rows": 6000,
+      "columns": 4000,
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process publicquery_csv withdelegatingconnectionproxy implementing exactfixedORDERn0desc narrow streamingrow_number IDs201 then streamingfullwidth WHEREridIN hydration andPythonreorder. NoASTorSQLtextparsing. Includesingestion/query/validation/cleanup.",
+      "success": false,
+      "error_type": "OutOfMemoryException",
+      "error": "Out of Memory Error: failed to allocate data of size 32.0 KiB (511.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads",
+      "seconds": 31.60184112470597,
+      "peak_rss_bytes": 1264074752,
+      "phases": [
+        [
+          "metadata",
+          30.298991415649652
+        ],
+        [
+          "narrow_ids",
+          31.418394124601036,
+          201
+        ]
+      ],
+      "peak_temp_bytes_observed": 973680088,
+      "peak_file_count_observed": 301,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization"
+      },
+      "raw_result_file": "csv-sql-rowid-6000-retry.json",
+      "source_bytes": 2469779891,
+      "diagnosis": "After discarding original metadata relation with del, narrow-ID selection completed201rows; wide row_number-window hydration then OOM32KiB. Replace that hydration, not narrow-ID sorting."
+    },
+    {
+      "case": "sort",
+      "source": "/private/tmp/csv-wide-consumers-fixtures/6000/left.csv",
+      "source_sha256": "8f0c9b69589601ceaa12944e580f5f35ebdd7e5e288f5b7bce416b85e0ea364d",
+      "rows": 6000,
+      "columns": 4000,
+      "query": "SELECT * FROM csv_data ORDER BY n0 DESC",
+      "outer_relation_limit": 201,
+      "memory_limit": "512MiB",
+      "threads": 1,
+      "method": "Fresh-process public core.query_csv on newly imported production thin_sorted_query+immutable-slice hydration. Delegating proxy substituted only equivalent original-query metadata and was discarded by production before execution; its alternate fetchmany was NEVER called (only metadata phase recorded). DataFrame.write_parquet forwarding wrapper recorded original slice height. Actual rewritten narrow SELECT, DuckDB context exit and Polars hydration ran production code. Clean uninstrumented final benchmark remains required.",
+      "success": true,
+      "display_rows": 200,
+      "has_more": true,
+      "first_values": [
+        "006000",
+        "005999",
+        "005998"
+      ],
+      "last_values": [
+        "005803",
+        "005802",
+        "005801"
+      ],
+      "seconds": 31.324467750266194,
+      "peak_rss_bytes": 1079721984,
+      "phases": [
+        [
+          "metadata",
+          30.029138458892703
+        ]
+      ],
+      "manifest_parts": 300,
+      "manifest_rows": 6000,
+      "peak_temp_bytes_observed": 973417944,
+      "peak_file_count_observed": 300,
+      "temp_after": [
+        0,
+        0
+      ],
+      "source_unchanged": true,
+      "reported_static_label": "late_materialization",
+      "effective_config": {
+        "memory_limit": "512MiB",
+        "threads": 1,
+        "preserve_insertion_order": true,
+        "disabled_optimizers": "late_materialization"
+      },
+      "raw_result_file": "csv-sql-manifest-6000.json",
+      "source_bytes": 2469779891,
+      "diagnosis": "SUCCESS on full6000x4000 source; narrow-ID sort plus Polars reads of selected immutable slices after closing DuckDB avoids full-width native sort/window allocation. No forced-external/cache/prefetch/parallel changes needed."
+    }
+  ],
+  "rejected": "600row success is insufficient: both LIST and JSON fullpayload packing still OOM on6000 at512MiB, even with forced external sort; JSON additionally disables file caching/prefetch. Do not ship those candidates based on600row result.",
+  "selected_approach": "DuckDB AST rewrite only eligible SELECT* source sorts to narrow immutable source-row IDs, with original SQL modifiers/keys preserved; bound preview201IDs; closeDuckDB; hydrate atmost200 rows from ordered immutable Parquet slice manifest using Polars. Other SQL remains original DuckDB execution.",
+  "metadata_close_trap": {
+    "source": "https://raw.githubusercontent.com/duckdb/duckdb-python/v1.5.6/src/duckdb_py/pyrelation.cpp",
+    "lines": "959-970 Close(),59-63 destructor",
+    "experiment": "r=c.sql(\"SELECT error('CLOSE_EXECUTION')\"); r.description; r.close() throws CLOSE_EXECUTION. del r;gc.collect() on equivalent unexecuted relation does not execute.",
+    "rule": "Never close() an unexecuted metadata-only relation when selecting alternate query; discard it. Executed fetch relations can be closed normally."
+  },
+  "current_source_sha256_at_report": {
+    "src/csv_workbench/sql_source.py": "bd065a1b05e009b96e16f0f82ef4e0b5ca835f3b756f1ec6615992b3f4ff7d8e",
+    "src/csv_workbench/sql_sort.py": "b5c99ee0e6cbfce76aea42e75a2211fc8dd800423cdb7b38052dc7f95f5e3f95"
+  }
+}

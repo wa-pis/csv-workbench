@@ -6,7 +6,16 @@ from tempfile import TemporaryDirectory
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
-from csv_workbench.core import Selection, export_csv, prepare_result, read_page
+from csv_workbench.core import (
+    Cancellation,
+    CsvFormat,
+    Selection,
+    export_csv,
+    prepare_result,
+    query_csv,
+    read_page,
+    write_csv_records,
+)
 from csv_workbench.keyboard_trace import KeyboardTrace
 from csv_workbench.ui import WorkspaceWindow
 
@@ -48,6 +57,13 @@ def main() -> int:
             if (
                 export_csv(source, target, selection) != 1
                 or target.read_text(encoding="utf-8") != "id\n002\n"
+            ):
+                return 1
+            columns = [f"n{index}" for index in range(4000)]
+            rows = [(key, None, "", *(["ёж"] * 3997)) for key in ("a", "b")]
+            write_csv_records(columns, rows, source, CsvFormat(), Cancellation())
+            if query_csv(source, "SELECT * FROM csv_data ORDER BY n0 DESC") != (
+                columns, rows[::-1], False,
             ):
                 return 1
         window.close()
