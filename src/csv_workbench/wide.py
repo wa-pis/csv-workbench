@@ -125,15 +125,15 @@ class WideResult:
                 offset = max(0, ((count - 1) // PAGE_SIZE - 1) * PAGE_SIZE)
             if offset < 0 or limit < 0:
                 raise ValueError("Page offset and limit must be nonnegative.")
-            cursor = db.execute(
+            with closing(db.execute(
                 "SELECT p.rid,r.cells FROM positions p JOIN rows r USING(rid) "
                 "WHERE p.pos>=? ORDER BY p.pos LIMIT ?", (offset, limit + 1),
-            )
-            rows = []
-            for rid, cells in cursor:
-                cancel.check()
-                values = tuple(json.loads(cells))
-                rows.append((rid, *values) if self.identified else values)
+            )) as cursor:
+                rows = []
+                for rid, cells in cursor:
+                    cancel.check()
+                    values = tuple(json.loads(cells))
+                    rows.append((rid, *values) if self.identified else values)
         headers = [self.rowidname, *self.headers] if self.identified else list(self.headers)
         page = headers, rows[:limit], len(rows) > limit
         return (*page, offset) if tail else page
@@ -141,11 +141,10 @@ class WideResult:
     def iter_rows(self, *, cancel, start=0, reverse=False):
         """Yield inclusive view positions from start in the requested direction."""
         operator, direction = ("<=", "DESC") if reverse else (">=", "ASC")
-        with _connection(self.path, cancel, readonly=True) as db:
-            cursor = db.execute(
-                "SELECT p.pos,p.rid,r.cells FROM positions p JOIN rows r USING(rid) "
-                f"WHERE p.pos{operator}? ORDER BY p.pos {direction}", (start,),
-            )
+        with _connection(self.path, cancel, readonly=True) as db, closing(db.execute(
+            "SELECT p.pos,p.rid,r.cells FROM positions p JOIN rows r USING(rid) "
+            f"WHERE p.pos{operator}? ORDER BY p.pos {direction}", (start,),
+        )) as cursor:
             for position, rid, cells in cursor:
                 cancel.check()
                 yield position, rid, tuple(json.loads(cells))
@@ -155,11 +154,10 @@ class WideResult:
         if column not in self.headers:
             raise ValueError(f"Unknown CSV column: {column}")
         index = self.headers.index(column)
-        with _connection(self.path, cancel, readonly=True) as db:
-            cursor = db.execute(
-                "SELECT json_extract(r.cells,?) FROM positions p JOIN rows r USING(rid) "
-                "ORDER BY p.pos", (f"$[{index}]",),
-            )
+        with _connection(self.path, cancel, readonly=True) as db, closing(db.execute(
+            "SELECT json_extract(r.cells,?) FROM positions p JOIN rows r USING(rid) "
+            "ORDER BY p.pos", (f"$[{index}]",),
+        )) as cursor:
             for (value,) in cursor:
                 cancel.check()
                 yield value

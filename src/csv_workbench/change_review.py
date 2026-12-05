@@ -114,17 +114,17 @@ class ChangeReview:
                 raise ValueError('The selected review entries no longer exist.')
             if not count:
                 return DiskBatch(before, before, 0)
-            cursor = db.execute('SELECT rid,col,val,missing FROM reverts' + where +
-                                ' ORDER BY seq,rid,col', params)
+            with closing(db.execute('SELECT rid,col,val,missing FROM reverts' + where +
+                                    ' ORDER BY seq,rid,col', params)) as cursor:
+                def changes():
+                    while batch := cursor.fetchmany(2048):
+                        for rid, column, value, missing in batch:
+                            cancel.check()
+                            yield (rid, column), MISSING if missing else value
+                    self.check(cancel)
 
-            def changes():
-                while batch := cursor.fetchmany(2048):
-                    for rid, column, value, missing in batch:
-                        cancel.check()
-                        yield (rid, column), MISSING if missing else value
-                self.check(cancel)
-
-            after = before.updated(changes(), cancel=cancel)
+                with closing(changes()) as rows:
+                    after = before.updated(rows, cancel=cancel)
         self.check(cancel)
         return DiskBatch(before, after, count)
 

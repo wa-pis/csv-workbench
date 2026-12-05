@@ -67,7 +67,7 @@ def test_exports_include_unloaded_typed_rows_after_source_changes(source, tmp_pa
         assert result.count == 302 and result.page(300)[1][0][0] == 102
         destination = tmp_path / "result.json"
         assert result.export(destination, "JSON") == 302
-        rows = json.loads(destination.read_text())
+        rows = json.loads(destination.read_text(encoding="utf-8"))
         assert len(rows) == 302 and rows[0] == {
             "id": 402, "label": "строка", "amount": "3.00", "day": "2026-12-05",
             "missing": None, "empty": "",
@@ -278,3 +278,52 @@ def test_real_4000_column_full_sort_uses_ids_and_immutable_selected_parts(tmp_pa
         source.unlink()
         assert result.page(200)[1] == [(f"{index:06}", *payload) for index in range(4, -1, -1)]
         assert hydrated == [[4, 3, 2, 1, 0]]
+
+
+def test_cancelled_reader_finalizes_cursor_before_connection_and_lease_cleanup(source, monkeypatch):
+    path, _ = source
+    result = prepare_sql_result(path, "SELECT * FROM csv_data")
+    original = sql_results._connection
+    cursors = []
+
+    class Cursor:
+        closed = False
+
+        def __init__(self, value):
+            self.value = value
+
+        def fetchmany(self, size):
+            return self.value.fetchmany(size)
+
+        def close(self):
+            self.closed = True
+            self.value.close()
+
+    class Connection:
+        def __init__(self, value):
+            self.value = value
+
+        def execute(self, *args):
+            cursor = Cursor(self.value.execute(*args))
+            cursors.append(cursor)
+            return cursor
+
+    @contextmanager
+    def tracked_connection(*args, **kwargs):
+        with original(*args, **kwargs) as db:
+            try:
+                yield Connection(db)
+            finally:
+                assert cursors and all(cursor.closed for cursor in cursors)
+
+    monkeypatch.setattr(sql_results, '_connection', tracked_connection)
+    token = Cancellation()
+    reader = result.iter_rows(cancel=token)
+    assert next(reader)[0] == 0
+    directory = result.path.parent
+    result.close()
+    token.cancel()
+    with pytest.raises(CancelledError) as retained:
+        next(reader)
+    assert retained.value.__traceback__ is not None
+    assert not directory.exists()

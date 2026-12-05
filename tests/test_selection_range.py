@@ -1,3 +1,4 @@
+import sqlite3
 from concurrent.futures import CancelledError
 from contextlib import closing, contextmanager
 from dataclasses import FrozenInstanceError
@@ -287,6 +288,103 @@ def test_cancel_during_real_range_scan_cleans_owned_result(view, tmp_path, monke
             export_range(path, output, selection, edits, span, cancel=token)
     assert prepared_paths and all(not path.exists() for path in prepared_paths)
     assert token.active is None and edits == before
+    assert output.read_bytes() == b'previous'
+    assert not list(tmp_path.glob('csv-range-export-*'))
+
+
+@pytest.mark.parametrize('operation', ['aggregate', 'fill', 'export', 'page', 'values'])
+def test_cancelled_wide_owned_result_closes_cursor_before_cleanup_with_traceback_kept(
+    tmp_path, monkeypatch, operation,
+):
+    import csv_workbench.selection_range as module
+    from csv_workbench import wide
+
+    monkeypatch.setattr(core, 'WIDE_CSV_COLUMNS', 2)
+    path = tmp_path / 'source.csv'
+    path.write_text('id,value,other\n1,before,x\n2,before,y\n3,before,z\n')
+    output = tmp_path / 'existing.csv'
+    output.write_bytes(b'previous')
+    token, edits = Cancellation(), DiskEdits()
+    connect, prepare, selected = wide._connection, module.prepare_editable_result, module._selected_rows
+    cursors, directories, cleanups = [], [], []
+
+    class ObservedDatabase:
+        def __init__(self, db):
+            self.db = db
+
+        def __getattr__(self, name):
+            return getattr(self.db, name)
+
+        def execute(self, sql, *args):
+            cursor = self.db.execute(sql, *args)
+            if sql.startswith(('SELECT p.', 'SELECT json_extract(r.cells')):
+                # Retain the native cursor just as a Future's exception traceback does.
+                cursors.append(cursor)
+            return cursor
+
+    @contextmanager
+    def observed_connection(*args, **kwargs):
+        with connect(*args, **kwargs) as db:
+            yield ObservedDatabase(db) if kwargs.get('readonly') else db
+
+    def prepared(*args, **kwargs):
+        result = prepare(*args, **kwargs)
+        directories.append(result.path.parent)
+        cleanup = result.scratch.cleanup
+
+        def windows_cleanup():
+            assert cursors, 'Cancellation must follow an actual wide SQLite read'
+            for cursor in cursors:
+                # Connection.close alone leaves the pending statement/Windows handle alive.
+                with pytest.raises(sqlite3.ProgrammingError, match='closed cursor'):
+                    cursor.execute('SELECT 1')
+            cleanups.append(result.path)
+            cleanup()
+
+        monkeypatch.setattr(result.scratch, 'cleanup', windows_cleanup)
+        return result
+
+    def interrupted(*args):
+        with closing(selected(*args)) as rows:
+            for row in rows:
+                yield row
+                token.cancel()
+
+    monkeypatch.setattr(wide, '_connection', observed_connection)
+    monkeypatch.setattr(module, 'prepare_editable_result', prepared)
+    monkeypatch.setattr(module, '_selected_rows', interrupted)
+    span = VirtualRange(0, 2, ('value',))
+    result = None
+    with pytest.raises(CancelledError) as caught:
+        if operation == 'aggregate':
+            aggregate_range(path, Selection(), edits, span, cancel=token)
+        elif operation == 'fill':
+            fill_range(path, Selection(), edits, span, 'changed', cancel=token)
+        elif operation == 'export':
+            export_range(path, output, Selection(), edits, span, cancel=token)
+        else:
+            result = prepared(path, Selection(), edits, cancel=token)
+            if operation == 'page':
+                decode = wide.json.loads
+
+                def cancel_after_first_row(cells):
+                    values = decode(cells)
+                    token.cancel()
+                    return values
+
+                monkeypatch.setattr(wide.json, 'loads', cancel_after_first_row)
+                result.page(0, cancel=token)
+            else:
+                with closing(result.values('value', cancel=token)) as rows:
+                    assert next(rows) == 'before'
+                    token.cancel()
+                    next(rows)
+    traceback = caught.value.__traceback__
+    if result is not None:
+        result.scratch.cleanup()
+    assert traceback is not None and cleanups and cursors
+    assert all(not directory.exists() for directory in directories)
+    assert token.active is None and not edits
     assert output.read_bytes() == b'previous'
     assert not list(tmp_path.glob('csv-range-export-*'))
 

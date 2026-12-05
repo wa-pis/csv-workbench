@@ -1,3 +1,4 @@
+import sqlite3
 from concurrent.futures import CancelledError
 from pathlib import Path
 
@@ -256,6 +257,50 @@ def test_cancelled_revert_rolls_back_generation_without_publishing(source, plans
         plan.prepare(current, cancel=cancel)
     assert current == plan.current and current[(2999, 1)] == 'changed'
     assert current.store.db.execute('SELECT count(*) FROM versions').fetchone()[0] == versions
+
+
+@pytest.mark.parametrize('cancel_at', [0, 2048, 2999])
+def test_cancelled_revert_closes_reader_while_exception_traceback_is_retained(
+    source, plans, monkeypatch, cancel_at,
+):
+    source.write_text('id,note\n' + ''.join(f'{row},original\n' for row in range(3000)), encoding='utf-8')
+    saved = patches([((row, 1), 'saved') for row in range(3000)])
+    current = saved.updated([((row, 1), 'changed') for row in range(3000)], cancel=Cancellation())
+    plan, cancel = plans(source, saved, current), Cancellation()
+    original_update = DiskEdits.updated
+    versions = current.store.db.execute('SELECT count(*) FROM versions').fetchone()[0]
+
+    def cancelling_update(self, changes, *, cancel):
+        def observed():
+            for index, value in enumerate(changes):
+                if index == cancel_at:
+                    cancel.cancel()
+                yield value
+
+        return original_update(self, observed(), cancel=cancel)
+
+    monkeypatch.setattr(DiskEdits, 'updated', cancelling_update)
+    with pytest.raises(CancelledError) as caught:
+        plan.prepare(current, cancel=cancel)
+    traceback = caught.value.__traceback__
+    while traceback is not None:
+        if (traceback.tb_frame.f_code.co_filename == change_review.__file__
+                and traceback.tb_frame.f_code.co_name == 'prepare'):
+            cursor = traceback.tb_frame.f_locals['cursor']
+            break
+        traceback = traceback.tb_next
+    else:
+        pytest.fail('The retained exception must include the actual review preparation frame.')
+    # A closed connection alone leaves an active statement in the retained cursor on Windows.
+    # Prove the cursor itself was finalized before deleting the private review database.
+    with pytest.raises(sqlite3.ProgrammingError, match='closed cursor'):
+        cursor.fetchone()
+    assert caught.value.__traceback__ is not None
+    assert current == plan.current and current[(2999, 1)] == 'changed'
+    assert current.store.db.execute('SELECT count(*) FROM versions').fetchone()[0] == versions
+    directory = plan.path.parent
+    plan.close()
+    assert not directory.exists()
 
 
 @pytest.fixture

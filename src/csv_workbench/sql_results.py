@@ -118,11 +118,14 @@ class SQLResult:
         """Yield inclusive (position, typed tuple), without rerunning the query."""
         cancel = cancel or Cancellation()
         operator, direction = ("<=", "DESC") if reverse else (">=", "ASC")
-        with self._lease(), _connection(self.path, cancel, readonly=True) as db:
-            cursor = db.execute(
+        with (
+            self._lease(),
+            _connection(self.path, cancel, readonly=True) as db,
+            closing(db.execute(
                 f"SELECT pos,payload,rid FROM rows WHERE pos{operator}? ORDER BY pos {direction}",
                 (start,),
-            )
+            )) as cursor,
+        ):
             while batch := cursor.fetchmany(batch_size if self.slices else 1):
                 cancel.check()
                 values = sql_source.read_selected_rows(
