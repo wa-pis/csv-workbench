@@ -86,7 +86,6 @@ from csv_workbench.core import (
     prepare_editable_result,
     prepare_result,
     preview_format,
-    query_csv,
     read_columns,
     read_editable_page,
     read_format_sample,
@@ -2266,8 +2265,12 @@ class MainWindow(QMainWindow):
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
         if dialog.exec():
+            from csv_workbench.sql_results import prepare_sql_result
+
             self.sql_text = editor.toPlainText()
-            self.query_job = self.submit(query_csv, self.path, self.sql_text, fmt=self.csv_format)
+            self.query_job = self.submit(
+                prepare_sql_result, self.path, self.sql_text, fmt=self.csv_format,
+            )
             self.poll.start()
             self.update_status()
 
@@ -2298,24 +2301,16 @@ class MainWindow(QMainWindow):
         except (OSError, ValueError) as exc:
             QMessageBox.critical(editor, "Save SQL", str(exc))
 
-    def show_query_result(self, headers, rows, has_more):
-        dialog = QDialog(self)
-        dialog.setWindowTitle("SQL result")
-        dialog.resize(720, 480)
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(
-            QLabel(f"{len(rows)} rows shown" + (" • More rows available" if has_more else ""))
-        )
-        table = AccessibleTableView(dialog)
-        model = PageModel()
-        model.setParent(table)
-        model.replace(headers, rows)
-        table.setModel(model)
-        layout.addWidget(table)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        buttons.rejected.connect(dialog.reject)
-        layout.addWidget(buttons)
-        dialog.exec()
+    def show_query_result(self, result):
+        from csv_workbench.sql_results_ui import SQLResultTab
+
+        if self.workspace:
+            self.workspace.add_sql_result(result)
+        else:
+            viewer = SQLResultTab(result, parent=self)
+            viewer.setWindowFlag(Qt.WindowType.Window)
+            viewer.resize(900, 600)
+            viewer.show()
 
     def edit_selection(self):
         if self.path is None:
@@ -3158,6 +3153,8 @@ class MainWindow(QMainWindow):
             restoring = name == "view_job" and self.restoring_workspace
             try:
                 result = future.result()
+                if name == "query_job" and token.cancelled:
+                    result.close()
                 if name not in ("export_job", "save_job"):
                     token.check()
                 if name == "view_job":
@@ -3188,7 +3185,7 @@ class MainWindow(QMainWindow):
                 elif name == "compare_job":
                     self.show_comparison(*result)
                 elif name == "query_job":
-                    self.show_query_result(*result)
+                    self.show_query_result(result)
                 elif name == "save_job":
                     old_path = self.path
                     (self.path, self.revision), self.source_snapshot = result
@@ -3412,6 +3409,15 @@ class MainWindow(QMainWindow):
         self.cancel_operations()
         self.poll.stop()
         self.executor.shutdown(wait=False, cancel_futures=True)
+        if self.query_job is not None:
+            # A completed worker can still own an unpublished disk result.
+            def close_query(future):
+                if not future.cancelled() and future.exception() is None:
+                    future.result().close()
+            self.query_job[1].add_done_callback(close_query)
+        for child in self.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly):
+            if hasattr(child, "shutdown_document"):
+                child.shutdown_document()
         self.result = None
         self.view_job = None
         self.page_job = None
@@ -3514,8 +3520,19 @@ class WorkspaceWindow(QWidget):
         self.tabs.setCurrentWidget(document)
         return document
 
-    def documents(self):
+    def add_sql_result(self, result):
+        from csv_workbench.sql_results_ui import SQLResultTab
+
+        viewer = SQLResultTab(result, workspace=self)
+        self.tabs.addTab(viewer, f"SQL: {viewer.source.name}".replace("&", "&&"))
+        self.tabs.setCurrentWidget(viewer)
+        return viewer
+
+    def tab_widgets(self):
         return [self.tabs.widget(index) for index in range(self.tabs.count())]
+
+    def documents(self):
+        return [widget for widget in self.tab_widgets() if isinstance(widget, MainWindow)]
 
     @staticmethod
     def path_identity(path):
@@ -3536,7 +3553,7 @@ class WorkspaceWindow(QWidget):
 
     def writing_document(self, path):
         path = self.path_identity(path)
-        for document in self.documents():
+        for document in self.tab_widgets():
             if document.write_destination is not None and self.path_identity(document.write_destination) == path:
                 return document
         return None
@@ -3556,7 +3573,7 @@ class WorkspaceWindow(QWidget):
             QMessageBox.warning(self, "Open CSV", "Wait for the write to finish before opening this file.")
             return
         document = self.tabs.currentWidget()
-        if document.path is not None or document.view_job is not None:
+        if not isinstance(document, MainWindow) or document.path is not None or document.view_job is not None:
             document = self.add_document_tab()
         document.load_view(path, selection, new_file=True, fmt=fmt)
 
@@ -3570,7 +3587,7 @@ class WorkspaceWindow(QWidget):
             return
         active = self.tabs.currentWidget()
         if active not in documents:
-            return
+            active = documents[0]
         filename, _ = QFileDialog.getSaveFileName(
             self, "Save workspace", "workspace.csvsession", "Session (*.csvsession)"
         )
@@ -3598,7 +3615,7 @@ class WorkspaceWindow(QWidget):
         if self.restore_progress is not None:
             return
         documents = self.documents()
-        if any(document.write_destination is not None for document in documents):
+        if any(document.write_destination is not None for document in self.tab_widgets()):
             QMessageBox.warning(self, "Restore workspace", "Wait for saves and exports to finish.")
             return
         if not all(document.confirm_discard_edits() for document in documents):
@@ -3645,7 +3662,7 @@ class WorkspaceWindow(QWidget):
             if error:
                 QMessageBox.critical(self, "Restore workspace", error)
             return
-        old_documents = self.documents()
+        old_documents = self.tab_widgets()
         with QSignalBlocker(self.tabs):
             self.tabs.clear()
             for document in self.restored_tabs:
@@ -3681,7 +3698,7 @@ class WorkspaceWindow(QWidget):
             if other is not document:
                 other.completion_delegate.dismiss()
         if (
-            document is not None and document.path is not None
+            isinstance(document, MainWindow) and document.path is not None
             and document.total_rows is None and document.count_job is None
         ):
             document.count_job = document.submit(count_rows, document.path, fmt=document.csv_format)
@@ -3691,8 +3708,11 @@ class WorkspaceWindow(QWidget):
 
     def update_title(self):
         document = self.tabs.currentWidget()
-        path = document.path if document is not None else None
-        self.setWindowTitle(f"CSV Workbench — {path.name}" if path else "CSV Workbench")
+        if isinstance(document, MainWindow):
+            path = document.path
+            self.setWindowTitle(f"CSV Workbench — {path.name}" if path else "CSV Workbench")
+        else:
+            self.setWindowTitle(document.windowTitle() if document else "CSV Workbench")
 
     def discard_empty_tab(self, document):
         if self.tabs.count() > 1 and self.tabs.indexOf(document) >= 0:
@@ -3708,20 +3728,26 @@ class WorkspaceWindow(QWidget):
                 self.add_document_tab()
             if was_current:
                 active = self.tabs.currentWidget()
-                (active.table if active.path is not None else active.open_button).setFocus()
+                (active.open_button if isinstance(active, MainWindow) and active.path is None
+                 else active.table).setFocus()
 
     def dragEnterEvent(self, event):
-        self.tabs.currentWidget().dragEnterEvent(event)
+        if MainWindow.dropped_csv(event) is None:
+            event.ignore()
+        else:
+            event.setDropAction(Qt.DropAction.CopyAction)
+            event.accept()
 
     def dragMoveEvent(self, event):
-        self.tabs.currentWidget().dragMoveEvent(event)
+        self.dragEnterEvent(event)
 
     def dropEvent(self, event):
-        self.tabs.currentWidget().dropEvent(event)
+        documents = self.documents()
+        (documents[0] if documents else self.add_document_tab()).dropEvent(event)
 
     def closeEvent(self, event):
         self.finish_restore(cancelled=True)
-        documents = self.documents()
+        documents = self.tab_widgets()
         if not all(document.confirm_discard_edits() for document in documents):
             event.ignore()
             return

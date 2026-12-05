@@ -1,0 +1,20 @@
+{
+  "rows": 600,
+  "columns": 4000,
+  "prepare_seconds": 3.5377061250037514,
+  "three_pages_seconds": 0.3919348329945933,
+  "search_last_row_seconds": 0.626898667003843,
+  "full_csv_export_seconds": 1.9128531669994118,
+  "export_sha256": "16a9caa5529126521a89eda44da901afaa2a73212d96a4a78c8711508513ea3c",
+  "active_export_cancel_seconds": 0.0006268340002861805,
+  "rss_high_water_bytes": 987316224,
+  "python": "3.12.13",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "cleanup_complete": true,
+  "source_bytes": 247003181,
+  "source_sha256": "7ec57c3829ef26473baf5cd16812d69ce8fb469400b0b3b83038419572f1fbf6",
+  "sampled_temporary_peak_bytes": 97357246,
+  "temporary_sample_interval_seconds": 0.1,
+  "temporary_scope": "worker TMPDIR only; excludes source and export output",
+  "source_unchanged": true
+}
