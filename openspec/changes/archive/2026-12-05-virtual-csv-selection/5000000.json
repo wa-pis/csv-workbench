@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "source_rows": 5000000,
+  "selected_rows": 2500000,
+  "source_columns": 4,
+  "aggregate_columns": [
+    "number",
+    "state"
+  ],
+  "aggregate": {
+    "count": 5000000,
+    "nulls": 833333,
+    "empty": 833334,
+    "numeric": 2500000,
+    "skipped": 833333,
+    "total": "122500909",
+    "average": "49.0003636",
+    "minimum": "0",
+    "maximum": "1000"
+  },
+  "stages": [
+    {
+      "stage": "prepare_filtered_sorted_edited_view",
+      "seconds": 0.8182179169962183,
+      "rss_high_water_bytes": 584286208
+    },
+    {
+      "stage": "count_cached_view",
+      "seconds": 0.01643566699931398,
+      "rss_high_water_bytes": 584548352
+    },
+    {
+      "stage": "aggregate_entire_selected_view",
+      "seconds": 3.353160166996531,
+      "rss_high_water_bytes": 587563008
+    },
+    {
+      "stage": "export_entire_selected_view",
+      "seconds": 1.0627720000047702,
+      "rss_high_water_bytes": 587628544
+    },
+    {
+      "stage": "fill_entire_selected_column",
+      "seconds": 6.0391901659968426,
+      "rss_high_water_bytes": 607338496
+    },
+    {
+      "stage": "undo_snapshot",
+      "seconds": 1.2079981388524175e-06,
+      "rss_high_water_bytes": 607338496
+    },
+    {
+      "stage": "redo_snapshot",
+      "seconds": 6.669943104498088e-07,
+      "rss_high_water_bytes": 607338496
+    }
+  ],
+  "export_rows": 2500000,
+  "export_bytes": 23916686,
+  "export_sha256": "b21fe89cc4481924450fa42c98e8cf4ebac71c0ef6ff4d5f3f10a58daa55d398",
+  "changed_cells": 2500000,
+  "undo_cells": 5,
+  "redo_cells": 2500005,
+  "active_fill_cancel_seconds": 0.001455082994652912,
+  "fill_cancel_observed_selected_rows": 32768,
+  "fill_cancel_phase": "after >=4096 real selection rows; >=2048 patches inserted in the uncommitted transaction",
+  "active_export_cancel_seconds": 0.0006429579952964559,
+  "export_cancel_observed_staging_bytes": 122931,
+  "existing_destination_unchanged": true,
+  "cancelled_fill_snapshot_unchanged": true,
+  "view_cache_still_usable": true,
+  "rss_high_water_bytes": 607518720,
+  "worker_total_seconds": 12.034246167000674,
+  "cleanup_complete": true,
+  "source_bytes": 147833361,
+  "source_sha256": "4b31970bec030ce4913305a142e8c2ea5b19ee201b986d7bf3d6d3a02576642e",
+  "source_unchanged": true,
+  "sampled_temporary_peak_bytes": 397682576,
+  "temporary_scope": "worker TMPDIR + atomic export staging; excludes input and final export destinations",
+  "temporary_sampling": "observed peak; adaptive interval max(0.1s, previous_scan_seconds*9)",
+  "temporary_cleanup_complete": true,
+  "python": "3.12.13",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "rss_method": "resource.ru_maxrss: bytes on macOS, KiB*1024 elsewhere; stage values are cumulative high-water marks",
+  "fresh_process_per_size": true,
+  "duckdb_memory_limit": "512MiB (not a process RSS limit)",
+  "runtime_sha256": {
+    "core.py": "9873e56c81e97a9032ed36b99ab130a321520a6d3c61254276ac826f485093b1",
+    "selection_range.py": "0d1f8ea039aa6210fcc9aa7f4a8b83e7af4a6d8fcf240958c0f3b541b88268a9",
+    "aggregate.py": "39bb4a4b02ee3139bcfa3168201d49cc4ed50ed59acf2d881d0f7d603be48e03",
+    "edits.py": "a99a331bc413795518aba150647b71daa177d21b4155383877fe679cf5675d78",
+    "wide.py": "54eb29eb454b4cfdaa10fcacea82d71c32da1c20a4a6988648ceb26640dc95bb"
+  },
+  "runtime_unchanged_during_measurement": true,
+  "benchmark_sha256": "9627029945f33229612245e2debefd2c61bf9c8c7ba4d44c3ca0a06824dcc401"
+}

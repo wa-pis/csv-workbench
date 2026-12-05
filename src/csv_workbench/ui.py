@@ -112,6 +112,13 @@ from csv_workbench.recovery import (
     read_checkpoint,
 )
 from csv_workbench.replace import preview_replacement
+from csv_workbench.selection_range import (
+    VirtualRange,
+    aggregate_range,
+    count_view,
+    export_range,
+    fill_range,
+)
 from csv_workbench.session import (
     load_session,
     load_workspace_session,
@@ -123,7 +130,7 @@ from csv_workbench.validation import TYPES, cell_error, parse_rules, validate_cs
 
 ROOT_INDEX = QModelIndex()
 BUFFER_ROWS = PAGE_SIZE * 3
-JOB_NAMES = ("view_job", "count_job", "page_job", "find_job", "export_job", "query_job", "save_job", "text_job", "compare_job", "completion_job", "validation_job", "aggregate_job")
+JOB_NAMES = ("view_job", "count_job", "page_job", "find_job", "export_job", "query_job", "save_job", "text_job", "compare_job", "completion_job", "validation_job", "aggregate_job", "range_job")
 FIND_COLORS = {
     Qt.ItemDataRole.BackgroundRole: QBrush(QColor("#ffe38a")),
     Qt.ItemDataRole.ForegroundRole: QBrush(QColor("#242424")),
@@ -147,6 +154,7 @@ class PageModel(QAbstractTableModel):
         self.source_columns = []
         self.find_text = ""
         self.column_types = {}
+        self.virtual_range = None
 
     def replace(self, headers: list[str], rows: list[tuple], offset: int = 0, row_ids=()) -> None:
         self.beginResetModel()
@@ -194,6 +202,11 @@ class PageModel(QAbstractTableModel):
                 return f'{label}\n{error}' if error else label
             if error:
                 return QBrush(QColor('#ffd7d7' if role == Qt.ItemDataRole.BackgroundRole else '#8b0000'))
+        span = self.virtual_range
+        if (role == Qt.ItemDataRole.BackgroundRole and span is not None
+                and span.top <= self.offset + index.row() <= span.bottom
+                and self.headers[index.column()] in span.columns):
+            return QBrush(QColor("#d9eaff"))
         highlight = self.find_text and role in FIND_COLORS
         if not highlight and role not in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole):
             return None
@@ -594,6 +607,8 @@ class MainWindow(QMainWindow):
         self.completion_request = None
         self.aggregate_job = None
         self.aggregate_result = None
+        self.range_job = None
+        self.range_request = None
         self.validation_job = None
         self.validation_request = None
         self.validation_result = None
@@ -800,7 +815,17 @@ class MainWindow(QMainWindow):
         for signal in (self.model.modelAboutToBeReset, self.model.rowsAboutToBeInserted,
                        self.model.rowsAboutToBeRemoved, self.model.dataChanged):
             signal.connect(self.invalidate_aggregate)
-        self.aggregate_action = edit_menu.addAction('Aggregate Selection (buffered)', self.start_aggregate)
+        self.aggregate_action = edit_menu.addAction('Aggregate Selection', self.start_aggregate)
+        self.table.selectionModel().selectionChanged.connect(self.buffer_selection_changed)
+        self.range_action = edit_menu.addAction('Select Range in All Rows…', self.prompt_virtual_range)
+        self.all_rows_action = edit_menu.addAction('Select All Rows', self.select_all_rows)
+        self.all_rows_action.setShortcut(QKeySequence.StandardKey.SelectAll)
+        self.all_rows_action.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
+        self.table.addAction(self.all_rows_action)
+        self.column_range_action = edit_menu.addAction('Select Column in All Rows', self.select_whole_column)
+        self.range_export_action = edit_menu.addAction('Export Selected Range…', self.export_virtual_range)
+        self.range_fill_action = edit_menu.addAction('Fill Selected Range…', self.prompt_fill_range)
+        self.range_clear_action = edit_menu.addAction('Reset Full Selection', self.clear_virtual_range)
         edit_menu.addSeparator()
         self.selection_actions = []
         for label, callback in (
@@ -1652,6 +1677,137 @@ class MainWindow(QMainWindow):
         layout.addWidget(buttons)
         dialog.exec()
 
+    def clear_virtual_range(self):
+        if self.range_job and self.range_request[0] != "export":
+            self.range_job[0].cancel()
+        self.model.virtual_range = None
+        self.invalidate_aggregate()
+        for view in (self.table, self.table.pinned):
+            view.viewport().update()
+        self.update_edit_actions()
+
+    def buffer_selection_changed(self, *_):
+        if not self.adjusting and self.range_job and self.range_request[0] == "select":
+            self.range_job[0].cancel()
+        if not self.adjusting and self.model.virtual_range is not None:
+            self.clear_virtual_range()
+
+    def range_state(self):
+        return self.completion_state() + (self.model.edits.descriptor(), self.csv_format)
+
+    def start_range_job(self, operation, *, span=None, columns=None, value=None, destination=None, output_format=None):
+        if self.path is None or self.distinct is not None or self.range_job or self.view_job or self.save_job:
+            return
+        self.invalidate_aggregate()
+        state = self.range_state()
+        path, revision, selection = self.path, self.revision, self.selection
+        base = Path(self.source_snapshot.name) / "source.csv" if self.source_snapshot else path
+        edits, fmt = self.model.edits.copy(), self.csv_format
+        result = self.result if self.identified else None
+        self.range_request = operation, state, span, columns
+
+        def run(*, cancel):
+            if file_revision(path) != revision:
+                raise ValueError("The source CSV changed. Reopen it before selecting rows.")
+            kwargs = {"fmt": fmt, "cancel": cancel, "result": result}
+            if operation == "select":
+                output = count_view(base, selection, edits, **kwargs)
+            elif operation == "aggregate":
+                output = aggregate_range(base, selection, edits, span, **kwargs)
+            elif operation == "fill":
+                output = fill_range(base, selection, edits, span, value, **kwargs)
+            else:
+                return export_range(base, destination, selection, edits, span,
+                                    document=path, output_format=output_format or CsvFormat(), **kwargs)
+            if file_revision(path) != revision:
+                raise ValueError("The source CSV changed during the operation.")
+            return output
+
+        self.range_job = self.submit(run)
+        if operation == "export":
+            self.write_destination = destination
+        self.poll.start()
+        self.update_status()
+
+    def apply_range_result(self, value):
+        operation, state, span, columns = self.range_request
+        self.range_request = None
+        if state != self.range_state():
+            return
+        if operation == "select":
+            if not value:
+                self.clear_virtual_range()
+                return
+            if span is not None and span.bottom >= value:
+                raise ValueError("Selection extends beyond the current CSV view.")
+            self.model.virtual_range = span or VirtualRange(0, value - 1, columns)
+            with QSignalBlocker(self.table.selectionModel()):
+                self.table.clearSelection()
+            self.table.viewport().update()
+            self.table.pinned.viewport().update()
+        elif operation == "aggregate":
+            self.apply_aggregate(value)
+        elif operation == "fill":
+            self.update_status()
+            self.apply_replacement(value)
+        else:
+            self.statusBar().showMessage(f"Exported {value:,} selected rows", 5000)
+
+    def select_all_rows(self):
+        self.start_range_job("select", columns=tuple(self.model.headers))
+
+    def select_whole_column(self):
+        current = self.table.currentIndex()
+        if current.isValid():
+            self.start_range_job("select", columns=(self.model.headers[current.column()],))
+
+    def prompt_virtual_range(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Select Range in All Rows")
+        form = QFormLayout(dialog)
+        first, last = QLineEdit("1"), QLineEdit(str(max(1, self.model.offset + self.model.rowCount())))
+        columns = QListWidget()
+        for name in self.model.headers:
+            item = QListWidgetItem(name, columns)
+            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            item.setCheckState(Qt.CheckState.Checked)
+        form.addRow("First row (1-based)", first)
+        form.addRow("Last row (inclusive)", last)
+        form.addRow("Columns", columns)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        form.addRow(buttons)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        if dialog.exec():
+            try:
+                names = tuple(columns.item(i).text() for i in range(columns.count())
+                              if columns.item(i).checkState() == Qt.CheckState.Checked)
+                span = VirtualRange(int(first.text()) - 1, int(last.text()) - 1, names)
+            except ValueError as exc:
+                QMessageBox.warning(self, "Select range", str(exc))
+                return
+            self.start_range_job("select", span=span)
+
+    def export_virtual_range(self):
+        span = self.model.virtual_range
+        if span is None:
+            return
+        filename, _ = QFileDialog.getSaveFileName(self, "Export Selected Range", "selected.csv", "CSV (*.csv)")
+        if filename:
+            destination = Path(filename)
+            if self.workspace and self.workspace.destination_busy(destination, except_document=self):
+                QMessageBox.warning(self, "Export selection", "The destination is open or busy.")
+                return
+            output_format = self.configure_export_format()
+            if output_format is not None:
+                self.start_range_job("export", span=span, destination=destination, output_format=output_format)
+
+    def prompt_fill_range(self):
+        if self.model.virtual_range is not None:
+            value, accepted = QInputDialog.getMultiLineText(self, "Fill Selected Range", "Value (empty is an empty string):")
+            if accepted:
+                self.start_range_job("fill", span=self.model.virtual_range, value=value)
+
     def invalidate_aggregate(self, *_):
         if self.aggregate_job is not None:
             token, future = self.aggregate_job
@@ -1665,6 +1821,9 @@ class MainWindow(QMainWindow):
 
     def start_aggregate(self):
         if not self.aggregate_action.isEnabled():
+            return
+        if self.model.virtual_range is not None:
+            self.start_range_job("aggregate", span=self.model.virtual_range)
             return
         self.invalidate_aggregate()
         ranges = tuple((r.top(), r.left(), r.bottom(), r.right())
@@ -1683,7 +1842,7 @@ class MainWindow(QMainWindow):
         def display(value):
             return '—' if value is None else str(value)
         self.aggregate_label.setText(
-            f'Buffered selection: Count {result.count:,} • NULL {result.nulls:,}'
+            f'{"Full selection" if self.model.virtual_range else "Buffered selection"}: Count {result.count:,} • NULL {result.nulls:,}'
             f' • Empty {result.empty:,} • Numeric {result.numeric:,} • Skipped text {result.skipped:,}'
             f' • Sum {display(result.total)} • Average {display(result.average)}'
             f' • Numeric min {display(result.minimum)} • Numeric max {display(result.maximum)}'
@@ -1934,6 +2093,9 @@ class MainWindow(QMainWindow):
             self.refresh_after_edit(("edit", changes))
 
     def copy_range(self, fmt="TSV"):
+        if self.model.virtual_range is not None:
+            QMessageBox.warning(self, "Copy range", "Use Export Selected Range… for the full selection.")
+            return
         ranges = self.table.selectionModel().selection()
         if not ranges:
             return
@@ -1987,11 +2149,17 @@ class MainWindow(QMainWindow):
         )
 
     def clear_cells(self):
+        if self.model.virtual_range is not None:
+            self.start_range_job("fill", span=self.model.virtual_range, value=None)
+            return
         self.edit_batch(
             {self.model.cell_key(index): None for index in self.table.selectedIndexes()}
         )
 
     def set_empty_cells(self):
+        if self.model.virtual_range is not None:
+            self.start_range_job("fill", span=self.model.virtual_range, value="")
+            return
         self.edit_batch({self.model.cell_key(index): '' for index in self.table.selectedIndexes()})
 
     def selected_rows(self):
@@ -2484,6 +2652,7 @@ class MainWindow(QMainWindow):
             )
 
     def refresh_after_edit(self, history):
+        self.clear_virtual_range()
         self.invalidate_aggregate()
         self.invalidate_validation()
         self.reset_find()
@@ -2522,12 +2691,14 @@ class MainWindow(QMainWindow):
     ):
         if (
             self.view_job is not None
+            or self.range_job is not None
             or self.save_job is not None
             or (self.export_job is not None and self.export_edits)
             or (new_file and not self.confirm_discard_edits())
         ):
             return
 
+        self.clear_virtual_range()
         self.invalidate_aggregate()
         self.invalidate_validation()
         self.reset_find()
@@ -3148,14 +3319,16 @@ class MainWindow(QMainWindow):
                 continue
             token, future = job
             setattr(self, name, None)
-            if name in ("export_job", "save_job"):
+            if name in ("export_job", "save_job") or (name == "range_job" and self.range_request[0] == "export"):
                 self.write_destination = None
             restoring = name == "view_job" and self.restoring_workspace
             try:
                 result = future.result()
                 if name == "query_job" and token.cancelled:
                     result.close()
-                if name not in ("export_job", "save_job"):
+                if name not in ("export_job", "save_job") and not (
+                    name == "range_job" and self.range_request[0] == "export"
+                ):
                     token.check()
                 if name == "view_job":
                     self.apply_view(*result)
@@ -3166,6 +3339,8 @@ class MainWindow(QMainWindow):
                     self.flush_keyboard_navigation()
                 elif name == "completion_job":
                     self.apply_completion(result)
+                elif name == "range_job":
+                    self.apply_range_result(result)
                 elif name == "aggregate_job":
                     self.apply_aggregate(result)
                 elif name == "validation_job":
@@ -3245,12 +3420,23 @@ class MainWindow(QMainWindow):
             action.setEnabled(current and self.view_job is None and self.page_job is None)
         if hasattr(self, 'selection_status'):
             cells, rows, columns = self.table.selection_summary()
-            self.selection_status.setText(f'Selection: {cells:,} cells; {rows:,} rows; {columns:,} columns (buffered)')
+            if span := self.model.virtual_range:
+                rows, columns = span.bottom - span.top + 1, len(span.columns)
+                cells = rows * columns
+            scope = 'all selected rows' if self.model.virtual_range else 'buffered'
+            self.selection_status.setText(f'Selection: {cells:,} cells; {rows:,} rows; {columns:,} columns ({scope})')
         self.aggregate_action.setEnabled(
             self.path is not None and self.distinct is None and self.view_job is None
             and self.page_job is None and self.save_job is None
-            and self.table.selectionModel().hasSelection()
+            and (self.table.selectionModel().hasSelection() or self.model.virtual_range is not None)
+            and self.range_job is None
         )
+        ready = self.path is not None and self.distinct is None and not (self.view_job or self.save_job or self.range_job)
+        for action in (self.range_action, self.all_rows_action, self.column_range_action):
+            action.setEnabled(ready and bool(self.model.rowCount()))
+        for action in (self.range_clear_action, self.range_export_action):
+            action.setEnabled(ready and self.model.virtual_range is not None)
+        self.range_fill_action.setEnabled(self.model.editable and self.model.virtual_range is not None)
         self.copy_action.setEnabled(self.path is not None)
         self.copy_as_menu.setEnabled(self.path is not None)
         self.transpose_action.setEnabled(
@@ -3263,10 +3449,13 @@ class MainWindow(QMainWindow):
         )
         for action in (self.edit_action, self.complete_action, self.value_action, self.paste_action):
             action.setEnabled(self.model.editable and current)
-        selected = self.table.selectionModel().hasSelection()
+        selected = self.table.selectionModel().hasSelection() or self.model.virtual_range is not None
         for action in (self.clear_action, self.null_action, self.empty_action, self.clone_action, self.delete_action):
             action.setEnabled(self.model.editable and selected)
         self.add_row_action.setEnabled(self.model.editable)
+        if self.model.virtual_range is not None:
+            for action in (self.paste_action, self.clone_action, self.delete_action):
+                action.setEnabled(False)
 
     def update_status(self):
         def progress_for(job, label):
@@ -3279,7 +3468,7 @@ class MainWindow(QMainWindow):
 
         jobs = self.jobs()
         available = self.path is not None and not (
-            self.view_job or self.save_job or self.export_job
+            self.view_job or self.save_job or self.export_job or self.range_job
         )
         self.save_action.setEnabled(available and self.dirty)
         self.save_as_action.setEnabled(available)
@@ -3313,6 +3502,7 @@ class MainWindow(QMainWindow):
             and self.view_job is None
             and self.export_job is None
             and self.save_job is None
+            and self.range_job is None
         )
         self.update_edit_actions()
         self.cancel_button.setEnabled(any(job is not None for job in jobs))
@@ -3354,6 +3544,7 @@ class MainWindow(QMainWindow):
                 (self.completion_job, "Completing values"),
                 (self.validation_job, "Validating selection"),
                 (self.aggregate_job, "Aggregating selection"),
+                (self.range_job, "Processing full selection"),
                 (self.view_job, "Reading CSV"),
                 (self.count_job, "Counting rows"),
                 (self.export_job, "Exporting CSV"),
