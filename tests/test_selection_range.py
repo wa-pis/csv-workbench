@@ -1,5 +1,5 @@
 from concurrent.futures import CancelledError
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import FrozenInstanceError
 from decimal import Decimal, localcontext
 
@@ -21,6 +21,7 @@ from csv_workbench.selection_range import (
     count_view,
     export_range,
     fill_range,
+    locate_row,
 )
 
 
@@ -134,6 +135,108 @@ def test_unidentified_cached_result_is_rejected_without_disposal(view):
         assert prepared.path.exists()
     finally:
         prepared.scratch.cleanup()
+
+
+def test_locate_stable_identity_respects_current_sorted_filtered_edits(view):
+    path, selection, edits = view
+    assert locate_row(path, selection, edits, NEW_ROW) == 0
+    assert locate_row(path, selection, edits, 1203) == 2  # Included by an unsaved filter edit.
+    assert locate_row(path, selection, edits, 2) == 602  # Beyond the normal GUI buffer.
+    for row_id in (0, 1, 1202, 999999):
+        assert locate_row(path, selection, edits, row_id) is None
+    assert selection.sort_column == 'id' and selection.filters == (('group', 'keep'),)
+
+
+def test_locate_reuses_cache_and_wide_identity_lookup_does_not_decode_payload(view, monkeypatch):
+    import csv_workbench.selection_range as module
+
+    path, selection, edits = view
+    prepared = prepare_editable_result(path, selection, edits, cancel=Cancellation())
+    monkeypatch.setattr(module, 'prepare_editable_result', lambda *_args, **_kwargs: pytest.fail('restaged view'))
+    monkeypatch.setattr(module.WideResult, 'iter_rows', lambda *_args, **_kwargs: pytest.fail('decoded payload'))
+    try:
+        assert locate_row(path, selection, edits, 2, result=prepared) == 602
+        assert prepared.path.exists()
+    finally:
+        prepared.scratch.cleanup()
+
+
+def test_locate_cancellation_after_native_lookup_starts_never_returns_late_position(view, monkeypatch):
+    import csv_workbench.selection_range as module
+
+    path, selection, edits = view
+    prepared = prepare_editable_result(path, selection, edits, cancel=Cancellation())
+    token = Cancellation()
+
+    class Proxy:
+        def __init__(self, value):
+            self.value = value
+
+        def __getattr__(self, name):
+            return getattr(self.value, name)
+
+    if isinstance(prepared, module.WideResult):
+        connection = module._connection
+
+        class Database(Proxy):
+            def execute(self, sql, *args):
+                cursor = self.value.execute(sql, *args)
+                if sql.startswith('SELECT pos FROM positions'):
+                    token.cancel()
+                return cursor
+
+        @contextmanager
+        def observed(*args, **kwargs):
+            with connection(*args, **kwargs) as db:
+                yield Database(db)
+
+        monkeypatch.setattr(module, '_connection', observed)
+    else:
+        connection = token.connection
+
+        class Cursor(Proxy):
+            def fetchmany(self, size):
+                rows = self.value.fetchmany(size)
+                token.cancel()
+                return rows
+
+        class Relation(Proxy):
+            def project(self, fields):
+                return Cursor(self.value.project(fields))
+
+        class Database(Proxy):
+            def read_parquet(self, *args, **kwargs):
+                return Relation(self.value.read_parquet(*args, **kwargs))
+
+        @contextmanager
+        def observed():
+            with connection() as db:
+                yield Database(db)
+
+        monkeypatch.setattr(token, 'connection', observed)
+    try:
+        with pytest.raises(CancelledError):
+            locate_row(path, selection, edits, 2, result=prepared, cancel=token)
+        assert token.active is None and prepared.path.exists()
+        assert locate_row(path, selection, edits, 2, result=prepared) == 602
+    finally:
+        prepared.scratch.cleanup()
+
+
+def test_locate_detects_source_revision_change_before_publishing_position(view, monkeypatch):
+    import csv_workbench.selection_range as module
+
+    path, selection, edits = view
+    original = module._result_info
+
+    def changed(*args):
+        count = original(*args)
+        path.write_text('changed\nsource\n')
+        return count
+
+    monkeypatch.setattr(module, '_result_info', changed)
+    with pytest.raises(ValueError, match='source CSV changed'):
+        locate_row(path, selection, edits, NEW_ROW)
 
 
 @pytest.mark.parametrize('bad_range', [VirtualRange(0, 603, ('value',)), VirtualRange(0, 0, ('hidden',))])
@@ -252,10 +355,19 @@ def test_empty_view_count_and_cancel_before_reading(tmp_path):
     path = tmp_path / 'empty.csv'
     path.write_text('value\n')
     assert count_view(path, Selection(), {}) == 0
+    assert locate_row(path, Selection(), {}, 0) is None
     token = Cancellation()
     token.cancel()
     with pytest.raises(CancelledError):
         aggregate_range(tmp_path / 'missing.csv', Selection(), {}, VirtualRange(0, 0, ('value',)), cancel=token)
+    with pytest.raises(CancelledError):
+        locate_row(tmp_path / 'missing.csv', Selection(), {}, 0, cancel=token)
+
+
+@pytest.mark.parametrize('row_id', [-1, True, '1'])
+def test_locate_rejects_invalid_source_identity_before_reading(tmp_path, row_id):
+    with pytest.raises(ValueError, match='nonnegative integer'):
+        locate_row(tmp_path / 'missing.csv', Selection(), {}, row_id)
 
 
 def test_headerless_custom_format_and_or_filters_preserve_source_column_keys(tmp_path):
@@ -268,6 +380,8 @@ def test_headerless_custom_format_and_or_filters_preserve_source_column_keys(tmp
         column_order=('column2', 'column0'),
     )
     assert count_view(path, selection, {}, fmt=fmt) == 2
+    assert locate_row(path, selection, {}, 1, fmt=fmt) == 0
+    assert locate_row(path, selection, {}, 0, fmt=fmt) == 1
     result = aggregate_range(path, selection, {}, VirtualRange(0, 1, ('column0',)), fmt=fmt)
     assert result.count == 2 and result.empty == 1 and result.skipped == 1
     output = tmp_path / 'export.csv'

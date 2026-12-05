@@ -32,6 +32,7 @@ class RecoveryState:
     clean: int
     next_row: int
     base: Path | None = None
+    saved: DiskEdits | None = None
 
 
 def encode_value(value):
@@ -122,9 +123,10 @@ def parse_checkpoint(directory, data):
     )
 
 
-def checkpoint_data(source, selection, fmt, revision, headers, edits, history, position, clean, next_row):
+def checkpoint_data(source, selection, fmt, revision, headers, edits, history, position, clean, next_row,
+                    *, saved=None):
     if isinstance(edits, DiskEdits):
-        return {
+        data = {
             "version": 2, **session_tab(source, selection, fmt),
             "revision": list(revision), "headers": list(headers),
             "edits": edits.descriptor(),
@@ -133,6 +135,11 @@ def checkpoint_data(source, selection, fmt, revision, headers, edits, history, p
             "position": position, "clean": clean, "next_row": next_row,
             "_store": edits.store,
         }
+        if saved is not None:
+            if saved.store is not edits.store:
+                raise ValueError("The saved snapshot belongs to another document.")
+            data['saved'] = saved.descriptor()
+        return data
     return {
         "version": 1, **session_tab(source, selection, fmt),
         "revision": list(revision), "headers": list(headers),
@@ -185,6 +192,11 @@ def read_disk_checkpoint(directory, data):
             raise ValueError("Invalid recovery history position.")
         state.edits, state.history = snapshot(data.get('edits')), batches
         state.position, state.clean = position, clean
+        if 'saved' in data:
+            state.saved = snapshot(data['saved'])
+        elif clean >= 0:
+            state.saved = (batches[clean - 1].after.copy() if clean else
+                           batches[0].before.copy() if batches else DiskEdits(store))
         return state
     except sqlite3.Error as exc:
         raise ValueError("Invalid recovery edit database.") from exc
@@ -204,6 +216,9 @@ def disk_recovery(state, cancel):
         batches.append(DiskBatch(root, after, len(changes)))
         root = after
     state.edits, state.history = current, batches
+    if state.clean >= 0:
+        state.saved = (batches[state.clean - 1].after.copy() if state.clean else
+                       batches[0].before.copy() if batches else DiskEdits(current.store))
 
 
 class RecoveryJournal:

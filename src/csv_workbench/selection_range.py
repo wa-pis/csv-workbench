@@ -138,6 +138,34 @@ def count_view(path, selection, edits, *, fmt=_DEFAULT_FORMAT, cancel=None, resu
         return view[3]
 
 
+def locate_row(path, selection, edits, row_id, *, fmt=_DEFAULT_FORMAT, cancel=None, result=None):
+    """Find a stable source identity in the current effective order, without reading payloads."""
+    if type(row_id) is not int or row_id < 0:
+        raise ValueError('A source row identity must be a nonnegative integer.')
+    cancel = cancel or Cancellation()
+    with _view(path, selection, edits, None, fmt, cancel, result) as view:
+        prepared = view[0]
+        if isinstance(prepared, WideResult):
+            with _connection(prepared.path, cancel, readonly=True) as db:
+                row = db.execute('SELECT pos FROM positions WHERE rid=?', (row_id,)).fetchone()
+                return row[0] if row is not None else None
+        with cancel.connection() as connection:
+            relation = connection.read_parquet(str(prepared.path), hive_partitioning=False)
+            cursor = relation.project(quote_identifier(relation.columns[0]))
+            try:
+                position = 0
+                while batch := cursor.fetchmany(PAGE_SIZE):
+                    cancel.check()
+                    for (identity,) in batch:
+                        cancel.check()
+                        if identity == row_id:
+                            return position
+                        position += 1
+            finally:
+                cursor.close()
+    return None
+
+
 def aggregate_range(path, selection, edits, span, *, fmt=_DEFAULT_FORMAT, cancel=None, result=None):
     cancel = cancel or Cancellation()
     with _view(path, selection, edits, span, fmt, cancel, result) as view:

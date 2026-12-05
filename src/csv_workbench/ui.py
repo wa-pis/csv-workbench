@@ -130,7 +130,7 @@ from csv_workbench.validation import TYPES, cell_error, parse_rules, validate_cs
 
 ROOT_INDEX = QModelIndex()
 BUFFER_ROWS = PAGE_SIZE * 3
-JOB_NAMES = ("view_job", "count_job", "page_job", "find_job", "export_job", "query_job", "save_job", "text_job", "compare_job", "completion_job", "validation_job", "aggregate_job", "range_job")
+JOB_NAMES = ("view_job", "count_job", "page_job", "find_job", "export_job", "query_job", "save_job", "text_job", "compare_job", "completion_job", "validation_job", "aggregate_job", "range_job", "review_job")
 FIND_COLORS = {
     Qt.ItemDataRole.BackgroundRole: QBrush(QColor("#ffe38a")),
     Qt.ItemDataRole.ForegroundRole: QBrush(QColor("#242424")),
@@ -609,6 +609,9 @@ class MainWindow(QMainWindow):
         self.aggregate_result = None
         self.range_job = None
         self.range_request = None
+        self.review_job = None
+        self.review_request = None
+        self.review_navigation = None
         self.validation_job = None
         self.validation_request = None
         self.validation_result = None
@@ -634,6 +637,7 @@ class MainWindow(QMainWindow):
         self.model.cellEdited.connect(self.record_edit)
         self.model.editFailed.connect(lambda message: QMessageBox.warning(self, "Edit not applied", message))
         self.applied_edits = self.model.edits.copy()
+        self.saved_edits = self.model.edits.copy()
         self.refreshing_edit = False
         root = QWidget()
         self.setCentralWidget(root)
@@ -682,6 +686,7 @@ class MainWindow(QMainWindow):
         self.find_action.setEnabled(False)
         self.replace_action = edit_menu.addAction("Find and Replace…", self.open_replace)
         self.replace_action.setShortcuts(QKeySequence.StandardKey.Replace)
+        self.review_action = edit_menu.addAction("Review Unsaved Changes…", self.start_changes_review)
         self.transpose_action = edit_menu.addAction("Transpose Selection…", self.transpose_selection)
         self.record_action = edit_menu.addAction("Record View…", self.show_record)
         self.edit_action = edit_menu.addAction("Edit Cell", self.edit_current_cell)
@@ -1562,7 +1567,7 @@ class MainWindow(QMainWindow):
                 data = checkpoint_data(
                     self.path, self.selection, self.csv_format, self.revision,
                     self.source_headers, self.model.edits, self.history,
-                    self.history_pos, self.clean_pos, self.next_row_id,
+                    self.history_pos, self.clean_pos, self.next_row_id, saved=self.saved_edits,
                 )
                 self.recovery_future = self.recovery_journal.write(data, self.source_snapshot)
             self.recovery_poll.start()
@@ -1696,7 +1701,7 @@ class MainWindow(QMainWindow):
         return self.completion_state() + (self.model.edits.descriptor(), self.csv_format)
 
     def start_range_job(self, operation, *, span=None, columns=None, value=None, destination=None, output_format=None):
-        if self.path is None or self.distinct is not None or self.range_job or self.view_job or self.save_job or self.export_job:
+        if self.path is None or self.distinct is not None or self.range_job or self.review_job or self.view_job or self.save_job or self.export_job:
             return
         self.invalidate_aggregate()
         state = self.range_state()
@@ -2017,6 +2022,98 @@ class MainWindow(QMainWindow):
                 'First 100 suggestions; narrow the prefix' if truncated
                 else f'{len(values)} completion suggestions', 5000,
             )
+
+    def start_changes_review(self):
+        if not self.review_action.isEnabled():
+            return
+        if self.saved_edits is None:
+            QMessageBox.warning(self, "Unsaved changes", "This older recovery has no saved baseline. Save the document to establish one.")
+            return
+        from csv_workbench.change_review import review_changes
+
+        path, revision = self.path, self.revision
+        base = Path(self.source_snapshot.name) / "source.csv" if self.source_snapshot else path
+        headers, fmt = tuple(self.source_headers), self.csv_format
+        saved, edits = self.saved_edits.copy(), self.model.edits.copy()
+        self.review_request = self.range_state()
+
+        def prepare(*, cancel):
+            if file_revision(path) != revision:
+                raise ValueError("The source CSV changed. Reopen it before reviewing changes.")
+            plan = review_changes(base, headers, saved, edits, fmt=fmt, cancel=cancel)
+            try:
+                if file_revision(path) != revision:
+                    raise ValueError("The source CSV changed during review.")
+                cancel.check()
+                return plan, "review", None
+            except BaseException:
+                plan.close()
+                raise
+
+        self.review_job = self.submit(prepare)
+        self.poll.start()
+        self.update_status()
+
+    def apply_changes_review(self, result):
+        plan, action, value = result
+        if self.review_request != self.range_state():
+            plan.close()
+            return
+        if action == "revert":
+            self.update_status()
+            self.apply_replacement(value)
+            return
+        if action == "go":
+            position, column = value
+            if position is None:
+                self.statusBar().showMessage("The row is outside the current filtered view.", 8000)
+            else:
+                name = self.source_headers[column]
+                if name not in self.model.headers:
+                    selection = replace(self.selection, visible_columns=(*self.model.headers, name))
+                    self.load_view(self.path, selection)
+                    self.review_navigation = self.path, selection, position, name
+                else:
+                    self.go_to_row(position + 1, column=self.model.headers.index(name))
+            return
+        from csv_workbench.change_review_ui import ChangeReviewDialog
+        from csv_workbench.selection_range import locate_row
+
+        dialog = ChangeReviewDialog(plan, self)
+        dialog.exec()
+        if dialog.action is None or self.review_request != self.range_state():
+            plan.close()
+            dialog.deleteLater()
+            return
+        request = dialog.action
+        ids, target = tuple(dialog.selected_ids), dialog.target
+        dialog.deleteLater()
+        path, revision = self.path, self.revision
+        base = Path(self.source_snapshot.name) / "source.csv" if self.source_snapshot else path
+        edits, fmt, selection, cached = self.model.edits.copy(), self.csv_format, self.selection, self.result
+
+        def apply(*, cancel):
+            try:
+                if file_revision(path) != revision:
+                    raise ValueError("The source CSV changed during review.")
+                if request == "go":
+                    rid, column = target
+                    value = locate_row(base, selection, edits, rid, fmt=fmt, cancel=cancel,
+                                       result=cached if self.identified else None), column
+                    operation = "go"
+                else:
+                    value = plan.prepare(edits, None if request == "revert-all" else ids, cancel=cancel)
+                    operation = "revert"
+                if file_revision(path) != revision:
+                    raise ValueError("The source CSV changed during review.")
+                return plan, operation, value
+            finally:
+                plan.close()
+
+        self.review_job = self.submit(apply)
+        self.review_job[1].add_done_callback(lambda future: plan.close() if future.cancelled() else None)
+        self.poll.start()
+        self.update_status()
 
     def edit_current_cell(self):
         current = self.table.currentIndex()
@@ -2692,12 +2789,14 @@ class MainWindow(QMainWindow):
         if (
             self.view_job is not None
             or self.range_job is not None
+            or self.review_job is not None
             or self.save_job is not None
             or (self.export_job is not None and self.export_edits)
             or (new_file and not self.confirm_discard_edits())
         ):
             return
 
+        self.review_navigation = None
         self.clear_virtual_range()
         self.invalidate_aggregate()
         self.invalidate_validation()
@@ -2837,12 +2936,14 @@ class MainWindow(QMainWindow):
             self.source_snapshot = None
             self.next_row_id = NEW_ROW
             self.model.edits = DiskEdits()
+            self.saved_edits = self.model.edits.copy()
             self.history.clear()
             self.history_pos = self.clean_pos = 0
         if self.recovery_request is not None:
             state = self.recovery_request
             self.source_snapshot = recovered_snapshot
             self.model.edits = state.edits.copy()
+            self.saved_edits = state.saved
             self.history = state.history
             self.history_pos, self.clean_pos = state.position, state.clean
             self.next_row_id = state.next_row
@@ -3326,12 +3427,19 @@ class MainWindow(QMainWindow):
                 result = future.result()
                 if name == "query_job" and token.cancelled:
                     result.close()
+                if name == "review_job" and token.cancelled:
+                    result[0].close()
                 if name not in ("export_job", "save_job") and not (
                     name == "range_job" and self.range_request[0] == "export"
                 ):
                     token.check()
                 if name == "view_job":
                     self.apply_view(*result)
+                    if self.review_navigation is not None:
+                        path, selection, row, name = self.review_navigation
+                        self.review_navigation = None
+                        if (path, selection) == (self.path, self.selection):
+                            self.go_to_row(row + 1, column=self.model.headers.index(name))
                 elif name == "count_job":
                     self.total_rows = result
                 elif name == "page_job":
@@ -3339,6 +3447,8 @@ class MainWindow(QMainWindow):
                     self.flush_keyboard_navigation()
                 elif name == "completion_job":
                     self.apply_completion(result)
+                elif name == "review_job":
+                    self.apply_changes_review(result)
                 elif name == "range_job":
                     self.apply_range_result(result)
                 elif name == "aggregate_job":
@@ -3368,6 +3478,7 @@ class MainWindow(QMainWindow):
                         remember_file(self.settings, self.path, self.csv_format)
                     self.file_size = self.revision[2]
                     self.clean_pos = self.history_pos
+                    self.saved_edits = self.model.edits.copy()
                     self.checkpoint_recovery()
                     self.setWindowTitle(f"CSV Workbench — {self.path.name}")
                 else:
@@ -3431,7 +3542,7 @@ class MainWindow(QMainWindow):
             and (self.table.selectionModel().hasSelection() or self.model.virtual_range is not None)
             and self.range_job is None
         )
-        ready = self.path is not None and self.distinct is None and not (self.view_job or self.save_job or self.range_job or self.export_job)
+        ready = self.path is not None and self.distinct is None and not (self.view_job or self.save_job or self.range_job or self.review_job or self.export_job)
         for action in (self.range_action, self.all_rows_action, self.column_range_action):
             action.setEnabled(ready and bool(self.model.rowCount()))
         for action in (self.range_clear_action, self.range_export_action):
@@ -3468,8 +3579,9 @@ class MainWindow(QMainWindow):
 
         jobs = self.jobs()
         available = self.path is not None and not (
-            self.view_job or self.save_job or self.export_job or self.range_job
+            self.view_job or self.save_job or self.export_job or self.range_job or self.review_job
         )
+        self.review_action.setEnabled(available and self.dirty and self.distinct is None)
         self.save_action.setEnabled(available and self.dirty)
         self.save_as_action.setEnabled(available)
         self.go_to_row_action.setEnabled(available and self.page_job is None and self.model.rowCount() > 0)
@@ -3503,6 +3615,7 @@ class MainWindow(QMainWindow):
             and self.export_job is None
             and self.save_job is None
             and self.range_job is None
+            and self.review_job is None
         )
         self.update_edit_actions()
         self.cancel_button.setEnabled(any(job is not None for job in jobs))
@@ -3546,6 +3659,7 @@ class MainWindow(QMainWindow):
                 (self.validation_job, "Validating selection"),
                 (self.aggregate_job, "Aggregating selection"),
                 (self.range_job, "Processing full selection"),
+                (self.review_job, "Reviewing unsaved changes"),
                 (self.view_job, "Reading CSV"),
                 (self.count_job, "Counting rows"),
                 (self.export_job, "Exporting CSV"),
@@ -3607,6 +3721,11 @@ class MainWindow(QMainWindow):
                 if not future.cancelled() and future.exception() is None:
                     future.result().close()
             self.query_job[1].add_done_callback(close_query)
+        if self.review_job is not None:
+            def close_review(future):
+                if not future.cancelled() and future.exception() is None:
+                    future.result()[0].close()
+            self.review_job[1].add_done_callback(close_review)
         for child in self.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly):
             if hasattr(child, "shutdown_document"):
                 child.shutdown_document()
