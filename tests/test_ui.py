@@ -638,11 +638,13 @@ def test_value_editor_preserves_multiline_text_in_save_and_export(tmp_path, monk
     value = 'first\nsecond, "quoted"'
     answers = iter([(value, False), (value, True)])
 
-    def open_editor(*args):
-        assert args[-1] == "old"
-        return next(answers)
+    def open_editor(dialog):
+        assert dialog.original == "old"
+        edited, accepted = next(answers)
+        dialog.editor.setPlainText(edited)
+        return int(accepted)
 
-    monkeypatch.setattr(QInputDialog, "getMultiLineText", open_editor)
+    monkeypatch.setattr("csv_workbench.structured_value_ui.StructuredValueDialog.exec", open_editor)
     monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(output), ""))
     monkeypatch.setattr(MainWindow, "configure_export_format", lambda _: CsvFormat())
     monkeypatch.setattr(QMessageBox, "information", lambda *_: None)

@@ -22,6 +22,7 @@ def test_wide_result_dialog_bounds_accessibility_and_remains_readonly(
     headers = [f'n{i}' for i in range(width)]
     rows = [('001',) * width] * 3
     inspected = []
+    viewer = None
 
     def inspect(dialog):
         table = dialog.findChild(QTableView)
@@ -43,7 +44,17 @@ def test_wide_result_dialog_bounds_accessibility_and_remains_readonly(
     monkeypatch.setattr(QDialog, 'exec', inspect)
     try:
         if operation == 'sql':
-            window.show_query_result(headers, rows, True)
+            from csv_workbench.core import Cancellation, CsvFormat, write_csv_records
+            from csv_workbench.sql_results import prepare_sql_result
+            from csv_workbench.sql_results_ui import SQLResultTab
+
+            source = tmp_path / 'wide.csv'
+            write_csv_records(headers, rows, source, CsvFormat(), Cancellation())
+            window.show_query_result(prepare_sql_result(source, 'SELECT * FROM csv_data'))
+            viewer = window.findChild(SQLResultTab)
+            viewer.tasks['page'][1].result(timeout=5)
+            viewer.collect_reads()
+            inspect(viewer)
         else:
             window.compare_sources = tmp_path / 'before.csv', tmp_path / 'after.csv'
             window.show_comparison(None, {'Changed': 3}, (headers, rows, True))
@@ -51,6 +62,8 @@ def test_wide_result_dialog_bounds_accessibility_and_remains_readonly(
     finally:
         window.close()
         window.executor.shutdown(wait=True)
+        if viewer is not None:
+            viewer.executor.shutdown(wait=True)
         window.deleteLater()
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         app.processEvents()

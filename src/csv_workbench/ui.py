@@ -2164,11 +2164,21 @@ class MainWindow(QMainWindow):
         current = self.table.currentIndex()
         if not self.model.editable or not current.isValid():
             return
+        from csv_workbench.structured_value_ui import StructuredValueDialog
+
         cell = QPersistentModelIndex(current)
-        value = current.data(Qt.ItemDataRole.EditRole)
-        edited, accepted = QInputDialog.getMultiLineText(self, "Value Editor", "Cell value:", value)
-        if accepted and cell.isValid():
-            self.model.setData(QModelIndex(cell), edited)
+        state = self.range_state()
+        dialog = StructuredValueDialog(self.model.cell_value(current), self)
+        try:
+            if (dialog.exec() == QDialog.DialogCode.Accepted and cell.isValid()
+                    and self.model.editable and state == self.range_state()):
+                if file_revision(self.path) != self.revision:
+                    raise ValueError("The source CSV changed. Reopen it before editing.")
+                self.model.setData(QModelIndex(cell), dialog.value())
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "Value not applied", str(exc))
+        finally:
+            dialog.deleteLater()
 
     def move_history(self, step):
         target = self.history_pos + step
