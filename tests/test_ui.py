@@ -1155,8 +1155,6 @@ def test_pinned_columns_stay_left_and_restore_from_session(tmp_path, monkeypatch
 
 
 def test_record_view_uses_current_row_and_live_visible_values(tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QDialog, QTableWidget
-
     from csv_workbench.core import Selection
 
     app = QApplication.instance() or QApplication(["csv-workbench-test", "-platform", "offscreen"])
@@ -1164,21 +1162,6 @@ def test_record_view_uses_current_row_and_live_visible_values(tmp_path, monkeypa
     source.write_text("id,note,hidden\n1,first,a\n2,second,b\n", encoding="utf-8")
     window = MainWindow()
 
-    opened = []
-
-    class InspectDialog(QDialog):
-        def exec(self):
-            opened.append(True)
-            assert self.windowTitle() == "Record View — Row 2"
-            table = self.findChild(QTableWidget)
-            assert not table.editTriggers()
-            assert table.rowCount() == 2
-            assert [
-                (table.item(row, 0).text(), table.item(row, 1).text())
-                for row in range(table.rowCount())
-            ] == [("note", "unsaved\nsecond line"), ("id", "2")]
-
-    monkeypatch.setattr("csv_workbench.ui.QDialog", InspectDialog)
     try:
         assert not window.record_action.isEnabled()
         window.load_view(
@@ -1192,7 +1175,11 @@ def test_record_view_uses_current_row_and_live_visible_values(tmp_path, monkeypa
         window.table.setCurrentIndex(cell)
         assert window.record_action.isEnabled()
         window.record_action.trigger()
-        assert opened == [True]
+        panel = window.record_panel
+        assert panel.row_number == 2
+        assert panel.model.headers == ("note", "id")
+        assert panel.model.values == ("unsaved\nsecond line", "2")
+        assert panel.model.editable
         assert window.table.currentIndex() == cell
         assert window.view_job is window.page_job is None
     finally:

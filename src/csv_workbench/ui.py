@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QDockWidget,
     QFileDialog,
     QFormLayout,
     QHBoxLayout,
@@ -612,6 +613,10 @@ class MainWindow(QMainWindow):
         self.review_job = None
         self.review_request = None
         self.review_navigation = None
+        self.record_dock = None
+        self.record_panel = None
+        self.record_columns = ()
+        self.record_snapshot = None
         self.validation_job = None
         self.validation_request = None
         self.validation_result = None
@@ -815,6 +820,10 @@ class MainWindow(QMainWindow):
         self.table.addAction(self.cell_menu_action)
         self.table.navigationRequested.connect(self.navigate_table)
         self.table.selectionModel().currentChanged.connect(self.update_edit_actions)
+        self.table.selectionModel().currentChanged.connect(self.refresh_record_panel)
+        self.model.modelAboutToBeReset.connect(self.reset_record_panel)
+        for signal in (self.model.modelReset, self.model.dataChanged, self.model.rowsInserted, self.model.rowsRemoved):
+            signal.connect(self.refresh_record_panel)
         self.table.selectionModel().selectionChanged.connect(self.invalidate_aggregate)
         self.table.selectionModel().selectionChanged.connect(self.update_edit_actions)
         for signal in (self.model.modelAboutToBeReset, self.model.rowsAboutToBeInserted,
@@ -851,6 +860,7 @@ class MainWindow(QMainWindow):
         header.setSectionsClickable(True)
         header.setSectionsMovable(True)
         header.sectionMoved.connect(lambda *_: QTimer.singleShot(0, self.apply_column_drag))
+        header.sectionMoved.connect(self.refresh_record_panel)
         header.sectionResized.connect(self.sync_pin_width)
         header.setStretchLastSection(True)
         for view in (self.table, self.table.pinned):
@@ -1655,32 +1665,61 @@ class MainWindow(QMainWindow):
         dialog.exec()
 
     def show_record(self):
-        current = self.table.currentIndex()
-        if not self.record_action.isEnabled() or not current.isValid():
+        if not self.record_action.isEnabled():
             return
-        row = current.row()
-        dialog = QDialog(self)
-        dialog.setWindowTitle(f"Record View — Row {self.model.offset + row + 1:,}")
-        dialog.resize(700, 460)
-        layout = QVBoxLayout(dialog)
+        if self.record_dock is None:
+            from csv_workbench.record_ui import RecordPanel
+
+            self.record_dock = QDockWidget("Record", self)
+            self.record_dock.setObjectName("recordPanel")
+            self.record_panel = RecordPanel(self.record_dock)
+            self.record_dock.setWidget(self.record_panel)
+            self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.record_dock)
+            self.record_panel.cellEdited.connect(self.edit_record_value)
+            self.record_panel.previousRequested.connect(lambda: self.navigate_record(-1))
+            self.record_panel.nextRequested.connect(lambda: self.navigate_record(1))
+        self.refresh_record_panel()
+        self.record_dock.show()
+        self.record_dock.raise_()
+
+    def reset_record_panel(self):
+        self.record_snapshot = None
+        if self.record_panel is not None:
+            self.record_panel.set_record(None, (), (), False)
+
+    def refresh_record_panel(self, *_):
+        if self.record_panel is None:
+            return
+        current = self.table.currentIndex()
+        if not current.isValid() or self.path is None:
+            self.reset_record_panel()
+            self.record_panel.set_navigation(False, False)
+            return
         header = self.table.horizontalHeader()
-        fields = QTableWidget(header.count(), 2, dialog)
-        fields.setHorizontalHeaderLabels(["Field", "Value"])
-        fields.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        fields.verticalHeader().hide()
-        fields.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        fields.horizontalHeader().setStretchLastSection(True)
-        fields.setColumnWidth(0, 200)
-        for i in range(header.count()):
-            column = header.logicalIndex(i)
-            value = self.model.index(row, column).data()
-            fields.setItem(i, 0, QTableWidgetItem(self.model.headers[column]))
-            fields.setItem(i, 1, QTableWidgetItem(value))
-        layout.addWidget(fields)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, dialog)
-        buttons.rejected.connect(dialog.reject)
-        layout.addWidget(buttons)
-        dialog.exec()
+        columns = tuple(header.logicalIndex(i) for i in range(header.count()))
+        headers = tuple(self.model.headers[column] for column in columns)
+        values = tuple(self.model.cell_value(self.model.index(current.row(), column)) for column in columns)
+        row = self.model.offset + current.row()
+        editable = self.model.editable and self.page_job is None and self.distinct is None
+        state = row, headers, values, editable, self.model.cell_key(current)
+        if state != self.record_snapshot:
+            self.record_snapshot = state
+            self.record_columns = columns
+            self.record_current = QPersistentModelIndex(current)
+            self.record_panel.set_record(row + 1, headers, values, editable)
+        self.record_panel.set_navigation(row > 0, current.row() < self.model.rowCount() - 1 or self.has_more)
+
+    def edit_record_value(self, column, value):
+        current = self.table.currentIndex()
+        if (self.model.editable and self.page_job is None and current.isValid()
+                and current == self.record_current and 0 <= column < len(self.record_columns)):
+            self.model.setData(self.model.index(current.row(), self.record_columns[column]), value)
+        self.refresh_record_panel()
+
+    def navigate_record(self, step):
+        current = self.table.currentIndex()
+        if current.isValid():
+            self.navigate_table(self.model.offset + current.row() + step, current.column())
 
     def clear_virtual_range(self):
         if self.range_job and self.range_request[0] != "export":
@@ -2901,13 +2940,56 @@ class MainWindow(QMainWindow):
                 raise ValueError("The source CSV changed. Reopen it before editing.")
             return revision, page, None, source_headers
 
+        record_target = None
+        current = self.table.currentIndex()
+        if self.record_panel is not None and current.isValid() and not new_file and distinct is None:
+            record_target = self.model.cell_key(current)[0], self.model.headers[current.column()]
+
+        def read_with_record(*, cancel):
+            outcome = read_view(cancel=cancel)
+            if record_target is None:
+                return outcome
+            from csv_workbench.selection_range import locate_row
+
+            row_id, column = record_target
+            result = outcome[2]
+            try:
+                if selection == Selection() and not self.structural(edits) and row_id < NEW_ROW:
+                    position = row_id
+                else:
+                    base = Path(snapshot.name) / "source.csv" if snapshot else path
+                    position = locate_row(base, selection, edits, row_id, fmt=fmt,
+                                          cancel=cancel, result=result if identified else None)
+                if file_revision(path) != outcome[0]:
+                    raise ValueError("The source CSV changed while locating the record.")
+                if position is None:
+                    return outcome
+                offset = position // PAGE_SIZE * PAGE_SIZE
+                page = outcome[1]
+                if offset:
+                    if result is not None:
+                        page = result.page(offset, cancel=cancel)
+                    elif identified:
+                        base = Path(snapshot.name) / "source.csv" if snapshot else path
+                        page = read_editable_page(base, offset, selection, edits, fmt=fmt, cancel=cancel)
+                    else:
+                        page = read_page(path, offset, selection, fmt=fmt, cancel=cancel)
+                if file_revision(path) != outcome[0]:
+                    raise ValueError("The source CSV changed while locating the record.")
+                cancel.check()
+                return outcome[0], page, result, outcome[3], None, (offset, position, column)
+            except BaseException:
+                if result is not None:
+                    result.scratch.cleanup()
+                raise
+
         self.refreshing_edit = refreshing_edit
         self.view_request = path, selection, new_file, distinct, identified, fmt
-        self.view_job = self.submit(read_view)
+        self.view_job = self.submit(read_with_record)
         self.poll.start()
         self.update_status()
 
-    def apply_view(self, revision, page, result, source_headers, recovered_snapshot=None):
+    def apply_view(self, revision, page, result, source_headers, recovered_snapshot=None, record_target=None):
         self.view_mode.setCurrentIndex(0)
         path, selection, new_file, distinct, identified, fmt = self.view_request
         headers, rows, has_more = page
@@ -2965,7 +3047,7 @@ class MainWindow(QMainWindow):
         self.identified = identified
         if identified:
             headers, rows, ids = self.split_row_ids(headers, rows)
-        self.model.replace(headers, rows, row_ids=ids)
+        self.model.replace(headers, rows, record_target[0] if record_target else 0, row_ids=ids)
         self.table.set_pins(selection.pinned_columns if distinct is None else ())
         for view in (self.table, self.table.pinned):
             header = view.horizontalHeader()
@@ -2975,6 +3057,10 @@ class MainWindow(QMainWindow):
             header.viewport().update()
         self.table.scrollToTop()
         self.has_more = has_more
+        if self.record_panel is not None and rows:
+            row, column = (record_target[1] - record_target[0],
+                           headers.index(record_target[2]) if record_target[2] in headers else 0) if record_target else (0, 0)
+            self.show_row(row, QAbstractItemView.ScrollHint.PositionAtCenter, column)
         self.setWindowTitle(f"CSV Workbench — {path.name}")
         if new_file and not self.restoring_workspace:
             remember_file(self.settings, path, fmt)
@@ -3564,6 +3650,7 @@ class MainWindow(QMainWindow):
         for action in (self.clear_action, self.null_action, self.empty_action, self.clone_action, self.delete_action):
             action.setEnabled(self.model.editable and selected)
         self.add_row_action.setEnabled(self.model.editable)
+        self.refresh_record_panel()
         if self.model.virtual_range is not None:
             for action in (self.paste_action, self.clone_action, self.delete_action):
                 action.setEnabled(False)
@@ -3734,6 +3821,7 @@ class MainWindow(QMainWindow):
         self.page_job = None
         self.model.edits = {}
         self.applied_edits = {}
+        self.saved_edits = None
         self.history.clear()
         self.pending_history = None
         self.export_edits = None
