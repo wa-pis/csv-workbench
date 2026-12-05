@@ -137,3 +137,28 @@ def test_cancelled_fill_never_applies_late_result(window, monkeypatch):
     settle(window)
     assert not window.model.edits and window.history_pos == 0
     assert window.model.editable
+
+
+def test_export_reservations_cannot_overlap(window, tmp_path, monkeypatch):
+    from concurrent.futures import Future
+
+    from csv_workbench.core import Cancellation
+
+    destination = tmp_path / 'reserved.csv'
+    window.export_job = Cancellation(), Future()
+    window.write_destination = destination
+    window.update_status()
+    assert not window.range_export_action.isEnabled()
+    window.start_range_job('export', span=VirtualRange(0, 1000, ('id',)),
+                           destination=tmp_path / 'second.csv')
+    assert window.range_job is None
+    assert window.write_destination == destination
+    window.export_job[1].cancel()
+    window.collect_reads()
+    window.start_range_job('select', columns=('id',))
+    settle(window)
+    window.start_range_job('export', span=window.model.virtual_range,
+                           destination=tmp_path / 'second.csv')
+    monkeypatch.setattr(window, 'configure_export_format', lambda: pytest.fail('overlapping export'))
+    window.save_selection()
+    settle(window)

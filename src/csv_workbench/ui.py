@@ -1696,7 +1696,7 @@ class MainWindow(QMainWindow):
         return self.completion_state() + (self.model.edits.descriptor(), self.csv_format)
 
     def start_range_job(self, operation, *, span=None, columns=None, value=None, destination=None, output_format=None):
-        if self.path is None or self.distinct is not None or self.range_job or self.view_job or self.save_job:
+        if self.path is None or self.distinct is not None or self.range_job or self.view_job or self.save_job or self.export_job:
             return
         self.invalidate_aggregate()
         state = self.range_state()
@@ -2226,7 +2226,7 @@ class MainWindow(QMainWindow):
         return fields.value() if dialog.exec() else None
 
     def save_selection(self, text_format=None):
-        if self.path is None or self.export_job is not None or self.save_job is not None:
+        if self.path is None or self.export_job is not None or self.save_job is not None or self.range_job is not None:
             return
         output_format = CsvFormat() if text_format else self.configure_export_format()
         if output_format is None:
@@ -3431,7 +3431,7 @@ class MainWindow(QMainWindow):
             and (self.table.selectionModel().hasSelection() or self.model.virtual_range is not None)
             and self.range_job is None
         )
-        ready = self.path is not None and self.distinct is None and not (self.view_job or self.save_job or self.range_job)
+        ready = self.path is not None and self.distinct is None and not (self.view_job or self.save_job or self.range_job or self.export_job)
         for action in (self.range_action, self.all_rows_action, self.column_range_action):
             action.setEnabled(ready and bool(self.model.rowCount()))
         for action in (self.range_clear_action, self.range_export_action):
@@ -3530,6 +3530,7 @@ class MainWindow(QMainWindow):
             and self.export_job is None
             and self.save_job is None
             and self.distinct is None
+            and self.range_job is None
         )
         for action in self.text_export_actions:
             action.setEnabled(self.export_button.isEnabled())
