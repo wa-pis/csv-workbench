@@ -1,0 +1,40 @@
+{
+  "verified": true,
+  "source": "/private/tmp/csv-workbench-manual-d958039/fixtures/sql-complete.csv",
+  "query": "SELECT id,number,state,marker FROM csv_data ORDER BY id DESC",
+  "rows": 5000000,
+  "columns": [
+    "id",
+    "number",
+    "state",
+    "marker"
+  ],
+  "all_ids_exactly_descending": true,
+  "all_ids_preserve_10_digit_padding": true,
+  "all_number_values_equal_id_minus_1_mod_100": true,
+  "all_state_values_and_null_versus_empty_match_source": true,
+  "method": "Checked every raw CRLF record and each lexical field against deterministic source oracle; quoted empty string and unquoted NULL distinguished directly",
+  "python": "3.12.13; QUOTE_NOTNULL reader collapses null/empty, so verification used raw lexical CSV fields",
+  "number_sum": 247500000,
+  "state_counts": {
+    "NULL": 1666667,
+    "empty_string": 1666667,
+    "ёж": 1666666
+  },
+  "marker_matches": 1,
+  "first_row": [
+    "0005000000",
+    99,
+    "",
+    "find-target-last"
+  ],
+  "last_row": [
+    "0000000001",
+    0,
+    null,
+    null
+  ],
+  "size_bytes": 117833380,
+  "sha256": "8c62c58b71b6b147209724adffad321e080565389b109467cff4f85a81b62413",
+  "elapsed_seconds": 4.678
+}

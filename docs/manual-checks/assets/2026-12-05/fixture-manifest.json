@@ -1,0 +1,119 @@
+{
+  "source": "/private/tmp/csv-workbench-manual-d958039/fixtures/manual-5000000.csv",
+  "commit": "d958039",
+  "rows": 5000000,
+  "columns": [
+    "id",
+    "group",
+    "number",
+    "state",
+    "json",
+    "xml",
+    "note",
+    "marker"
+  ],
+  "encoding": "UTF-8 without BOM",
+  "record_terminator": "CRLF",
+  "quoting": "csv.QUOTE_NOTNULL byte-compatible; all non-null fields quoted; null fields unquoted empty",
+  "generator_python": "3.11.2; custom serializer because QUOTE_NOTNULL was added in Python 3.12",
+  "size_bytes": 532833450,
+  "sha256": "08ca0ba5ebba8a8890bc17c864d27a8441de545af6a90db757795f97059cfabd",
+  "schema": {
+    "id": "zero-padded 10-digit ascending ID, 0000000001 through 0005000000; preserve as text to retain zeros",
+    "group": "keep on odd IDs; hide on even IDs",
+    "number": "(id - 1) % 100",
+    "state": "cycle [NULL, empty string, ёж], starting NULL",
+    "json": "{\"n\":1.2300,\"label\":\"ёж\"}",
+    "xml": "<r>lead<n a=\"x\">1</n>tail</r>",
+    "note": "row, except row 1 first line\\nsecond line; row 2 quote \"inside\"; row 3 comma, inside",
+    "marker": "NULL except final row find-target-last"
+  },
+  "oracle": {
+    "row_count_without_header": 5000000,
+    "keep_count": 2500000,
+    "hide_count": 2500000,
+    "sum_number": 247500000,
+    "sum_number_keep": 122500000,
+    "sum_number_hide": 125000000,
+    "state_null_count": 1666667,
+    "state_empty_string_count": 1666667,
+    "state_unicode_count": 1666666,
+    "expected_rows": {
+      "1": [
+        "0000000001",
+        "keep",
+        0,
+        null,
+        "{\"n\":1.2300,\"label\":\"ёж\"}",
+        "<r>lead<n a=\"x\">1</n>tail</r>",
+        "first line\nsecond line",
+        null
+      ],
+      "2": [
+        "0000000002",
+        "hide",
+        1,
+        "",
+        "{\"n\":1.2300,\"label\":\"ёж\"}",
+        "<r>lead<n a=\"x\">1</n>tail</r>",
+        "quote \"inside\"",
+        null
+      ],
+      "3": [
+        "0000000003",
+        "keep",
+        2,
+        "ёж",
+        "{\"n\":1.2300,\"label\":\"ёж\"}",
+        "<r>lead<n a=\"x\">1</n>tail</r>",
+        "comma, inside",
+        null
+      ],
+      "2500000": [
+        "0002500000",
+        "hide",
+        99,
+        null,
+        "{\"n\":1.2300,\"label\":\"ёж\"}",
+        "<r>lead<n a=\"x\">1</n>tail</r>",
+        "row",
+        null
+      ],
+      "2500001": [
+        "0002500001",
+        "keep",
+        0,
+        "",
+        "{\"n\":1.2300,\"label\":\"ёж\"}",
+        "<r>lead<n a=\"x\">1</n>tail</r>",
+        "row",
+        null
+      ],
+      "5000000": [
+        "0005000000",
+        "hide",
+        99,
+        "",
+        "{\"n\":1.2300,\"label\":\"ёж\"}",
+        "<r>lead<n a=\"x\">1</n>tail</r>",
+        "row",
+        "find-target-last"
+      ]
+    },
+    "marker_matches": 1,
+    "marker_row_1_based": 5000000,
+    "sort_id_descending_first": [
+      "0005000000",
+      "hide",
+      99,
+      "",
+      "{\"n\":1.2300,\"label\":\"ёж\"}",
+      "<r>lead<n a=\"x\">1</n>tail</r>",
+      "row",
+      "find-target-last"
+    ],
+    "sort_number_ascending_minimum": 0,
+    "sort_number_ascending_maximum": 99
+  },
+  "generation_seconds": 6.635
+}

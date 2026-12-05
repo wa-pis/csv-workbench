@@ -1,0 +1,31 @@
+{
+  "verified": true,
+  "rows": 5000000,
+  "size_bytes": 532833450,
+  "sha256": "08ca0ba5ebba8a8890bc17c864d27a8441de545af6a90db757795f97059cfabd",
+  "sums": {
+    "all": 247500000,
+    "keep": 122500000,
+    "hide": 125000000
+  },
+  "group_counts": {
+    "keep": 2500000,
+    "hide": 2500000
+  },
+  "state_counts_python_311_reader_collapses_null_and_empty": {
+    "": 3333334,
+    "ёж": 1666666
+  },
+  "CR_bytes": 5000001,
+  "LF_bytes": 5000002,
+  "marker_matches": 1,
+  "sample_rows_match_manifest": [
+    "1",
+    "2",
+    "3",
+    "2500000",
+    "2500001",
+    "5000000"
+  ],
+  "elapsed_seconds": 7.13
+}

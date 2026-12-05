@@ -4,7 +4,7 @@ from concurrent.futures import CancelledError, ThreadPoolExecutor
 from pathlib import Path
 
 import duckdb
-from PySide6.QtCore import QSignalBlocker, Qt, QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QComboBox,
@@ -200,30 +200,30 @@ class SQLResultTab(QWidget):
         bar = self.table.verticalScrollBar()
         self.adjusting = True
         try:
-            with QSignalBlocker(bar):
-                if append and self.model.rows and offset == self.model.offset + len(self.model.rows):
-                    old_value = bar.value()
-                    if rows:
-                        self.model.insert_buffer_rows(len(self.model.rows), rows, (), self.model.offset)
-                    overflow = max(0, len(self.model.rows) - self.buffer_rows)
-                    if overflow:
-                        self.model.remove_buffer_rows(0, overflow, self.model.offset + overflow)
-                    bar.setValue(max(0, old_value - overflow * self.table.rowHeight(0)))
-                elif prepend and offset + len(rows) == self.model.offset:
-                    old_value = bar.value()
-                    self.model.insert_buffer_rows(0, rows, (), offset)
-                    overflow = max(0, len(self.model.rows) - self.buffer_rows)
-                    if overflow:
-                        self.model.remove_buffer_rows(
-                            len(self.model.rows) - overflow, overflow, offset,
-                        )
-                    bar.setValue(old_value + len(rows) * self.table.rowHeight(0))
-                else:
-                    self.model.replace(headers, rows, offset)
-                    bar.setValue(0)
-                self.more = self.model.offset + len(self.model.rows) < self.result.count
-                if target is not None:
-                    self.go_to(*target)
+            # Keep Qt's internal scroll signals; adjusting guards our pagination callback.
+            if append and self.model.rows and offset == self.model.offset + len(self.model.rows):
+                old_value = bar.value()
+                if rows:
+                    self.model.insert_buffer_rows(len(self.model.rows), rows, (), self.model.offset)
+                overflow = max(0, len(self.model.rows) - self.buffer_rows)
+                if overflow:
+                    self.model.remove_buffer_rows(0, overflow, self.model.offset + overflow)
+                bar.setValue(max(0, old_value - overflow * self.table.rowHeight(0)))
+            elif prepend and offset + len(rows) == self.model.offset:
+                old_value = bar.value()
+                self.model.insert_buffer_rows(0, rows, (), offset)
+                overflow = max(0, len(self.model.rows) - self.buffer_rows)
+                if overflow:
+                    self.model.remove_buffer_rows(
+                        len(self.model.rows) - overflow, overflow, offset,
+                    )
+                bar.setValue(old_value + len(rows) * self.table.rowHeight(0))
+            else:
+                self.model.replace(headers, rows, offset)
+                bar.setValue(0)
+            self.more = self.model.offset + len(self.model.rows) < self.result.count
+            if target is not None:
+                self.go_to(*target)
         finally:
             self.adjusting = False
 

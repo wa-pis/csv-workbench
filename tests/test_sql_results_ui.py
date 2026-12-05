@@ -103,6 +103,29 @@ def test_find_loads_unbuffered_match_and_export_uses_whole_result(viewer, monkey
     assert "1,401" in widget.status.text()
 
 
+def test_go_to_and_wrapped_find_show_target_in_viewport(viewer):
+    app, widget, result = viewer
+    result.count = 1400
+    widget.resize(600, 350)
+    app.processEvents()
+    widget.go_to(result.count - 1, 1)
+    finish(widget, "page")
+    app.processEvents()
+    target = widget.table.currentIndex()
+    assert widget.model.offset + target.row() == result.count - 1
+    assert widget.table.viewport().rect().contains(widget.table.visualRect(target))
+
+    result.find = lambda *_, cancel: (0, 1)
+    widget.find_text.setText("first")
+    widget.find_next()
+    finish(widget, "find")
+    finish(widget, "page")
+    app.processEvents()
+    target = widget.table.currentIndex()
+    assert widget.model.offset + target.row() == 0
+    assert widget.table.viewport().rect().contains(widget.table.visualRect(target))
+
+
 def test_cancelled_find_cannot_move_table_and_close_cancels_worker(viewer):
     _, widget, result = viewer
     started, release = Event(), Event()
