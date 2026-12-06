@@ -4,8 +4,8 @@ from concurrent.futures import CancelledError, ThreadPoolExecutor
 from pathlib import Path
 
 import duckdb
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtGui import QFontMetrics, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -15,6 +15,8 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QStyle,
+    QStyleOptionHeader,
     QVBoxLayout,
     QWidget,
 )
@@ -48,6 +50,17 @@ class SQLResultTab(QWidget):
         self.table.navigationRequested.connect(self.go_to)
         self.table.verticalScrollBar().valueChanged.connect(self.scroll_changed)
         self.table.horizontalHeader().setSectionsMovable(True)
+        header = self.table.verticalHeader()
+        option = QStyleOptionHeader()
+        option.initFrom(header)
+        font = header.font()
+        font.setBold(True)
+        option.fontMetrics = QFontMetrics(font)
+        option.text = str(result.count)
+        # Reserve the full result's label, not just the current buffer's row count.
+        header.setMinimumWidth(header.style().sizeFromContents(
+            QStyle.ContentsType.CT_HeaderSection, option, QSize(), header,
+        ).width())
         layout = QVBoxLayout(self)
         layout.setContentsMargins(6, 3, 6, 3)
         toolbar = QHBoxLayout()

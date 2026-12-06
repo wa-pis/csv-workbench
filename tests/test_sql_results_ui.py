@@ -1,8 +1,8 @@
 from threading import Event
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QEvent, QSettings
-from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+from PySide6.QtCore import QCoreApplication, QEvent, QSettings, Qt
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QStyle
 
 from csv_workbench.core import PAGE_SIZE
 from csv_workbench.sql_results_ui import SQLResultTab
@@ -10,9 +10,8 @@ from csv_workbench.ui import BUFFER_ROWS, MainWindow, WorkspaceWindow
 
 
 class Result:
-    count = 1401
-
-    def __init__(self, path):
+    def __init__(self, path, count=1401):
+        self.count = count
         self.headers = ["id", "value"]
         self.source = path
         self.closed = False
@@ -38,14 +37,14 @@ class Result:
 
 
 @pytest.fixture
-def viewer(tmp_path, monkeypatch):
+def viewer(tmp_path, monkeypatch, request):
     app = QApplication.instance() or QApplication(["test", "-platform", "offscreen"])
     monkeypatch.setattr(MainWindow, "recovery_root", property(lambda _: tmp_path / "recovery"))
     monkeypatch.setattr("csv_workbench.ui.QSettings", lambda *_: QSettings(
         str(tmp_path / "settings.ini"), QSettings.Format.IniFormat,
     ))
     monkeypatch.setattr(QMessageBox, "warning", lambda *_: None)
-    result = Result(tmp_path / "source.csv")
+    result = Result(tmp_path / "source.csv", getattr(request, "param", 1401))
     widget = SQLResultTab(result)
     widget.show()
     widget.tasks["page"][1].result(timeout=5)
@@ -124,6 +123,55 @@ def test_go_to_and_wrapped_find_show_target_in_viewport(viewer):
     target = widget.table.currentIndex()
     assert widget.model.offset + target.row() == 0
     assert widget.table.viewport().rect().contains(widget.table.visualRect(target))
+
+
+@pytest.mark.parametrize("viewer", [5_000_000, 20_000_000], indirect=True)
+def test_large_sql_row_numbers_fit_without_scanning_or_shrinking(viewer, monkeypatch):
+    app, widget, result = viewer
+    header = widget.table.verticalHeader()
+    full_number = str(result.count)
+    margin = header.style().pixelMetric(QStyle.PixelMetric.PM_HeaderMargin, None, header)
+
+    def assert_fits():
+        assert header.fontMetrics().elidedText(
+            full_number, Qt.TextElideMode.ElideRight, header.width() - 2 * margin,
+        ) == full_number
+        assert widget.model.rowCount() <= BUFFER_ROWS
+
+    assert_fits()
+    initial_width = header.width()
+    calls = []
+    page = result.page
+
+    def bounded_page(offset, *, limit=PAGE_SIZE, cancel):
+        calls.append((offset, limit))
+        assert limit <= PAGE_SIZE
+        return page(offset, limit=limit, cancel=cancel)
+
+    monkeypatch.setattr(result, "page", bounded_page)
+    widget.go_to(result.count - 1)
+    finish(widget, "page")
+    app.processEvents()
+    assert widget.model.headerData(
+        widget.table.currentIndex().row(), Qt.Orientation.Vertical,
+    ) == full_number
+    assert header.width() >= header.sectionSizeFromContents(
+        widget.table.currentIndex().row(),
+    ).width()
+    assert widget.table.viewport().rect().contains(
+        widget.table.visualRect(widget.table.currentIndex()),
+    )
+    assert_fits()
+    widget.load_page(widget.model.offset - PAGE_SIZE, prepend=True)
+    finish(widget, "page")
+    app.processEvents()
+    assert_fits()
+    widget.go_to(0)
+    finish(widget, "page")
+    app.processEvents()
+    assert_fits()
+    assert header.width() >= initial_width
+    assert len(calls) == 3
 
 
 def test_cancelled_find_cannot_move_table_and_close_cancels_worker(viewer):
