@@ -14,6 +14,7 @@ from threading import Lock
 
 import duckdb
 
+from csv_workbench.csv_lines import retry_csv_read, source_options, source_read
 from csv_workbench.edits import DiskEdits
 from csv_workbench.text_formats import formatted_chunks
 
@@ -73,7 +74,8 @@ class CsvFormat:
         quote = self.quote.replace("'", "''")
         return (
             f"read_csv(?, header = {str(self.header).lower()}, delim = '{delimiter}', "
-            f"quote = '{quote}', escape = '{quote}', all_varchar = true, allow_quoted_nulls = false, hive_partitioning = false)"
+            f"quote = '{quote}', escape = '{quote}', all_varchar = true, allow_quoted_nulls = false, "
+            f"hive_partitioning = false{source_options(self)})"
         )
 
 
@@ -101,16 +103,20 @@ def preview_nulls(row, raw, delimiter, quote):
     return row
 
 
-def format_records(sample, delimiter, limit=11, *, quote='"', nullable=False):
+def format_records(sample, delimiter, limit=11, *, quote='"', nullable=False, endings=None):
     text, truncated = sample
     reader = csv.reader(io.StringIO(text, newline=""), delimiter=delimiter, quotechar=quote, strict=True)
     rows = []
     lines = list(io.StringIO(text, newline="")) if nullable else []
+    if endings is not None:
+        endings.update("\r\n" if line.endswith("\r\n") else line[-1]
+                       for line in lines if line.endswith(("\r", "\n")))
     previous_line = 0
     try:
         for row in reader:
             if nullable:
-                raw = "".join(lines[previous_line:reader.line_num]).rstrip("\r\n")
+                raw = "".join(lines[previous_line:reader.line_num])
+                raw = raw.rstrip("\r\n")
                 previous_line = reader.line_num
                 if row:
                     row = preview_nulls(row, raw, delimiter, quote)
@@ -298,6 +304,16 @@ def utf8_source(path: Path, cancel: Cancellation, fmt=CsvFormat()):
     path = path.resolve(strict=True)
     if not path.is_file():
         raise ValueError(f"Not a regular file: {path}")
+    with source_read(path, cancel, fmt) as normalized:
+        if normalized is not None:
+            yield normalized
+            return
+        with decoded_source(path, cancel, fmt) as source:
+            yield source
+
+
+@contextmanager
+def decoded_source(path, cancel, fmt):
     encoding = fmt.encoding or detect_encoding(path)
     if encoding in {"utf-8", "utf-8-sig"}:
         yield path
@@ -326,6 +342,7 @@ def csv_pattern(path: Path) -> str:
     return re.sub(r"[*?\[]", lambda match: f"[{match[0]}]", path.as_posix())
 
 
+@retry_csv_read
 def count_rows(path: Path, *, fmt=CsvFormat(), cancel: Cancellation | None = None) -> int:
     cancel = cancel or Cancellation()
     with utf8_source(path, cancel, fmt) as source:
@@ -405,6 +422,7 @@ def source_columns(source, cancel, fmt):
         return csv_columns(connection, source, fmt, cancel=cancel)
 
 
+@retry_csv_read
 def read_columns(path, *, cancel=None, fmt=CsvFormat()):
     cancel = cancel or Cancellation()
     with utf8_source(path, cancel, fmt) as source:
@@ -514,6 +532,7 @@ def editable_query(connection, source, selection, edits, fmt=CsvFormat(), *, can
     return sql, [pattern, *values]
 
 
+@retry_csv_read
 def read_editable_page(path, offset, selection, edits, *, cancel, fmt=CsvFormat(), limit=PAGE_SIZE):
     with utf8_source(path, cancel, fmt) as source:
         columns = source_columns(source, cancel, fmt)
@@ -534,6 +553,7 @@ def read_editable_page(path, offset, selection, edits, *, cancel, fmt=CsvFormat(
             return query_page(connection, sql, params, offset, limit)
 
 
+@retry_csv_read
 def prepare_editable_result(
     path, selection, edits, *, cancel, distinct=None, singletons=False, fmt=CsvFormat()
 ):
@@ -575,6 +595,7 @@ def prepare_narrow_editable_result(
     return DiskResult(scratch, output)
 
 
+@retry_csv_read
 def read_page(
     path: Path,
     offset: int | None,
@@ -612,6 +633,7 @@ def read_page(
         return (*page, offset) if tail else page
 
 
+@retry_csv_read
 def query_csv(path: Path, sql: str, *, fmt=CsvFormat(), cancel: Cancellation | None = None):
     cancel = cancel or Cancellation()
     with utf8_source(path, cancel, fmt) as source:
@@ -689,6 +711,7 @@ def write_wide_view(source, columns, selection, edits, output, fmt, output_forma
         result.scratch.cleanup()
 
 
+@retry_csv_read
 def export_csv(
     path: Path,
     destination: Path,
@@ -736,6 +759,7 @@ def export_csv(
     return count
 
 
+@retry_csv_read
 def export_text(
     path, destination, selection, text_format, *, edits=None, document=None,
     revision=None, fmt=CsvFormat(), cancel=None,
@@ -826,6 +850,7 @@ def file_revision(path: Path) -> tuple[int, int, int, int, int]:
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
 
 
+@retry_csv_read
 def export_edited_csv(
     path,
     destination,
@@ -915,6 +940,7 @@ def search_lower(value):
     return value.lower() if value.isascii() else "".join(c.lower()[0] for c in value)
 
 
+@retry_csv_read
 def find_csv_cell(
     path, selection, edits, columns, needle, anchor, forward, *,
     cancel, fmt=CsvFormat(), result=None,
@@ -1141,7 +1167,7 @@ def stage_selection(path, selection, distinct, directory, cancel, fmt=CsvFormat(
         if first is None:
             raise ValueError("CSV has no header.")
         first_frame = pl.read_csv(
-            first,
+            polars_csv_block(first, fmt),
             has_header=fmt.header,
             separator=fmt.delimiter,
             quote_char=fmt.quote,
@@ -1190,7 +1216,7 @@ def stage_selection(path, selection, distinct, directory, cancel, fmt=CsvFormat(
         for index, block in enumerate(blocks, 1):
             write_batch(
                 pl.read_csv(
-                    block,
+                    polars_csv_block(block, fmt),
                     has_header=False,
                     separator=fmt.delimiter,
                     quote_char=fmt.quote,
@@ -1208,6 +1234,22 @@ def stage_selection(path, selection, distinct, directory, cancel, fmt=CsvFormat(
     return output_columns, files
 
 
+def polars_csv_block(block, fmt):
+    # Polars accepts LF/CRLF records, but a bare CR can silently join distinct rows.
+    if b"\r" not in block.replace(b"\r\n", b""):
+        return block
+    output = io.StringIO(newline="")
+    try:
+        records = format_records((block.decode("utf-8-sig"), False), fmt.delimiter,
+                                 limit=None, quote=fmt.quote, nullable=True)
+    except csv.Error as malformed:
+        raise ValueError(f"Invalid CSV: {malformed}") from malformed
+    csv.writer(output, delimiter=fmt.delimiter, quotechar=fmt.quote,
+               quoting=csv.QUOTE_NOTNULL, lineterminator="\n").writerows(records)
+    return output.getvalue().encode("utf-8")
+
+
+@retry_csv_read
 def prepare_result(
     path: Path,
     selection: Selection,

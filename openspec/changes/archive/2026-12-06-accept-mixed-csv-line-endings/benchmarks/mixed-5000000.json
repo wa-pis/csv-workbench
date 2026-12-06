@@ -1,0 +1,94 @@
+{
+  "status": "passed",
+  "rows": 5000000,
+  "columns": 4,
+  "header": false,
+  "phases": [
+    {
+      "phase": "regular_lf_first_page",
+      "seconds": 0.023637665988644585,
+      "rss_high_water_bytes": 113410048
+    },
+    {
+      "phase": "mixed_first_page",
+      "seconds": 15.133394208998652,
+      "rss_high_water_bytes": 1086586880
+    },
+    {
+      "phase": "mixed_count",
+      "seconds": 15.250291666990961,
+      "rss_high_water_bytes": 1092730880
+    },
+    {
+      "phase": "mixed_sort_id_desc",
+      "seconds": 29.020041916010086,
+      "rss_high_water_bytes": 1786888192
+    },
+    {
+      "phase": "mixed_unique_low_cardinality",
+      "seconds": 28.326641958992695,
+      "rss_high_water_bytes": 2055176192
+    },
+    {
+      "phase": "mixed_unique_nullable",
+      "seconds": 28.46078987501096,
+      "rss_high_water_bytes": 2061352960
+    }
+  ],
+  "cached_source_checks": [
+    {
+      "phase": "mixed_sort_id_desc",
+      "source_attribute": null,
+      "applicable": false
+    },
+    {
+      "phase": "mixed_unique_low_cardinality",
+      "source_attribute": null,
+      "applicable": false
+    },
+    {
+      "phase": "mixed_unique_nullable",
+      "source_attribute": null,
+      "applicable": false
+    }
+  ],
+  "cleaned_results": [
+    "mixed_sort_id_desc",
+    "mixed_unique_low_cardinality",
+    "mixed_unique_nullable"
+  ],
+  "baseline_native_read_verified_without_retry": true,
+  "worker_total_seconds": 116.27088458299113,
+  "sources": {
+    "mixed.csv": {
+      "bytes": 284999997,
+      "sha256_before": "fccb4e935fad31b3d39d0fd6ed431ce32da205bafb2917f6190da3a7388f4dd7",
+      "sha256_after": "fccb4e935fad31b3d39d0fd6ed431ce32da205bafb2917f6190da3a7388f4dd7"
+    },
+    "regular.csv": {
+      "bytes": 283333330,
+      "sha256_before": "d073fa3025245be880134cf18f671612baa618ce9b10a7ef32b83c14e9e52f3a",
+      "sha256_after": "d073fa3025245be880134cf18f671612baa618ce9b10a7ef32b83c14e9e52f3a"
+    }
+  },
+  "sampled_temporary_peak_bytes": 428042185,
+  "sampled_temporary_peak_by_phase": {
+    "startup": 0,
+    "mixed_first_page": 283333330,
+    "mixed_count": 283333330,
+    "mixed_sort_id_desc": 428042185,
+    "mixed_unique_low_cardinality": 283362832,
+    "mixed_unique_nullable": 283361540
+  },
+  "temporary_scope": "worker TMPDIR only; excludes both input fixtures and report/status files",
+  "temporary_sample_interval_seconds": 0.1,
+  "cleanup_complete": true,
+  "source_unchanged": true,
+  "fresh_process_per_size": true,
+  "rss_method": "resource.ru_maxrss: bytes on macOS, KiB*1024 elsewhere; phase marks cumulative",
+  "scope": "Narrow four-column UTF-8 no-header CSV; mixed CR/LF/CRLF records with quoted CR/LF payload; regular baseline uses uniform LF and replaces payload CR/LF with equal-width spaces",
+  "first_page_comparison": "regular LF first, mixed second; OS-cache warmth is uncontrolled; mixed includes full normalization if fallback is needed",
+  "python": "3.12.13",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "benchmark_sha256": "fc1e73baf7599eeb301b1fed5ff20c9abdedffe5e60f4f18e264eb2c3997ae61"
+}

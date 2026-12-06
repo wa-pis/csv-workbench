@@ -6,6 +6,8 @@ from contextlib import closing
 from dataclasses import dataclass, replace
 from datetime import date
 
+from csv_workbench.csv_lines import retry_csv_read
+
 TYPES = ('text', 'integer', 'number', 'date', 'boolean')
 PATTERNS = {
     'integer': r'[+-]?[0-9]+',
@@ -67,6 +69,7 @@ class ValidationResult:
         return sum(count for _, count in self.errors)
 
 
+@retry_csv_read
 def validate_csv_values(path, selection, edits, *, cancel, fmt=None):
     from csv_workbench import core
     from csv_workbench.core import (

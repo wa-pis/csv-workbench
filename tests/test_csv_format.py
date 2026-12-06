@@ -12,6 +12,7 @@ from csv_workbench.core import (
     prepare_result,
     preview_format,
     query_csv,
+    read_columns,
     read_format_sample,
     read_page,
     save_csv,
@@ -163,3 +164,42 @@ def test_nullable_preview_truncated_multiline_and_literal_quotes():
     assert preview_format(sample, CsvFormat()) == (
         ['a', 'b', 'c'], [[None, '', 'line\r\nwith "quote"'], ['x"y', None, None]])
     assert preview_format(('a,b\n\n1,\n', False), CsvFormat())[1] == [['1', None]]
+
+
+@pytest.mark.parametrize('header', [False, True])
+@pytest.mark.parametrize('delimiter,quote,encoding', [
+    (',', '"', 'utf-8-sig'), (';', "'", 'utf-16'), ('|', '^', 'cp1251'),
+])
+def test_mixed_record_endings_preserve_quoted_newlines_and_nullable_values(
+    tmp_path, header, delimiter, quote, encoding,
+):
+    import csv
+    import io
+
+    path = tmp_path / 'mixed.csv'
+    fmt = CsvFormat(delimiter, header, encoding, quote)
+    columns = ['id', 'missing', 'empty', 'text'] if header else [f'column{i}' for i in range(4)]
+    rows = [('0001', None, '', f'ёж{delimiter}{quote}quote{quote}\rinside\nnext\r\nlast'),
+            ('0002', '', None, 'NULL'), ('0003', 'tail', '', '\r\n\n\r')]
+    records = []
+    if header:
+        records.append(delimiter.join(columns) + '\n')
+    for row, ending in zip(rows, ['\r', '\r\n', '\n'], strict=True):
+        stream = io.StringIO(newline='')
+        csv.writer(stream, delimiter=delimiter, quotechar=quote, quoting=csv.QUOTE_NOTNULL,
+                   lineterminator='\r\n').writerow(row)
+        records.append(stream.getvalue()[:-2] + ending)
+    original = ''.join(records).encode(encoding)
+    path.write_bytes(original)
+
+    assert preview_format(read_format_sample(path, encoding), fmt) == (
+        columns, [list(row) for row in rows],
+    )
+    assert read_columns(path, fmt=fmt) == columns
+    assert read_page(path, 0, fmt=fmt, limit=2) == (columns, rows[:2], True)
+    assert read_page(path, 2, fmt=fmt, limit=2) == (columns, rows[2:], False)
+    assert count_rows(path, fmt=fmt) == len(rows)
+    assert query_csv(path, f'SELECT * FROM csv_data ORDER BY "{columns[0]}" DESC', fmt=fmt) == (
+        columns, rows[::-1], False,
+    )
+    assert path.read_bytes() == original

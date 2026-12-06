@@ -12,6 +12,7 @@ from csv_workbench.core import (
     CsvFormat,
     editable_query,
     quote_identifier,
+    retry_csv_read,
     search_lower,
     utf8_source,
 )
@@ -93,6 +94,7 @@ def replacement_rows(source, columns, selection, edits, visible, needle, *, canc
             yield stream
 
 
+@retry_csv_read
 def preview_replacement(path, selection, edits, needle, replacement, *, first=False, fmt=None, cancel=None):
     cancel = cancel or Cancellation()
     cancel.check()

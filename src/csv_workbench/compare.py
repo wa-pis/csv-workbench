@@ -16,6 +16,7 @@ from csv_workbench.core import (
     file_revision,
     iter_csv_rows,
     quote_identifier,
+    retry_csv_read,
     utf8_source,
 )
 from csv_workbench.wide import WideResult, _connection
@@ -149,6 +150,7 @@ def compare_narrow_csv(scratch, sources, columns, formats, key, *, cancel, paths
     return DiskResult(scratch, output), counts
 
 
+@retry_csv_read
 def compare_csv(left, right, key, *, left_format=None, right_format=None, cancel=None):
     cancel = cancel or Cancellation()
     cancel.check()

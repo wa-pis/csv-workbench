@@ -12,12 +12,14 @@ from csv_workbench.core import (
     CsvFormat,
     editable_query,
     quote_identifier,
+    retry_csv_read,
     utf8_source,
 )
 
 COMPLETION_LIMIT = 100
 
 
+@retry_csv_read
 def complete_values(path, selection, edits, column, prefix, *, cancel, fmt=None, result=None):
     """Return (values, truncated), keeping only 101 candidates."""
     from csv_workbench.wide import WideResult, prepare_wide_result

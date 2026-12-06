@@ -203,6 +203,7 @@ class SQLResult:
         return count
 
 
+@core.retry_csv_read
 def prepare_sql_result(path, sql, *, fmt=DEFAULT_FORMAT, cancel=None):
     """Execute one saved-CSV SELECT once; publish a complete immutable disk snapshot."""
     cancel = cancel or Cancellation()
