@@ -12,4 +12,17 @@
 
 После изменения completion+cancellation: **11 passed in 0.43s**. Новый тест проверяет потерянную раннюю отмену, три cancel с одним notifier, завершение потока и отсутствие interrupt после close. Исходный `test_running_completion_interrupts_query` и timeout=5 не изменялись; он прошёл **10/10** отдельных повторов. Независимый review замечаний не выявил.
 
-Итоговый локальный набор без Cocoa-теста: **795 passed in 37.68s**. Нативный тест остаётся обязательным в CI обеих macOS: в локальном запуске предыдущей версии тесту не удалось получить экран/активное окно. Ruff всего проекта, `git diff --check` и строгая проверка OpenSpec прошли. CI записывается после отправки коммита. Штатные операции не создают notifier, поэтому повторные замеры CSV на 5/20 млн строк не выполнялись. Новая ручная GUI-приёмка в этот этап не входит.
+Итоговый локальный набор без Cocoa-теста: **795 passed in 37.68s**. Нативный тест остаётся обязательным в CI обеих macOS: в локальном запуске предыдущей версии тесту не удалось получить экран/активное окно. Ruff всего проекта, `git diff --check` и строгая проверка OpenSpec прошли. Результаты CI приведены ниже. Штатные операции не создают notifier, поэтому повторные замеры CSV на 5/20 млн строк не выполнялись. Новая ручная GUI-приёмка в этот этап не входит.
+
+## CI и закрытие
+
+Коммит `e0a6064752a75a73b7d254abcf2cb49c51612a5d` отправлен в main. [CI 47629901797](https://github.com/wa-pis/csv-workbench/actions/runs/47629901797) прошёл все четыре платформы без повторного запуска:
+
+| Платформа | Pytest | Артефакт |
+| --- | --- | --- |
+| macOS Apple Silicon | 796 passed / 108,12 с | [15979845057](https://github.com/wa-pis/csv-workbench/actions/runs/47629901797/artifacts/15979845057) |
+| macOS Intel | 796 passed / 250,50 с | [15979293385](https://github.com/wa-pis/csv-workbench/actions/runs/47629901797/artifacts/15979293385) |
+| Windows | 795 passed, 1 skipped / 154,63 с | [15979357832](https://github.com/wa-pis/csv-workbench/actions/runs/47629901797/artifacts/15979357832) |
+| Linux | 795 passed, 1 skipped / 60,99 с | [15979506268](https://github.com/wa-pis/csv-workbench/actions/runs/47629901797/artifacts/15979506268) |
+
+На каждой платформе прошли все 9 completion cases, включая прежний running test и новый управляемый ранний cancel, а также оба cancellation tests. Frozen smoke прошёл везде. Source и frozen native Cocoa прошли на обеих macOS; frozen `table-cleanup-end` — ARM 9,15 с / Intel 13,41 с по внутренним фазам, без холодного запуска процесса. Артефакты соответствуют точному head, `expired=false` на дату проверки. Этап закрыт.
