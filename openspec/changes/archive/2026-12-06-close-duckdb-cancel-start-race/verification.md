@@ -1,0 +1,15 @@
+# Гонка отмены DuckDB — 2026-12-06
+
+## Воспроизведение
+
+[CI `7f18d59`](https://github.com/wa-pis/csv-workbench/actions/runs/47628848727), ARM job `146016448706`: `test_running_completion_interrupts_query` завершился `TimeoutError` в `future.result(timeout=5)`, остальные 792 теста прошли, включая native Cocoa. Pytest занял 299,40 с: выход ThreadPoolExecutor дождался непрерванного worker. Build/frozen ARM не запускался. Linux/Windows/Intel прошли тесты и frozen smoke. [Следующий `cce885d`](https://github.com/wa-pis/csv-workbench/actions/runs/47628928515) прошёл четыре платформы, но не исключил гонку.
+
+Независимый разбор исходников DuckDB 1.5.6 подтвердил, что начало запроса сбрасывает idle interrupt. Поэтому существующий check непосредственно перед execute недостаточен. Управляемый fake останавливает execute после последнего check, игнорирует idle interrupts и требует interrupt после старта. До изменения production-кода тест детерминированно падал за **1,09 с**, не запуская огромный COPY.
+
+## Исправление и регрессии
+
+Один notifier создаётся только при отмене активного connection-контекста. Он повторяет interrupt через Event.wait(0.01). Cleanup снимает active и сигнализирует Event под прежним lock; join выполняется вне lock и до native close. Повторные cancel не создают дубликаты; UI не выполняет join. Атомарный publish сохраняет прежний lock/check/replace.
+
+После изменения completion+cancellation: **11 passed in 0.43s**. Новый тест проверяет потерянную раннюю отмену, три cancel с одним notifier, завершение потока и отсутствие interrupt после close. Исходный `test_running_completion_interrupts_query` и timeout=5 не изменялись; он прошёл **10/10** отдельных повторов. Независимый review замечаний не выявил.
+
+Итоговый локальный набор без Cocoa-теста: **795 passed in 37.68s**. Нативный тест остаётся обязательным в CI обеих macOS: в локальном запуске предыдущей версии тесту не удалось получить экран/активное окно. Ruff всего проекта, `git diff --check` и строгая проверка OpenSpec прошли. CI записывается после отправки коммита. Штатные операции не создают notifier, поэтому повторные замеры CSV на 5/20 млн строк не выполнялись. Новая ручная GUI-приёмка в этот этап не входит.

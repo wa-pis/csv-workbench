@@ -1,5 +1,5 @@
 from concurrent.futures import CancelledError, ThreadPoolExecutor
-from threading import Event
+from threading import Event, Thread
 
 import pytest
 
@@ -86,6 +86,67 @@ def test_running_completion_interrupts_query():
         token.cancel()
         with pytest.raises(CancelledError):
             future.result(timeout=5)
+
+
+def test_cancel_between_completion_check_and_query_start(monkeypatch):
+    import duckdb
+
+    from csv_workbench import core
+
+    token = Cancellation()
+    entering, release, running, interrupted, closed = (Event() for _ in range(5))
+    idle_interrupts = []
+    interrupters = []
+
+    def interrupter(*args, **kwargs):
+        thread = Thread(*args, **kwargs)
+        interrupters.append(thread)
+        return thread
+
+    monkeypatch.setattr(core, 'Thread', interrupter, raising=False)
+
+    class Connection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            closed.set()
+
+        def execute(self, *args):
+            # query_values has passed its last check, but DuckDB has not started yet.
+            entering.set()
+            assert release.wait(5)
+            running.set()
+            assert interrupted.wait(1), 'cancellation was lost before query startup'
+            raise duckdb.InterruptException('Interrupted')
+
+        def interrupt(self):
+            assert not closed.is_set(), 'interrupted a closed connection'
+            if running.is_set():
+                interrupted.set()
+            else:
+                idle_interrupts.append(True)
+
+    monkeypatch.setattr(duckdb, 'connect', lambda **kwargs: Connection())
+
+    def search():
+        with token.connection() as db:
+            return query_values(db, 'SELECT 1 AS value', [], 'value', '', token)
+
+    with ThreadPoolExecutor() as executor:
+        future = executor.submit(search)
+        try:
+            assert entering.wait(5)
+            token.cancel()
+            token.cancel()
+            token.cancel()
+            assert idle_interrupts
+        finally:
+            release.set()
+        with pytest.raises(CancelledError):
+            future.result(timeout=5)
+    assert closed.is_set() and token.active is None
+    assert len(interrupters) == 1 and not interrupters[0].is_alive()
 
 
 def test_cancel_polars_phase_removes_scratch(monkeypatch):

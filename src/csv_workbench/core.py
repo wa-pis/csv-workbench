@@ -10,7 +10,7 @@ from dataclasses import dataclass, field, replace
 from itertools import islice
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Lock
+from threading import Event, Lock, Thread
 
 import duckdb
 
@@ -227,11 +227,24 @@ class Cancellation:
         self.lock = Lock()
         self.cancelled = False
         self.active = None
+        self._connection_finished = Event()
+        self._interrupter = None
 
     def cancel(self):
         with self.lock:
             self.cancelled = True
             if self.active is not None:
+                self.active.interrupt()
+                if self._interrupter is None:
+                    self._interrupter = Thread(target=self._interrupt_cancelled, daemon=True)
+                    self._interrupter.start()
+
+    def _interrupt_cancelled(self):
+        # DuckDB clears an idle interrupt when a query starts after the last Python check.
+        while not self._connection_finished.wait(0.01):
+            with self.lock:
+                if self.active is None:
+                    return
                 self.active.interrupt()
 
     def check(self):
@@ -254,6 +267,7 @@ class Cancellation:
         ):
             with self.lock:
                 self.check()
+                self._connection_finished.clear()
                 self.active = connection
             try:
                 yield connection
@@ -264,6 +278,10 @@ class Cancellation:
             finally:
                 with self.lock:
                     self.active = None
+                    self._connection_finished.set()
+                    interrupter = self._interrupter
+                if interrupter is not None:
+                    interrupter.join()
 
     def publish(self, output: Path, destination: Path):
         with self.lock:
