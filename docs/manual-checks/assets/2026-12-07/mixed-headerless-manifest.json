@@ -1,0 +1,121 @@
+{
+  "source": "/private/tmp/csv-workbench-manual-3a07bb1/fixtures/mixed-headerless.csv",
+  "rows": 6,
+  "columns": [
+    "column0",
+    "column1",
+    "column2",
+    "column3"
+  ],
+  "format": {
+    "header": false,
+    "delimiter": ",",
+    "quote": "\"",
+    "encoding": "utf-8"
+  },
+  "size_bytes": 178,
+  "sha256": "cc9bb971b7da490ffc8de0d7001906b0f1855c0d13b68cb07019e057de8971cc",
+  "record_endings": [
+    "CR",
+    "CRLF",
+    "LF",
+    "CR",
+    "CRLF",
+    "LF"
+  ],
+  "expected_records": [
+    [
+      "0001",
+      null,
+      "",
+      "ёж\rinside\nnext\r\nlast"
+    ],
+    [
+      "0002",
+      "",
+      null,
+      "quote \"inside\", comma"
+    ],
+    [
+      "0003",
+      "NULL",
+      "",
+      "plain"
+    ],
+    [
+      "0004",
+      "",
+      "ёж",
+      "tail\r\nend"
+    ],
+    [
+      "0005",
+      null,
+      "",
+      "single\nline"
+    ],
+    [
+      "0006",
+      "last",
+      "",
+      "\r\n\n\r"
+    ]
+  ],
+  "null_positions_zero_based": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      4,
+      1
+    ]
+  ],
+  "empty_positions_zero_based": [
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      5,
+      2
+    ]
+  ],
+  "raw_records_hex": [
+    "2230303031222c2c22222c22d191d0b60d696e736964650a6e6578740d0a6c617374220d",
+    "2230303032222c22222c2c2271756f7465202222696e7369646522222c20636f6d6d61220d0a",
+    "2230303033222c224e554c4c222c22222c22706c61696e220a",
+    "2230303034222c22222c22d191d0b6222c227461696c0d0a656e64220d",
+    "2230303035222c2c22222c2273696e676c650a6c696e65220d0a",
+    "2230303036222c226c617374222c22222c220d0a0a0d220a"
+  ],
+  "oracle": "Explicit UTF-8 bytes with quoted non-NULL fields; independent stdlib csv.reader(strict=True,newline=\"\") validates record boundaries and all nonnullable values; NULL/empty determined by explicit raw quoting and manifest masks.",
+  "large_source": {
+    "path": "/private/tmp/csv-workbench-manual-d958039/fixtures/manual-5000000.csv",
+    "size_bytes": 532833450,
+    "sha256": "08ca0ba5ebba8a8890bc17c864d27a8441de545af6a90db757795f97059cfabd",
+    "rows": 5000000,
+    "columns": 8,
+    "original_manifest": "/Users/agrudin/dev/csv-workbench/docs/manual-checks/assets/2026-12-05/fixture-manifest.json"
+  }
+}
