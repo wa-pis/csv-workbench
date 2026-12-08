@@ -142,7 +142,7 @@ def test_late_prepare_cancellation_cleans_published_backend_result(tmp_path, mon
 
 
 @pytest.mark.parametrize('wide', [False, True])
-def test_cancel_during_staging_cleans_all_scratch(tmp_path, monkeypatch, wide):
+def test_cancel_during_preparation_cleans_all_scratch(tmp_path, monkeypatch, wide):
     import tempfile
 
     from csv_workbench import wide as wide_module
@@ -154,18 +154,25 @@ def test_cancel_during_staging_cleans_all_scratch(tmp_path, monkeypatch, wide):
     source = source_file(tmp_path, ['id', 'value'], [[str(i), str(i)] for i in range(20)])
     original_bytes = source.read_bytes()
     token = Cancellation()
-    module, name = (wide_module, 'effective_rows') if wide else (core, 'csv_blocks')
-    original = getattr(module, name)
+    if wide:
+        original = wide_module.effective_rows
 
-    def cancel_after_two(*args, **kwargs):
-        if not wide:
-            kwargs['block_bytes'] = 8
-        for i, record in enumerate(original(*args, **kwargs)):
-            if i == 2:
-                token.cancel()
-            yield record
+        def cancel_after_two(*args, **kwargs):
+            for i, record in enumerate(original(*args, **kwargs)):
+                if i == 2:
+                    token.cancel()
+                yield record
 
-    monkeypatch.setattr(module, name, cancel_after_two)
+        monkeypatch.setattr(wide_module, 'effective_rows', cancel_after_two)
+    else:
+        original = core.editable_query
+
+        def cancel_after_query(*args, **kwargs):
+            result = original(*args, **kwargs)
+            token.cancel()
+            return result
+
+        monkeypatch.setattr(core, 'editable_query', cancel_after_query)
     with pytest.raises(CancelledError):
         prepare_column_values(source, Selection(), {}, 'value', cancel=token)
     assert token.cancelled

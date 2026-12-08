@@ -172,7 +172,7 @@ def prepare_wide_result(
 ):
     import polars as pl
 
-    from csv_workbench.core import DiskResult, quote_identifier
+    from csv_workbench.core import DiskResult, quote_identifier, write_distinct_result
 
     cancel.check()
     indices = {name: index for index, name in enumerate(columns)}
@@ -275,18 +275,17 @@ def prepare_wide_result(
                     pl.DataFrame(schema=schema).write_parquet(empty)
                     files.append(str(empty))
                 output = root / "result.parquet"
-                with cancel.connection() as connection:
-                    if distinct is not None:
-                        having = " HAVING count(*)=1" if singletons else ""
-                        sql = (f'SELECT value AS "Value",count(*) AS "Frequency" FROM read_parquet(?) '
-                               f"GROUP BY value{having} ORDER BY value NULLS LAST")
-                    else:
-                        order = ",".join(
-                            f'{quote_identifier(f"k{i}")} {"DESC" if descending else "ASC"} NULLS LAST'
-                            for i, (_, descending) in enumerate(keys)
-                        )
-                        sql = f"SELECT rid FROM read_parquet(?) ORDER BY {order},rid"
-                    connection.execute(f"COPY ({sql}) TO ? (FORMAT PARQUET)", [str(output), files])
+                if distinct is not None:
+                    write_distinct_result(files, "value", output,
+                                          cancel=cancel, singletons=singletons)
+                else:
+                    order = ",".join(
+                        f'{quote_identifier(f"k{i}")} {"DESC" if descending else "ASC"} NULLS LAST'
+                        for i, (_, descending) in enumerate(keys)
+                    )
+                    sql = f"SELECT rid FROM read_parquet(?) ORDER BY {order},rid"
+                    with cancel.connection() as connection:
+                        connection.execute(f"COPY ({sql}) TO ? (FORMAT PARQUET)", [str(output), files])
                 cancel.check()
                 if distinct is None:
                     position = 0

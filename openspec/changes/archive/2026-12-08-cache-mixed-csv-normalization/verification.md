@@ -22,4 +22,19 @@ Bounded process-local cache: 4 ГиБ/8 mixed copies, ключ path/revision/Csv
 
 [5/20 млн строк, сырые данные и методика](benchmarks.md): первая страница 6,027 / 24,332 с против прежних 15,13 / 59,93 с; повторная 19/18 мс, count 0,258 / 0,955 с. Активная нормализация отменена за 0,400 / 0,409 мс, cleanup полный, SHA исходников прежний. Итоговый RSS worker по всем последовательным фазам 1688,7 / 2186,0 МиБ; это не лимит памяти. Пики временного диска 428,1 / 2705,8 МиБ включают retained copy. Высокая память distinct и другие native allocations остаются следующим этапом.
 
-Новая автономная сборка, ручная GUI/VoiceOver-приёмка и Windows deletion пока не проверены; далее обязательный CI точного опубликованного коммита на четырёх платформах. Кеш живёт только в процессе, проверка источника основана на существующей stat-ревизии, а активные uncached copies могут увеличивать общий временный диск сверх retained cache budget.
+Ручная GUI/VoiceOver-приёмка не проводилась. Кеш живёт только в процессе, проверка источника основана на существующей stat-ревизии, а активные uncached copies могут увеличивать общий временный диск сверх retained cache budget.
+
+## Публикация и CI
+
+Коммит **`39679eb4c2cb8b4d59a38e7de690d69a1ba9d565`** отправлен в main. [CI 48081090417](https://github.com/wa-pis/csv-workbench/actions/runs/48081090417) завершён **success** для этого точного head:
+
+| Платформа | Pytest | Автономная сборка |
+| --- | --- | --- |
+| Linux x64 | 1151 passed, 1 Cocoa-only skipped; 78,36 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48081090417/artifacts/16177192037) |
+| Windows x64 | 1151 passed, 1 Cocoa-only skipped; 204,14 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48081090417/artifacts/16176543453) |
+| macOS Intel | 1152 passed; 392,36 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48081090417/artifacts/16177918365) |
+| macOS Apple Silicon | 1152 passed; 105,05 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48081090417/artifacts/16177002421) |
+
+Frozen smoke успешен на всех ОС, source Cocoa и обязательный frozen Cocoa — на обеих macOS. Нативный worker отменён (`busy_native_cancelled=true`), `table-cleanup-end` достигнут за 23,34 с Intel / 9,03 с ARM по внутренним фазам, без времени запуска процесса. Windows tests/build не выдали ошибок удаления временных файлов или unraisable cleanup. При проверке все четыре артефакта имели exact head и `expired=false`.
+
+Этап закрыт после успешного CI; итоговый архив и обновление roadmap публикуются вместе со следующим этапом отдельным коммитом.

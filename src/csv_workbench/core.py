@@ -617,6 +617,38 @@ def prepare_editable_result(
         )
 
 
+def write_distinct_result(files, column, output, *, cancel, singletons=False):
+    """Count narrow Parquet values in bounded hash partitions, then order on disk."""
+    identifier = quote_identifier(column)
+    having = " HAVING count(*) = 1" if singletons else ""
+    with TemporaryDirectory(prefix="csv-distinct-", dir=output.parent) as scratch:
+        scratch = Path(scratch)
+        parts = []
+        for bucket in range(8):
+            cancel.check()
+            part = scratch / f"group-{bucket}.parquet"
+            sql = (
+                f'SELECT {identifier} AS "Value", count(*) AS "Frequency" '
+                f"FROM read_parquet(?) WHERE coalesce(hash({identifier}), 0) % 8 = ? "
+                f"GROUP BY 1{having}"
+            )
+            with cancel.connection() as connection:
+                connection.execute("SET memory_limit = '128MiB'")
+                connection.execute("SET threads = 2")
+                connection.execute(f"COPY ({sql}) TO ? (FORMAT PARQUET)",
+                                   [str(part), files, bucket])
+            parts.append(str(part))
+        ordered = scratch / "ordered.parquet"
+        with cancel.connection() as connection:
+            connection.execute("SET memory_limit = '128MiB'")
+            connection.execute("SET threads = 2")
+            connection.execute(
+                'COPY (SELECT * FROM read_parquet(?) ORDER BY "Value" NULLS LAST) '
+                'TO ? (FORMAT PARQUET)', [str(ordered), parts],
+            )
+        cancel.publish(ordered, output)
+
+
 def prepare_narrow_editable_result(
     source, selection, edits, columns, *, cancel, distinct, singletons, fmt,
 ):
@@ -626,6 +658,7 @@ def prepare_narrow_editable_result(
         )
     scratch = TemporaryDirectory(prefix="csv-result-")
     output = Path(scratch.name) / "result.parquet"
+    values = Path(scratch.name) / "values.parquet" if distinct is not None else output
     try:
         with cancel.connection() as connection:
             sql, params = editable_query(
@@ -633,12 +666,13 @@ def prepare_narrow_editable_result(
                 ordered=distinct is None,
             )
             if distinct is not None:
-                having = " HAVING count(*) = 1" if singletons else ""
-                sql = (
-                    f'SELECT {quote_identifier(distinct)} AS "Value", count(*) AS "Frequency"'
-                    f" FROM ({sql}) GROUP BY 1{having} ORDER BY 1 NULLS LAST"
-                )
-            connection.execute(f"COPY ({sql}) TO ? (FORMAT PARQUET)", [str(output), *params])
+                sql = f"SELECT {quote_identifier(distinct)} FROM ({sql})"
+            connection.execute(f"COPY ({sql}) TO ? (FORMAT PARQUET)", [str(values), *params])
+        if distinct is not None:
+            write_distinct_result([str(values)], distinct, output,
+                                  cancel=cancel, singletons=singletons)
+            values.unlink()
+            cancel.check()
     except BaseException:
         scratch.cleanup()
         raise
@@ -1320,13 +1354,18 @@ def prepare_result(
                 source, columns, selection, {}, cancel=cancel, fmt=fmt,
                 distinct=distinct, singletons=singletons,
             )
+        if distinct is not None:
+            return prepare_narrow_editable_result(
+                source, selection, {}, columns, distinct=distinct, singletons=singletons,
+                cancel=cancel, fmt=fmt,
+            )
         return prepare_narrow_result(
-            source, selection, distinct=distinct, singletons=singletons,
+            source, selection,
             cancel=cancel, fmt=fmt,
         )
 
 
-def prepare_narrow_result(source, selection, *, distinct, singletons, cancel, fmt):
+def prepare_narrow_result(source, selection, *, cancel, fmt):
     import polars as pl
 
     scratch = TemporaryDirectory(prefix="csv-result-")
@@ -1334,19 +1373,12 @@ def prepare_narrow_result(source, selection, *, distinct, singletons, cancel, fm
     try:
         with TemporaryDirectory(prefix="csv-stage-") as staging:
             columns, files = stage_selection(
-                source, selection, distinct, Path(staging), cancel, fmt
+                source, selection, None, Path(staging), cancel, fmt
             )
 
             projection = ", ".join(map(quote_identifier, columns))
-            if distinct is not None:
-                having = " HAVING count(*) = 1" if singletons else ""
-                sql = (
-                    f'SELECT {projection} AS "Value", count(*) AS "Frequency"'
-                    f" FROM read_parquet(?) GROUP BY 1{having} ORDER BY 1 NULLS LAST"
-                )
-            else:
-                order = sort_clause(selection, quote_identifier)
-                sql = f"SELECT {projection} FROM read_parquet(?){order}"
+            order = sort_clause(selection, quote_identifier)
+            sql = f"SELECT {projection} FROM read_parquet(?){order}"
             with cancel.connection() as connection:
                 connection.execute(f"COPY ({sql}) TO ? (FORMAT PARQUET)", [str(output), files])
     except pl.exceptions.PolarsError as exc:

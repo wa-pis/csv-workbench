@@ -51,9 +51,11 @@ def column_values_page(result, search, offset, *, cancel, limit=PAGE_SIZE):
     where = ' WHERE contains(lower("Value"), lower(?))' if search else ''
     params = [str(result.path), *([search] if search else []), limit + 1, offset]
     with cancel.connection() as connection:
+        # Distinct output is already sorted; this single-file scan, WHERE and LIMIT
+        # preserve that order with Cancellation's preserve_insertion_order setting.
         rows = connection.execute(
             'SELECT "Value", "Frequency" FROM read_parquet(?)'
-            f'{where} ORDER BY "Value" NULLS LAST LIMIT ? OFFSET ?',
+            f'{where} LIMIT ? OFFSET ?',
             params,
         ).fetchall()
     cancel.check()
