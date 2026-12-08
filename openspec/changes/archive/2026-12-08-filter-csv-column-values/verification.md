@@ -28,7 +28,20 @@
 
 Первоначальный полный прогон дал 910 passed и два сбоя: тест позиции пункта меню (исправлен и повторно прошёл в итоговом прогоне) и нативный `tests/test_macos_accessibility.py`. В песочнице Cocoa завершилась с `Cannot create window: no screens available`. При отдельном повторе с доступом к экрану пройдены начальные legacy/selection/worker фазы, затем проверка завершилась на `native test window did not become active`: окно не получило фокус. Этот тест **не объявляется успешным** и исключён только из указанного итогового локального прогона.
 
-Новая автономная сборка, ручная приёмка фильтра, CI Windows/Linux/обеих macOS и полный сценарий VoiceOver в этом этапе не выполнялись. Успешная прежняя ручная проверка `d170de8` не является проверкой нового фильтра.
+На момент первоначального локального закрытия новая автономная сборка, ручная приёмка фильтра, CI Windows/Linux/обеих macOS и полный сценарий VoiceOver не выполнялись. Последующая публикация и успешный CI описаны ниже. Успешная прежняя ручная проверка `d170de8` не является проверкой нового фильтра.
+
+## Публикация и CI — 2026-12-08
+
+Этап опубликован в main коммитом [`41056fe`](https://github.com/wa-pis/csv-workbench/commit/41056feb64f88656b9205ee1dddccbaaa8931798). [CI 48023408464](https://github.com/wa-pis/csv-workbench/actions/runs/48023408464) для точного коммита завершился успешно на четырёх платформах:
+
+| Платформа | Pytest | Автономная сборка |
+| --- | --- | --- |
+| Linux x64 | 915 passed, 1 Cocoa-only skipped / 63,59 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48023408464/artifacts/16151377130) |
+| Windows x64 | 915 passed, 1 Cocoa-only skipped / 135,66 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48023408464/artifacts/16149848673) |
+| macOS Apple Silicon | 916 passed / 126,57 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48023408464/artifacts/16150064077) |
+| macOS Intel | 916 passed / 221,83 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48023408464/artifacts/16150622567) |
+
+Frozen smoke прошёл везде, source и frozen Cocoa — на обеих macOS. Нативный frozen-тест подтвердил активную отмену двух операций и дошёл до `table-cleanup-end`: ARM 8,474 с, Intel 20,613 с внутреннего времени. Все артефакты на момент проверки имели точный head и `expired=false`. Локальное ограничение фокуса не воспроизвелось в CI. Это автоматические проверки сборки; новая ручная GUI-приёмка фильтра не выполнялась.
 
 ## Ресурсы
 

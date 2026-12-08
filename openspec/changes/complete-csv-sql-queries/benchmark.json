@@ -1,0 +1,42 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.13",
+  "measurements": [
+    {
+      "columns": 4000,
+      "query": "SELECT csv_data.",
+      "calls": 1000,
+      "choices": 100,
+      "median_ms": 0.08945801528170705,
+      "p95_ms": 0.1085410185623914,
+      "rss_high_water_bytes": 21430272
+    },
+    {
+      "columns": 4000,
+      "query": "SELECT csv_data.column03",
+      "calls": 1000,
+      "choices": 100,
+      "median_ms": 0.4013540019514039,
+      "p95_ms": 0.4292079829610884,
+      "rss_high_water_bytes": 21463040
+    },
+    {
+      "columns": 40000,
+      "query": "SELECT csv_data.",
+      "calls": 1000,
+      "choices": 100,
+      "median_ms": 0.7558754878118634,
+      "p95_ms": 0.9018330019898713,
+      "rss_high_water_bytes": 24150016
+    },
+    {
+      "columns": 40000,
+      "query": "SELECT csv_data.column03",
+      "calls": 1000,
+      "choices": 100,
+      "median_ms": 1.0772295063361526,
+      "p95_ms": 1.2184160004835576,
+      "rss_high_water_bytes": 24150016
+    }
+  ]
+}

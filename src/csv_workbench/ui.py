@@ -127,6 +127,14 @@ from csv_workbench.session import (
     save_session,
     save_workspace_session,
 )
+from csv_workbench.sql_editor_ui import SQLQueryEditor
+from csv_workbench.sql_history import (
+    QUERY_LIMIT,
+    clear_query_history,
+    query_history,
+    remember_query,
+    remove_query,
+)
 from csv_workbench.text_formats import clipboard_text
 from csv_workbench.validation import TYPES, cell_error, parse_rules, validate_csv_values
 
@@ -2598,14 +2606,60 @@ class MainWindow(QMainWindow):
             return
         dialog = QDialog(self)
         dialog.setWindowTitle("SQL editor")
-        dialog.resize(720, 360)
+        dialog.resize(800, 460)
         layout = QVBoxLayout(dialog)
-        layout.addWidget(QLabel("Run one SELECT against csv_data. Use WITH for multiple steps."))
-        editor = QPlainTextEdit(self.sql_text, dialog)
+        layout.addWidget(QLabel(
+            "Run one SELECT against csv_data. Use WITH for multiple steps.\n"
+            "Saved CSV only; table filters and unsaved edits are ignored."
+        ))
+        editor = SQLQueryEditor(self.sql_text, self.source_headers, dialog)
+        editor.setAccessibleName('SQL query')
         layout.addWidget(editor)
+        history_row = QHBoxLayout()
+        history_row.addWidget(QLabel('Recent runs'))
+        history = QComboBox()
+        history.setAccessibleName('SQL query history')
+        history.setMinimumContentsLength(20)
+        history.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        history_row.addWidget(history, 1)
+        load = QPushButton('Load query')
+        remove = QPushButton('Remove')
+        clear = QPushButton('Clear history')
+        for button in (load, remove, clear):
+            history_row.addWidget(button)
+        layout.addLayout(history_row)
+        notice = QLabel('Ctrl+Space or Complete SQL: up to 100 suggestions. History stores the last 50 attempts.')
+        notice.setTextFormat(Qt.TextFormat.PlainText)
+        notice.setWordWrap(True)
+        layout.addWidget(notice)
+
+        def refresh_history():
+            history.clear()
+            for query in query_history(self.settings):
+                history.addItem(' '.join(query.split())[:100], query)
+            for button in (load, remove, clear):
+                button.setEnabled(history.count() > 0)
+
+        def manage_history(operation):
+            try:
+                operation()
+                refresh_history()
+            except OSError as error:
+                notice.setText(str(error))
+
+        load.clicked.connect(lambda: editor.setPlainText(history.currentData()))
+        remove.clicked.connect(lambda: manage_history(lambda: remove_query(self.settings, history.currentData())))
+        clear.clicked.connect(lambda: manage_history(lambda: clear_query_history(self.settings)))
+        refresh_history()
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         run = buttons.addButton("Run", QDialogButtonBox.ButtonRole.AcceptRole)
         run.clicked.connect(dialog.accept)
+        run.setEnabled(bool(editor.toPlainText().strip()))
+        editor.textChanged.connect(lambda: run.setEnabled(bool(editor.toPlainText().strip())))
+        complete = buttons.addButton('Complete SQL', QDialogButtonBox.ButtonRole.ActionRole)
+        complete.clicked.connect(editor.show_completion)
+        shortcut = QShortcut(QKeySequence('Ctrl+Return'), dialog)
+        shortcut.activated.connect(lambda: dialog.accept() if run.isEnabled() else None)
         open_sql = buttons.addButton("Open SQL…", QDialogButtonBox.ButtonRole.ActionRole)
         open_sql.clicked.connect(lambda: self.open_sql_file(editor))
         save_sql = buttons.addButton("Save SQL…", QDialogButtonBox.ButtonRole.ActionRole)
@@ -2616,11 +2670,22 @@ class MainWindow(QMainWindow):
             from csv_workbench.sql_results import prepare_sql_result
 
             self.sql_text = editor.toPlainText()
+            try:
+                remembered = remember_query(self.settings, self.sql_text)
+                if not remembered and len(self.sql_text) > QUERY_LIMIT:
+                    self.statusBar().showMessage(
+                        f'Query runs normally; SQL history stores queries up to {QUERY_LIMIT:,} characters.',
+                        8000,
+                    )
+            except OSError as error:
+                self.statusBar().showMessage(str(error), 8000)
             self.query_job = self.submit(
                 prepare_sql_result, self.path, self.sql_text, fmt=self.csv_format,
             )
             self.poll.start()
             self.update_status()
+        editor.dismiss_completion()
+        dialog.deleteLater()
 
     def open_sql_file(self, editor):
         filename, _ = QFileDialog.getOpenFileName(editor, "Open SQL", "", "SQL (*.sql)")
