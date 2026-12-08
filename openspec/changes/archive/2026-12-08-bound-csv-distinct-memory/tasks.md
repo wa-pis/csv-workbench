@@ -12,5 +12,5 @@
 
 ## 3. Публикация
 
-- [ ] 3.1 Commit/push main и CI точного коммита Windows/Linux/macOS Intel/Apple Silicon.
-- [ ] 3.2 Зафиксировать результаты, архивировать change и продолжить план завершения v0.2.
+- [x] 3.1 Commit/push main и CI точного коммита Windows/Linux/macOS Intel/Apple Silicon.
+- [x] 3.2 Зафиксировать результаты, архивировать change и продолжить план завершения v0.2.

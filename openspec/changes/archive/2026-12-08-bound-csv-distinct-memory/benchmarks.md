@@ -1,10 +1,10 @@
 # Память distinct и страниц вариантов — 2026-12-08
 
-[Сырые данные с правками](benchmarks.json), [harness](../../../scripts/benchmark_partitioned_distinct.py), [данные без правок](benchmarks-plain.json) и [plain harness](benchmark_plain.py). macOS 27.2.1 / Apple Silicon, Python 3.12.13, DuckDB 1.5.6, Polars 1.44.2. Четырнадцать свежих worker последовательно (10 editable facet, 4 plain unique), без параллельных тяжёлых нагрузок; полный pytest запущен после завершения. SHA основного harness `4ab7a513c00438dc057c070b17e008ff7852c5a3c94ae7d1e3c86566f5a6e5da`, plain — `650b4d9fd2076ef5270d47ec6d0c3de9c221163a0cbc9562a5dd6b7f4d7a6c1b`; hashes трёх runtime modules проверялись между worker и совпали во всех 14 результатах. Harness после замеров не менялись.
+[Сырые данные с правками](benchmarks.json), [harness](../../../../scripts/benchmark_partitioned_distinct.py), [данные без правок](benchmarks-plain.json) и [plain harness](benchmark_plain.py). macOS 27.2.1 / Apple Silicon, Python 3.12.13, DuckDB 1.5.6, Polars 1.44.2. Четырнадцать свежих worker последовательно (10 editable facet, 4 plain unique), без параллельных тяжёлых нагрузок; полный pytest запущен после завершения. SHA основного harness `4ab7a513c00438dc057c070b17e008ff7852c5a3c94ae7d1e3c86566f5a6e5da`, plain — `650b4d9fd2076ef5270d47ec6d0c3de9c221163a0cbc9562a5dd6b7f4d7a6c1b`; hashes трёх runtime modules проверялись между worker и совпали во всех 14 результатах. Harness после замеров не менялись.
 
 ## Вход и семантика
 
-Повторно использованы те же восьмиколоночные CSV и условия [базового замера](../archive/2026-12-08-filter-csv-column-values/benchmarks.md): 5/20 млн строк, 532 833 450 / 2 131 333 451 байт. Формат UTF-8 Auto, запятая, заголовок, двойная кавычка, CRLF. Две DiskEdits меняют id/state последней нечётной строки, legacy json contains ёж и group=keep оставляют 2,5/10 млн строк. Собственная группа измеряемого столбца исключается только provider вариантов. `state` имеет 4 значения, включая NULL/empty/ёж/правку; id — 2,5/10 млн вариантов с частотой 1.
+Повторно использованы те же восьмиколоночные CSV и условия [базового замера](../2026-12-08-filter-csv-column-values/benchmarks.md): 5/20 млн строк, 532 833 450 / 2 131 333 451 байт. Формат UTF-8 Auto, запятая, заголовок, двойная кавычка, CRLF. Две DiskEdits меняют id/state последней нечётной строки, legacy json contains ёж и group=keep оставляют 2,5/10 млн строк. Собственная группа измеряемого столбца исключается только provider вариантов. `state` имеет 4 значения, включая NULL/empty/ёж/правку; id — 2,5/10 млн вариантов с частотой 1.
 
 ## Время, RAM и временный диск
 
@@ -65,4 +65,4 @@ Literal `%_` ищется как текст и находит ровно исп�
 
 Источники переиспользуются; генерации новых 2 ГБ в timed phases не было. Для быстрого генератора/семантики допустимы `--rows 50000 --skip-cancel` и отдельный root. Кеш ОС не сбрасывался. Это backend narrow editable/provider workload на одной macOS, без GUI, других ОС и тысяч столбцов. Plain/wide/singletons пути и точное различие Unicode дополнительно проверены unit tests; фиксированное число partitions и бюджеты не гарантируют RSS для любых размеров строк или числа уникальных значений.
 
-Plain unique воспроизводится теми же аргументами через `.venv/bin/python openspec/changes/bound-csv-distinct-memory/benchmark_plain.py`; он читает те же входные CSV и не создаёт правки.
+Plain unique воспроизводится теми же аргументами через `.venv/bin/python openspec/changes/archive/2026-12-08-bound-csv-distinct-memory/benchmark_plain.py`; он читает те же входные CSV и не создаёт правки.
