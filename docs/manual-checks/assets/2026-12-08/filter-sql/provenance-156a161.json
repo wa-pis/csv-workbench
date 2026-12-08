@@ -1,0 +1,18 @@
+{
+  "commit": "156a161b29d488cce82ab8c86e9b8df3aeb8ac09",
+  "run": 48087899467,
+  "attempt": 2,
+  "artifact_id": 16181244296,
+  "artifact_digest": "sha256:f7fdecd44ab84053998db5681ec3c282ac4df13b887b319910d943632f8a5fdd",
+  "expired": false,
+  "inner_archive_sha256": "5189bb351854ed5ffb952a9489ddfdbc99c92626dd4b376a53c08796e8612e52",
+  "executable_sha256": "e9e6cda21ad99fce81cc9f37dd1609aa0d99ffe58151bfb7cfbd259468afc4d7",
+  "architecture": "arm64",
+  "qt_framework_metadata": {
+    "CFBundleIdentifier": "org.qt-project.QtCore",
+    "CFBundleVersion": "6.12.1",
+    "CFBundleShortVersionString": "6.12"
+  },
+  "pyside_shiboken_evidence": "exact-head CI uv sync log: both 6.12.1; bundle runtime Python version not separately queried",
+  "outer_archive_note": "gh run download extracts artifact; outer ZIP not retained, API digest recorded"
+}

@@ -1,0 +1,4 @@
+{"utc": "2026-12-08T15:21:59.783597+00:00", "elapsed": 0.00010108400601893663, "event": "started", "roots": ["/private/tmp", "/private/var/folders/kh/0kc0tcyj5z5_lg7s2qdzc3rm0000gn/T"]}
+{"utc": "2026-12-08T15:21:59.786170+00:00", "elapsed": 0.002631500014103949, "event": "created", "path": "/private/tmp/csv-sql-result-measurements", "files": {"5000000.json": 809, "wide-6000.json": 810, "wide-600.json": 808, "20000000.json": 816}}
+{"utc": "2026-12-08T15:21:59.786186+00:00", "elapsed": 0.0026467090065125376, "event": "created", "path": "/private/tmp/csv-sql-result-probe", "files": {"50000.json": 812}}
+{"utc": "2026-12-08T15:25:20.854437+00:00", "elapsed": 201.0682952920033, "event": "stopped", "remaining": {"/private/tmp/csv-sql-result-measurements": {"5000000.json": 809, "wide-6000.json": 810, "wide-600.json": 808, "20000000.json": 816}, "/private/tmp/csv-sql-result-probe": {"50000.json": 812}}}

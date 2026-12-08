@@ -1,0 +1,595 @@
+{
+  "status": "fixture generated and independently verified; GUI acceptance not performed",
+  "source": "/private/tmp/csv-workbench-manual-156a161/fixtures/filter-sql-5000000.csv",
+  "script": "/Users/agrudin/dev/csv-workbench/docs/manual-checks/assets/2026-12-08/filter-sql/fixture.py",
+  "python": "3.12.13 (main, Jun 11 2026, 03:55:21) [Clang 22.1.3 ]",
+  "verified_at_utc": "2026-12-08T15:08:47.362117+00:00",
+  "rows": 5000000,
+  "columns": [
+    "id",
+    "bucket",
+    "value",
+    "note",
+    "😀name",
+    "a\"b"
+  ],
+  "size_bytes": 316250044,
+  "sha256": "8e70427d27b26b9aa1bc03fa88a554b0434a203d52704067c7214223eebddf25",
+  "format": {
+    "encoding": "UTF-8 without BOM",
+    "delimiter": ",",
+    "quotechar": "\"",
+    "quoting": "csv.QUOTE_NOTNULL",
+    "doublequote": true,
+    "escapechar": null,
+    "header": true,
+    "record_terminator": "CRLF",
+    "null": "unquoted empty field",
+    "empty_string": "quoted empty field (\"\")"
+  },
+  "generation": {
+    "index": "i = 0 .. 4_999_999",
+    "id": "f'{i + 1:010d}'",
+    "bucket": "f'g{(i // 12) % 4}'",
+    "value_cycle": [
+      null,
+      "",
+      "NULL",
+      "ёж",
+      "ЁЖ",
+      "ΟΣ",
+      "Ος",
+      "οσ",
+      "İt",
+      "it",
+      "x%_[]",
+      "O'Brien"
+    ],
+    "note": "f'row-{i + 1:010d}'",
+    "😀name": "f'emoji-{i % 3}'",
+    "a\"b": "f'quoted-{i % 2}'"
+  },
+  "verification": {
+    "parser": "stdlib csv.reader(quoting=csv.QUOTE_NOTNULL, strict=True), Python 3.12",
+    "null_recovery": "line.split(b',', 3)[2]: b'' => None, b'\"\"' => ''; else parsed text",
+    "row_checks": "six fields, sequential IDs, all six values, UTF-8, raw quoting, CRLF",
+    "count_checks": "observed counters compared with independent analytical 48-position cycle",
+    "sha256": "all source bytes hashed during the independent parser pass",
+    "memory_bound": "one physical record <=4096 bytes; 12 values, 4 buckets, 48 pairs, 21 samples",
+    "source_revision_unchanged_during_pass": true
+  },
+  "oracle": {
+    "value_counts": [
+      {
+        "value": null,
+        "count": 416667
+      },
+      {
+        "value": "",
+        "count": 416667
+      },
+      {
+        "value": "NULL",
+        "count": 416667
+      },
+      {
+        "value": "ёж",
+        "count": 416667
+      },
+      {
+        "value": "ЁЖ",
+        "count": 416667
+      },
+      {
+        "value": "ΟΣ",
+        "count": 416667
+      },
+      {
+        "value": "Ος",
+        "count": 416667
+      },
+      {
+        "value": "οσ",
+        "count": 416667
+      },
+      {
+        "value": "İt",
+        "count": 416666
+      },
+      {
+        "value": "it",
+        "count": 416666
+      },
+      {
+        "value": "x%_[]",
+        "count": 416666
+      },
+      {
+        "value": "O'Brien",
+        "count": 416666
+      }
+    ],
+    "bucket_counts": {
+      "g0": 1250004,
+      "g1": 1250004,
+      "g2": 1250000,
+      "g3": 1249992
+    },
+    "bucket_value_counts": [
+      {
+        "bucket": "g0",
+        "value": null,
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "",
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "NULL",
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "ёж",
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "ЁЖ",
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "ΟΣ",
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "Ος",
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "οσ",
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "İt",
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "it",
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "x%_[]",
+        "count": 104167
+      },
+      {
+        "bucket": "g0",
+        "value": "O'Brien",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": null,
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "NULL",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "ёж",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "ЁЖ",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "ΟΣ",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "Ος",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "οσ",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "İt",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "it",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "x%_[]",
+        "count": 104167
+      },
+      {
+        "bucket": "g1",
+        "value": "O'Brien",
+        "count": 104167
+      },
+      {
+        "bucket": "g2",
+        "value": null,
+        "count": 104167
+      },
+      {
+        "bucket": "g2",
+        "value": "",
+        "count": 104167
+      },
+      {
+        "bucket": "g2",
+        "value": "NULL",
+        "count": 104167
+      },
+      {
+        "bucket": "g2",
+        "value": "ёж",
+        "count": 104167
+      },
+      {
+        "bucket": "g2",
+        "value": "ЁЖ",
+        "count": 104167
+      },
+      {
+        "bucket": "g2",
+        "value": "ΟΣ",
+        "count": 104167
+      },
+      {
+        "bucket": "g2",
+        "value": "Ος",
+        "count": 104167
+      },
+      {
+        "bucket": "g2",
+        "value": "οσ",
+        "count": 104167
+      },
+      {
+        "bucket": "g2",
+        "value": "İt",
+        "count": 104166
+      },
+      {
+        "bucket": "g2",
+        "value": "it",
+        "count": 104166
+      },
+      {
+        "bucket": "g2",
+        "value": "x%_[]",
+        "count": 104166
+      },
+      {
+        "bucket": "g2",
+        "value": "O'Brien",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": null,
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "NULL",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "ёж",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "ЁЖ",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "ΟΣ",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "Ος",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "οσ",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "İt",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "it",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "x%_[]",
+        "count": 104166
+      },
+      {
+        "bucket": "g3",
+        "value": "O'Brien",
+        "count": 104166
+      }
+    ],
+    "g1_and_value_NULL_text_or_ЁЖ": 208334,
+    "control_rows": {
+      "0000000001": {
+        "row": [
+          "0000000001",
+          "g0",
+          null,
+          "row-0000000001",
+          "emoji-0",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": ""
+      },
+      "0000000002": {
+        "row": [
+          "0000000002",
+          "g0",
+          "",
+          "row-0000000002",
+          "emoji-1",
+          "quoted-1"
+        ],
+        "raw_value_token_utf8": "\"\""
+      },
+      "0000000003": {
+        "row": [
+          "0000000003",
+          "g0",
+          "NULL",
+          "row-0000000003",
+          "emoji-2",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": "\"NULL\""
+      },
+      "0000000004": {
+        "row": [
+          "0000000004",
+          "g0",
+          "ёж",
+          "row-0000000004",
+          "emoji-0",
+          "quoted-1"
+        ],
+        "raw_value_token_utf8": "\"ёж\""
+      },
+      "0000000005": {
+        "row": [
+          "0000000005",
+          "g0",
+          "ЁЖ",
+          "row-0000000005",
+          "emoji-1",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": "\"ЁЖ\""
+      },
+      "0000000006": {
+        "row": [
+          "0000000006",
+          "g0",
+          "ΟΣ",
+          "row-0000000006",
+          "emoji-2",
+          "quoted-1"
+        ],
+        "raw_value_token_utf8": "\"ΟΣ\""
+      },
+      "0000000007": {
+        "row": [
+          "0000000007",
+          "g0",
+          "Ος",
+          "row-0000000007",
+          "emoji-0",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": "\"Ος\""
+      },
+      "0000000008": {
+        "row": [
+          "0000000008",
+          "g0",
+          "οσ",
+          "row-0000000008",
+          "emoji-1",
+          "quoted-1"
+        ],
+        "raw_value_token_utf8": "\"οσ\""
+      },
+      "0000000009": {
+        "row": [
+          "0000000009",
+          "g0",
+          "İt",
+          "row-0000000009",
+          "emoji-2",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": "\"İt\""
+      },
+      "0000000010": {
+        "row": [
+          "0000000010",
+          "g0",
+          "it",
+          "row-0000000010",
+          "emoji-0",
+          "quoted-1"
+        ],
+        "raw_value_token_utf8": "\"it\""
+      },
+      "0000000011": {
+        "row": [
+          "0000000011",
+          "g0",
+          "x%_[]",
+          "row-0000000011",
+          "emoji-1",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": "\"x%_[]\""
+      },
+      "0000000012": {
+        "row": [
+          "0000000012",
+          "g0",
+          "O'Brien",
+          "row-0000000012",
+          "emoji-2",
+          "quoted-1"
+        ],
+        "raw_value_token_utf8": "\"O'Brien\""
+      },
+      "0000000013": {
+        "row": [
+          "0000000013",
+          "g1",
+          null,
+          "row-0000000013",
+          "emoji-0",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": ""
+      },
+      "0000000014": {
+        "row": [
+          "0000000014",
+          "g1",
+          "",
+          "row-0000000014",
+          "emoji-1",
+          "quoted-1"
+        ],
+        "raw_value_token_utf8": "\"\""
+      },
+      "0000000015": {
+        "row": [
+          "0000000015",
+          "g1",
+          "NULL",
+          "row-0000000015",
+          "emoji-2",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": "\"NULL\""
+      },
+      "0000000016": {
+        "row": [
+          "0000000016",
+          "g1",
+          "ёж",
+          "row-0000000016",
+          "emoji-0",
+          "quoted-1"
+        ],
+        "raw_value_token_utf8": "\"ёж\""
+      },
+      "0000000017": {
+        "row": [
+          "0000000017",
+          "g1",
+          "ЁЖ",
+          "row-0000000017",
+          "emoji-1",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": "\"ЁЖ\""
+      },
+      "0002500000": {
+        "row": [
+          "0002500000",
+          "g1",
+          "ёж",
+          "row-0002500000",
+          "emoji-0",
+          "quoted-1"
+        ],
+        "raw_value_token_utf8": "\"ёж\""
+      },
+      "0002500001": {
+        "row": [
+          "0002500001",
+          "g1",
+          "ЁЖ",
+          "row-0002500001",
+          "emoji-1",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": "\"ЁЖ\""
+      },
+      "0004999999": {
+        "row": [
+          "0004999999",
+          "g2",
+          "Ος",
+          "row-0004999999",
+          "emoji-0",
+          "quoted-0"
+        ],
+        "raw_value_token_utf8": "\"Ος\""
+      },
+      "0005000000": {
+        "row": [
+          "0005000000",
+          "g2",
+          "οσ",
+          "row-0005000000",
+          "emoji-1",
+          "quoted-1"
+        ],
+        "raw_value_token_utf8": "\"οσ\""
+      }
+    }
+  }
+}
