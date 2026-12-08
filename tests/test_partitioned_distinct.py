@@ -72,7 +72,7 @@ def test_plain_edited_and_wide_paths_count_the_effective_filtered_rows(
             ('3', None, 'keep'), ('4', '', 'keep'), ('5', 'NULL', 'keep'),
             ('6', 'ΟΣ', 'drop'), ('7', 'before', 'keep'), ('8', 'before', 'keep'),
             ('9', 'before', 'keep'), ('10', 'before', 'keep'), ('11', "x') OR TRUE --", 'keep')]
-    with source.open('w', newline='') as output:
+    with source.open('w', encoding='utf-8', newline='') as output:
         writer = csv.writer(output, quoting=csv.QUOTE_NOTNULL)
         writer.writerow(['id', 'value', 'scope', 'note'])
         writer.writerows((*row, 'allow') for row in rows)
