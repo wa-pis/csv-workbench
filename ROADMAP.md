@@ -13,8 +13,8 @@
 | Порядок | Этап | Критерий готовности | Статус |
 | --- | --- | --- | --- |
 | 1 | [`cache-mixed-csv-normalization`](openspec/changes/archive/2026-12-08-cache-mixed-csv-normalization/proposal.md) | Быстрее первая строгая нормализация и повторное чтение без полного прохода; bounded revision/format-aware cache, lease, отмена и cleanup; время/RSS/TMP на 5/20 млн. | Закрыт; [замеры](openspec/changes/archive/2026-12-08-cache-mixed-csv-normalization/benchmarks.md), 1151 локальный тест и [CI четырёх платформ](https://github.com/wa-pis/csv-workbench/actions/runs/48081090417) |
-| 2 | [`bound-csv-distinct-memory`](openspec/changes/bound-csv-distinct-memory/proposal.md) | Снизить пик памяти фильтра значений и unique для миллионов вариантов, сохранив правки/Unicode/NULL/empty/частоты/отмену; unit tests и замеры 5/20 млн с низкой и высокой кардинальностью. | Реализован; [14 замеров](openspec/changes/bound-csv-distinct-memory/benchmarks.md), 1196 локальных тестов; ожидает CI |
-| 3 | `use-stable-macos-qt` | Перейти с временного snapshot на проверенный стабильный PySide6 с исправлением Accessibility; source/frozen Cocoa и CI Intel/ARM вместе с Windows/Linux. | Запланирован |
+| 2 | [`bound-csv-distinct-memory`](openspec/changes/bound-csv-distinct-memory/proposal.md) | Снизить пик памяти фильтра значений и unique для миллионов вариантов, сохранив правки/Unicode/NULL/empty/частоты/отмену; unit tests и замеры 5/20 млн с низкой и высокой кардинальностью. | Реализован; [14 замеров](openspec/changes/bound-csv-distinct-memory/benchmarks.md), 1196 локальных тестов; ожидает повторного CI после исправления кодировки Windows-фикстуры |
+| 3 | [`use-stable-macos-qt`](openspec/changes/use-stable-macos-qt/proposal.md) | Перейти с временного snapshot на проверенный стабильный PySide6 с исправлением Accessibility; source/frozen Cocoa и CI Intel/ARM вместе с Windows/Linux. | В работе |
 | 4 | `accept-csv-value-filter-and-sql` | Проверить точную автономную Apple Silicon сборку: фильтр значений/правки/отмена, SQL popup/Undo/history/перезапуск; сохранить фактический отчёт. | Запланирован |
 | 5 | `verify-macos-voiceover` | Полный реальный VoiceOver: обычная/закреплённая ячейка, редактор, фильтр, SQL popup и возврат фокуса; исправить найденное либо явно запросить участие пользователя. | Запланирован |
 | 6 | `release-v0-2-0` | После проверок опубликовать v0.2.0 с описанием изменений и автономными пакетами четырёх платформ; обновить README/roadmap. | Запланирован |
@@ -191,7 +191,7 @@
 Roadmap задаёт порядок и критерии готовности. Каждый этап начинается с предложения, сценариев, дизайна и списка задач в `openspec/changes/`. После реализации и проверки изменение архивируется, а согласованное поведение попадает в `openspec/specs/`.
 
 
-Исправление macOS Accessibility: [`fix-macos-table-accessibility`](openspec/changes/archive/2026-11-22-fix-macos-table-accessibility/proposal.md) выполнено. Upstream-дефект Qt воспроизведён до исправления; официальный Qt 6.12.1 закреплён для macOS. Нативная регрессия включена в автономную сборку; ручная проверка подсказок, правок, Undo и активной отмены на 20 млн строк прошла без падений. После выхода стабильного PySide6 6.12.1 заменить временный snapshot.
+Исправление macOS Accessibility: [`fix-macos-table-accessibility`](openspec/changes/archive/2026-11-22-fix-macos-table-accessibility/proposal.md) выполнено. Upstream-дефект Qt воспроизведён до исправления; тогда для macOS закреплён официальный snapshot с Qt 6.12.1. Нативная регрессия включена в автономную сборку; ручная проверка подсказок, правок, Undo и активной отмены на 20 млн строк прошла без падений. Переход на опубликованный стабильный PySide6 6.12.1 выполняется этапом `use-stable-macos-qt` в текущем плане выше.
 
 ## Проверка значений столбцов
 
@@ -222,7 +222,7 @@ Roadmap задаёт порядок и критерии готовности. К
 
 [Замеры](openspec/changes/archive/2026-11-25-wide-csv-query-performance/benchmarks.md) на том же CSV 600 × 4000: сортировка — 3,60 с / 769 MiB RSS, с правкой — 3,46 с / 789 MiB, unique по столбцу с одним значением — 2,62 с / 652 MiB, Save с добавлением строки — 4,09 с / 622 MiB. Подготовка сортировки отменена за 5,5 мс. Бюджет DuckDB остался 512 MiB; наблюдаемый временный диск для сортировки — около 237 MiB, для Save — около 235 MiB без итогового файла. Полный прогон — 398 тестов за 22,69 с, включая нативную регрессию Cocoa; Ruff и строгая валидация OpenSpec прошли. Автономная сборка, ручная приёмка интерфейса и новые замеры на 5/20 млн строк в этот этап не входят.
 
-Независимые пути сравнения файлов и SQL-редактора проверены отдельным этапом `scale-wide-csv-sql-and-compare` ниже. Виртуальное выделение за пределами 600 строк, полный сценарий VoiceOver и переход с временного PySide6 snapshot на стабильный выпуск остаются кандидатами для следующих этапов.
+Независимые пути сравнения файлов и SQL-редактора проверены отдельным этапом `scale-wide-csv-sql-and-compare` ниже. Виртуальное выделение за пределами 600 строк уже реализовано в `select-csv-virtual-ranges`; полный сценарий VoiceOver и переход на стабильный PySide6 включены в текущий план выше.
 
 ### Ручная приёмка и найденные регрессии — 2026-11-27
 
