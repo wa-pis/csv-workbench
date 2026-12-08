@@ -6,7 +6,7 @@ from functools import partial
 import duckdb
 import pytest
 
-from csv_workbench import core, csv_lines
+from csv_workbench import core, csv_cache, csv_lines
 from csv_workbench.core import Cancellation, CsvFormat, Selection
 from csv_workbench.sql_results import prepare_sql_result
 
@@ -103,18 +103,18 @@ def test_late_malformed_polars_record_raises_a_handled_error(tmp_path, monkeypat
 def test_fallback_cancellation_cleans_resources_and_resets_context(tmp_path, monkeypatch):
     path = tmp_path / 'mixed.csv'
     mixed_file(path)
-    temporary_directory = csv_lines.TemporaryDirectory
-    monkeypatch.setattr(csv_lines, 'TemporaryDirectory',
+    temporary_directory = csv_cache.TemporaryDirectory
+    monkeypatch.setattr(csv_cache, 'TemporaryDirectory',
                         lambda **kwargs: temporary_directory(dir=tmp_path, **kwargs))
     cancel = Cancellation()
-    parse = core.format_records
+    normalize = csv_lines.normalize_source
 
     def interrupted(*args, **kwargs):
-        result = parse(*args, **kwargs)
+        result = normalize(*args, **kwargs)
         cancel.cancel()
         return result
 
-    monkeypatch.setattr(core, 'format_records', interrupted)
+    monkeypatch.setattr(csv_lines, 'normalize_source', interrupted)
     with pytest.raises(CancelledError):
         core.read_page(path, 0, fmt=CsvFormat(header=False), cancel=cancel)
     assert set(tmp_path.iterdir()) == {path}

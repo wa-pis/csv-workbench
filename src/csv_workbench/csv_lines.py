@@ -1,13 +1,14 @@
 """Retry CSV reads with canonical record endings without relaxing CSV validation."""
 
 import csv
+import io
 from contextlib import ExitStack, closing, contextmanager
 from contextvars import ContextVar
 from functools import wraps
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import duckdb
+
+from csv_workbench.csv_cache import normalized_sources
 
 _read = ContextVar("csv_line_endings_read", default=None)
 
@@ -30,6 +31,14 @@ def source_read(path, cancel, fmt):
         return
     key = path, fmt
     state["sources"].setdefault(key, (cancel, file_revision(path)))
+    # Do not change global source_options after another source has yielded its original path.
+    if key not in state["normalized"] and not state["canonical"] and len(state["sources"]) == 1:
+        cached = state["cleanup"].enter_context(normalized_sources.lease(
+            path, fmt, state["sources"][key][1], cancel,
+        ))
+        if cached is not None:
+            state["normalized"][key] = cached[0]
+            state["canonical"] = True
     if state["canonical"] and key not in state["normalized"]:
         canonical_source(state, key)
     normalized = state["normalized"].get(key)
@@ -48,28 +57,49 @@ def source_read(path, cancel, fmt):
 
 
 def normalize_source(path, output, cancel, fmt):
-    from csv_workbench.core import csv_blocks, decoded_source, format_records
+    from csv_workbench.core import csv_blocks, decoded_source
 
+    cancel.check()
     endings = set()
     width = None
     with decoded_source(path, cancel, fmt) as decoded, decoded.open("rb") as source, (
         output.open("w", encoding="utf-8", newline="")
     ) as target, closing(csv_blocks(source, cancel, quote=fmt.quote.encode("ascii"),
                                     delimiter=fmt.delimiter.encode("ascii"))) as blocks:
-        writer = csv.writer(target, delimiter=fmt.delimiter, quotechar=fmt.quote,
-                            quoting=csv.QUOTE_NOTNULL, lineterminator="\n")
         for index, block in enumerate(blocks):
-            records = format_records((block.decode("utf-8-sig" if index == 0 else "utf-8"), False),
-                                     fmt.delimiter, limit=None, quote=fmt.quote,
-                                     nullable=True, endings=endings)
-            for record in records:
+            lines = list(io.StringIO(block.decode("utf-8-sig" if index == 0 else "utf-8"), newline=""))
+
+            def physical_lines(lines=lines):
+                for line in lines:
+                    cancel.check()
+                    if line.endswith(("\r", "\n")):
+                        endings.add("\r\n" if line.endswith("\r\n") else line[-1])
+                    yield line
+
+            reader = csv.reader(physical_lines(), delimiter=fmt.delimiter,
+                                quotechar=fmt.quote, strict=True)
+            previous_line = 0
+            while True:
+                cancel.check()
+                try:
+                    record = next(reader)
+                except StopIteration:
+                    break
                 cancel.check()
                 if record:
                     if width is None:
                         width = len(record)
                     elif len(record) != width:
                         raise ValueError("CSV row does not match the number of columns.")
-                writer.writerow(record)
+                raw = "".join(lines[previous_line:reader.line_num])
+                previous_line = reader.line_num
+                # Preserve quoting and embedded newlines; canonicalize only the record ending.
+                if raw.endswith("\r\n"):
+                    raw = raw[:-2]
+                elif raw.endswith(("\r", "\n")):
+                    raw = raw[:-1]
+                target.write(raw + "\n")
+                cancel.check()
     cancel.check()
     return len(endings) > 1
 
@@ -82,10 +112,10 @@ def canonical_source(state, key):
     cancel.check()
     if file_revision(path) != revision:
         raise ValueError("The source CSV changed. Reopen it before reading.")
-    scratch = state["cleanup"].enter_context(TemporaryDirectory(prefix="csv-lines-"))
-    output = Path(scratch) / "source.csv"
     try:
-        mixed = normalize_source(path, output, cancel, fmt)
+        output, mixed = state["cleanup"].enter_context(normalized_sources.lease(
+            path, fmt, revision, cancel, create=True,
+        ))
     except csv.Error as malformed:
         raise ValueError(f"Invalid CSV: {malformed}") from malformed
     if file_revision(path) != revision:
