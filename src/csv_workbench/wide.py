@@ -95,12 +95,14 @@ def selection_matcher(columns, selection):
         if operator not in {"equals", "not_equals"}:
             raise ValueError(f"Unknown filter operation: {operator}")
         exact.append((index(name), operator == "equals", value))
+    groups = [(index(name), frozenset(values)) for name, values in selection.value_filters]
 
     def matches(row):
         checks = [row[column] is not None and needle in search_lower(row[column])
                   for column, needle in conditions]
         checks.extend((row[column] == value) == equals for column, equals, value in exact)
-        return not checks or (any(checks) if selection.match_any else all(checks))
+        legacy = not checks or (any(checks) if selection.match_any else all(checks))
+        return legacy and all(row[column] in values for column, values in groups)
 
     return matches
 

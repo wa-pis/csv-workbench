@@ -180,9 +180,25 @@ class Selection:
 
     column_types: tuple[tuple[str, str, bool], ...] = field(default=(), compare=False)
 
+    value_filters: tuple[tuple[str, tuple[str | None, ...]], ...] = ()
+
     def __post_init__(self):
         from csv_workbench.validation import parse_rules
         parse_rules(self.column_types)
+        if (
+            not isinstance(self.value_filters, tuple)
+            or any(
+                not isinstance(group, tuple)
+                or len(group) != 2
+                or not isinstance(group[0], str)
+                or not isinstance(group[1], tuple)
+                or any(value is not None and not isinstance(value, str) for value in group[1])
+                for group in self.value_filters
+            )
+            or len({column for column, _ in self.value_filters}) != len(self.value_filters)
+            or any(len(set(values)) != len(values) for _, values in self.value_filters)
+        ):
+            raise ValueError("Invalid column value filters.")
 
     def ordered_columns(self, columns):
         if len(set(self.column_order)) != len(self.column_order):
@@ -219,7 +235,7 @@ class Selection:
     def filter_columns(self):
         return {column for column, _ in self.conditions} | {
             column for column, _, _ in self.exact_filters
-        }
+        } | {column for column, _ in self.value_filters}
 
 
 class Cancellation:
@@ -396,8 +412,19 @@ def filter_clause(selection, identifier):
         predicates.append(f"{identifier(column)} {operators[operator]} ?")
         values.append(value)
     joiner = " OR " if selection.match_any else " AND "
+    groups = [f"({joiner.join(predicates)})"] if predicates else []
+    for column, alternatives in selection.value_filters:
+        name = identifier(column)
+        selected = [value for value in alternatives if value is not None]
+        choices = []
+        if selected:
+            choices.append(f"{name} IN ({', '.join('?' for _ in selected)})")
+            values.extend(selected)
+        if None in alternatives:
+            choices.append(f"{name} IS NULL")
+        groups.append(f"({' OR '.join(choices)})" if choices else "FALSE")
     return (
-        " WHERE " + joiner.join(predicates) if predicates else "",
+        " WHERE " + " AND ".join(groups) if groups else "",
         values,
     )
 
@@ -593,12 +620,17 @@ def prepare_editable_result(
 def prepare_narrow_editable_result(
     source, selection, edits, columns, *, cancel, distinct, singletons, fmt,
 ):
+    if distinct is not None:
+        selection = replace(
+            selection, visible_columns=(distinct,), sort_column=None, descending=False, extra_sort=(),
+        )
     scratch = TemporaryDirectory(prefix="csv-result-")
     output = Path(scratch.name) / "result.parquet"
     try:
         with cancel.connection() as connection:
             sql, params = editable_query(
                 connection, source, selection, edits, fmt, cancel=cancel, columns=columns,
+                ordered=distinct is None,
             )
             if distinct is not None:
                 having = " HAVING count(*) = 1" if singletons else ""
@@ -888,6 +920,7 @@ def export_edited_csv(
     document = document or source
     if save:
         destination = destination.resolve()
+        selection = Selection()
     elif destination.resolve() == document.resolve() or (
         destination.exists() and destination.samefile(document)
     ):
@@ -904,7 +937,7 @@ def export_edited_csv(
             columns = source_columns(decoded, cancel, fmt)
             if len(columns) > WIDE_CSV_COLUMNS:
                 count = write_wide_view(
-                    decoded, columns, Selection() if save else selection, edits,
+                    decoded, columns, selection, edits,
                     output, fmt, fmt if save else output_format, cancel,
                 )
             else:

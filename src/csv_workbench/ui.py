@@ -65,6 +65,7 @@ from PySide6.QtWidgets import (
 
 from csv_workbench.accessibility import AccessibleTableView
 from csv_workbench.aggregate import aggregate_selection
+from csv_workbench.column_values_ui import ColumnValuesDialog
 from csv_workbench.compare import compare_csv
 from csv_workbench.completion import complete_values
 from csv_workbench.completion_ui import CompletionDelegate
@@ -604,6 +605,7 @@ class MainWindow(QMainWindow):
         self.query_job = None
         self.text_job = None
         self.compare_job = None
+        self.column_values_dialog = None
         self.completion_job = None
         self.completion_request = None
         self.aggregate_job = None
@@ -928,6 +930,7 @@ class MainWindow(QMainWindow):
         column = self.model.headers[section]
         current = self.selection
         menu = QMenu(self)
+        choose_values = menu.addAction("Choose values…")
         add_filter = menu.addAction("Add contains filter…")
         clear_filter = menu.addAction("Clear filters for this column")
         remaining = tuple(pair for pair in current.filters if pair[0] != column)
@@ -936,6 +939,9 @@ class MainWindow(QMainWindow):
         action = menu.exec(
             header.mapToGlobal(QPoint(header.sectionViewportPosition(section), header.height()))
         )
+        if action == choose_values:
+            self.open_column_values(section)
+            return
         if action == add_filter:
             value, accepted = QInputDialog.getText(self, "Column filter", f"{column} contains:")
             if not accepted or not value:
@@ -945,10 +951,36 @@ class MainWindow(QMainWindow):
             selection = replace(
                 current, filters=remaining,
                 exact_filters=tuple(rule for rule in current.exact_filters if rule[0] != column),
+                value_filters=tuple(rule for rule in current.value_filters if rule[0] != column),
             )
         else:
             return
         self.load_view(self.path, selection)
+
+    def open_column_values(self, section):
+        if self.path is None or self.view_job is not None or self.distinct is not None:
+            return
+        if self.column_values_dialog is not None:
+            self.column_values_dialog.close()
+        column = self.model.headers[section]
+        dialog = ColumnValuesDialog(self, column)
+        self.column_values_dialog = dialog
+
+        def finish():
+            if self.column_values_dialog is dialog:
+                self.column_values_dialog = None
+            if dialog.action is not None and dialog.snapshot == dialog.current_state():
+                groups = tuple(rule for rule in self.selection.value_filters if rule[0] != column)
+                if dialog.action == 'apply':
+                    values = tuple(sorted(dialog.selected, key=lambda value: (value is not None, value or '')))
+                    groups += ((column, values),)
+                selection = replace(self.selection, value_filters=groups)
+                if selection != self.selection:
+                    self.load_view(self.path, selection)
+            dialog.deleteLater()
+
+        dialog.finished.connect(finish)
+        dialog.show()
 
     def open_current_cell_menu(self):
         trace_keyboard('cell_menu_requested', enabled=self.cell_menu_action.isEnabled())
@@ -1490,6 +1522,8 @@ class MainWindow(QMainWindow):
 
     def cancel_operations(self):
         self.completion_delegate.dismiss()
+        if self.column_values_dialog is not None:
+            self.column_values_dialog.cancel_search()
         self.keyboard_target = None
         for job in self.jobs():
             if job is not None:
@@ -2676,6 +2710,7 @@ class MainWindow(QMainWindow):
             remove.clicked.connect(remove_condition)
 
         exact_rules = list(current.exact_filters)
+        value_rules = list(current.value_filters)
 
         def add_exact_row(rule):
             column, operator, value = rule
@@ -2701,6 +2736,24 @@ class MainWindow(QMainWindow):
 
         for rule in exact_rules:
             add_exact_row(rule)
+        for rule in tuple(value_rules):
+            column, values = rule
+            row = QWidget()
+            widgets = QHBoxLayout(row)
+            label = QLabel(f'{column}: {len(values):,} allowed values (AND)')
+            label.setTextFormat(Qt.TextFormat.PlainText)
+            widgets.addWidget(label, 1)
+            remove = QPushButton('Remove')
+            widgets.addWidget(remove)
+            filter_rows.addWidget(row)
+
+            def remove_values(*_, rule=rule, row=row):
+                value_rules.remove(rule)
+                filter_rows.removeWidget(row)
+                row.hide()
+                row.deleteLater()
+
+            remove.clicked.connect(remove_values)
         for column, value in current.conditions or (() if exact_rules else ((None, ""),)):
             add_condition(column, value)
         add = QPushButton("Add condition")
@@ -2758,6 +2811,7 @@ class MainWindow(QMainWindow):
                 exact_filters=tuple(exact_rules),
                 pinned_columns=current.pinned_columns,
                 column_types=current.column_types,
+                value_filters=tuple(value_rules),
             )
             self.load_view(self.path, selection)
             dialog.accept()

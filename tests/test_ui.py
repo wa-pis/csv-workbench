@@ -368,7 +368,8 @@ def test_column_header_actions_filter_and_sort_full_csv(tmp_path, monkeypatch):
 
         class TestMenu(QMenu):
             def exec(self, position):
-                return self.actions()[0]
+                return next(action for action in self.actions()
+                            if action.text() == 'Add contains filter…')
 
         monkeypatch.setattr("csv_workbench.ui.QMenu", TestMenu)
         header = window.table.horizontalHeader()

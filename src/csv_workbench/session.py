@@ -71,6 +71,26 @@ def load_workspace_session(path):
     return parsed, active
 
 
+def parse_value_filters(groups):
+    if not isinstance(groups, list):
+        raise ValueError("Invalid session value filters.")  # noqa: TRY004
+    result = []
+    columns = set()
+    for group in groups:
+        if (
+            not isinstance(group, list) or len(group) != 2
+            or not isinstance(group[0], str) or not isinstance(group[1], list)
+            or any(value is not None and not isinstance(value, str) for value in group[1])
+        ):
+            raise ValueError("Invalid session value filters.")
+        column, values = group
+        if column in columns or len(set(values)) != len(values):
+            raise ValueError("Duplicate session value filter column or value.")
+        columns.add(column)
+        result.append((column, tuple(values)))
+    return tuple(result)
+
+
 def parse_session_tab(data):
     if not isinstance(data, dict):
         raise ValueError("Invalid tab in workspace session.")  # noqa: TRY004
@@ -157,6 +177,7 @@ def parse_session_tab(data):
             tuple(tuple(rule) for rule in exact_filters),
             tuple(pinned),
             parse_rules(selection.get("column_types", [])),
+            value_filters=parse_value_filters(selection.get("value_filters", [])),
         ),
         fmt,
     )
