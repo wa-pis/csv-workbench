@@ -20,7 +20,7 @@ Open SQL / Save SQL сохранены. Run и Ctrl/⌘+Enter передают �
 .venv/bin/pytest -q --ignore=tests/test_macos_accessibility.py -o faulthandler_timeout=45
 ```
 
-**1066 passed in 38.87s**. Единственный отдельный нативный Cocoa-тест исключён из локального прогона из-за ранее подтверждённого ограничения фокуса окна в этой среде; он остаётся обязательным в CI обеих macOS. На предыдущем коммите фильтра `41056fe` source/frozen Cocoa и матрица четырёх платформ прошли; это не объявляется CI-проверкой нового SQL-этапа.
+**1066 passed in 38.87s**. Единственный отдельный нативный Cocoa-тест исключён из локального прогона из-за ранее подтверждённого ограничения фокуса окна в этой среде; в CI нового SQL-этапа он прошёл на обеих macOS вместе с нативной проверкой автономной сборки (результаты ниже).
 
 `ruff check src tests` и benchmark harness, `git diff --check`, строгая проверка OpenSpec проходят. Независимые проверки кода нашли и закрыли три дефекта: dollar/E-литералы, Unicode span и глубоко вложенный JSON. В обычных UI-путях Enter/Tab/Escape не закрывают SQL-диалог, Undo/Redo остаётся одной операцией редактора. Ручная приёмка автономной сборки нового SQL-редактора и VoiceOver не выполнялись.
 
@@ -32,4 +32,15 @@ Open SQL / Save SQL сохранены. Run и Ctrl/⌘+Enter передают �
 
 ## Публикация
 
-Реализация и локальные проверки завершены; commit/push и CI четырёх платформ выполняются следующим шагом. Этап остаётся активным в OpenSpec до фактического результата CI.
+Реализация опубликована в `main` коммитом **`77e784277a0205ddb76b179287a5af4a70264d61`**. [CI 48027340932](https://github.com/wa-pis/csv-workbench/actions/runs/48027340932) завершён **success** для этого точного коммита на всех четырёх платформах:
+
+| Платформа | Pytest | Автономная сборка |
+| --- | --- | --- |
+| Linux x64 | 1066 passed, 1 Cocoa-only skipped; 65,23 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48027340932/artifacts/16153036065) |
+| Windows x64 | 1066 passed, 1 Cocoa-only skipped; 197,62 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48027340932/artifacts/16152484225) |
+| macOS Intel | 1067 passed; 301,35 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48027340932/artifacts/16152517816) |
+| macOS Apple Silicon | 1067 passed; 131,19 с | [Артефакт](https://github.com/wa-pis/csv-workbench/actions/runs/48027340932/artifacts/16152707031) |
+
+Сборка, frozen smoke и загрузка артефактов успешны в каждой job. Source Cocoa и обязательный frozen Accessibility smoke прошли на обеих macOS: `busy_native_cancelled=true`, `table-cleanup-end` достигнут за 17,72 с на Intel и 9,19 с на Apple Silicon по внутренним фазам probe, без времени запуска процесса. При проверке все четыре артефакта соответствовали точному head и имели `expired=false`.
+
+Этап закрыт и архивирован после успешного CI; итоговые документы публикуются отдельным коммитом. Ручная приёмка SQL popup и истории в автономной сборке не проводилась; результаты выше относятся к автоматическим тестам и smoke-проверкам.

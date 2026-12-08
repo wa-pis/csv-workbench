@@ -16,5 +16,5 @@ RSS — watermark всего процесса helper, включая Python и �
 Воспроизведение из корня проекта:
 
 ```sh
-.venv/bin/python openspec/changes/complete-csv-sql-queries/benchmark_completion.py
+.venv/bin/python openspec/changes/archive/2026-12-08-complete-csv-sql-queries/benchmark_completion.py
 ```
