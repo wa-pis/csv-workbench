@@ -5,6 +5,7 @@ import json
 import sys
 
 import pytest
+from PySide6 import QtWidgets
 
 from csv_workbench import accessibility_smoke, main
 
@@ -56,7 +57,8 @@ def test_entrypoint_flushes_before_application_creation_and_preserves_probe_outc
             raise RuntimeError('native probe failed')
         return 7
 
-    monkeypatch.setattr(main, 'QApplication', application)
+    monkeypatch.setattr(main, 'start_diagnostics', lambda mode: None)
+    monkeypatch.setattr(QtWidgets, 'QApplication', application)
     monkeypatch.setattr(accessibility_smoke, 'check_tables', probe)
     if failure:
         with pytest.raises(RuntimeError, match='native probe failed'):

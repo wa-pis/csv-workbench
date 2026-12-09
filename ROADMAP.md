@@ -6,6 +6,14 @@
 
 **[v0.2.0](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.0) выпущен 9 декабря 2026 года.** Четыре автономных пакета и SHA256SUMS опубликованы; [CI точного релизного коммита](https://github.com/wa-pis/csv-workbench/actions/runs/48272431359) и [публичная сверка скачиваний](docs/releases/v0.2.0-verification.md) пройдены. VoiceOver остаётся отложенным и не проверенным.
 
+## После v0.2.0 — диагностика macOS
+
+| Этап | Критерий готовности | Статус |
+| --- | --- | --- |
+| [`diagnose-macos-app-lifecycle`](openspec/changes/archive/2026-12-09-diagnose-macos-app-lifecycle/proposal.md) | Ранний stdlib-журнал startup/Qt/window/aboutToQuit/main_returned и отдельного atexit process_exit; безопасные Python hooks, native faulthandler, retention десяти неактивных запусков с сохранением активных. Unit tests и реальные изолированные subprocess normal/uncaught/abort, ошибки FS не мешают приложению. | Закрыт локально; [проверки](openspec/changes/archive/2026-12-09-diagnose-macos-app-lifecycle/verification.md): unit/subprocess/Qt offscreen, прежний faulthandler сохраняется, process_exit отмечает только достижение atexit. Реализовано в main, ещё не выпущено; пакеты v0.2.0 без новых logs. Причина прежнего OS alert не доказана; Native Cocoa и новый публичный релиз не заявлены |
+
+Автоматизация остаётся **PAUSED**. Этот этап собирает данные о следующем запуске/сбое, а не объявляет неподтверждённое исправление; отсутствие process_exit не является доказательством crash.
+
 ## v0.2: повседневная работа с CSV
 
 ### Завершение v0.2 — утверждено 2026-12-08

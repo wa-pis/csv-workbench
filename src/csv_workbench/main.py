@@ -3,30 +3,53 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication
-
-from csv_workbench.core import (
-    Cancellation,
-    CsvFormat,
-    Selection,
-    export_csv,
-    prepare_result,
-    query_csv,
-    read_page,
-    write_csv_records,
-)
-from csv_workbench.keyboard_trace import KeyboardTrace
-from csv_workbench.ui import WorkspaceWindow
+from csv_workbench.app_diagnostics import start_diagnostics
 
 
 def main() -> int:
+    mode = ('smoke' if sys.argv[1:] == ['--smoke-test'] else
+            'accessibility-smoke' if sys.argv[1:] == ['--accessibility-smoke-test'] else 'normal')
+    diagnostics = start_diagnostics(mode)
+    try:
+        code = _run(diagnostics)
+    except BaseException as exc:
+        if diagnostics is not None:
+            diagnostics.record('main_raised', exception_type=type(exc).__name__)
+        raise
+    if diagnostics is not None:
+        diagnostics.main_returned(code)
+    return code
+
+
+def _run(diagnostics) -> int:
+    from PySide6 import __version__ as pyside_version
+    from PySide6.QtCore import QTimer, qVersion
+    from PySide6.QtWidgets import QApplication
+
+    from csv_workbench.core import (
+        Cancellation,
+        CsvFormat,
+        Selection,
+        export_csv,
+        prepare_result,
+        query_csv,
+        read_page,
+        write_csv_records,
+    )
+    from csv_workbench.keyboard_trace import KeyboardTrace
+    from csv_workbench.ui import WorkspaceWindow
+
     smoke = sys.argv[1:] == ["--smoke-test"]
     accessibility = sys.argv[1:] == ["--accessibility-smoke-test"]
     if accessibility:
         from csv_workbench.accessibility_smoke import check_tables, phase
         phase('application-create-start')
+    if diagnostics is not None:
+        diagnostics.record('qt_create_start', pyside=pyside_version, qt=qVersion())
     app = QApplication([sys.argv[0], "-platform", "offscreen"] if smoke else sys.argv)
+    if diagnostics is not None:
+        diagnostics.record('qt_create_end', platform=app.platformName())
+        app.aboutToQuit.connect(lambda: diagnostics.record('about_to_quit'))
     if accessibility:
         phase('application-create-end')
         return check_tables()
@@ -39,6 +62,8 @@ def main() -> int:
     window = WorkspaceWindow()
     window.resize(1100, 720)
     window.show()
+    if diagnostics is not None:
+        diagnostics.record('window_shown')
     if smoke:
         app.processEvents()
         with TemporaryDirectory() as scratch:
