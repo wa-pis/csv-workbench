@@ -1,0 +1,37 @@
+{
+  "/private/var/folders/kh/0kc0tcyj5z5_lg7s2qdzc3rm0000gn/T/csv-result-u287uuph": {
+    "first": "2026-12-09T09:17:28.834311+00:00",
+    "peak_bytes": 25590948,
+    "events": 41,
+    "last": "2026-12-09T09:17:30.110999+00:00",
+    "last_event": "removed"
+  },
+  "/private/var/folders/kh/0kc0tcyj5z5_lg7s2qdzc3rm0000gn/T/csv-result-5fj4qcj0": {
+    "first": "2026-12-09T09:17:44.643685+00:00",
+    "peak_bytes": 51165629,
+    "events": 77,
+    "last": "2026-12-09T09:17:47.174057+00:00",
+    "last_event": "removed"
+  },
+  "/private/var/folders/kh/0kc0tcyj5z5_lg7s2qdzc3rm0000gn/T/csv-result-2rz6ckz8": {
+    "first": "2026-12-09T09:19:42.732250+00:00",
+    "peak_bytes": 30467584,
+    "events": 48,
+    "last": "2026-12-09T09:19:44.255223+00:00",
+    "last_event": "removed"
+  },
+  "/private/var/folders/kh/0kc0tcyj5z5_lg7s2qdzc3rm0000gn/T/csv-result-nfq_ct2c": {
+    "first": "2026-12-09T09:21:06.974255+00:00",
+    "peak_bytes": 5475843,
+    "events": 9,
+    "last": "2026-12-09T09:21:07.285523+00:00",
+    "last_event": "removed"
+  },
+  "/private/var/folders/kh/0kc0tcyj5z5_lg7s2qdzc3rm0000gn/T/csv-result-84n3n3_j": {
+    "first": "2026-12-09T09:22:05.721217+00:00",
+    "peak_bytes": 311440715,
+    "events": 185,
+    "last": "2026-12-09T09:22:58.384305+00:00",
+    "last_event": "removed"
+  }
+}

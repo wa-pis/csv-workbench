@@ -1,0 +1,9 @@
+{
+  "verified_at_utc": "2026-12-09T09:24:44.483824+00:00",
+  "settings_values_equal_baseline": true,
+  "key_count": 1,
+  "sql_history_absent": true,
+  "process_stopped_before_restore": true,
+  "csv_5m_unchanged": true,
+  "csv_20m_unchanged": true
+}

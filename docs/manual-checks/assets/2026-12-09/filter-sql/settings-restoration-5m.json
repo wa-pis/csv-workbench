@@ -1,0 +1,9 @@
+{
+  "verified_at_utc": "2026-12-09T09:15:04.727376+00:00",
+  "settings_values_equal_baseline": true,
+  "key_count": 1,
+  "sql_history_absent": true,
+  "csv_sha256": "8e70427d27b26b9aa1bc03fa88a554b0434a203d52704067c7214223eebddf25",
+  "csv_bytes": 316250044,
+  "process_stopped_before_restore": true
+}

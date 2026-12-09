@@ -1,0 +1,519 @@
+{
+  "status": "generated and independently stream-verified; GUI not performed",
+  "purpose": "Extended control load for active cancellation only; existing 5m functional fixture unchanged.",
+  "source": "/private/tmp/csv-workbench-manual-36c93f8/fixtures/filter-sql-20000000.csv",
+  "script": "/private/tmp/csv-workbench-manual-36c93f8/prepare_filter_sql_20m.py",
+  "generator": "/Users/agrudin/dev/csv-workbench/docs/manual-checks/assets/2026-12-08/filter-sql/fixture.py",
+  "generator_sha256": "8da6db5da79d05908a111da5c4b29626242fe3d41d17da6af557a428971f2e59",
+  "generation_method": "Import original generator in a separate process and override only ROWS=20000000.",
+  "rows": 20000000,
+  "columns": [
+    "id",
+    "bucket",
+    "value",
+    "note",
+    "😀name",
+    "a\"b"
+  ],
+  "size_bytes": 1265000044,
+  "sha256": "93b2c8f3aadecb93aaa258a5742623db5c39ee9db46d03699f2705dd2d17c000",
+  "format": {
+    "encoding": "UTF-8 without BOM",
+    "header": true,
+    "delimiter": ",",
+    "quotechar": "\"",
+    "quoting": "csv.QUOTE_NOTNULL",
+    "record_terminator": "CRLF"
+  },
+  "generation_seconds": 16.401748041971587,
+  "verification_seconds": 45.77366691600764,
+  "verified_at_utc": "2026-12-09T09:15:18.405525+00:00",
+  "verification": "Full bounded streaming stdlib csv.reader pass, all six fields, raw NULL/empty/quoting, UTF-8/CRLF, sequential IDs, SHA all bytes, unchanged source revision, analytical 48-position frequency oracle.",
+  "first_row": [
+    "0000000001",
+    "g0",
+    null,
+    "row-0000000001",
+    "emoji-0",
+    "quoted-0"
+  ],
+  "last_row": [
+    "0020000000",
+    "g2",
+    "οσ",
+    "row-0020000000",
+    "emoji-1",
+    "quoted-1"
+  ],
+  "oracle": {
+    "value_counts": [
+      {
+        "value": null,
+        "count": 1666667
+      },
+      {
+        "value": "",
+        "count": 1666667
+      },
+      {
+        "value": "NULL",
+        "count": 1666667
+      },
+      {
+        "value": "ёж",
+        "count": 1666667
+      },
+      {
+        "value": "ЁЖ",
+        "count": 1666667
+      },
+      {
+        "value": "ΟΣ",
+        "count": 1666667
+      },
+      {
+        "value": "Ος",
+        "count": 1666667
+      },
+      {
+        "value": "οσ",
+        "count": 1666667
+      },
+      {
+        "value": "İt",
+        "count": 1666666
+      },
+      {
+        "value": "it",
+        "count": 1666666
+      },
+      {
+        "value": "x%_[]",
+        "count": 1666666
+      },
+      {
+        "value": "O'Brien",
+        "count": 1666666
+      }
+    ],
+    "bucket_counts": {
+      "g0": 5000004,
+      "g1": 5000004,
+      "g2": 5000000,
+      "g3": 4999992
+    },
+    "bucket_value_counts": [
+      {
+        "bucket": "g0",
+        "value": null,
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "",
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "NULL",
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "ёж",
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "ЁЖ",
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "ΟΣ",
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "Ος",
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "οσ",
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "İt",
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "it",
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "x%_[]",
+        "count": 416667
+      },
+      {
+        "bucket": "g0",
+        "value": "O'Brien",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": null,
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "NULL",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "ёж",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "ЁЖ",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "ΟΣ",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "Ος",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "οσ",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "İt",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "it",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "x%_[]",
+        "count": 416667
+      },
+      {
+        "bucket": "g1",
+        "value": "O'Brien",
+        "count": 416667
+      },
+      {
+        "bucket": "g2",
+        "value": null,
+        "count": 416667
+      },
+      {
+        "bucket": "g2",
+        "value": "",
+        "count": 416667
+      },
+      {
+        "bucket": "g2",
+        "value": "NULL",
+        "count": 416667
+      },
+      {
+        "bucket": "g2",
+        "value": "ёж",
+        "count": 416667
+      },
+      {
+        "bucket": "g2",
+        "value": "ЁЖ",
+        "count": 416667
+      },
+      {
+        "bucket": "g2",
+        "value": "ΟΣ",
+        "count": 416667
+      },
+      {
+        "bucket": "g2",
+        "value": "Ος",
+        "count": 416667
+      },
+      {
+        "bucket": "g2",
+        "value": "οσ",
+        "count": 416667
+      },
+      {
+        "bucket": "g2",
+        "value": "İt",
+        "count": 416666
+      },
+      {
+        "bucket": "g2",
+        "value": "it",
+        "count": 416666
+      },
+      {
+        "bucket": "g2",
+        "value": "x%_[]",
+        "count": 416666
+      },
+      {
+        "bucket": "g2",
+        "value": "O'Brien",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": null,
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "NULL",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "ёж",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "ЁЖ",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "ΟΣ",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "Ος",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "οσ",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "İt",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "it",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "x%_[]",
+        "count": 416666
+      },
+      {
+        "bucket": "g3",
+        "value": "O'Brien",
+        "count": 416666
+      }
+    ],
+    "g1_and_value_NULL_text_or_ЁЖ": 833334,
+    "sample_rows": {
+      "0000000001": [
+        "0000000001",
+        "g0",
+        null,
+        "row-0000000001",
+        "emoji-0",
+        "quoted-0"
+      ],
+      "0000000002": [
+        "0000000002",
+        "g0",
+        "",
+        "row-0000000002",
+        "emoji-1",
+        "quoted-1"
+      ],
+      "0000000003": [
+        "0000000003",
+        "g0",
+        "NULL",
+        "row-0000000003",
+        "emoji-2",
+        "quoted-0"
+      ],
+      "0000000004": [
+        "0000000004",
+        "g0",
+        "ёж",
+        "row-0000000004",
+        "emoji-0",
+        "quoted-1"
+      ],
+      "0000000005": [
+        "0000000005",
+        "g0",
+        "ЁЖ",
+        "row-0000000005",
+        "emoji-1",
+        "quoted-0"
+      ],
+      "0000000006": [
+        "0000000006",
+        "g0",
+        "ΟΣ",
+        "row-0000000006",
+        "emoji-2",
+        "quoted-1"
+      ],
+      "0000000007": [
+        "0000000007",
+        "g0",
+        "Ος",
+        "row-0000000007",
+        "emoji-0",
+        "quoted-0"
+      ],
+      "0000000008": [
+        "0000000008",
+        "g0",
+        "οσ",
+        "row-0000000008",
+        "emoji-1",
+        "quoted-1"
+      ],
+      "0000000009": [
+        "0000000009",
+        "g0",
+        "İt",
+        "row-0000000009",
+        "emoji-2",
+        "quoted-0"
+      ],
+      "0000000010": [
+        "0000000010",
+        "g0",
+        "it",
+        "row-0000000010",
+        "emoji-0",
+        "quoted-1"
+      ],
+      "0000000011": [
+        "0000000011",
+        "g0",
+        "x%_[]",
+        "row-0000000011",
+        "emoji-1",
+        "quoted-0"
+      ],
+      "0000000012": [
+        "0000000012",
+        "g0",
+        "O'Brien",
+        "row-0000000012",
+        "emoji-2",
+        "quoted-1"
+      ],
+      "0000000013": [
+        "0000000013",
+        "g1",
+        null,
+        "row-0000000013",
+        "emoji-0",
+        "quoted-0"
+      ],
+      "0000000014": [
+        "0000000014",
+        "g1",
+        "",
+        "row-0000000014",
+        "emoji-1",
+        "quoted-1"
+      ],
+      "0000000015": [
+        "0000000015",
+        "g1",
+        "NULL",
+        "row-0000000015",
+        "emoji-2",
+        "quoted-0"
+      ],
+      "0000000016": [
+        "0000000016",
+        "g1",
+        "ёж",
+        "row-0000000016",
+        "emoji-0",
+        "quoted-1"
+      ],
+      "0000000017": [
+        "0000000017",
+        "g1",
+        "ЁЖ",
+        "row-0000000017",
+        "emoji-1",
+        "quoted-0"
+      ],
+      "0010000000": [
+        "0010000000",
+        "g1",
+        "ёж",
+        "row-0010000000",
+        "emoji-0",
+        "quoted-1"
+      ],
+      "0010000001": [
+        "0010000001",
+        "g1",
+        "ЁЖ",
+        "row-0010000001",
+        "emoji-1",
+        "quoted-0"
+      ],
+      "0019999999": [
+        "0019999999",
+        "g2",
+        "Ος",
+        "row-0019999999",
+        "emoji-0",
+        "quoted-0"
+      ],
+      "0020000000": [
+        "0020000000",
+        "g2",
+        "οσ",
+        "row-0020000000",
+        "emoji-1",
+        "quoted-1"
+      ]
+    }
+  }
+}
