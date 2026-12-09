@@ -3845,7 +3845,6 @@ class MainWindow(QMainWindow):
             and self.view_job is None
             and self.query_job is None
             and self.save_job is None
-            and not self.dirty
         )
         self.selection_button.setEnabled(self.path is not None and self.view_job is None)
         self.unique_button.setEnabled(self.path is not None and self.view_job is None)

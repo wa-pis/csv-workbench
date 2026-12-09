@@ -48,7 +48,7 @@ def open_dialog(window, monkeypatch, action):
             return self.result()
 
     monkeypatch.setattr('csv_workbench.ui.QDialog', TestDialog)
-    window.edit_sql()
+    window.query_button.click()
 
 
 def button(dialog, text):
@@ -204,3 +204,71 @@ def test_run_shortcut_submits_query(window, monkeypatch):
 
     open_dialog(window, monkeypatch, interact)
     assert len(calls) == 1 and calls[0][1] == (window.path, window.sql_text)
+
+
+def test_sql_with_unsaved_filtered_edits_reads_saved_source_and_preserves_history(window, monkeypatch):
+    monkeypatch.setattr(window, 'confirm_discard_edits', lambda: True)
+
+    def settle():
+        for _ in range(12):
+            jobs = [job for job in window.jobs() if job]
+            if not jobs:
+                return
+            for _, future in jobs:
+                future.result(timeout=5)
+            window.collect_reads()
+        raise AssertionError('Document jobs did not settle')
+
+    source_bytes = window.path.read_bytes()
+    selection = Selection(
+        filters=(('first name', 'ёж'),), sort_column='id', descending=True,
+        column_order=('first name', 'id'),
+    )
+    window.load_view(window.path, selection)
+    assert not window.query_button.isEnabled()  # The existing view preparation guard remains.
+    settle()
+    assert window.model.headers == ['first name', 'id']
+    assert window.model.row_ids == [0]
+    assert window.model.setData(window.model.index(0, 0), 'manual-ёж')
+    settle()
+    assert window.dirty and window.query_button.isEnabled()
+    edits = window.model.edits.copy()
+    history = list(window.history)
+    history_pos, clean_pos = window.history_pos, window.clean_pos
+    results = []
+    monkeypatch.setattr(window, 'show_query_result', results.append)
+
+    def interact(dialog):
+        dialog.findChild(SQLQueryEditor).setPlainText(
+            'SELECT id, "first name" FROM csv_data ORDER BY id',
+        )
+        button(dialog, 'Run').click()
+
+    try:
+        open_dialog(window, monkeypatch, interact)
+        assert window.query_job is not None and not window.query_button.isEnabled()
+        settle()
+        assert len(results) == 1
+        assert results[0].page(0) == (
+            ['id', 'first name'], [('1', 'ёж'), ('2', 'other')], False,
+        )
+        assert window.query_button.isEnabled() and window.dirty
+        assert window.selection == selection and window.model.edits == edits
+        assert window.history == history
+        assert (window.history_pos, window.clean_pos) == (history_pos, clean_pos)
+        assert window.model.index(0, 0).data() == 'manual-ёж'
+        window.move_history(-1)
+        settle()
+        assert window.model.index(0, 0).data() == 'ёж'
+        assert not window.dirty and window.query_button.isEnabled()
+        window.move_history(1)
+        settle()
+        assert window.model.index(0, 0).data() == 'manual-ёж'
+        assert window.dirty and window.query_button.isEnabled()
+        assert window.selection == selection and window.path.read_bytes() == source_bytes
+    finally:
+        for result in results:
+            result.close()
+        while window.history_pos > window.clean_pos:
+            window.move_history(-1)
+            settle()
