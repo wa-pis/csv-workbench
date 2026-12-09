@@ -1,0 +1,266 @@
+{
+  "recorded_at_utc": "2026-12-09T08:27:50.000481+00:00",
+  "source_commit": "79ffdaed5a537ec4440accbd17e83f9fd3e636dd",
+  "ci": {
+    "run_id": 48259384291,
+    "url": "https://github.com/wa-pis/csv-workbench/actions/runs/48259384291",
+    "attempt": 1,
+    "event": "push",
+    "head_sha": "79ffdaed5a537ec4440accbd17e83f9fd3e636dd",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "platforms": [
+    {
+      "platform": "linux",
+      "job_id": 148149087706,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/48259384291/job/148149087706",
+      "conclusion": "success",
+      "pytest": {
+        "passed": 1205,
+        "skipped": 1,
+        "seconds": 105.2
+      },
+      "bundle_build": "success",
+      "mandatory_frozen_smoke": "success (check=True in successful build_desktop.py step)",
+      "upload": "success",
+      "raw_log_local_path": "/private/tmp/csv-ci-79ffdae-linux.log",
+      "artifact": {
+        "id": 16263036131,
+        "name": "csv-workbench-Linux-X64",
+        "size_in_bytes": 133817743,
+        "digest": "sha256:2c8ff73bec612c2ef55e39437ff412f5f1e1f83ad0d4cee936f24dbf087cc1f3",
+        "expired": false,
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/48259384291/artifacts/16263036131"
+      }
+    },
+    {
+      "platform": "windows",
+      "job_id": 148149087464,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/48259384291/job/148149087464",
+      "conclusion": "success",
+      "pytest": {
+        "passed": 1205,
+        "skipped": 1,
+        "seconds": 222.91
+      },
+      "bundle_build": "success",
+      "mandatory_frozen_smoke": "success (check=True in successful build_desktop.py step)",
+      "upload": "success",
+      "raw_log_local_path": "/private/tmp/csv-ci-79ffdae-windows.log",
+      "artifact": {
+        "id": 16262726622,
+        "name": "csv-workbench-Windows-X64",
+        "size_in_bytes": 109268295,
+        "digest": "sha256:8cf24f74c53366dbacef9d1ba052426c897c66ce75533e21812450e1fe4bc513",
+        "expired": false,
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/48259384291/artifacts/16262726622"
+      }
+    },
+    {
+      "platform": "intel",
+      "job_id": 148149087097,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/48259384291/job/148149087097",
+      "conclusion": "success",
+      "pytest": {
+        "passed": 1206,
+        "skipped": 0,
+        "seconds": 351.86
+      },
+      "bundle_build": "success",
+      "mandatory_frozen_smoke": "success (check=True in successful build_desktop.py step)",
+      "upload": "success",
+      "raw_log_local_path": "/private/tmp/csv-ci-79ffdae-intel.log",
+      "artifact": {
+        "id": 16263455260,
+        "name": "csv-workbench-macOS-X64",
+        "size_in_bytes": 101940045,
+        "digest": "sha256:b46fa20b55aea976b2bf83ad9d9dde49f41cb6cc8fdb36348b0dd2501fcef663",
+        "expired": false,
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/48259384291/artifacts/16263455260"
+      },
+      "source_cocoa": "passed",
+      "runner_bundle_version_and_signature": "Verified macOS bundle version 0.1.0 and code signature",
+      "frozen_cocoa_phases": [
+        {
+          "accessibility_phase": "worker-cancel-end",
+          "elapsed_seconds": 10.211561019999863,
+          "busy_native_worker_operations": 2,
+          "busy_native_cancelled": true
+        },
+        {
+          "accessibility_phase": "table-cleanup-end",
+          "elapsed_seconds": 15.659962755999913
+        }
+      ],
+      "pyside6_essentials": "6.12.1",
+      "shiboken6": "6.12.1",
+      "downloaded_package": {
+        "verified_at_utc": "2026-12-09T08:27:17.754498+00:00",
+        "archive": {
+          "path": "/private/tmp/csv-workbench-packaging-79ffdae/intel/artifact/csv-workbench-Darwin-x86_64.zip",
+          "bytes": 102461617,
+          "sha256": "e8fc7a7ef383a5d6d339b9a87209c66e689fec5c9c6d90b52892f8e35c49f2bd"
+        },
+        "executable": {
+          "path": "/private/tmp/csv-workbench-packaging-79ffdae/intel/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+          "bytes": 4242336,
+          "sha256": "958b7f87a486cb0f559bc24f7c65908574a4a30c2e05eadc644b2f08fcd0ca8f",
+          "architecture": "x86_64"
+        },
+        "bundle": {
+          "path": "/private/tmp/csv-workbench-packaging-79ffdae/intel/extracted/csv-workbench.app",
+          "identifier": "csv-workbench",
+          "CFBundleVersion": "0.1.0",
+          "CFBundleShortVersionString": "0.1.0"
+        },
+        "local_codesign": {
+          "command": [
+            "codesign",
+            "--verify",
+            "--deep",
+            "--strict",
+            "/private/tmp/csv-workbench-packaging-79ffdae/intel/extracted/csv-workbench.app"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "qt_frameworks": [
+          {
+            "name": "QtCore",
+            "version": "6.12.1",
+            "architecture": "x86_64",
+            "path": "/private/tmp/csv-workbench-packaging-79ffdae/intel/extracted/csv-workbench.app/Contents/Frameworks/PySide6/Qt/lib/QtCore.framework/Versions/A/QtCore",
+            "bytes": 6737712,
+            "sha256": "e5b4b0775c0cc4cead68d27f3d7a04cb215d630f2a6201c02d215d72f642b2e1"
+          },
+          {
+            "name": "QtGui",
+            "version": "6.12.1",
+            "architecture": "x86_64",
+            "path": "/private/tmp/csv-workbench-packaging-79ffdae/intel/extracted/csv-workbench.app/Contents/Frameworks/PySide6/Qt/lib/QtGui.framework/Versions/A/QtGui",
+            "bytes": 9783520,
+            "sha256": "dc508738800b17e368f1376c4032607f1a725f811c0163bce7e12fbe50e296ff"
+          },
+          {
+            "name": "QtWidgets",
+            "version": "6.12.1",
+            "architecture": "x86_64",
+            "path": "/private/tmp/csv-workbench-packaging-79ffdae/intel/extracted/csv-workbench.app/Contents/Frameworks/PySide6/Qt/lib/QtWidgets.framework/Versions/A/QtWidgets",
+            "bytes": 6665488,
+            "sha256": "05cc8b6fd46e2e2cb65da7d2a18316739aca9bf55c7fb61f016c0d8c51b61f9c"
+          }
+        ],
+        "plist_unchanged_after_verification": true,
+        "gui_launched": false
+      }
+    },
+    {
+      "platform": "arm64",
+      "job_id": 148149087657,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/48259384291/job/148149087657",
+      "conclusion": "success",
+      "pytest": {
+        "passed": 1206,
+        "skipped": 0,
+        "seconds": 145.4
+      },
+      "bundle_build": "success",
+      "mandatory_frozen_smoke": "success (check=True in successful build_desktop.py step)",
+      "upload": "success",
+      "raw_log_local_path": "/private/tmp/csv-ci-79ffdae-arm64.log",
+      "artifact": {
+        "id": 16261444945,
+        "name": "csv-workbench-macOS-ARM64",
+        "size_in_bytes": 89336254,
+        "digest": "sha256:108fbd1ce99b4ced80e36b43e247ef0d71f532f04fa31d8dd82041a7fd7aad5f",
+        "expired": false,
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/48259384291/artifacts/16261444945"
+      },
+      "source_cocoa": "passed",
+      "runner_bundle_version_and_signature": "Verified macOS bundle version 0.1.0 and code signature",
+      "frozen_cocoa_phases": [
+        {
+          "accessibility_phase": "worker-cancel-end",
+          "elapsed_seconds": 6.558977916999993,
+          "busy_native_worker_operations": 1,
+          "busy_native_cancelled": true
+        },
+        {
+          "accessibility_phase": "table-cleanup-end",
+          "elapsed_seconds": 9.286446291999994
+        }
+      ],
+      "pyside6_essentials": "6.12.1",
+      "shiboken6": "6.12.1",
+      "downloaded_package": {
+        "verified_at_utc": "2026-12-09T08:22:45.931135+00:00",
+        "archive": {
+          "path": "/private/tmp/csv-workbench-packaging-79ffdae/arm64/artifact/csv-workbench-Darwin-arm64.zip",
+          "bytes": 89885011,
+          "sha256": "eb28b7cd0ba43658c0aba99dd9a61b805d2b2dc434459fdb2caa8d85d445f4d5"
+        },
+        "executable": {
+          "path": "/private/tmp/csv-workbench-packaging-79ffdae/arm64/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+          "bytes": 4258720,
+          "sha256": "9aa711c4108e3f9fad9fdb0f33c307c6fca710cf516674c08198cec954bc1492",
+          "architecture": "arm64"
+        },
+        "bundle": {
+          "path": "/private/tmp/csv-workbench-packaging-79ffdae/arm64/extracted/csv-workbench.app",
+          "identifier": "csv-workbench",
+          "CFBundleVersion": "0.1.0",
+          "CFBundleShortVersionString": "0.1.0"
+        },
+        "local_codesign": {
+          "command": [
+            "codesign",
+            "--verify",
+            "--deep",
+            "--strict",
+            "/private/tmp/csv-workbench-packaging-79ffdae/arm64/extracted/csv-workbench.app"
+          ],
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "qt_frameworks": [
+          {
+            "name": "QtCore",
+            "version": "6.12.1",
+            "architecture": "arm64",
+            "path": "/private/tmp/csv-workbench-packaging-79ffdae/arm64/extracted/csv-workbench.app/Contents/Frameworks/PySide6/Qt/lib/QtCore.framework/Versions/A/QtCore",
+            "bytes": 6181632,
+            "sha256": "1442ffb2c2cded9031836d0113caffcb61312de4d6a73d678ac3ce2cd7a0ab01"
+          },
+          {
+            "name": "QtGui",
+            "version": "6.12.1",
+            "architecture": "arm64",
+            "path": "/private/tmp/csv-workbench-packaging-79ffdae/arm64/extracted/csv-workbench.app/Contents/Frameworks/PySide6/Qt/lib/QtGui.framework/Versions/A/QtGui",
+            "bytes": 8844480,
+            "sha256": "091c3a7e727aa194d4b751251b5f7a048a52b99a948983f3345fafc5d01bc826"
+          },
+          {
+            "name": "QtWidgets",
+            "version": "6.12.1",
+            "architecture": "arm64",
+            "path": "/private/tmp/csv-workbench-packaging-79ffdae/arm64/extracted/csv-workbench.app/Contents/Frameworks/PySide6/Qt/lib/QtWidgets.framework/Versions/A/QtWidgets",
+            "bytes": 6072992,
+            "sha256": "137b2c8307cf2c6fdbe8053575d68179d8a0b01b5913b204724fe041abf8e959"
+          }
+        ],
+        "plist_unchanged_after_verification": true,
+        "gui_launched": false
+      }
+    }
+  ],
+  "limitations": [
+    "macOS packages were inspected and signature-verified locally without launching either application. Intel signature verification was performed on the ARM64 host, not Intel runtime execution.",
+    "CFBundleVersion and CFBundleShortVersionString correctly remain 0.1.0; the future release version bump is separate.",
+    "GitHub artifact digest describes its wrapper; downloaded_package.archive.sha256 is the actual inner platform ZIP.",
+    "Cocoa phase elapsed_seconds is measured from the internal probe start, not cold start or cancellation latency.",
+    "This packaging verification does not complete pending manual filter/SQL acceptance or real VoiceOver."
+  ]
+}
