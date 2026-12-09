@@ -1,0 +1,70 @@
+{
+  "observed_utc": "2026-12-09T10:39:28.869263+00:00",
+  "phase": "second-closed",
+  "run_dir": "/Users/agrudin/Library/Logs/CSV Workbench/run-40773-mivg6hhv",
+  "pid": 40773,
+  "process_alive": false,
+  "events": [
+    {
+      "utc": "2026-12-09T10:38:36.584519+00:00",
+      "pid": 40773,
+      "elapsed_seconds": 0.00013166602002456784,
+      "event": "startup",
+      "ppid": 1,
+      "version": "0.2.0",
+      "mode": "normal",
+      "executable": "/private/tmp/csv-workbench-manual-3728611/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+      "entrypoint": "/private/tmp/csv-workbench-manual-3728611/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+      "frozen": true,
+      "python": "3.12.10",
+      "arch": "arm64",
+      "native_fault_capture": true,
+      "faulthandler_preexisting": false
+    },
+    {
+      "utc": "2026-12-09T10:38:36.718129+00:00",
+      "pid": 40773,
+      "elapsed_seconds": 0.13362745800986886,
+      "event": "qt_create_start",
+      "pyside": "6.12.1",
+      "qt": "6.12.1"
+    },
+    {
+      "utc": "2026-12-09T10:38:36.770122+00:00",
+      "pid": 40773,
+      "elapsed_seconds": 0.18562125001335517,
+      "event": "qt_create_end",
+      "platform": "cocoa"
+    },
+    {
+      "utc": "2026-12-09T10:38:36.853265+00:00",
+      "pid": 40773,
+      "elapsed_seconds": 0.268762500025332,
+      "event": "window_shown"
+    },
+    {
+      "utc": "2026-12-09T10:39:10.291287+00:00",
+      "pid": 40773,
+      "elapsed_seconds": 33.70659937500022,
+      "event": "about_to_quit"
+    },
+    {
+      "utc": "2026-12-09T10:39:10.299120+00:00",
+      "pid": 40773,
+      "elapsed_seconds": 33.71443208301207,
+      "event": "main_returned",
+      "return_code": 0
+    },
+    {
+      "utc": "2026-12-09T10:39:10.299411+00:00",
+      "pid": 40773,
+      "elapsed_seconds": 33.71472195797833,
+      "event": "process_exit",
+      "phase": "atexit",
+      "return_code": 0,
+      "python_exceptions": 0,
+      "write_failed": false
+    }
+  ],
+  "native_fault_bytes": 0
+}

@@ -1,0 +1,22 @@
+{
+  "checked_utc": "2026-12-09T10:37:12.471360+00:00",
+  "source_commit": "37286117d07cde771ec702503ac446d3a4a5dfc6",
+  "run_id": 48280957589,
+  "artifact_id": 16272620906,
+  "artifact_sha256": "sha256:a108d53da4d80927fca065549804ae6826e5a168d877bddfedaf4b2105be91a5",
+  "package_sha256": "090b040e93b0c1cca4d3f413513629620ba6296dafedff316c8299fd643ed349",
+  "executable": "/private/tmp/csv-workbench-manual-3728611/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+  "executable_sha256": "55d2c160429787194e77fa6b995bc375a26d884dbc945bddeec41953fa2aa04d",
+  "CFBundleIdentifier": "csv-workbench",
+  "CFBundleShortVersionString": "0.2.0",
+  "CFBundleVersion": "0.2.0",
+  "signature_verified": true,
+  "log_root": "/Users/agrudin/Library/Logs/CSV Workbench",
+  "baseline_run_dirs": [],
+  "preferences_sha256_before": {
+    "/Users/agrudin/Library/Preferences/csv-key-diagnostic.plist": "07f8e62a300fd3a6871dbd481c9d57cc5ca76d146322a1da8632f355fd302459",
+    "/Users/agrudin/Library/Preferences/csv-workbench.plist": "e95b8903e532d7f5588ade2f8e3ecd9b0896a8868844f454b719ec60fec90552",
+    "/Users/agrudin/Library/Preferences/com.csv-workbench.CSV Workbench.plist": "5551af821c9fc1b291f45fb7c2d774daf0a0f696fa056437c106a99d6457d1ea"
+  },
+  "previous_process_33845_exited": true
+}
