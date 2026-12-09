@@ -1,0 +1,75 @@
+{
+  "created_utc": "2026-12-09T07:53:43.509790+00:00",
+  "head_sha": "36c93f8ff3a26ce3eeb0133a1301cfc7cd2b141a",
+  "run_id": 48255012411,
+  "run_url": "https://github.com/wa-pis/csv-workbench/actions/runs/48255012411",
+  "job_id": 148134456132,
+  "artifact": {
+    "id": 16260688007,
+    "node_id": "MDg6QXJ0aWZhY3QxNjI2MDY4ODAwNw==",
+    "name": "csv-workbench-macOS-ARM64",
+    "size_in_bytes": 89335245,
+    "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/16260688007",
+    "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/16260688007/zip",
+    "expired": false,
+    "digest": "sha256:bda335baf38898b67f7e1301f27bb464bc8544f8a174e22dcca8013f67384738",
+    "created_at": "2026-12-09T07:51:04Z",
+    "updated_at": "2026-12-09T07:51:04Z",
+    "expires_at": "2027-03-09T07:47:35Z",
+    "workflow_run": {
+      "id": 48255012411,
+      "repository_id": 1457643723,
+      "head_repository_id": 1457643723,
+      "head_branch": "main",
+      "head_sha": "36c93f8ff3a26ce3eeb0133a1301cfc7cd2b141a"
+    }
+  },
+  "download_command": "gh run download 48255012411 --repo wa-pis/csv-workbench --name csv-workbench-macOS-ARM64 --dir /private/tmp/csv-workbench-manual-36c93f8/artifact",
+  "extraction_command": "ditto -x -k /private/tmp/csv-workbench-manual-36c93f8/artifact/csv-workbench-Darwin-arm64.zip /private/tmp/csv-workbench-manual-36c93f8/extracted",
+  "archive": {
+    "path": "/private/tmp/csv-workbench-manual-36c93f8/artifact/csv-workbench-Darwin-arm64.zip",
+    "bytes": 89883837,
+    "sha256": "3c4252436365c2f23a4b72d969459322658799a2d2c386105a453efe8fd9e4e0"
+  },
+  "executable": {
+    "path": "/private/tmp/csv-workbench-manual-36c93f8/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+    "bytes": 4258720,
+    "sha256": "1b90d85b5cd91a9083f503a12cf5ffd12d34d8fce04fbe7628ff26914f328e6b",
+    "architectures": "arm64"
+  },
+  "qt_frameworks": [
+    {
+      "path": "/private/tmp/csv-workbench-manual-36c93f8/extracted/csv-workbench.app/Contents/Frameworks/PySide6/Qt/lib/QtCore.framework/Versions/A/QtCore",
+      "bytes": 6181632,
+      "sha256": "1442ffb2c2cded9031836d0113caffcb61312de4d6a73d678ac3ce2cd7a0ab01",
+      "framework": "QtCore",
+      "bundle_version": "6.12.1",
+      "short_version": "6.12",
+      "architectures": "arm64"
+    },
+    {
+      "path": "/private/tmp/csv-workbench-manual-36c93f8/extracted/csv-workbench.app/Contents/Frameworks/PySide6/Qt/lib/QtGui.framework/Versions/A/QtGui",
+      "bytes": 8844480,
+      "sha256": "091c3a7e727aa194d4b751251b5f7a048a52b99a948983f3345fafc5d01bc826",
+      "framework": "QtGui",
+      "bundle_version": "6.12.1",
+      "short_version": "6.12",
+      "architectures": "arm64"
+    },
+    {
+      "path": "/private/tmp/csv-workbench-manual-36c93f8/extracted/csv-workbench.app/Contents/Frameworks/PySide6/Qt/lib/QtWidgets.framework/Versions/A/QtWidgets",
+      "bytes": 6072992,
+      "sha256": "137b2c8307cf2c6fdbe8053575d68179d8a0b01b5913b204724fe041abf8e959",
+      "framework": "QtWidgets",
+      "bundle_version": "6.12.1",
+      "short_version": "6.12",
+      "architectures": "arm64"
+    }
+  ],
+  "gui_launched": false,
+  "notes": [
+    "Artifact API digest describes the GitHub wrapper; archive.sha256 describes the inner platform zip extracted by gh run download.",
+    "Binary/framework files inspected without executing application.",
+    "Qt CFBundleVersion is 6.12.1; CFBundleShortVersionString is the 6.12 series."
+  ]
+}
