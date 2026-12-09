@@ -6,4 +6,5 @@ __pycache__/
 dist/
 build/
 *.spec
+!scripts/csv-workbench-macos.spec
 .DS_Store
