@@ -1,0 +1,95 @@
+{
+  "source_commit": "cb1a513bcc186b5fb73032afec1a51714182e231",
+  "ci": {
+    "id": 48272431359,
+    "url": "https://github.com/wa-pis/csv-workbench/actions/runs/48272431359",
+    "attempt": 1,
+    "conclusion": "success"
+  },
+  "packages": [
+    {
+      "platform": "windows-x64",
+      "artifact_id": 16267848714,
+      "artifact_name": "csv-workbench-Windows-X64",
+      "artifact_digest": "sha256:92fbd9ad7e2ed80f26ef4cd45c1bf2c0aaebff0b52fabac888f4b044f5e1e374",
+      "wrapper_sha256_verified": "92fbd9ad7e2ed80f26ef4cd45c1bf2c0aaebff0b52fabac888f4b044f5e1e374",
+      "inner_archive": "csv-workbench-Windows-AMD64.zip",
+      "release_asset": "csv-workbench-v0.2.0-windows-x64.zip",
+      "bytes": 109787923,
+      "sha256": "184dd835af490f7e28cba53c872e71d8962c9f5a118f3d06298e8387314b16b6",
+      "architecture_evidence": {
+        "format": "PE",
+        "machine": 34404,
+        "architecture": "AMD64"
+      }
+    },
+    {
+      "platform": "linux-x64",
+      "artifact_id": 16267108714,
+      "artifact_name": "csv-workbench-Linux-X64",
+      "artifact_digest": "sha256:ed4416a07621d322b4f3574069584e37f85c6a9ddcd9c24de9f3882e9cbfa110",
+      "wrapper_sha256_verified": "ed4416a07621d322b4f3574069584e37f85c6a9ddcd9c24de9f3882e9cbfa110",
+      "inner_archive": "csv-workbench-Linux-x86_64.tar.gz",
+      "release_asset": "csv-workbench-v0.2.0-linux-x64.tar.gz",
+      "bytes": 134707867,
+      "sha256": "8eceee4c6d7166ebdc3f6ddea80326a3f3fa39baeae536edbbc8b41ee0338e41",
+      "architecture_evidence": {
+        "format": "ELF64",
+        "e_machine": 62,
+        "architecture": "x86_64"
+      }
+    },
+    {
+      "platform": "macos-x64",
+      "artifact_id": 16267329543,
+      "artifact_name": "csv-workbench-macOS-X64",
+      "artifact_digest": "sha256:9344fdd65b074621d7422ff637360fa77a3d43f730987ad35785bcd43c321f87",
+      "wrapper_sha256_verified": "9344fdd65b074621d7422ff637360fa77a3d43f730987ad35785bcd43c321f87",
+      "inner_archive": "csv-workbench-Darwin-x86_64.zip",
+      "release_asset": "csv-workbench-v0.2.0-macos-x64.zip",
+      "bytes": 102460915,
+      "sha256": "dfa81e39bf6b17291285c9a1fcfaf1e535bd5d8250983066fd083029b797dbdf",
+      "architecture_evidence": {
+        "format": "Mach-O64",
+        "cpu_type": 16777223,
+        "architecture": "x86_64",
+        "CFBundleShortVersionString": "0.2.0",
+        "CFBundleVersion": "0.2.0"
+      }
+    },
+    {
+      "platform": "macos-arm64",
+      "artifact_id": 16268337064,
+      "artifact_name": "csv-workbench-macOS-ARM64",
+      "artifact_digest": "sha256:45f1f3df84f70fa86e53dba469de909aa7eca1cb0862f1f1429f883cb49ed888",
+      "wrapper_sha256_verified": "45f1f3df84f70fa86e53dba469de909aa7eca1cb0862f1f1429f883cb49ed888",
+      "inner_archive": "csv-workbench-Darwin-arm64.zip",
+      "release_asset": "csv-workbench-v0.2.0-macos-arm64.zip",
+      "bytes": 89884613,
+      "sha256": "4de947d83a6f6ad5f971128a84ad5026b3b1915f1217a752db4a3cc2e942e1b1",
+      "architecture_evidence": {
+        "format": "Mach-O64",
+        "cpu_type": 16777228,
+        "architecture": "arm64",
+        "CFBundleShortVersionString": "0.2.0",
+        "CFBundleVersion": "0.2.0"
+      }
+    }
+  ],
+  "recorded_at_utc": "2026-12-09T09:45:32.467557+00:00",
+  "macos_signatures": [
+    {
+      "platform": "macos-arm64",
+      "command": "codesign --verify --deep --strict",
+      "exit_code": 0,
+      "launched_in_local_gui": false
+    },
+    {
+      "platform": "macos-x64",
+      "command": "codesign --verify --deep --strict",
+      "exit_code": 0,
+      "launched_in_local_gui": false
+    }
+  ],
+  "archive_handling": "Inner CI archives extracted and renamed byte-for-byte; no repackaging or local rebuild."
+}

@@ -4,11 +4,13 @@
 
 **[v0.1.0](https://github.com/wa-pis/csv-workbench/releases/tag/v0.1.0) выпущен 16 ноября 2026 года.** Первый публичный релиз включает просмотр и редактирование CSV/TSV, фильтры, сортировку, уникальные значения, настраиваемый экспорт и сессии вкладок. В релизе доступны автономные сборки для Windows x64, Linux x64, macOS Intel и macOS Apple Silicon. [CI релизного коммита](https://github.com/wa-pis/csv-workbench/actions/runs/43760681420) прошёл на всех четырёх платформах.
 
+**[v0.2.0](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.0) выпущен 9 декабря 2026 года.** Четыре автономных пакета и SHA256SUMS опубликованы; [CI точного релизного коммита](https://github.com/wa-pis/csv-workbench/actions/runs/48272431359) и [публичная сверка скачиваний](docs/releases/v0.2.0-verification.md) пройдены. VoiceOver остаётся отложенным и не проверенным.
+
 ## v0.2: повседневная работа с CSV
 
 ### Завершение v0.2 — утверждено 2026-12-08
 
-После закрытия предыдущих возможностей пользователь поручил выполнить оставшиеся проверки и ограничения. Автоматизация работает каждые пять минут, делает commit/push по этапам и останавливается после выполнения плана либо при необходимости участия пользователя. Каждый этап проходит OpenSpec, осмысленные тесты и CI точного коммита на четырёх платформах.
+После закрытия предыдущих возможностей пользователь поручил выполнить оставшиеся проверки и ограничения. Автоматизация выполняла этапы каждые пять минут с commit/push и остановлена после завершения выпуска. Каждый этап проходит OpenSpec, осмысленные тесты и CI точного коммита на четырёх платформах.
 
 | Порядок | Этап | Критерий готовности | Статус |
 | --- | --- | --- | --- |
@@ -17,7 +19,7 @@
 | 3 | [`use-stable-macos-qt`](openspec/changes/archive/2026-12-08-use-stable-macos-qt/proposal.md) | Перейти с временного snapshot на проверенный стабильный PySide6 с исправлением Accessibility; source/frozen Cocoa и CI Intel/ARM вместе с Windows/Linux. | Закрыт; [CI `156a161`](https://github.com/wa-pis/csv-workbench/actions/runs/48087899467) success на четырёх платформах, включая source/frozen Cocoa обеих macOS; [проверки и артефакты](openspec/changes/archive/2026-12-08-use-stable-macos-qt/verification.md) |
 | 4 | [`accept-csv-value-filter-and-sql`](openspec/changes/archive/2026-12-09-accept-csv-value-filter-and-sql/proposal.md) | Проверить точную автономную Apple Silicon сборку: фильтр значений/правки/отмена, SQL popup/Undo/history/перезапуск; сохранить фактический отчёт. | Закрыт; [ручная приёмка 9 декабря](docs/manual-checks/2026-12-09-arm64-filter-sql.md): фильтр/правки/страницы, SQL popup через кнопку и история на 5 млн; активная отмена отдельно на 20 млн, no-late-result, Retry, навигация и cleanup. Отмена на 5 млн не наблюдалась; popup-геометрия/Ctrl+Space не подтверждены. Исправление [SQL при правках](openspec/changes/archive/2026-12-09-allow-sql-with-unsaved-edits/verification.md) проверено в CI-app `36c93f8`; оба CSV прежние, настройки восстановлены |
 | 5 | [`verify-macos-voiceover`](openspec/changes/verify-macos-voiceover/proposal.md) | Полный реальный VoiceOver: обычная/закреплённая ячейка, редактор, фильтр, SQL popup и возврат фокуса. | **Отложен пользователем 2026-12-08**, остаётся открытым; v0.2 сохранит явное ограничение «VoiceOver не проверен» |
-| 6 | [`release-v0-2-0`](openspec/changes/release-v0-2-0/proposal.md) | После проверок опубликовать v0.2.0 с описанием изменений и автономными пакетами четырёх платформ; обновить README/roadmap. | Ручная приёмка завершена; [описание релиза](docs/releases/v0.2.0.md) подготовлено, готовится релизный кандидат. [Версия macOS-пакета](openspec/changes/archive/2026-12-09-align-macos-bundle-version/verification.md) исправлена и проверена на Intel/ARM; впереди CI точного релизного SHA и публикация |
+| 6 | [`release-v0-2-0`](openspec/changes/archive/2026-12-09-release-v0-2-0/proposal.md) | После проверок опубликовать v0.2.0 с описанием изменений и автономными пакетами четырёх платформ; обновить README/roadmap. | Закрыт; [v0.2.0 опубликован](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.0), CI `cb1a513` четырёх платформ и все публичные downloads/SHA-256 проверены; [журнал выпуска](docs/releases/v0.2.0-verification.md). VoiceOver явно отложен |
 
 Ориентир — [Edit as Table в IntelliJ IDEA](https://www.jetbrains.com/help/idea/editing-csv-and-tsv-files.html) и [редактор данных DataGrip](https://www.jetbrains.com/help/datagrip/data-editor-and-viewer.html). Уже есть редактирование ячеек и диапазонов, операции со строками, Undo/Redo, составная сортировка через Alt, фильтры, выбор видимых столбцов и экспорт CSV/TSV. Для больших файлов сохраняем ограниченный буфер и отменяемые фоновые операции.
 

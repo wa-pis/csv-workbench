@@ -4,7 +4,7 @@
 
 ## Скачать v0.2.0
 
-**Релизный кандидат:** публикация v0.2.0 ожидает итогового CI и проверки пакетов. Ссылки ниже станут доступны после выпуска; пока можно скачать [v0.1.0](https://github.com/wa-pis/csv-workbench/releases/tag/v0.1.0).
+**v0.2.0 выпущен 9 декабря 2026 года.** Автономные пакеты доступны для всех четырёх платформ.
 
 [GitHub Release v0.2.0](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.0) · [Что изменилось](docs/releases/v0.2.0.md) · [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/SHA256SUMS). Для готовых сборок Python устанавливать не нужно.
 

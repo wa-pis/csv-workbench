@@ -1,0 +1,74 @@
+{
+  "verified_at_utc": "2026-12-09T09:49:20.601519+00:00",
+  "release": {
+    "id": 474961284,
+    "html_url": "https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.0",
+    "tag_name": "v0.2.0",
+    "target_commitish": "cb1a513bcc186b5fb73032afec1a51714182e231",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-09T09:47:44Z"
+  },
+  "tag": {
+    "ref": "refs/tags/v0.2.0",
+    "object": {
+      "sha": "cb1a513bcc186b5fb73032afec1a51714182e231",
+      "type": "commit",
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench/git/commits/cb1a513bcc186b5fb73032afec1a51714182e231"
+    }
+  },
+  "downloads_authenticated": false,
+  "public_assets": [
+    {
+      "asset_id": 854720108,
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/csv-workbench-v0.2.0-windows-x64.zip",
+      "name": "csv-workbench-v0.2.0-windows-x64.zip",
+      "http_status": 200,
+      "bytes": 109787923,
+      "sha256": "184dd835af490f7e28cba53c872e71d8962c9f5a118f3d06298e8387314b16b6",
+      "matches_uploaded_asset": true,
+      "matches_published_sha256sums": true
+    },
+    {
+      "asset_id": 854720098,
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/csv-workbench-v0.2.0-linux-x64.tar.gz",
+      "name": "csv-workbench-v0.2.0-linux-x64.tar.gz",
+      "http_status": 200,
+      "bytes": 134707867,
+      "sha256": "8eceee4c6d7166ebdc3f6ddea80326a3f3fa39baeae536edbbc8b41ee0338e41",
+      "matches_uploaded_asset": true,
+      "matches_published_sha256sums": true
+    },
+    {
+      "asset_id": 854720099,
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/csv-workbench-v0.2.0-macos-x64.zip",
+      "name": "csv-workbench-v0.2.0-macos-x64.zip",
+      "http_status": 200,
+      "bytes": 102460915,
+      "sha256": "dfa81e39bf6b17291285c9a1fcfaf1e535bd5d8250983066fd083029b797dbdf",
+      "matches_uploaded_asset": true,
+      "matches_published_sha256sums": true
+    },
+    {
+      "asset_id": 854720105,
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/csv-workbench-v0.2.0-macos-arm64.zip",
+      "name": "csv-workbench-v0.2.0-macos-arm64.zip",
+      "http_status": 200,
+      "bytes": 89884613,
+      "sha256": "4de947d83a6f6ad5f971128a84ad5026b3b1915f1217a752db4a3cc2e942e1b1",
+      "matches_uploaded_asset": true,
+      "matches_published_sha256sums": true
+    },
+    {
+      "asset_id": 854720100,
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/SHA256SUMS",
+      "name": "SHA256SUMS",
+      "http_status": 200,
+      "bytes": 411,
+      "sha256": "6c9be8e67725bef6883ab037be4acaaa62d9356134dd72146308bb10398d1177",
+      "matches_uploaded_asset": true,
+      "matches_published_sha256sums": null
+    }
+  ],
+  "checksum_file_byte_equal_to_uploaded": true
+}
