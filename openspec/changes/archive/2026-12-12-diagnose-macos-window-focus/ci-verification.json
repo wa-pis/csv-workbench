@@ -1,0 +1,340 @@
+{
+  "run": {
+    "conclusion": "success",
+    "event": "push",
+    "head_branch": "main",
+    "head_sha": "672f4533ead7565818c454300371bcc184ecd208",
+    "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/48874372185",
+    "id": 48874372185,
+    "run_attempt": 1,
+    "status": "completed"
+  },
+  "jobs": [
+    {
+      "id": 150299055576,
+      "name": "build (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv sync --locked --python 3.12 --extra dev --extra build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra dev --extra build pytest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 150299056252,
+      "name": "build (windows-2025)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run uv sync --locked --python 3.12 --extra dev --extra build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra dev --extra build pytest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 150299056276,
+      "name": "build (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run uv sync --locked --python 3.12 --extra dev --extra build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra dev --extra build pytest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 150299056278,
+      "name": "build (macos-26)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run uv sync --locked --python 3.12 --extra dev --extra build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra dev --extra build pytest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16569992053,
+      "name": "csv-workbench-Windows-X64",
+      "head_sha": "672f4533ead7565818c454300371bcc184ecd208",
+      "expired": false,
+      "size_in_bytes": 109281272,
+      "digest": "sha256:2b9929a2535ec8f8b7944fb02d3b30d5143313cf782a7f99ec3eada3fcf770ff"
+    },
+    {
+      "id": 16568996844,
+      "name": "csv-workbench-Linux-X64",
+      "head_sha": "672f4533ead7565818c454300371bcc184ecd208",
+      "expired": false,
+      "size_in_bytes": 133831343,
+      "digest": "sha256:96f2b430fa1413d56c6889bf419e3c59e0c4dd8d0326d7b940005019e5d4ed14"
+    },
+    {
+      "id": 16568403702,
+      "name": "csv-workbench-macOS-X64",
+      "head_sha": "672f4533ead7565818c454300371bcc184ecd208",
+      "expired": false,
+      "size_in_bytes": 101950875,
+      "digest": "sha256:3c63d8936dd6ee0f9adf529e07e9426747a308f4f15a64c547fa9d76c206454a"
+    },
+    {
+      "id": 16567913886,
+      "name": "csv-workbench-macOS-ARM64",
+      "head_sha": "672f4533ead7565818c454300371bcc184ecd208",
+      "expired": false,
+      "size_in_bytes": 89347071,
+      "digest": "sha256:642312a424cf30b0ac9cf9e2ef73095840d9a0a7d5246f659debf3d831e2d08b"
+    }
+  ],
+  "pytest": {
+    "linux": "1247 passed, 1 skipped in 74.78s",
+    "windows": "1246 passed, 2 skipped in 187.17s",
+    "intel": "1248 passed in 328.12s",
+    "arm": "1248 passed in 138.01s"
+  },
+  "frozen_cocoa": {
+    "intel": {
+      "focus_events": 303,
+      "sequence_continuous": true,
+      "editor_cycles": 9,
+      "main": 5,
+      "pinned": 4,
+      "successful_activation_waits": 24,
+      "editors_destroyed": 9,
+      "native_walks": 16,
+      "max_native_walk_seconds": 2.4339,
+      "cancel_seconds": 0.4321,
+      "completed_worker_operations": 2,
+      "observer_stop_seconds": 19.7818
+    },
+    "arm": {
+      "focus_events": 303,
+      "sequence_continuous": true,
+      "editor_cycles": 9,
+      "main": 5,
+      "pinned": 4,
+      "successful_activation_waits": 24,
+      "native_walks": 16,
+      "max_native_walk_seconds": 0.21566783399998712,
+      "cancel_seconds": 0.0025595829999929265,
+      "completed_worker_operations": 1,
+      "observer_stop_seconds": 7.528690457999971
+    }
+  },
+  "limits": [
+    "Internal phase clock excludes module import and process startup; external 60-second subprocess limit is unchanged.",
+    "editor-observed is first safe observation, not constructor time.",
+    "No historical cause, manual GUI or VoiceOver acceptance inferred from successful CI."
+  ]
+}

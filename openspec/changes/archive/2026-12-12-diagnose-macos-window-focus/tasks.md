@@ -9,4 +9,4 @@
 
 - [x] 2.1 Выполнить целевые тесты, полный ненативный pytest, Ruff и строгую проверку OpenSpec; сохранить результаты и ограничения.
 - [x] 2.2 Обновить roadmap/OpenSpec, закоммитить и запушить этап в main.
-- [ ] 2.3 Проверить source/frozen Cocoa и автономные сборки точного SHA на Windows, Linux, macOS Intel и Apple Silicon; сохранить исходные failures, закрыть по фактическим результатам.
+- [x] 2.3 Проверить source/frozen Cocoa и автономные сборки точного SHA на Windows, Linux, macOS Intel и Apple Silicon; сохранить исходные failures, закрыть по фактическим результатам.
