@@ -594,7 +594,7 @@ The application SHALL checkpoint committed unsaved edits separately from the sou
 
 ### Requirement: Replace text across the current CSV view
 
-The application SHALL preview and apply literal case-insensitive replacement across all rows and visible columns of the current selection, including unloaded rows and unsaved edits.
+The application SHALL preview and apply literal case-insensitive replacement across all rows and visible columns of the current selection, including unloaded rows and unsaved edits. Preview readiness SHALL depend on completion of the current background task; cancellation, invalidation and a handled backend error SHALL preserve document edits and history.
 
 #### Scenario: Preview and replace
 
@@ -612,6 +612,24 @@ The application SHALL preview and apply literal case-insensitive replacement acr
 
 - **WHEN** text contains Unicode, multiple matches, newlines, or an empty replacement
 - **THEN** matches use the existing search case rules, inserted text is not searched again, and unrelated or hidden cells remain unchanged
+
+#### Scenario: Pending background preview
+
+- **WHEN** the preview worker has started but has not completed
+- **THEN** the application continues processing UI events, cancellation remains available and replacement confirmation stays disabled
+- **AND** the document and history remain unchanged
+
+#### Scenario: Late result after cancellation or invalidation
+
+- **WHEN** the user stops a pending preview or changes replacement options before its worker finishes
+- **THEN** a late result from that task SHALL NOT populate the active preview or enable confirmation for stale options
+- **AND** a subsequent preview can complete and be used normally
+
+#### Scenario: Preview backend error
+
+- **WHEN** the current preview task returns a handled backend error
+- **THEN** the dialog exposes an error state, keeps replacement confirmation disabled and preserves document edits and history
+- **AND** the user can request another preview without reopening the document
 
 ### Requirement: Disk backed edit history
 

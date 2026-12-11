@@ -1,0 +1,102 @@
+{
+  "source_commit": "0abdb24cf9058157d101d0fb95244ee4726cc9b3",
+  "run_id": 48869094939,
+  "run_url": "https://github.com/wa-pis/csv-workbench/actions/runs/48869094939",
+  "jobs": [
+    {
+      "id": 150280408605,
+      "name": "build (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150280408927,
+      "name": "build (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150280409210,
+      "name": "build (macos-26)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150280409212,
+      "name": "build (windows-2025)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16567672142,
+      "name": "csv-workbench-macOS-ARM64",
+      "size_in_bytes": 89342798,
+      "digest": "sha256:c91cec2255d2233d94b243e429a7241fe3d54d46345b1c8e35f12d9e516d7e9a",
+      "expired": false,
+      "head_sha": "0abdb24cf9058157d101d0fb95244ee4726cc9b3",
+      "url": "https://github.com/wa-pis/csv-workbench/actions/runs/48869094939/artifacts/16567672142"
+    },
+    {
+      "id": 16567311390,
+      "name": "csv-workbench-macOS-X64",
+      "size_in_bytes": 101946918,
+      "digest": "sha256:8b192ce6877cb8fdd932c4728af5fe988ebeeec7b605bf42756c8eb2993e7656",
+      "expired": false,
+      "head_sha": "0abdb24cf9058157d101d0fb95244ee4726cc9b3",
+      "url": "https://github.com/wa-pis/csv-workbench/actions/runs/48869094939/artifacts/16567311390"
+    },
+    {
+      "id": 16566232970,
+      "name": "csv-workbench-Windows-X64",
+      "size_in_bytes": 109274955,
+      "digest": "sha256:3f1e4f7ff04d660ebf58e18becf463425649127836109ffff64e95e34ae4c38d",
+      "expired": false,
+      "head_sha": "0abdb24cf9058157d101d0fb95244ee4726cc9b3",
+      "url": "https://github.com/wa-pis/csv-workbench/actions/runs/48869094939/artifacts/16566232970"
+    },
+    {
+      "id": 16565868196,
+      "name": "csv-workbench-Linux-X64",
+      "size_in_bytes": 133819017,
+      "digest": "sha256:2e0ae28b9d401bf650d5fbbb5daa90437d18d43368b0c9406fdf667a0306dc7f",
+      "expired": false,
+      "head_sha": "0abdb24cf9058157d101d0fb95244ee4726cc9b3",
+      "url": "https://github.com/wa-pis/csv-workbench/actions/runs/48869094939/artifacts/16565868196"
+    }
+  ],
+  "run_attempt": 1,
+  "status": "completed",
+  "conclusion": "success",
+  "test_results": {
+    "Windows": {
+      "passed": 1234,
+      "skipped": 2,
+      "seconds": 215.14
+    },
+    "Linux": {
+      "passed": 1235,
+      "skipped": 1,
+      "seconds": 101.16
+    },
+    "macOS Intel": {
+      "passed": 1236,
+      "skipped": 0,
+      "seconds": 234.68
+    },
+    "macOS ARM": {
+      "passed": 1236,
+      "skipped": 0,
+      "seconds": 118.19
+    }
+  },
+  "macos_frozen_probe": {
+    "completed_native_walks_per_platform": 16,
+    "worker_cancelled": true,
+    "fixture_cleanup_completed": true,
+    "table_cleanup_completed": true,
+    "signature_verified": true,
+    "bundle_version": "0.2.0"
+  }
+}

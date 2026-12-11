@@ -34,4 +34,17 @@ git diff --check
 - Ruff изменённого Python-файла и whitespace чисты; OpenSpec: **4 passed, 0 failed**.
 - Локальный полный прогон не запускает native Cocoa и не меняет фокус пользовательского окна. Обязательные source/frozen Cocoa и лимит 60 с сохраняются в CI обеих macOS.
 
-Этап подготовлен к публикации и проверке CI четырёх платформ. До подтверждения CI он не закрывается и не архивируется. Первопричина конкретного старого пятисекундного failure по его логу остаётся неизвестной; новая синхронизация и диагностика делают будущий сбой различимым, не приписывая исправление production, которое не доказано.
+## CI и завершение
+
+Реализация закоммичена и запушена в main: `0abdb24cf9058157d101d0fb95244ee4726cc9b3`. [CI 48869094939](https://github.com/wa-pis/csv-workbench/actions/runs/48869094939) с первой попытки завершился success на всех четырёх платформах:
+
+| Платформа | pytest | Автономный артефакт |
+| --- | --- | --- |
+| Windows | 1234 passed, 2 skipped / 215,14 с | [Windows X64](https://github.com/wa-pis/csv-workbench/actions/runs/48869094939/artifacts/16566232970) |
+| Linux | 1235 passed, 1 skipped / 101,16 с | [Linux X64](https://github.com/wa-pis/csv-workbench/actions/runs/48869094939/artifacts/16565868196) |
+| macOS Intel | 1236 passed / 234,68 с | [macOS X64](https://github.com/wa-pis/csv-workbench/actions/runs/48869094939/artifacts/16567311390) |
+| Apple Silicon | 1236 passed / 118,19 с | [macOS ARM64](https://github.com/wa-pis/csv-workbench/actions/runs/48869094939/artifacts/16567672142) |
+
+Проверены checkout точного SHA, успешные PyInstaller/frozen smoke/upload и непустые неистёкшие артефакты с тем же head_sha. Обе macOS дополнительно прошли source/frozen Cocoa, версию пакета 0.2.0 и code signature. В каждом frozen Cocoa-журнале завершены 16 native walks, активная отмена worker, очистка fixture и таблицы. [Машиночитаемые результаты и SHA-256 артефактов](ci-verification.json).
+
+Этап закрыт по результатам локальных проверок и CI. Первопричина конкретного старого пятисекундного failure по его логу остаётся неизвестной; новая синхронизация и диагностика делают будущий сбой различимым, не приписывая исправление production, которое не доказано. Новая ручная GUI-приёмка и VoiceOver в этап не входили.
