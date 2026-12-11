@@ -1,0 +1,15 @@
+{
+  "checked_utc": "2026-12-09T11:10:27.222985+00:00",
+  "source_commit": "66359b535eb007bff3e34f442a4422b2ad4d550e",
+  "run_id": 48284657184,
+  "artifact_id": 16273173545,
+  "artifact_sha256": "sha256:9d5bfdfcfff3987da33c2d01a8ad7195487a98448864301f9c9ae58db092d0d2",
+  "package_sha256": "c30f219fb3bbca3c3a9d912792f7fad9ffedd81d9dd55dac50b960c77dde27f1",
+  "executable": "/private/tmp/csv-workbench-manual-66359b5/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+  "executable_sha256": "278390682e645c57f04e04db6d18c5f2a84c54c8cfda29975c34546cbf0c8f30",
+  "CFBundleIdentifier": "csv-workbench",
+  "CFBundleShortVersionString": "0.2.0",
+  "CFBundleVersion": "0.2.0",
+  "signature_verified": true,
+  "manual_check_completed": false
+}

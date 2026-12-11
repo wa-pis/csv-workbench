@@ -1,0 +1,18 @@
+{
+  "observed_utc": "2026-12-09T11:44:24.540104+00:00",
+  "pid": 60054,
+  "process_alive": true,
+  "event_names": [
+    "startup",
+    "qt_create_start",
+    "qt_create_end",
+    "window_shown"
+  ],
+  "last": {
+    "utc": "2026-12-09T11:34:54.149770+00:00",
+    "pid": 60054,
+    "elapsed_seconds": 0.28324925003107637,
+    "event": "window_shown"
+  },
+  "main_thread_sample": "At the preceding one-second sample, QApplication.exec / NSApplication.run was waiting for events; no nested dialog exec was present. This does not prove that the window is visible or responsive."
+}

@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "main.py", line 101, in <module>
+  File "main.py", line 14, in main
+  File "main.py", line 55, in _run
+  File "csv_workbench/accessibility_smoke.py", line 321, in check_tables
+  File "contextlib.py", line 137, in __enter__
+  File "csv_workbench/accessibility_smoke.py", line 53, in _cell_editor
+AssertionError: expected one visible editor in the owning pane
+[PYI-59644:ERROR] Failed to execute script 'main' due to unhandled exception: expected one visible editor in the owning pane
+[PYI-59644:ERROR] Traceback:
+Traceback (most recent call last):
+  File "main.py", line 101, in <module>
+  File "main.py", line 14, in main
+  File "main.py", line 55, in _run
+  File "csv_workbench/accessibility_smoke.py", line 321, in check_tables
+  File "contextlib.py", line 137, in __enter__
+  File "csv_workbench/accessibility_smoke.py", line 53, in _cell_editor
+AssertionError: expected one visible editor in the owning pane
+

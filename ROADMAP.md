@@ -12,6 +12,8 @@
 | --- | --- | --- |
 | [`diagnose-macos-app-lifecycle`](openspec/changes/archive/2026-12-09-diagnose-macos-app-lifecycle/proposal.md) | Ранний stdlib-журнал startup/Qt/window/aboutToQuit/main_returned и отдельного atexit process_exit; безопасные Python hooks, native faulthandler, retention десяти неактивных запусков с сохранением активных. Unit tests и реальные изолированные subprocess normal/uncaught/abort, ошибки FS не мешают приложению. | Закрыт; [проверки](openspec/changes/archive/2026-12-09-diagnose-macos-app-lifecycle/verification.md), [CI 3728611](https://github.com/wa-pis/csv-workbench/actions/runs/48280957589) четырёх платформ и [ручной ARM lifecycle](docs/manual-checks/2026-12-09-arm64-app-lifecycle.md) пройдены: два штатных выхода и повторное открытие, журналы и PID проверены. Реализовано в main/CI, пакеты v0.2.0 без новых logs. Причина прежнего OS alert не установлена |
 
+Дополнительная [проверка точного ARM-пакета 66359b5](docs/manual-checks/2026-12-09-arm64-app-lifecycle-66359b5.md) завершена: offscreen и два Cocoa-самотеста прошли; ранние ошибки фокуса сохранены в отчёте. После выполненного пользователем Quit подтверждены все семь событий и исчезновение PID; повторное открытие создало новый процесс и отдельный журнал. Визуальная CUA-приёмка в этот прогон не входила.
+
 Автоматизация остаётся **PAUSED**. Этот этап собирает данные о следующем запуске/сбое, а не объявляет неподтверждённое исправление; отсутствие process_exit не является доказательством crash.
 
 ## v0.2: повседневная работа с CSV

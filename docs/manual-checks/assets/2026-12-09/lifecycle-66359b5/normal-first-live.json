@@ -1,0 +1,48 @@
+{
+  "observed_utc": "2026-12-09T11:34:54.173975+00:00",
+  "phase": "normal-first-live",
+  "run_dir": "/Users/agrudin/Library/Logs/CSV Workbench/run-60054-26ubxm7s",
+  "pid": 60054,
+  "process_executable": "/private/tmp/csv-workbench-manual-66359b5/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+  "process_alive": true,
+  "events": [
+    {
+      "utc": "2026-12-09T11:34:53.866536+00:00",
+      "pid": 60054,
+      "elapsed_seconds": 0.00011737499153241515,
+      "event": "startup",
+      "ppid": 1,
+      "version": "0.2.0",
+      "mode": "normal",
+      "executable": "/private/tmp/csv-workbench-manual-66359b5/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+      "entrypoint": "/private/tmp/csv-workbench-manual-66359b5/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+      "frozen": true,
+      "python": "3.12.10",
+      "arch": "arm64",
+      "native_fault_capture": true,
+      "faulthandler_preexisting": false
+    },
+    {
+      "utc": "2026-12-09T11:34:53.996349+00:00",
+      "pid": 60054,
+      "elapsed_seconds": 0.1298262500204146,
+      "event": "qt_create_start",
+      "pyside": "6.12.1",
+      "qt": "6.12.1"
+    },
+    {
+      "utc": "2026-12-09T11:34:54.051180+00:00",
+      "pid": 60054,
+      "elapsed_seconds": 0.18465983303030953,
+      "event": "qt_create_end",
+      "platform": "cocoa"
+    },
+    {
+      "utc": "2026-12-09T11:34:54.149770+00:00",
+      "pid": 60054,
+      "elapsed_seconds": 0.28324925003107637,
+      "event": "window_shown"
+    }
+  ],
+  "note": "LaunchServices start, not a CUA manual observation. Normal quit still pending."
+}

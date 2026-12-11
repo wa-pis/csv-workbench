@@ -1,0 +1,156 @@
+{
+  "observed_utc": "2026-12-09T11:38:14.532592+00:00",
+  "source_commit": "66359b535eb007bff3e34f442a4422b2ad4d550e",
+  "checks": [
+    {
+      "label": "offscreen",
+      "pid": 57301,
+      "argument": "--smoke-test",
+      "finished_utc": "2026-12-09T11:28:16.579981+00:00",
+      "timed_out": false,
+      "return_code": 0,
+      "elapsed_seconds": 2.4571621249779128,
+      "run_dir": "/Users/agrudin/Library/Logs/CSV Workbench/run-57301-mx2v2qk3",
+      "process_alive": false,
+      "event_names": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "window_shown",
+        "main_returned",
+        "process_exit"
+      ],
+      "run_directory_mode": "0o700",
+      "file_modes": {
+        "events.jsonl": "0o600",
+        "native-fault.log": "0o600"
+      },
+      "native_fault_bytes": 0,
+      "python_exceptions": 0,
+      "journal_return_code": 0,
+      "result": "passed"
+    },
+    {
+      "label": "cocoa-first",
+      "pid": 57302,
+      "argument": "--accessibility-smoke-test",
+      "finished_utc": "2026-12-09T11:28:20.768245+00:00",
+      "timed_out": false,
+      "return_code": 1,
+      "elapsed_seconds": 4.187768916017376,
+      "run_dir": "/Users/agrudin/Library/Logs/CSV Workbench/run-57302-lkq4qnkj",
+      "process_alive": false,
+      "event_names": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "main_raised",
+        "python_exception",
+        "process_exit"
+      ],
+      "run_directory_mode": "0o700",
+      "file_modes": {
+        "events.jsonl": "0o600",
+        "native-fault.log": "0o600"
+      },
+      "native_fault_bytes": 0,
+      "python_exceptions": 1,
+      "journal_return_code": null,
+      "result": "self-test assertion failed; not a successful acceptance run"
+    },
+    {
+      "label": "cocoa-launchservices-first",
+      "observed_utc": "2026-12-09T11:31:18.579025+00:00",
+      "pid": 59644,
+      "run_dir": "/Users/agrudin/Library/Logs/CSV Workbench/run-59644-_6j2g61v",
+      "launcher_return_code": 0,
+      "process_alive": false,
+      "elapsed_seconds": 2.175542375014629,
+      "launcher_stderr": "",
+      "event_names": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "main_raised",
+        "python_exception",
+        "process_exit"
+      ],
+      "run_directory_mode": "0o700",
+      "file_modes": {
+        "events.jsonl": "0o600",
+        "native-fault.log": "0o600"
+      },
+      "native_fault_bytes": 0,
+      "python_exceptions": 1,
+      "journal_return_code": null,
+      "result": "self-test assertion failed; not a successful acceptance run"
+    },
+    {
+      "label": "cocoa-uninterrupted-first",
+      "pid": 59981,
+      "argument": "--accessibility-smoke-test",
+      "finished_utc": "2026-12-09T11:33:06.370490+00:00",
+      "return_code": 0,
+      "elapsed_seconds": 2.414942958042957,
+      "run_dir": "/Users/agrudin/Library/Logs/CSV Workbench/run-59981-pnlt_h7u",
+      "process_alive": false,
+      "event_names": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "main_returned",
+        "process_exit"
+      ],
+      "run_directory_mode": "0o700",
+      "file_modes": {
+        "events.jsonl": "0o600",
+        "native-fault.log": "0o600"
+      },
+      "native_fault_bytes": 0,
+      "python_exceptions": 0,
+      "journal_return_code": 0,
+      "result": "passed"
+    },
+    {
+      "label": "cocoa-uninterrupted-reopen",
+      "pid": 59984,
+      "argument": "--accessibility-smoke-test",
+      "finished_utc": "2026-12-09T11:33:08.786347+00:00",
+      "return_code": 0,
+      "elapsed_seconds": 2.4154122499749064,
+      "run_dir": "/Users/agrudin/Library/Logs/CSV Workbench/run-59984-t0ewm5hj",
+      "process_alive": false,
+      "event_names": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "main_returned",
+        "process_exit"
+      ],
+      "run_directory_mode": "0o700",
+      "file_modes": {
+        "events.jsonl": "0o600",
+        "native-fault.log": "0o600"
+      },
+      "native_fault_bytes": 0,
+      "python_exceptions": 0,
+      "journal_return_code": 0,
+      "result": "passed"
+    }
+  ],
+  "preferences_sha256_before": {
+    "/Users/agrudin/Library/Preferences/csv-key-diagnostic.plist": "07f8e62a300fd3a6871dbd481c9d57cc5ca76d146322a1da8632f355fd302459",
+    "/Users/agrudin/Library/Preferences/csv-workbench.plist": "e95b8903e532d7f5588ade2f8e3ecd9b0896a8868844f454b719ec60fec90552",
+    "/Users/agrudin/Library/Preferences/com.csv-workbench.CSV Workbench.plist": "5551af821c9fc1b291f45fb7c2d774daf0a0f696fa056437c106a99d6457d1ea"
+  },
+  "preferences_sha256_after": {
+    "/Users/agrudin/Library/Preferences/csv-key-diagnostic.plist": "07f8e62a300fd3a6871dbd481c9d57cc5ca76d146322a1da8632f355fd302459",
+    "/Users/agrudin/Library/Preferences/csv-workbench.plist": "e95b8903e532d7f5588ade2f8e3ecd9b0896a8868844f454b719ec60fec90552",
+    "/Users/agrudin/Library/Preferences/com.csv-workbench.CSV Workbench.plist": "5551af821c9fc1b291f45fb7c2d774daf0a0f696fa056437c106a99d6457d1ea"
+  },
+  "preferences_unchanged": true,
+  "normal_lifecycle_completed": true,
+  "normal_lifecycle_pending": null,
+  "normal_lifecycle_evidence": "normal-lifecycle-evidence.json",
+  "normal_lifecycle_updated_utc": "2026-12-09T11:50:12.034017+00:00"
+}

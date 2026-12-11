@@ -1,0 +1,6 @@
+{"utc": "2026-12-09T11:28:15.723513+00:00", "pid": 57301, "elapsed_seconds": 0.00010649999603629112, "event": "startup", "ppid": 57300, "version": "0.2.0", "mode": "smoke", "executable": "/private/tmp/csv-workbench-manual-66359b5/extracted/csv-workbench.app/Contents/MacOS/csv-workbench", "entrypoint": "/private/tmp/csv-workbench-manual-66359b5/extracted/csv-workbench.app/Contents/MacOS/csv-workbench", "frozen": true, "python": "3.12.10", "arch": "arm64", "native_fault_capture": true, "faulthandler_preexisting": false}
+{"utc": "2026-12-09T11:28:15.868842+00:00", "pid": 57301, "elapsed_seconds": 0.14534316601930186, "event": "qt_create_start", "pyside": "6.12.1", "qt": "6.12.1"}
+{"utc": "2026-12-09T11:28:15.873505+00:00", "pid": 57301, "elapsed_seconds": 0.15000441600568593, "event": "qt_create_end", "platform": "offscreen"}
+{"utc": "2026-12-09T11:28:16.047023+00:00", "pid": 57301, "elapsed_seconds": 0.3235245830146596, "event": "window_shown"}
+{"utc": "2026-12-09T11:28:16.538125+00:00", "pid": 57301, "elapsed_seconds": 0.8146254160092212, "event": "main_returned", "return_code": 0}
+{"utc": "2026-12-09T11:28:16.538319+00:00", "pid": 57301, "elapsed_seconds": 0.8148133750073612, "event": "process_exit", "phase": "atexit", "return_code": 0, "python_exceptions": 0, "write_failed": false}

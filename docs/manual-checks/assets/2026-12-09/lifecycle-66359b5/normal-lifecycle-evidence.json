@@ -1,0 +1,149 @@
+{
+  "observed_utc": "2026-12-09T11:50:12.034017+00:00",
+  "source_commit": "66359b535eb007bff3e34f442a4422b2ad4d550e",
+  "status": "complete",
+  "scope": "Normal launch, user-performed Quit, independently verified journal and OS process disappearance, then autonomous LaunchServices reopen. No visual CUA observation. Reopened app left running.",
+  "normal_exit_performed_by": "user via Quit, reported in chat and confirmed by process/journal checks",
+  "normal_lifecycle_completed": true,
+  "normal_exit_os_status_observed": false,
+  "normal_main_return_code": 0,
+  "executable_sha256": "278390682e645c57f04e04db6d18c5f2a84c54c8cfda29975c34546cbf0c8f30",
+  "checks": [
+    {
+      "label": "normal-first-exit",
+      "pid": 60054,
+      "run_dir": "/Users/agrudin/Library/Logs/CSV Workbench/run-60054-26ubxm7s",
+      "process_alive": false,
+      "events": [
+        {
+          "utc": "2026-12-09T11:34:53.866536+00:00",
+          "pid": 60054,
+          "elapsed_seconds": 0.00011737499153241515,
+          "event": "startup",
+          "ppid": 1,
+          "version": "0.2.0",
+          "mode": "normal",
+          "executable": "/private/tmp/csv-workbench-manual-66359b5/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+          "entrypoint": "/private/tmp/csv-workbench-manual-66359b5/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+          "frozen": true,
+          "python": "3.12.10",
+          "arch": "arm64",
+          "native_fault_capture": true,
+          "faulthandler_preexisting": false
+        },
+        {
+          "utc": "2026-12-09T11:34:53.996349+00:00",
+          "pid": 60054,
+          "elapsed_seconds": 0.1298262500204146,
+          "event": "qt_create_start",
+          "pyside": "6.12.1",
+          "qt": "6.12.1"
+        },
+        {
+          "utc": "2026-12-09T11:34:54.051180+00:00",
+          "pid": 60054,
+          "elapsed_seconds": 0.18465983303030953,
+          "event": "qt_create_end",
+          "platform": "cocoa"
+        },
+        {
+          "utc": "2026-12-09T11:34:54.149770+00:00",
+          "pid": 60054,
+          "elapsed_seconds": 0.28324925003107637,
+          "event": "window_shown"
+        },
+        {
+          "utc": "2026-12-09T11:48:34.519088+00:00",
+          "pid": 60054,
+          "elapsed_seconds": 820.6496458750335,
+          "event": "about_to_quit"
+        },
+        {
+          "utc": "2026-12-09T11:48:34.526392+00:00",
+          "pid": 60054,
+          "elapsed_seconds": 820.6569490830298,
+          "event": "main_returned",
+          "return_code": 0
+        },
+        {
+          "utc": "2026-12-09T11:48:34.526636+00:00",
+          "pid": 60054,
+          "elapsed_seconds": 820.6571894160006,
+          "event": "process_exit",
+          "phase": "atexit",
+          "return_code": 0,
+          "python_exceptions": 0,
+          "write_failed": false
+        }
+      ],
+      "run_directory_mode": "0o700",
+      "file_modes": {
+        "events.jsonl": "0o600",
+        "native-fault.log": "0o600"
+      },
+      "native_fault_bytes": 0
+    },
+    {
+      "label": "normal-reopen-live",
+      "pid": 61815,
+      "run_dir": "/Users/agrudin/Library/Logs/CSV Workbench/run-61815-ms9dl5nd",
+      "process_alive": true,
+      "events": [
+        {
+          "utc": "2026-12-09T11:49:30.017267+00:00",
+          "pid": 61815,
+          "elapsed_seconds": 0.00011274998541921377,
+          "event": "startup",
+          "ppid": 1,
+          "version": "0.2.0",
+          "mode": "normal",
+          "executable": "/private/tmp/csv-workbench-manual-66359b5/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+          "entrypoint": "/private/tmp/csv-workbench-manual-66359b5/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+          "frozen": true,
+          "python": "3.12.10",
+          "arch": "arm64",
+          "native_fault_capture": true,
+          "faulthandler_preexisting": false
+        },
+        {
+          "utc": "2026-12-09T11:49:30.142100+00:00",
+          "pid": 61815,
+          "elapsed_seconds": 0.12485079100588337,
+          "event": "qt_create_start",
+          "pyside": "6.12.1",
+          "qt": "6.12.1"
+        },
+        {
+          "utc": "2026-12-09T11:49:30.194246+00:00",
+          "pid": 61815,
+          "elapsed_seconds": 0.17699895799160004,
+          "event": "qt_create_end",
+          "platform": "cocoa"
+        },
+        {
+          "utc": "2026-12-09T11:49:30.292109+00:00",
+          "pid": 61815,
+          "elapsed_seconds": 0.27486175001831725,
+          "event": "window_shown"
+        }
+      ],
+      "run_directory_mode": "0o700",
+      "file_modes": {
+        "events.jsonl": "0o600",
+        "native-fault.log": "0o600"
+      },
+      "native_fault_bytes": 0
+    }
+  ],
+  "preferences_sha256_before": {
+    "/Users/agrudin/Library/Preferences/csv-key-diagnostic.plist": "07f8e62a300fd3a6871dbd481c9d57cc5ca76d146322a1da8632f355fd302459",
+    "/Users/agrudin/Library/Preferences/csv-workbench.plist": "e95b8903e532d7f5588ade2f8e3ecd9b0896a8868844f454b719ec60fec90552",
+    "/Users/agrudin/Library/Preferences/com.csv-workbench.CSV Workbench.plist": "5551af821c9fc1b291f45fb7c2d774daf0a0f696fa056437c106a99d6457d1ea"
+  },
+  "preferences_sha256_after": {
+    "/Users/agrudin/Library/Preferences/csv-key-diagnostic.plist": "07f8e62a300fd3a6871dbd481c9d57cc5ca76d146322a1da8632f355fd302459",
+    "/Users/agrudin/Library/Preferences/csv-workbench.plist": "e95b8903e532d7f5588ade2f8e3ecd9b0896a8868844f454b719ec60fec90552",
+    "/Users/agrudin/Library/Preferences/com.csv-workbench.CSV Workbench.plist": "5551af821c9fc1b291f45fb7c2d774daf0a0f696fa056437c106a99d6457d1ea"
+  },
+  "preferences_unchanged": true
+}

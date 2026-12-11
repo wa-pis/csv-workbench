@@ -1,0 +1,90 @@
+{"accessibility_phase": "application-create-start", "elapsed_seconds": 2.0249979570508003e-05}
+{"accessibility_phase": "application-create-end", "elapsed_seconds": 0.05723991699051112}
+{"accessibility_phase": "legacy-start", "elapsed_seconds": 0.057311209035106, "pinned": false}
+{"accessibility_phase": "legacy-end", "elapsed_seconds": 0.21006383403437212, "pinned": false}
+{"accessibility_phase": "legacy-start", "elapsed_seconds": 0.2101248750113882, "pinned": true}
+{"accessibility_phase": "legacy-end", "elapsed_seconds": 0.3055862500332296, "pinned": true}
+{"accessibility_phase": "wide-setup-start", "elapsed_seconds": 0.3056803339859471}
+{"accessibility_phase": "selection-start", "elapsed_seconds": 0.3368843750213273, "action": "select-all"}
+{"accessibility_phase": "selection-end", "elapsed_seconds": 0.33699924999382347, "action": "select-all", "selection_seconds": 5.929201142862439e-05, "model_flags_calls": 0}
+{"accessibility_phase": "wide-setup-end", "elapsed_seconds": 0.539370541984681}
+{"accessibility_phase": "fixture-start", "elapsed_seconds": 0.5394258750020526}
+{"accessibility_phase": "fixture-end", "elapsed_seconds": 0.8080589590244927}
+{"accessibility_phase": "worker-start", "elapsed_seconds": 0.8081054590293206}
+{"accessibility_phase": "worker-scan-ready", "elapsed_seconds": 0.9451313340105116}
+{"accessibility_phase": "busy-focus-events-start", "elapsed_seconds": 0.9451828339952044, "column": 1, "editing": false}
+{"accessibility_phase": "window-activate-start", "elapsed_seconds": 0.9456002920051105, "window_active": true, "native_window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-end", "elapsed_seconds": 0.9456502920365892, "window_active": true, "native_window_active": true, "native_window_focused": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "selection-start", "elapsed_seconds": 0.9456715420237742, "action": "busy-current-index"}
+{"accessibility_phase": "selection-end", "elapsed_seconds": 0.9469969170168042, "action": "busy-current-index", "selection_seconds": 0.0013143749674782157, "model_flags_calls": 5}
+{"accessibility_phase": "busy-focus-ready", "elapsed_seconds": 1.24159754201537, "column": 1, "editing": false, "focus_type": "CsvTable", "focus_is_main": true, "focus_is_pinned": false, "focus_window_type": "QWindow", "focus_window_is_table": true, "window_active": true}
+{"accessibility_phase": "busy-focus-events-end", "elapsed_seconds": 1.2416349169798195, "busy_native_column": 1, "busy_native_editor": false}
+{"accessibility_phase": "native-walk-start", "elapsed_seconds": 1.2416518339887261, "walk": 1}
+{"accessibility_phase": "native-walk-end", "elapsed_seconds": 1.2975654589827172, "native_walk_seconds": 0.05590270896209404, "native_walk_nodes": 194}
+{"accessibility_phase": "busy-focus-events-start", "elapsed_seconds": 1.2975981670315377, "column": 0, "editing": false}
+{"accessibility_phase": "window-activate-start", "elapsed_seconds": 1.2976134170312434, "window_active": true, "native_window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-end", "elapsed_seconds": 1.2976418340113014, "window_active": true, "native_window_active": true, "native_window_focused": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "busy-focus-ready", "elapsed_seconds": 1.2997759589925408, "column": 0, "editing": false, "focus_type": "CsvTable", "focus_is_main": true, "focus_is_pinned": false, "focus_window_type": "QWindow", "focus_window_is_table": true, "window_active": true}
+{"accessibility_phase": "busy-focus-events-end", "elapsed_seconds": 1.2998016669880599, "busy_native_column": 0, "busy_native_editor": false}
+{"accessibility_phase": "native-walk-start", "elapsed_seconds": 1.2998138749971986, "walk": 2}
+{"accessibility_phase": "native-walk-end", "elapsed_seconds": 1.3486448340117931, "native_walk_seconds": 0.04882291704416275, "native_walk_nodes": 194}
+{"accessibility_phase": "busy-focus-events-start", "elapsed_seconds": 1.3486859170370735, "column": 1, "editing": true}
+{"accessibility_phase": "window-activate-start", "elapsed_seconds": 1.3487013340345584, "window_active": true, "native_window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-end", "elapsed_seconds": 1.348740083980374, "window_active": true, "native_window_active": true, "native_window_focused": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "editor-open-start", "elapsed_seconds": 1.349377042031847, "owner": "main", "column": 1, "horizontal_offset": 0, "pane_state": "NoState", "window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-start", "elapsed_seconds": 1.3493878340232186, "window_active": true, "native_window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-end", "elapsed_seconds": 1.3493985420209356, "window_active": true, "native_window_active": true, "native_window_focused": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "editor-created", "elapsed_seconds": 1.3567722500301898, "owner": "main", "focus_type": "QLineEdit", "window_active": true, "active_window_type": "CsvTable", "editor_geometries": [[100, 0, 100, 23]]}
+{"accessibility_phase": "editor-open-ready", "elapsed_seconds": 1.3568592499941587, "owner": "main", "focus_type": "QLineEdit", "pane_state": "EditingState", "window_active": true, "editor_visible": true, "editor_geometry": [100, 0, 100, 23]}
+{"accessibility_phase": "busy-focus-ready", "elapsed_seconds": 1.3568810420110822, "column": 1, "editing": true, "focus_type": "QLineEdit", "focus_is_main": false, "focus_is_pinned": false, "focus_window_type": "QWindow", "focus_window_is_table": true, "window_active": true}
+{"accessibility_phase": "busy-focus-events-end", "elapsed_seconds": 1.3568908750312403, "busy_native_column": 1, "busy_native_editor": true}
+{"accessibility_phase": "native-walk-start", "elapsed_seconds": 1.3569012919906527, "walk": 3}
+{"accessibility_phase": "native-walk-end", "elapsed_seconds": 1.3899414589977823, "native_walk_seconds": 0.033034499967470765, "native_walk_nodes": 195}
+{"accessibility_phase": "editor-closed", "elapsed_seconds": 1.3960335840238258, "owner": "main", "pane_state": "NoState"}
+{"accessibility_phase": "worker-cancel-start", "elapsed_seconds": 1.3960560000268742}
+{"accessibility_phase": "worker-cancel-end", "elapsed_seconds": 1.4091839999891818, "busy_native_worker_operations": 1, "busy_native_cancelled": true}
+{"accessibility_phase": "fixture-cleanup-start", "elapsed_seconds": 1.409225334005896}
+{"accessibility_phase": "fixture-cleanup-end", "elapsed_seconds": 1.4098544170265086}
+{"accessibility_phase": "native-walk-start", "elapsed_seconds": 1.4110707500367425, "walk": 4}
+{"accessibility_phase": "native-walk-end", "elapsed_seconds": 1.4577543340274133, "native_walk_seconds": 0.04666608403204009, "native_walk_nodes": 194}
+{"accessibility_phase": "editor-open-start", "elapsed_seconds": 1.4579219170263968, "owner": "pinned", "column": 0, "horizontal_offset": 0, "pane_state": "NoState", "window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-start", "elapsed_seconds": 1.4579337500035763, "window_active": true, "native_window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-end", "elapsed_seconds": 1.4579553339863196, "window_active": true, "native_window_active": true, "native_window_focused": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "editor-created", "elapsed_seconds": 1.4670049590058625, "owner": "pinned", "focus_type": "QLineEdit", "window_active": true, "active_window_type": "CsvTable", "editor_geometries": [[0, 0, 100, 23]]}
+{"accessibility_phase": "editor-open-ready", "elapsed_seconds": 1.4671862089890055, "owner": "pinned", "focus_type": "QLineEdit", "pane_state": "EditingState", "window_active": true, "editor_visible": true, "editor_geometry": [0, 0, 100, 23]}
+{"accessibility_phase": "native-walk-start", "elapsed_seconds": 1.4671994170057587, "walk": 5}
+{"accessibility_phase": "native-walk-end", "elapsed_seconds": 1.501868958992418, "native_walk_seconds": 0.034663082973565906, "native_walk_nodes": 196}
+{"accessibility_phase": "editor-closed", "elapsed_seconds": 1.5100096670212224, "owner": "pinned", "pane_state": "NoState"}
+{"accessibility_phase": "editor-open-start", "elapsed_seconds": 1.510057459003292, "owner": "main", "column": 1, "horizontal_offset": 0, "pane_state": "NoState", "window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-start", "elapsed_seconds": 1.5100696249864995, "window_active": true, "native_window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-end", "elapsed_seconds": 1.510094500030391, "window_active": true, "native_window_active": true, "native_window_focused": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "editor-created", "elapsed_seconds": 1.519444834033493, "owner": "main", "focus_type": "QLineEdit", "window_active": true, "active_window_type": "CsvTable", "editor_geometries": [[100, 0, 100, 23]]}
+{"accessibility_phase": "editor-open-ready", "elapsed_seconds": 1.5196659170323983, "owner": "main", "focus_type": "QLineEdit", "pane_state": "EditingState", "window_active": true, "editor_visible": true, "editor_geometry": [100, 0, 100, 23]}
+{"accessibility_phase": "native-walk-start", "elapsed_seconds": 1.5196858340059407, "walk": 6}
+{"accessibility_phase": "native-walk-end", "elapsed_seconds": 1.5549953749869019, "native_walk_seconds": 0.035301457974128425, "native_walk_nodes": 195}
+{"accessibility_phase": "editor-closed", "elapsed_seconds": 1.5635488749830984, "owner": "main", "pane_state": "NoState"}
+{"accessibility_phase": "native-walk-start", "elapsed_seconds": 1.5717662920360453, "walk": 7}
+{"accessibility_phase": "native-walk-end", "elapsed_seconds": 1.6192354169907048, "native_walk_seconds": 0.04744691698579118, "native_walk_nodes": 194}
+{"accessibility_phase": "editor-open-start", "elapsed_seconds": 1.6194420420215465, "owner": "pinned", "column": 0, "horizontal_offset": 90000, "pane_state": "NoState", "window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-start", "elapsed_seconds": 1.6194541250006296, "window_active": true, "native_window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-end", "elapsed_seconds": 1.6194778750068508, "window_active": true, "native_window_active": true, "native_window_focused": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "editor-created", "elapsed_seconds": 1.6292452089837752, "owner": "pinned", "focus_type": "QLineEdit", "window_active": true, "active_window_type": "CsvTable", "editor_geometries": [[0, 0, 100, 23]]}
+{"accessibility_phase": "editor-open-ready", "elapsed_seconds": 1.631224291981198, "owner": "pinned", "focus_type": "QLineEdit", "pane_state": "EditingState", "window_active": true, "editor_visible": true, "editor_geometry": [0, 0, 100, 23]}
+{"accessibility_phase": "native-walk-start", "elapsed_seconds": 1.6312437920132652, "walk": 8}
+{"accessibility_phase": "native-walk-end", "elapsed_seconds": 1.6672344999969937, "native_walk_seconds": 0.03598491701995954, "native_walk_nodes": 196}
+{"accessibility_phase": "editor-closed", "elapsed_seconds": 1.6751625000033528, "owner": "pinned", "pane_state": "NoState"}
+{"accessibility_phase": "editor-open-start", "elapsed_seconds": 1.675189625006169, "owner": "main", "column": 901, "horizontal_offset": 90000, "pane_state": "NoState", "window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-start", "elapsed_seconds": 1.6752001669956371, "window_active": true, "native_window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-end", "elapsed_seconds": 1.6752195000299253, "window_active": true, "native_window_active": true, "native_window_focused": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "editor-created", "elapsed_seconds": 1.684705000021495, "owner": "main", "focus_type": "QLineEdit", "window_active": true, "active_window_type": "CsvTable", "editor_geometries": [[100, 0, 100, 23]]}
+{"accessibility_phase": "editor-open-ready", "elapsed_seconds": 1.6848973340238445, "owner": "main", "focus_type": "QLineEdit", "pane_state": "EditingState", "window_active": true, "editor_visible": true, "editor_geometry": [100, 0, 100, 23]}
+{"accessibility_phase": "native-walk-start", "elapsed_seconds": 1.6849150420166552, "walk": 9}
+{"accessibility_phase": "native-walk-end", "elapsed_seconds": 1.7202976670232601, "native_walk_seconds": 0.03537500003585592, "native_walk_nodes": 195}
+{"accessibility_phase": "editor-closed", "elapsed_seconds": 1.7287366249947809, "owner": "main", "pane_state": "NoState"}
+{"accessibility_phase": "native-walk-start", "elapsed_seconds": 1.7366795840207487, "walk": 10}
+{"accessibility_phase": "native-walk-end", "elapsed_seconds": 1.785260875010863, "native_walk_seconds": 0.04856504197232425, "native_walk_nodes": 194}
+{"accessibility_phase": "editor-open-start", "elapsed_seconds": 1.78553637501318, "owner": "pinned", "column": 0, "horizontal_offset": 180000, "pane_state": "NoState", "window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-start", "elapsed_seconds": 1.7855509590008296, "window_active": true, "native_window_active": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "window-activate-end", "elapsed_seconds": 1.7855737500358373, "window_active": true, "native_window_active": true, "native_window_focused": true, "active_window_type": "CsvTable"}
+{"accessibility_phase": "editor-created", "elapsed_seconds": 1.7988367920042947, "owner": "pinned", "focus_type": "NoneType", "window_active": false, "active_window_type": "NoneType", "editor_geometries": []}
+{"accessibility_phase": "editor-closed", "elapsed_seconds": 1.8010067919967696, "owner": "pinned", "pane_state": "NoState"}
