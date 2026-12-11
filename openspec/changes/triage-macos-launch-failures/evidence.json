@@ -1,0 +1,534 @@
+{
+  "checked_started_utc": "2026-12-11T21:14:49.360211+00:00",
+  "checked_finished_utc": "2026-12-11T21:14:49.364045+00:00",
+  "scope": {
+    "lifecycle_root": "~/Library/Logs/CSV Workbench",
+    "only_recognized_own_run_directories": true,
+    "symlinks_followed": false,
+    "crash_filename_pattern": "^csv[-_ ]workbench(?:[-_. ]|$), case-insensitive, .ips/.crash only",
+    "other_report_contents_read": false,
+    "process_arguments_collected": false,
+    "gui_launched": false
+  },
+  "runs": [
+    {
+      "run_id": "run-40679-f2v1tky2",
+      "pid": 40679,
+      "mode": "normal",
+      "version": "0.2.0",
+      "arch": "arm64",
+      "frozen": true,
+      "first_utc": "2026-12-09T10:37:18.539099+00:00",
+      "last_utc": "2026-12-09T10:38:07.988082+00:00",
+      "events": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "window_shown",
+        "about_to_quit",
+        "main_returned",
+        "process_exit"
+      ],
+      "main_return_codes": [
+        0
+      ],
+      "exception_types": [],
+      "final": {
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": 0,
+        "python_exceptions": 0,
+        "write_failed": false
+      },
+      "native_bytes": 0,
+      "events_sha256": "5cd94e7506747f7c5ad4c1ba30cfcb56a0b89835563a72ec8b1996ee1220fe3e",
+      "native_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "permissions": {
+        "directory": "0o700",
+        "events": "0o600",
+        "native": "0o600"
+      },
+      "pid_observation": "pid_absent",
+      "pid_observation_utc": "2026-12-11T21:14:49.361064+00:00",
+      "json_valid": true,
+      "pid_consistent": true,
+      "utc_monotonic": true,
+      "elapsed_monotonic": true,
+      "stable_during_read": true
+    },
+    {
+      "run_id": "run-40773-mivg6hhv",
+      "pid": 40773,
+      "mode": "normal",
+      "version": "0.2.0",
+      "arch": "arm64",
+      "frozen": true,
+      "first_utc": "2026-12-09T10:38:36.584519+00:00",
+      "last_utc": "2026-12-09T10:39:10.299411+00:00",
+      "events": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "window_shown",
+        "about_to_quit",
+        "main_returned",
+        "process_exit"
+      ],
+      "main_return_codes": [
+        0
+      ],
+      "exception_types": [],
+      "final": {
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": 0,
+        "python_exceptions": 0,
+        "write_failed": false
+      },
+      "native_bytes": 0,
+      "events_sha256": "9e25a19c834610863cd7010bb888a839add6b8844ca76e3175540c5b45f4983c",
+      "native_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "permissions": {
+        "directory": "0o700",
+        "events": "0o600",
+        "native": "0o600"
+      },
+      "pid_observation": "pid_absent",
+      "pid_observation_utc": "2026-12-11T21:14:49.361374+00:00",
+      "json_valid": true,
+      "pid_consistent": true,
+      "utc_monotonic": true,
+      "elapsed_monotonic": true,
+      "stable_during_read": true
+    },
+    {
+      "run_id": "run-40859-3jpes2in",
+      "pid": 40859,
+      "mode": "normal",
+      "version": "0.2.0",
+      "arch": "arm64",
+      "frozen": true,
+      "first_utc": "2026-12-09T10:39:39.139736+00:00",
+      "last_utc": "2026-12-09T11:02:18.016785+00:00",
+      "events": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "window_shown",
+        "about_to_quit",
+        "main_returned",
+        "process_exit"
+      ],
+      "main_return_codes": [
+        0
+      ],
+      "exception_types": [],
+      "final": {
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": 0,
+        "python_exceptions": 0,
+        "write_failed": false
+      },
+      "native_bytes": 0,
+      "events_sha256": "eb2cc581826940855b641287d478de8e23f6d0076f44057e3913ff4f0b8f7920",
+      "native_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "permissions": {
+        "directory": "0o700",
+        "events": "0o600",
+        "native": "0o600"
+      },
+      "pid_observation": "pid_absent",
+      "pid_observation_utc": "2026-12-11T21:14:49.361582+00:00",
+      "json_valid": true,
+      "pid_consistent": true,
+      "utc_monotonic": true,
+      "elapsed_monotonic": true,
+      "stable_during_read": true
+    },
+    {
+      "run_id": "run-57301-mx2v2qk3",
+      "pid": 57301,
+      "mode": "smoke",
+      "version": "0.2.0",
+      "arch": "arm64",
+      "frozen": true,
+      "first_utc": "2026-12-09T11:28:15.723513+00:00",
+      "last_utc": "2026-12-09T11:28:16.538319+00:00",
+      "events": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "window_shown",
+        "main_returned",
+        "process_exit"
+      ],
+      "main_return_codes": [
+        0
+      ],
+      "exception_types": [],
+      "final": {
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": 0,
+        "python_exceptions": 0,
+        "write_failed": false
+      },
+      "native_bytes": 0,
+      "events_sha256": "e6517d617adc7835eb0a22e8c421502f8a34e5761f1bd2ca14f8146dbe42a687",
+      "native_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "permissions": {
+        "directory": "0o700",
+        "events": "0o600",
+        "native": "0o600"
+      },
+      "pid_observation": "pid_absent",
+      "pid_observation_utc": "2026-12-11T21:14:49.361907+00:00",
+      "json_valid": true,
+      "pid_consistent": true,
+      "utc_monotonic": true,
+      "elapsed_monotonic": true,
+      "stable_during_read": true
+    },
+    {
+      "run_id": "run-57302-lkq4qnkj",
+      "pid": 57302,
+      "mode": "accessibility-smoke",
+      "version": "0.2.0",
+      "arch": "arm64",
+      "frozen": true,
+      "first_utc": "2026-12-09T11:28:16.691476+00:00",
+      "last_utc": "2026-12-09T11:28:20.673355+00:00",
+      "events": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "main_raised",
+        "python_exception",
+        "process_exit"
+      ],
+      "main_return_codes": [],
+      "exception_types": [
+        "builtins.AssertionError"
+      ],
+      "final": {
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": null,
+        "python_exceptions": 1,
+        "write_failed": false
+      },
+      "native_bytes": 0,
+      "events_sha256": "7d66a72a01eae85ae065c76555fcb5d062caab1ef65ed7e9b5e37f1cb2eebd5b",
+      "native_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "permissions": {
+        "directory": "0o700",
+        "events": "0o600",
+        "native": "0o600"
+      },
+      "pid_observation": "pid_absent",
+      "pid_observation_utc": "2026-12-11T21:14:49.362216+00:00",
+      "json_valid": true,
+      "pid_consistent": true,
+      "utc_monotonic": true,
+      "elapsed_monotonic": true,
+      "stable_during_read": true
+    },
+    {
+      "run_id": "run-59644-_6j2g61v",
+      "pid": 59644,
+      "mode": "accessibility-smoke",
+      "version": "0.2.0",
+      "arch": "arm64",
+      "frozen": true,
+      "first_utc": "2026-12-09T11:31:16.584468+00:00",
+      "last_utc": "2026-12-09T11:31:18.530786+00:00",
+      "events": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "main_raised",
+        "python_exception",
+        "process_exit"
+      ],
+      "main_return_codes": [],
+      "exception_types": [
+        "builtins.AssertionError"
+      ],
+      "final": {
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": null,
+        "python_exceptions": 1,
+        "write_failed": false
+      },
+      "native_bytes": 0,
+      "events_sha256": "0702aacd65a8b92b2c06e30ec3ae888a8a1d75e13af079e22930163813a72781",
+      "native_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "permissions": {
+        "directory": "0o700",
+        "events": "0o600",
+        "native": "0o600"
+      },
+      "pid_observation": "pid_absent",
+      "pid_observation_utc": "2026-12-11T21:14:49.362406+00:00",
+      "json_valid": true,
+      "pid_consistent": true,
+      "utc_monotonic": true,
+      "elapsed_monotonic": true,
+      "stable_during_read": true
+    },
+    {
+      "run_id": "run-59981-pnlt_h7u",
+      "pid": 59981,
+      "mode": "accessibility-smoke",
+      "version": "0.2.0",
+      "arch": "arm64",
+      "frozen": true,
+      "first_utc": "2026-12-09T11:33:04.097376+00:00",
+      "last_utc": "2026-12-09T11:33:06.297966+00:00",
+      "events": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "main_returned",
+        "process_exit"
+      ],
+      "main_return_codes": [
+        0
+      ],
+      "exception_types": [],
+      "final": {
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": 0,
+        "python_exceptions": 0,
+        "write_failed": false
+      },
+      "native_bytes": 0,
+      "events_sha256": "a84e67a9e930f0c3135d1f4a9fb4d17967a8f5f0993b57ae3e3e7822da3cfbed",
+      "native_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "permissions": {
+        "directory": "0o700",
+        "events": "0o600",
+        "native": "0o600"
+      },
+      "pid_observation": "pid_absent",
+      "pid_observation_utc": "2026-12-11T21:14:49.362701+00:00",
+      "json_valid": true,
+      "pid_consistent": true,
+      "utc_monotonic": true,
+      "elapsed_monotonic": true,
+      "stable_during_read": true
+    },
+    {
+      "run_id": "run-59984-t0ewm5hj",
+      "pid": 59984,
+      "mode": "accessibility-smoke",
+      "version": "0.2.0",
+      "arch": "arm64",
+      "frozen": true,
+      "first_utc": "2026-12-09T11:33:06.491207+00:00",
+      "last_utc": "2026-12-09T11:33:08.732938+00:00",
+      "events": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "main_returned",
+        "process_exit"
+      ],
+      "main_return_codes": [
+        0
+      ],
+      "exception_types": [],
+      "final": {
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": 0,
+        "python_exceptions": 0,
+        "write_failed": false
+      },
+      "native_bytes": 0,
+      "events_sha256": "70220f1769f313f3d8d35b00e5a28860057a1b8b379cf39db35438ee96b10e4e",
+      "native_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "permissions": {
+        "directory": "0o700",
+        "events": "0o600",
+        "native": "0o600"
+      },
+      "pid_observation": "pid_absent",
+      "pid_observation_utc": "2026-12-11T21:14:49.362894+00:00",
+      "json_valid": true,
+      "pid_consistent": true,
+      "utc_monotonic": true,
+      "elapsed_monotonic": true,
+      "stable_during_read": true
+    },
+    {
+      "run_id": "run-60054-26ubxm7s",
+      "pid": 60054,
+      "mode": "normal",
+      "version": "0.2.0",
+      "arch": "arm64",
+      "frozen": true,
+      "first_utc": "2026-12-09T11:34:53.866536+00:00",
+      "last_utc": "2026-12-09T11:48:34.526636+00:00",
+      "events": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "window_shown",
+        "about_to_quit",
+        "main_returned",
+        "process_exit"
+      ],
+      "main_return_codes": [
+        0
+      ],
+      "exception_types": [],
+      "final": {
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": 0,
+        "python_exceptions": 0,
+        "write_failed": false
+      },
+      "native_bytes": 0,
+      "events_sha256": "0abc6fc52aa6612dd0a605e43974a8cb00fb1109c6af5b8a64bfe6e6adb60620",
+      "native_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "permissions": {
+        "directory": "0o700",
+        "events": "0o600",
+        "native": "0o600"
+      },
+      "pid_observation": "pid_absent",
+      "pid_observation_utc": "2026-12-11T21:14:49.363100+00:00",
+      "json_valid": true,
+      "pid_consistent": true,
+      "utc_monotonic": true,
+      "elapsed_monotonic": true,
+      "stable_during_read": true
+    },
+    {
+      "run_id": "run-61815-ms9dl5nd",
+      "pid": 61815,
+      "mode": "normal",
+      "version": "0.2.0",
+      "arch": "arm64",
+      "frozen": true,
+      "first_utc": "2026-12-09T11:49:30.017267+00:00",
+      "last_utc": "2026-12-10T18:54:46.547662+00:00",
+      "events": [
+        "startup",
+        "qt_create_start",
+        "qt_create_end",
+        "window_shown",
+        "about_to_quit",
+        "main_returned",
+        "process_exit"
+      ],
+      "main_return_codes": [
+        0
+      ],
+      "exception_types": [],
+      "final": {
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": 0,
+        "python_exceptions": 0,
+        "write_failed": false
+      },
+      "native_bytes": 0,
+      "events_sha256": "ebd2db0a0a99786e07cc159bb56c13a59cfaa06fa9a42ba1ae5b00ee62e53ec7",
+      "native_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "permissions": {
+        "directory": "0o700",
+        "events": "0o600",
+        "native": "0o600"
+      },
+      "pid_observation": "pid_absent",
+      "pid_observation_utc": "2026-12-11T21:14:49.363467+00:00",
+      "json_valid": true,
+      "pid_consistent": true,
+      "utc_monotonic": true,
+      "elapsed_monotonic": true,
+      "stable_during_read": true
+    }
+  ],
+  "crash_report_search": [
+    {
+      "directory": "~/Library/Logs/DiagnosticReports",
+      "recursive": false,
+      "matches": [],
+      "status": "searched"
+    },
+    {
+      "directory": "~/Library/Logs/DiagnosticReports/Retired",
+      "recursive": false,
+      "matches": [],
+      "status": "searched"
+    },
+    {
+      "directory": "/Library/Logs/DiagnosticReports",
+      "recursive": false,
+      "matches": [],
+      "status": "searched"
+    },
+    {
+      "directory": "/Library/Logs/DiagnosticReports/Retired",
+      "recursive": false,
+      "matches": [],
+      "status": "searched"
+    }
+  ],
+  "historical_snapshot_61815": {
+    "path": "docs/manual-checks/assets/2026-12-09/lifecycle-66359b5/journal-evidence/run-61815-ms9dl5nd/events.jsonl",
+    "sha256": "00574e7025bb8d70e32abb83abf550a03359edbbd6dbdc5205c0a875608babe2",
+    "event_count": 4,
+    "last_event": "window_shown",
+    "last_utc": "2026-12-09T11:49:30.292109+00:00",
+    "new_event_count": 7,
+    "new_last_utc": "2026-12-10T18:54:46.547662+00:00",
+    "historical_file_unchanged": true,
+    "new_prefix_matches_historical_bytes": true,
+    "new_tail": [
+      {
+        "utc": "2026-12-10T18:54:46.540559+00:00",
+        "pid": 61815,
+        "elapsed_seconds": 96472.16079087497,
+        "event": "about_to_quit"
+      },
+      {
+        "utc": "2026-12-10T18:54:46.546973+00:00",
+        "pid": 61815,
+        "elapsed_seconds": 96472.167200458,
+        "event": "main_returned",
+        "return_code": 0
+      },
+      {
+        "utc": "2026-12-10T18:54:46.547662+00:00",
+        "pid": 61815,
+        "elapsed_seconds": 96472.167883166,
+        "event": "process_exit",
+        "phase": "atexit",
+        "return_code": 0,
+        "python_exceptions": 0,
+        "write_failed": false
+      }
+    ]
+  },
+  "limitations": [
+    "No timestamp or triggering action for the original OS alert.",
+    "Only ten retained lifecycle runs available; absence of crash evidence is not proof no crash occurred.",
+    "Empty native log cannot exclude crash before logger, SIGKILL, prior faulthandler ownership or lost evidence.",
+    "atexit indicates handler reached, not OS exit code. PID absence checked separately at snapshot time.",
+    "Crash filename search does not inspect generic Python reports, other apps, unified system logs or unrelated subdirectories."
+  ],
+  "counts": {
+    "normal_with_complete_chain": 5,
+    "successful_selftests": 3,
+    "assertion_selftests": 2,
+    "native_logs_with_output": 0,
+    "matching_crash_reports": 0
+  }
+}
