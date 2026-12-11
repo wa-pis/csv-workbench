@@ -2,10 +2,17 @@ from concurrent.futures import wait
 from threading import Event
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QEvent, QSettings, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QSettings, Qt, QTimer
 from PySide6.QtGui import QKeySequence
-from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QFileDialog, QInputDialog, QMessageBox
+from PySide6.QtTest import QSignalSpy, QTest
+from PySide6.QtWidgets import (
+    QApplication,
+    QFileDialog,
+    QInputDialog,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+)
 
 from csv_workbench.ui import MainWindow
 
@@ -1458,6 +1465,51 @@ def test_compare_command_pages_through_saved_file_differences(tmp_path, monkeypa
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
+def capture_replace_jobs(window, monkeypatch):
+    jobs = []
+    submit = window.submit
+
+    def track(*args, **kwargs):
+        job = submit(*args, **kwargs)
+        jobs.append(job)
+        return job
+
+    monkeypatch.setattr(window, 'submit', track)
+    return jobs
+
+
+def replacement_dialog_state(dialog, job):
+    token, future = job
+    return {
+        'labels': [label.text() for label in dialog.findChildren(QLabel)],
+        'buttons': {button.text(): button.isEnabled() for button in dialog.findChildren(QPushButton)},
+        'future_done': future.done(), 'future_running': future.running(),
+        'future_cancelled': future.cancelled(), 'token_cancelled': token.cancelled,
+        'poll_active': replacement_poll(dialog).isActive(), 'dialog_result': dialog.result(),
+    }
+
+
+def replacement_poll(dialog):
+    timer, = dialog.findChildren(QTimer, options=Qt.FindChildOption.FindDirectChildrenOnly)
+    return timer
+
+
+def deliver_replacement_result(dialog, job):
+    timer = replacement_poll(dialog)
+    assert timer.isActive(), replacement_dialog_state(dialog, job)
+    assert QSignalSpy(timer.timeout).wait(5000), replacement_dialog_state(dialog, job)
+
+
+def finish_replacement_job(dialog, job):
+    try:
+        result = job[1].result(timeout=10)
+    except Exception as exc:
+        exc.add_note(f'Replacement worker state: {replacement_dialog_state(dialog, job)}')
+        raise
+    deliver_replacement_result(dialog, job)
+    return result
+
+
 def test_replace_preview_full_selection_and_single_undo(tmp_path, monkeypatch):
     from PySide6.QtWidgets import QComboBox, QDialog, QLineEdit, QPushButton, QTableWidget
 
@@ -1482,21 +1534,14 @@ def test_replace_preview_full_selection_and_single_undo(tmp_path, monkeypatch):
             self.findChild(QComboBox).setCurrentIndex(1)
             buttons = {b.text(): b for b in self.findChildren(QPushButton)}
             buttons['Preview'].click()
-            for _ in range(500):
-                QTest.qWait(10)
-                if buttons['Replace All'].isEnabled():
-                    break
-            assert buttons['Replace All'].isEnabled()
+            finish_replacement_job(self, jobs[-1])
+            assert buttons['Replace All'].isEnabled(), replacement_dialog_state(self, jobs[-1])
             assert self.findChild(QTableWidget).rowCount() == 100
             assert window.model.edits == prior
             assert source.read_text() == original
             buttons['Replace All'].click()
-            for _ in range(500):
-                QTest.qWait(10)
-                if self.result() == QDialog.DialogCode.Accepted:
-                    break
-            from PySide6.QtWidgets import QLabel
-            assert self.result() == QDialog.DialogCode.Accepted, [label.text() for label in self.findChildren(QLabel)]
+            finish_replacement_job(self, jobs[-1])
+            assert self.result() == QDialog.DialogCode.Accepted, replacement_dialog_state(self, jobs[-1])
             return self.result()
 
     monkeypatch.setattr('csv_workbench.ui.QDialog', InspectDialog)
@@ -1509,6 +1554,7 @@ def test_replace_preview_full_selection_and_single_undo(tmp_path, monkeypatch):
         prior = window.model.edits.copy()
         position = window.history_pos
         assert window.model.rowCount() < 1201
+        jobs = capture_replace_jobs(window, monkeypatch)
         window.open_replace()
         finish()
         assert window.history_pos == position + 1
@@ -1545,13 +1591,6 @@ def test_replace_rejects_stale_preview_and_cancels_without_edits(tmp_path, monke
     source = tmp_path / 'replace.csv'
     source.write_text('note\nhit\n')
     window = MainWindow()
-    tokens = []
-    submit = window.submit
-
-    def track(*args, **kwargs):
-        job = submit(*args, **kwargs)
-        tokens.append(job[0])
-        return job
 
     class InspectDialog(QDialog):
         def exec(self):
@@ -1562,17 +1601,14 @@ def test_replace_rejects_stale_preview_and_cancels_without_edits(tmp_path, monke
             buttons['Preview'].click()
             if action == 'stop':
                 buttons['Stop'].click()
-                assert tokens[-1].cancelled
+                assert jobs[-1][0].cancelled
             else:
-                for _ in range(500):
-                    QTest.qWait(10)
-                    if buttons['Replace One'].isEnabled():
-                        break
-                assert buttons['Replace One'].isEnabled()
+                finish_replacement_job(self, jobs[-1])
+                assert buttons['Replace One'].isEnabled(), replacement_dialog_state(self, jobs[-1])
                 if action == 'apply-stop':
                     buttons['Replace One'].click()
                     buttons['Stop'].click()
-                    assert tokens[-1].cancelled
+                    assert jobs[-1][0].cancelled
                 elif action == 'stale':
                     source.write_text('note\nchanged externally\n')
                     buttons['Replace One'].click()
@@ -1588,7 +1624,7 @@ def test_replace_rejects_stale_preview_and_cancels_without_edits(tmp_path, monke
         window.load_view(source, Selection(), new_file=True)
         window.view_job[1].result(timeout=5)
         window.collect_reads()
-        monkeypatch.setattr(window, 'submit', track)
+        jobs = capture_replace_jobs(window, monkeypatch)
         window.open_replace()
         assert not window.model.edits and not window.history and not window.dirty
     finally:
@@ -1597,6 +1633,185 @@ def test_replace_rejects_stale_preview_and_cancels_without_edits(tmp_path, monke
         window.deleteLater()
         app.processEvents()
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+@pytest.fixture
+def replacement_window(tmp_path, monkeypatch):
+    from csv_workbench.core import Selection
+
+    app = QApplication.instance() or QApplication(['replace-test', '-platform', 'offscreen'])
+    source = tmp_path / 'replace.csv'
+    source.write_text('note\nhit\nuntouched\n')
+    window = MainWindow()
+    monkeypatch.setattr(QMessageBox, 'question', lambda *_: QMessageBox.StandardButton.Yes)
+    try:
+        window.load_view(source, Selection(), new_file=True)
+        window.view_job[1].result(timeout=10)
+        window.collect_reads()
+        assert window.model.setData(window.model.index(1, 0), 'preexisting edit')
+        yield window
+    finally:
+        window.close()
+        window.executor.shutdown(wait=True)
+        window.deleteLater()
+        app.processEvents()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+@pytest.mark.parametrize('action', ['stop', 'reset', 'close'])
+def test_replace_pending_preview_processes_events_and_ignores_late_result(
+        replacement_window, monkeypatch, action):
+    from PySide6.QtWidgets import QDialog, QLineEdit, QTableWidget
+
+    from csv_workbench import ui
+
+    window = replacement_window
+    prior, history, position = window.model.edits.copy(), list(window.history), window.history_pos
+    original = window.path.read_bytes()
+    started, release = Event(), Event()
+    prepare = ui.preview_replacement
+    plans = []
+
+    def delayed(*args, **kwargs):
+        plan = prepare(*args, **kwargs)
+        plans.append(plan)
+        if len(plans) == 1:
+            started.set()
+            assert release.wait(10)
+        # A backend may already have completed its last cancellation check.
+        return plan
+
+    class InspectDialog(QDialog):
+        def exec(self):
+            needle, replacement = self.findChildren(QLineEdit)
+            needle.setText('hit')
+            replacement.setText('new')
+            buttons = {button.text(): button for button in self.findChildren(QPushButton)}
+            preview = self.findChild(QTableWidget)
+            buttons['Preview'].click()
+            token, future = job = jobs[-1]
+            assert started.wait(10), replacement_dialog_state(self, job)
+            assert future.running() and not future.done()
+            assert buttons['Stop'].isEnabled() and not buttons['Replace One'].isEnabled()
+            heartbeat = []
+            QTimer.singleShot(0, lambda: heartbeat.append(True))
+            QApplication.processEvents()
+            assert heartbeat and not future.done()
+            assert window.model.edits == prior and window.history == history
+            assert window.history_pos == position and window.path.read_bytes() == original
+
+            if action == 'stop':
+                buttons['Stop'].click()
+            elif action == 'reset':
+                replacement.setText('later')
+            else:
+                self.reject()
+            assert token.cancelled and not future.done()
+            assert not replacement_poll(self).isActive()
+            assert not buttons['Replace One'].isEnabled() and preview.rowCount() == 0
+            release.set()
+            late = future.result(timeout=10)
+            assert late.cells == 1
+            replacement_poll(self).timeout.emit()
+            QApplication.processEvents()
+            assert not buttons['Replace One'].isEnabled() and preview.rowCount() == 0
+            assert window.model.edits == prior and window.history == history
+            assert window.history_pos == position and window.path.read_bytes() == original
+
+            if action != 'close':
+                buttons['Preview'].click()
+                finish_replacement_job(self, jobs[-1])
+                assert buttons['Replace One'].isEnabled(), replacement_dialog_state(self, jobs[-1])
+                assert preview.rowCount() == 1
+                assert preview.item(0, 3).text() == ('later' if action == 'reset' else 'new')
+                buttons['Replace One'].click()
+                finish_replacement_job(self, jobs[-1])
+                assert self.result() == QDialog.DialogCode.Accepted
+            return self.result()
+
+    monkeypatch.setattr(ui, 'preview_replacement', delayed)
+    monkeypatch.setattr(ui, 'QDialog', InspectDialog)
+    jobs = capture_replace_jobs(window, monkeypatch)
+    try:
+        window.open_replace()
+        if action == 'close':
+            assert window.model.edits == prior and window.history == history
+            assert window.history_pos == position
+        else:
+            assert window.model.edits[(0, 0)] == ('later' if action == 'reset' else 'new')
+            assert window.model.edits[(1, 0)] == 'preexisting edit'
+            assert window.history_pos == position + 1
+            window.undo_action.trigger()
+            assert window.model.edits == prior and window.history_pos == position
+        assert window.path.read_bytes() == original
+    finally:
+        release.set()
+        for _, future in jobs:
+            if future.running():
+                future.result(timeout=10)
+        for plan in plans:
+            plan.scratch.cleanup()
+
+
+def test_replace_backend_error_preserves_edits_and_allows_retry(replacement_window, monkeypatch):
+    from PySide6.QtWidgets import QDialog, QLineEdit, QTableWidget
+
+    from csv_workbench import ui
+
+    window = replacement_window
+    prior, history, position = window.model.edits.copy(), list(window.history), window.history_pos
+    original = window.path.read_bytes()
+    prepare = ui.preview_replacement
+    attempts, plans = [], []
+
+    def fail_once(*args, **kwargs):
+        attempts.append(True)
+        if len(attempts) == 1:
+            raise OSError('preview backend unavailable')
+        plan = prepare(*args, **kwargs)
+        plans.append(plan)
+        return plan
+
+    class InspectDialog(QDialog):
+        def exec(self):
+            needle, replacement = self.findChildren(QLineEdit)
+            needle.setText('hit')
+            replacement.setText('new')
+            buttons = {button.text(): button for button in self.findChildren(QPushButton)}
+            buttons['Preview'].click()
+            with pytest.raises(OSError, match='preview backend unavailable'):
+                jobs[-1][1].result(timeout=10)
+            deliver_replacement_result(self, jobs[-1])
+            assert any('preview backend unavailable' in label.text()
+                       for label in self.findChildren(QLabel))
+            assert buttons['Preview'].isEnabled() and not buttons['Replace One'].isEnabled()
+            assert not buttons['Stop'].isEnabled() and self.findChild(QTableWidget).rowCount() == 0
+            assert window.model.edits == prior and window.history == history
+            assert window.history_pos == position and window.path.read_bytes() == original
+            buttons['Preview'].click()
+            finish_replacement_job(self, jobs[-1])
+            assert buttons['Replace One'].isEnabled(), replacement_dialog_state(self, jobs[-1])
+            assert self.findChild(QTableWidget).rowCount() == 1
+            buttons['Replace One'].click()
+            finish_replacement_job(self, jobs[-1])
+            assert self.result() == QDialog.DialogCode.Accepted
+            return self.result()
+
+    monkeypatch.setattr(ui, 'preview_replacement', fail_once)
+    monkeypatch.setattr(ui, 'QDialog', InspectDialog)
+    jobs = capture_replace_jobs(window, monkeypatch)
+    try:
+        window.open_replace()
+        assert len(attempts) == 2
+        assert window.model.edits[(0, 0)] == 'new'
+        assert window.model.edits[(1, 0)] == 'preexisting edit'
+        assert window.history_pos == position + 1
+        window.undo_action.trigger()
+        assert window.model.edits == prior and window.history_pos == position
+        assert window.path.read_bytes() == original
+    finally:
+        for plan in plans:
+            plan.scratch.cleanup()
 
 
 def test_disk_replacement_save_then_undo_restores_original_base(tmp_path, monkeypatch):
