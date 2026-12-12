@@ -1,0 +1,302 @@
+{
+  "pytest": {
+    "arm": "1248 passed in 90.61s",
+    "linux": "1247 passed, 1 skipped in 105.52s",
+    "intel": "1248 passed in 378.49s",
+    "windows": "1246 passed, 2 skipped in 268.90s"
+  },
+  "frozen_cocoa": {
+    "both_macos": {
+      "focus_events": 303,
+      "editor_cycles": 9,
+      "native_walks": 16,
+      "observer_stop": true,
+      "worker_cancelled": true,
+      "fixture_and_table_cleanup": true,
+      "bundle_version_and_signature_verified": true
+    },
+    "arm": {"cancel_seconds": 0.00689, "last_internal_phase_seconds": 4.583},
+    "intel": {"cancel_seconds": 0.00632, "last_internal_phase_seconds": 18.012},
+    "limits": "Internal phase timing excludes cold startup; external 60-second timeout is unchanged. Successful Cocoa smoke does not establish the historical OS alert cause or manual GUI/VoiceOver acceptance."
+  },
+  "report": {
+    "run": {
+      "conclusion": "success",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "ee45eeb17d88050c7534991e81d8e45db68a1ba1",
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/48877668345",
+      "id": 48877668345,
+      "run_attempt": 1,
+      "status": "completed"
+    },
+    "jobs": [
+      {
+        "id": 150310559146,
+        "name": "build (macos-26)",
+        "status": "completed",
+        "conclusion": "success",
+        "required_steps": [
+          {
+            "name": "Run uv run --locked --extra dev --extra build pytest",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150310559565,
+        "name": "build (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "required_steps": [
+          {
+            "name": "Run uv run --locked --extra dev --extra build pytest",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150310559661,
+        "name": "build (macos-15-intel)",
+        "status": "completed",
+        "conclusion": "success",
+        "required_steps": [
+          {
+            "name": "Run uv run --locked --extra dev --extra build pytest",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150310559681,
+        "name": "build (windows-2025)",
+        "status": "completed",
+        "conclusion": "success",
+        "required_steps": [
+          {
+            "name": "Run uv run --locked --extra dev --extra build pytest",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16571820239,
+        "name": "csv-workbench-Windows-X64",
+        "head_sha": "ee45eeb17d88050c7534991e81d8e45db68a1ba1",
+        "expired": false,
+        "size_in_bytes": 109280566,
+        "digest": "sha256:9bcd07f9922e4ea3c9811611afedc70ec1280629df7f5d08036a6784ca3f8c3f"
+      },
+      {
+        "id": 16570981028,
+        "name": "csv-workbench-Linux-X64",
+        "head_sha": "ee45eeb17d88050c7534991e81d8e45db68a1ba1",
+        "expired": false,
+        "size_in_bytes": 133821107,
+        "digest": "sha256:2cbe430c91f22803280122140783698dfd293b34d2990e5dda0779013f62f063"
+      },
+      {
+        "id": 16570687309,
+        "name": "csv-workbench-macOS-ARM64",
+        "head_sha": "ee45eeb17d88050c7534991e81d8e45db68a1ba1",
+        "expired": false,
+        "size_in_bytes": 89347062,
+        "digest": "sha256:414eea006c09037ff45d7110e1641a40f15abba2dd4e0b7dde592f603d686f8e"
+      },
+      {
+        "id": 16570362563,
+        "name": "csv-workbench-macOS-X64",
+        "head_sha": "ee45eeb17d88050c7534991e81d8e45db68a1ba1",
+        "expired": false,
+        "size_in_bytes": 101948298,
+        "digest": "sha256:52a8b348fdbc76871db992ffc3c50e2036d82352e11dbea9580ab79100be92bc"
+      }
+    ]
+  },
+  "focus_closure": {
+    "run": {
+      "conclusion": "success",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "3aef1dd1462d1e6c8cd4e68a03a2330c92fe4e20",
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/48876782550",
+      "id": 48876782550,
+      "run_attempt": 1,
+      "status": "completed"
+    },
+    "jobs": [
+      {
+        "id": 150307493856,
+        "name": "build (macos-26)",
+        "status": "completed",
+        "conclusion": "success",
+        "required_steps": [
+          {
+            "name": "Run uv run --locked --extra dev --extra build pytest",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150307494531,
+        "name": "build (macos-15-intel)",
+        "status": "completed",
+        "conclusion": "success",
+        "required_steps": [
+          {
+            "name": "Run uv run --locked --extra dev --extra build pytest",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150307494572,
+        "name": "build (windows-2025)",
+        "status": "completed",
+        "conclusion": "success",
+        "required_steps": [
+          {
+            "name": "Run uv run --locked --extra dev --extra build pytest",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 150307494621,
+        "name": "build (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "required_steps": [
+          {
+            "name": "Run uv run --locked --extra dev --extra build pytest",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16572055101,
+        "name": "csv-workbench-macOS-X64",
+        "head_sha": "3aef1dd1462d1e6c8cd4e68a03a2330c92fe4e20",
+        "expired": false,
+        "size_in_bytes": 101950547,
+        "digest": "sha256:994475c13d8b37c6112f3cc0b701584e19eede167a97c22d2c01d85e8250f746"
+      },
+      {
+        "id": 16568729536,
+        "name": "csv-workbench-Windows-X64",
+        "head_sha": "3aef1dd1462d1e6c8cd4e68a03a2330c92fe4e20",
+        "expired": false,
+        "size_in_bytes": 109279895,
+        "digest": "sha256:70e3ea6317781a11354082fc9ad66b89a6763cf064bb2951b20f053c7760ec23"
+      },
+      {
+        "id": 16568674738,
+        "name": "csv-workbench-macOS-ARM64",
+        "head_sha": "3aef1dd1462d1e6c8cd4e68a03a2330c92fe4e20",
+        "expired": false,
+        "size_in_bytes": 89345805,
+        "digest": "sha256:206e0a895364e922fde829aa6a2f9cf0e6619c9ff06e356b94dd125efa089ede"
+      },
+      {
+        "id": 16568429974,
+        "name": "csv-workbench-Linux-X64",
+        "head_sha": "3aef1dd1462d1e6c8cd4e68a03a2330c92fe4e20",
+        "expired": false,
+        "size_in_bytes": 133826929,
+        "digest": "sha256:13936e92d99ec8b4cdd6b2fbdcbc75696feb4e9a1faecc6d300cb0746b730792"
+      }
+    ]
+  }
+}
