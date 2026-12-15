@@ -113,6 +113,7 @@ from csv_workbench.recovery import (
     disk_recovery,
     read_checkpoint,
 )
+from csv_workbench.reload import prepare_reload
 from csv_workbench.replace import preview_replacement
 from csv_workbench.selection_range import (
     VirtualRange,
@@ -594,6 +595,10 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("CSV Workbench")
         self.resize(960, 640)
         self.path: Path | None = None
+        self.source_changed = False
+        self.reloading_view = False
+        self.source_poll = QTimer(self, interval=1000)
+        self.source_poll.timeout.connect(self.check_external_change)
         self.has_more = False
         self.result = None
         self.distinct = None
@@ -681,6 +686,8 @@ class MainWindow(QMainWindow):
             "Save As…", lambda: self.save_document(as_copy=True)
         )
         self.save_as_action.setShortcut(QKeySequence.StandardKey.SaveAs)
+        self.reload_action = file_menu.addAction("Reload from Disk", self.reload_document)
+        self.reload_action.setEnabled(False)
         edit_menu = self.menuBar().addMenu("Edit")
         self.compare_action = file_menu.addAction("Compare Saved CSV…", self.compare_saved_csv)
         self.text_export_actions = []
@@ -745,6 +752,7 @@ class MainWindow(QMainWindow):
                 open_action, self.save_action, self.save_as_action, self.undo_action, self.redo_action,
                 self.copy_action, self.paste_action, self.clear_action, self.go_to_row_action,
                 self.find_action, self.replace_action, self.value_action,
+                self.reload_action,
             ):
                 self.addAction(action)
                 action.setShortcutContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
@@ -806,6 +814,19 @@ class MainWindow(QMainWindow):
         self.find_bar.hide()
         layout.addWidget(self.find_bar)
 
+        self.source_banner = QWidget()
+        source_layout = QHBoxLayout(self.source_banner)
+        source_layout.setContentsMargins(6, 3, 6, 3)
+        self.source_notice = QLabel()
+        self.source_notice.setTextFormat(Qt.TextFormat.PlainText)
+        self.source_notice.setWordWrap(True)
+        source_layout.addWidget(self.source_notice, 1)
+        self.reload_button = QPushButton("Reload from Disk")
+        self.reload_button.clicked.connect(self.reload_document)
+        source_layout.addWidget(self.reload_button)
+        self.source_banner.hide()
+        layout.addWidget(self.source_banner)
+
         self.table = CsvTable(self.model)
         self.completion_delegates = []
         for view in (self.table, self.table.pinned):
@@ -814,6 +835,7 @@ class MainWindow(QMainWindow):
             self.completion_delegates.append(delegate)
             view.setItemDelegate(delegate)
             delegate.editorOpened.connect(lambda d=delegate: self.activate_completion_delegate(d))
+            delegate.closeEditor.connect(lambda *_: self.update_status())
             delegate.requested.connect(self.start_completion)
             delegate.cancelled.connect(lambda d=delegate: self.cancel_completion(d))
             self.model.modelAboutToBeReset.connect(delegate.dismiss)
@@ -1249,6 +1271,66 @@ class MainWindow(QMainWindow):
         else:
             self.load_view(path, selection, new_file=True, fmt=fmt)
 
+    def check_external_change(self):
+        if self.path is None or self.save_job is not None:
+            return
+        try:
+            changed = file_revision(self.path) != self.revision
+            message = "The source CSV changed on disk. Reload to read the new version."
+        except OSError:
+            changed = True
+            message = "The source CSV is unavailable. Restore the file before reloading."
+        self.source_changed = changed
+        if self.dirty or self.pending_history is not None:
+            message += " Your unsaved edits are kept until you explicitly discard them."
+        self.source_notice.setText(message if changed else "")
+        self.source_banner.setVisible(changed)
+        self.update_status()
+
+    def can_reload(self):
+        return self.path is not None and not any((
+            self.view_job, self.save_job, self.export_job, self.query_job,
+            self.text_job, self.compare_job, self.range_job, self.review_job,
+            self.column_values_dialog,
+        ))
+
+    def has_cell_editor(self):
+        return any(delegate.editor is not None for delegate in self.completion_delegates) or (
+            self.record_panel is not None and any(
+                not editor.isHidden()
+                for editor in self.record_panel.table.viewport().findChildren(QLineEdit)
+            )
+        )
+
+    def reload_document(self):
+        if not self.can_reload():
+            return
+        if self.has_cell_editor():
+            QMessageBox.warning(self, "Reload CSV", "Finish or cancel cell editing before reloading.")
+            return
+        if self.dirty or self.pending_history is not None:
+            answer = QMessageBox.question(
+                self, "Reload CSV",
+                "Reload the CSV from disk and discard unsaved edits and Undo/Redo history?\n"
+                "Edits are kept if reading fails or is cancelled. Filters and sorting are retained.",
+                QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+                QMessageBox.StandardButton.Cancel,
+            )
+            if answer != QMessageBox.StandardButton.Discard:
+                return
+        for name in ("page_job", "count_job", "find_job"):
+            job = getattr(self, name)
+            if job is not None:
+                job[0].cancel()
+                job[1].cancel()
+                setattr(self, name, None)
+                if name == "count_job" and self.total_rows is None:
+                    self.total_rows = "unavailable"
+        self.cancel_completion()
+        self.load_view(
+            self.path, self.selection, new_file=True, fmt=self.csv_format, reloading=True,
+        )
+
     @staticmethod
     def dropped_csv(event):
         urls = event.mimeData().urls()
@@ -1645,6 +1727,7 @@ class MainWindow(QMainWindow):
         return self.history_pos != self.clean_pos
 
     def record_edit(self, key, before, after):
+        self.check_external_change()
         self.refresh_after_edit(("edit", [(key, before, after)]))
 
     def switch_view_mode(self, mode):
@@ -1718,6 +1801,7 @@ class MainWindow(QMainWindow):
             self.record_dock.setWidget(self.record_panel)
             self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.record_dock)
             self.record_panel.cellEdited.connect(self.edit_record_value)
+            self.record_panel.table.itemDelegate().closeEditor.connect(lambda *_: self.update_status())
             self.record_panel.previousRequested.connect(lambda: self.navigate_record(-1))
             self.record_panel.nextRequested.connect(lambda: self.navigate_record(1))
         self.refresh_record_panel()
@@ -2922,9 +3006,12 @@ class MainWindow(QMainWindow):
         self.invalidate_validation()
         self.reset_find()
         self.pending_history = history
-        if self.selection != Selection() or self.identified or self.structural(self.model.edits):
+        if not self.source_changed and (
+            self.selection != Selection() or self.identified or self.structural(self.model.edits)
+        ):
             self.load_view(self.path, self.selection, refreshing_edit=True)
         else:
+            # Keep an already open editor's commit on the old buffer; never rebase it.
             self.commit_history()
             self.applied_edits = self.model.edits.copy()
             self.checkpoint_recovery()
@@ -2953,6 +3040,7 @@ class MainWindow(QMainWindow):
         refreshing_edit=False,
         fmt=None,
         recovery=None,
+        reloading=False,
     ):
         if (
             self.view_job is not None
@@ -2960,7 +3048,7 @@ class MainWindow(QMainWindow):
             or self.review_job is not None
             or self.save_job is not None
             or (self.export_job is not None and self.export_edits)
-            or (new_file and not self.confirm_discard_edits())
+            or (new_file and not reloading and not self.confirm_discard_edits())
         ):
             return
 
@@ -2980,6 +3068,8 @@ class MainWindow(QMainWindow):
         )
 
         def read_view(*, cancel):
+            if reloading:
+                return prepare_reload(path, selection, fmt, cancel=cancel)
             revision = file_revision(path)
             if recovery is not None:
                 disk_recovery(recovery, cancel)
@@ -3113,14 +3203,23 @@ class MainWindow(QMainWindow):
                 raise
 
         self.refreshing_edit = refreshing_edit
+        self.reloading_view = reloading
         self.view_request = path, selection, new_file, distinct, identified, fmt
         self.view_job = self.submit(read_with_record)
         self.poll.start()
         self.update_status()
 
     def apply_view(self, revision, page, result, source_headers, recovered_snapshot=None, record_target=None):
-        self.view_mode.setCurrentIndex(0)
         path, selection, new_file, distinct, identified, fmt = self.view_request
+        if self.reloading_view:
+            try:
+                if file_revision(path) != revision:
+                    raise ValueError("The source CSV changed during reload. Try reloading again.")
+            except BaseException:
+                if result is not None:
+                    result.scratch.cleanup()
+                raise
+        self.view_mode.setCurrentIndex(0)
         headers, rows, has_more = page
         if self.page_job is not None:
             self.page_job[0].cancel()
@@ -3142,6 +3241,10 @@ class MainWindow(QMainWindow):
 
         self.path, self.selection, self.file_size = path, selection, revision[2]
         self.revision = revision
+        self.source_changed = False
+        self.source_banner.hide()
+        self.source_notice.clear()
+        self.source_poll.start()
         self.csv_format = fmt
         if new_file:
             self.source_snapshot = None
@@ -3644,6 +3747,8 @@ class MainWindow(QMainWindow):
                     result.close()
                 if name == "review_job" and token.cancelled:
                     result[0].close()
+                if name == "view_job" and token.cancelled and result[2] is not None:
+                    result[2].scratch.cleanup()
                 if name not in ("export_job", "save_job") and not (
                     name == "range_job" and self.range_request[0] == "export"
                 ):
@@ -3729,6 +3834,11 @@ class MainWindow(QMainWindow):
                     if name == "page_job":
                         self.has_more = False
                     QMessageBox.critical(self, "CSV Workbench", str(exc))
+            finally:
+                if name == "view_job":
+                    self.reloading_view = False
+                if name in ("view_job", "save_job"):
+                    self.check_external_change()
             if restoring:
                 self.poll.stop()
                 self.workspace.restore_next_tab()
@@ -3762,7 +3872,9 @@ class MainWindow(QMainWindow):
             action.setEnabled(ready and bool(self.model.rowCount()))
         for action in (self.range_clear_action, self.range_export_action):
             action.setEnabled(ready and self.model.virtual_range is not None)
-        self.range_fill_action.setEnabled(self.model.editable and self.model.virtual_range is not None)
+        self.range_fill_action.setEnabled(
+            self.model.editable and not self.source_changed and self.model.virtual_range is not None
+        )
         self.copy_action.setEnabled(self.path is not None)
         self.copy_as_menu.setEnabled(self.path is not None)
         self.transpose_action.setEnabled(
@@ -3773,12 +3885,13 @@ class MainWindow(QMainWindow):
             self.path is not None and self.distinct is None and self.view_job is None
             and self.table.currentIndex().isValid()
         )
+        can_edit = self.model.editable and not self.source_changed
         for action in (self.edit_action, self.complete_action, self.value_action, self.paste_action):
-            action.setEnabled(self.model.editable and current)
+            action.setEnabled(can_edit and current)
         selected = self.table.selectionModel().hasSelection() or self.model.virtual_range is not None
         for action in (self.clear_action, self.null_action, self.empty_action, self.clone_action, self.delete_action):
-            action.setEnabled(self.model.editable and selected)
-        self.add_row_action.setEnabled(self.model.editable)
+            action.setEnabled(can_edit and selected)
+        self.add_row_action.setEnabled(can_edit)
         self.refresh_record_panel()
         if self.model.virtual_range is not None:
             for action in (self.paste_action, self.clone_action, self.delete_action):
@@ -3798,8 +3911,10 @@ class MainWindow(QMainWindow):
             self.view_job or self.save_job or self.export_job or self.range_job or self.review_job
         )
         self.review_action.setEnabled(available and self.dirty and self.distinct is None)
-        self.save_action.setEnabled(available and self.dirty)
-        self.save_as_action.setEnabled(available)
+        self.save_action.setEnabled(available and self.dirty and not self.source_changed)
+        self.save_as_action.setEnabled(available and not self.source_changed)
+        self.reload_action.setEnabled(self.can_reload())
+        self.reload_button.setEnabled(self.reload_action.isEnabled())
         self.go_to_row_action.setEnabled(available and self.page_job is None and self.model.rowCount() > 0)
         self.find_action.setEnabled(self.path is not None)
         self.replace_action.setEnabled(available and self.distinct is None and self.page_job is None)
@@ -3820,9 +3935,9 @@ class MainWindow(QMainWindow):
         self.find_stop.setEnabled(self.find_job is not None or (
             self.page_job is not None and self.page_target_column is not None
         ))
-        self.undo_action.setEnabled(available and self.distinct is None and self.history_pos > 0)
+        self.undo_action.setEnabled(available and not self.source_changed and self.distinct is None and self.history_pos > 0)
         self.redo_action.setEnabled(
-            available and self.distinct is None and self.history_pos < len(self.history)
+            available and not self.source_changed and self.distinct is None and self.history_pos < len(self.history)
         )
         self.model.editable = (
             self.path is not None
@@ -3832,6 +3947,7 @@ class MainWindow(QMainWindow):
             and self.save_job is None
             and self.range_job is None
             and self.review_job is None
+            and (not self.source_changed or self.has_cell_editor())
         )
         self.update_edit_actions()
         self.cancel_button.setEnabled(any(job is not None for job in jobs))
@@ -3923,6 +4039,7 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
 
     def shutdown_document(self):
+        self.source_poll.stop()
         self.recovery_poll.stop()
         if self.recovery_journal is not None:
             self.recovery_journal.close(discard=not self.recovery_pending)
@@ -3930,6 +4047,15 @@ class MainWindow(QMainWindow):
         self.cancel_operations()
         self.poll.stop()
         self.executor.shutdown(wait=False, cancel_futures=True)
+        if self.view_job is not None:
+            def close_view(future):
+                if not future.cancelled() and future.exception() is None:
+                    outcome = future.result()
+                    if outcome[2] is not None:
+                        outcome[2].scratch.cleanup()
+                    if len(outcome) > 4 and outcome[4] is not None:
+                        outcome[4].cleanup()
+            self.view_job[1].add_done_callback(close_view)
         if self.query_job is not None:
             # A completed worker can still own an unpublished disk result.
             def close_query(future):
@@ -4221,6 +4347,8 @@ class WorkspaceWindow(QWidget):
 
     def activate_document(self):
         document = self.tabs.currentWidget()
+        if isinstance(document, MainWindow):
+            document.check_external_change()
         for other in self.documents():
             if other is not document:
                 other.completion_delegate.dismiss()
