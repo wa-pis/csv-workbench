@@ -1,0 +1,74 @@
+{
+  "checked_utc": "2026-12-15T17:04:43.990893+00:00",
+  "scope": "Supplemental tag-push CI only; release assets remain from main CI49567698038",
+  "commit": "7356f186178dbb8f7f306c097b0ec806970a75d7",
+  "tag": "v0.2.1",
+  "run_id": 49574494444,
+  "run_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49574494444",
+  "run_attempt": 2,
+  "status": "completed",
+  "conclusion": "success",
+  "latest_jobs": [
+    {
+      "id": 152668539075,
+      "name": "build (macos-26)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 2
+    },
+    {
+      "id": 152668542081,
+      "name": "build (windows-2025)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 2
+    },
+    {
+      "id": 152668544360,
+      "name": "build (macos-15-intel)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 2
+    },
+    {
+      "id": 152668658155,
+      "name": "build (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 2
+    }
+  ],
+  "initial_arm_capacity_failure": {
+    "job_id": 152648693484,
+    "run_attempt": 1,
+    "runner_id": 0,
+    "steps": 0,
+    "conclusion": "cancelled",
+    "annotations": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ]
+  },
+  "retry_action": "gh run rerun 49574494444 --repo wa-pis/csv-workbench --failed; only failed ARM re-executed, previous three successes retained",
+  "arm_retry": {
+    "job_id": 152668539075,
+    "run_attempt": 2,
+    "conclusion": "success",
+    "pytest_passed": 1296,
+    "pytest_seconds": 141.07,
+    "source_cocoa_passed": true,
+    "build_and_frozen_offscreen_passed": true,
+    "bundle_version": "0.2.1",
+    "deep_strict_signature_verified": true,
+    "native_walks": 16,
+    "editor_cycles": 9,
+    "focus_records": 303,
+    "worker_cancelled": true,
+    "fixture_cleanup": true,
+    "table_cleanup": true,
+    "observer_stopped": true,
+    "last_phase_seconds": 7.518841333000012,
+    "artifact_id": 16900230444,
+    "upload_passed": true
+  }
+}

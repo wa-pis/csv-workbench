@@ -1,0 +1,30 @@
+name: Upload verified v0.2.1 assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: upload-verified-v0.2.1-assets
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.repository == 'wa-pis/csv-workbench' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Upload original verified archives to the existing draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/upload_release_assets.py

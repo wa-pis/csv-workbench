@@ -1,0 +1,128 @@
+{
+  "recorded_at_utc": "2026-12-15T15:21:45.046729+00:00",
+  "source_commit": "7356f186178dbb8f7f306c097b0ec806970a75d7",
+  "version": "0.2.1",
+  "ci": {
+    "id": 49567698038,
+    "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49567698038",
+    "run_attempt": 1,
+    "head_sha": "7356f186178dbb8f7f306c097b0ec806970a75d7",
+    "conclusion": "success"
+  },
+  "packages": [
+    {
+      "platform": "windows-x64",
+      "artifact_id": 16895426253,
+      "artifact_name": "csv-workbench-Windows-X64",
+      "artifact_digest": "sha256:52f9b1dc36a083725eb87634eb44ee62c4cb29c590037e24b02dc2b1ced1dc9b",
+      "wrapper_sha256_verified": "52f9b1dc36a083725eb87634eb44ee62c4cb29c590037e24b02dc2b1ced1dc9b",
+      "inner_archive": "csv-workbench-Windows-AMD64.zip",
+      "release_asset": "csv-workbench-v0.2.1-windows-x64.zip",
+      "bytes": 109804518,
+      "sha256": "23a7b4f016af18de1d1fb768565c6ca63973820717c079e6de0441efd02e8141",
+      "static_evidence": {
+        "architecture": {
+          "format": "PE",
+          "machine": 34404,
+          "architecture": "AMD64"
+        },
+        "bundled_versions": {
+          "csv_workbench": "0.2.1",
+          "PySide6": "6.12.0",
+          "method": "Static embedded PYZ constants; application modules were not executed"
+        },
+        "executable_sha256": "8c6faddd46d1230a490031b43732f035ecc026651f7282c56da03f4d5172e73a",
+        "application_executed": false
+      }
+    },
+    {
+      "platform": "linux-x64",
+      "artifact_id": 16895670374,
+      "artifact_name": "csv-workbench-Linux-X64",
+      "artifact_digest": "sha256:5600b0edcd408d65f5506bfaf4edf62ec4ebeb40c4ace33dcf124cffdfb2df9f",
+      "wrapper_sha256_verified": "5600b0edcd408d65f5506bfaf4edf62ec4ebeb40c4ace33dcf124cffdfb2df9f",
+      "inner_archive": "csv-workbench-Linux-x86_64.tar.gz",
+      "release_asset": "csv-workbench-v0.2.1-linux-x64.tar.gz",
+      "bytes": 134720781,
+      "sha256": "bc5df036fb054ead40dc8f092a48eae0cf4234dd6ae6c71497b6cbac619642c3",
+      "static_evidence": {
+        "architecture": {
+          "format": "ELF64",
+          "e_machine": 62,
+          "architecture": "x86_64"
+        },
+        "bundled_versions": {
+          "csv_workbench": "0.2.1",
+          "PySide6": "6.12.0",
+          "method": "Static embedded PYZ constants; application modules were not executed"
+        },
+        "executable_sha256": "79da88462d22110418149b36b5f66b4ad19b378c1b2e55c9cf1e6a3239e38520",
+        "application_executed": false
+      }
+    },
+    {
+      "platform": "macos-x64",
+      "artifact_id": 16896036013,
+      "artifact_name": "csv-workbench-macOS-X64",
+      "artifact_digest": "sha256:057de37ae211f62748a52dd3d2fba2e23c17a55ad91c44d9386f9c7cc27d0742",
+      "wrapper_sha256_verified": "057de37ae211f62748a52dd3d2fba2e23c17a55ad91c44d9386f9c7cc27d0742",
+      "inner_archive": "csv-workbench-Darwin-x86_64.zip",
+      "release_asset": "csv-workbench-v0.2.1-macos-x64.zip",
+      "bytes": 102475319,
+      "sha256": "6546de6ae79bdd890a7fa92d0003075198c72c67a0ef0392accfe969fedc04b4",
+      "static_evidence": {
+        "architecture": {
+          "format": "Mach-O64",
+          "cpu_type": 16777223,
+          "architecture": "x86_64"
+        },
+        "bundled_versions": {
+          "csv_workbench": "0.2.1",
+          "PySide6": "6.12.1",
+          "method": "Static embedded PYZ constants; application modules were not executed"
+        },
+        "executable_sha256": "818eea562ac2db859ad2869ce05bd5667e01538ab9f1608bc3c8a24fde17c979",
+        "application_executed": false,
+        "CFBundleVersion": "0.2.1",
+        "CFBundleShortVersionString": "0.2.1",
+        "codesign_verify_deep_strict": true
+      }
+    },
+    {
+      "platform": "macos-arm64",
+      "artifact_id": 16893843177,
+      "artifact_name": "csv-workbench-macOS-ARM64",
+      "artifact_digest": "sha256:d25225740dadfd72d41d69ad7ea24adf80396684bf6ea0150f92465d46eddf27",
+      "wrapper_sha256_verified": "d25225740dadfd72d41d69ad7ea24adf80396684bf6ea0150f92465d46eddf27",
+      "inner_archive": "csv-workbench-Darwin-arm64.zip",
+      "release_asset": "csv-workbench-v0.2.1-macos-arm64.zip",
+      "bytes": 89901222,
+      "sha256": "e0dc78c3fd61d2a4b869dd51a4ad252ec00a5188a15842cdf2983ad894807bad",
+      "static_evidence": {
+        "architecture": {
+          "format": "Mach-O64",
+          "cpu_type": 16777228,
+          "architecture": "arm64"
+        },
+        "bundled_versions": {
+          "csv_workbench": "0.2.1",
+          "PySide6": "6.12.1",
+          "method": "Static embedded PYZ constants; application modules were not executed"
+        },
+        "executable_sha256": "bd4fa66b760112eb039332ba1b616270974109e274a225d3e714975c8bfebdf3",
+        "application_executed": false,
+        "CFBundleVersion": "0.2.1",
+        "CFBundleShortVersionString": "0.2.1",
+        "codesign_verify_deep_strict": true
+      }
+    }
+  ],
+  "checksum_file": {
+    "name": "SHA256SUMS",
+    "bytes": 411,
+    "sha256": "18212c135788fa604868ba4d3d486cf08fb05209d23a3bd120d611943496078e"
+  },
+  "archive_handling": "Inner CI archives extracted and renamed byte-for-byte; no repackaging or local rebuild.",
+  "application_execution": false,
+  "publishing_performed": false
+}

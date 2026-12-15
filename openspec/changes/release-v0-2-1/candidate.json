@@ -1,0 +1,92 @@
+{
+  "source_commit": "7356f186178dbb8f7f306c097b0ec806970a75d7",
+  "ci": {
+    "id": 49567698038,
+    "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49567698038",
+    "run_attempt": 1,
+    "head_sha": "7356f186178dbb8f7f306c097b0ec806970a75d7",
+    "conclusion": "success"
+  },
+  "artifacts": {
+    "windows-x64": {
+      "id": 16895426253,
+      "node_id": "MDg6QXJ0aWZhY3QxNjg5NTQyNjI1Mw==",
+      "name": "csv-workbench-Windows-X64",
+      "size_in_bytes": 109284767,
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/16895426253",
+      "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/16895426253/zip",
+      "expired": false,
+      "digest": "sha256:52f9b1dc36a083725eb87634eb44ee62c4cb29c590037e24b02dc2b1ced1dc9b",
+      "created_at": "2026-12-15T14:55:48Z",
+      "updated_at": "2026-12-15T14:55:48Z",
+      "expires_at": "2027-03-15T14:49:22Z",
+      "workflow_run": {
+        "id": 49567698038,
+        "repository_id": 1457643723,
+        "head_repository_id": 1457643723,
+        "head_branch": "main",
+        "head_sha": "7356f186178dbb8f7f306c097b0ec806970a75d7"
+      }
+    },
+    "linux-x64": {
+      "id": 16895670374,
+      "node_id": "MDg6QXJ0aWZhY3QxNjg5NTY3MDM3NA==",
+      "name": "csv-workbench-Linux-X64",
+      "size_in_bytes": 133817163,
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/16895670374",
+      "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/16895670374/zip",
+      "expired": false,
+      "digest": "sha256:5600b0edcd408d65f5506bfaf4edf62ec4ebeb40c4ace33dcf124cffdfb2df9f",
+      "created_at": "2026-12-15T14:52:44Z",
+      "updated_at": "2026-12-15T14:52:44Z",
+      "expires_at": "2027-03-15T14:49:22Z",
+      "workflow_run": {
+        "id": 49567698038,
+        "repository_id": 1457643723,
+        "head_repository_id": 1457643723,
+        "head_branch": "main",
+        "head_sha": "7356f186178dbb8f7f306c097b0ec806970a75d7"
+      }
+    },
+    "macos-x64": {
+      "id": 16896036013,
+      "node_id": "MDg6QXJ0aWZhY3QxNjg5NjAzNjAxMw==",
+      "name": "csv-workbench-macOS-X64",
+      "size_in_bytes": 101953787,
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/16896036013",
+      "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/16896036013/zip",
+      "expired": false,
+      "digest": "sha256:057de37ae211f62748a52dd3d2fba2e23c17a55ad91c44d9386f9c7cc27d0742",
+      "created_at": "2026-12-15T14:58:16Z",
+      "updated_at": "2026-12-15T14:58:16Z",
+      "expires_at": "2027-03-15T14:49:22Z",
+      "workflow_run": {
+        "id": 49567698038,
+        "repository_id": 1457643723,
+        "head_repository_id": 1457643723,
+        "head_branch": "main",
+        "head_sha": "7356f186178dbb8f7f306c097b0ec806970a75d7"
+      }
+    },
+    "macos-arm64": {
+      "id": 16893843177,
+      "node_id": "MDg6QXJ0aWZhY3QxNjg5Mzg0MzE3Nw==",
+      "name": "csv-workbench-macOS-ARM64",
+      "size_in_bytes": 89352283,
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/16893843177",
+      "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/16893843177/zip",
+      "expired": false,
+      "digest": "sha256:d25225740dadfd72d41d69ad7ea24adf80396684bf6ea0150f92465d46eddf27",
+      "created_at": "2026-12-15T15:02:59Z",
+      "updated_at": "2026-12-15T15:02:59Z",
+      "expires_at": "2027-03-15T14:49:22Z",
+      "workflow_run": {
+        "id": 49567698038,
+        "repository_id": 1457643723,
+        "head_repository_id": 1457643723,
+        "head_branch": "main",
+        "head_sha": "7356f186178dbb8f7f306c097b0ec806970a75d7"
+      }
+    }
+  }
+}

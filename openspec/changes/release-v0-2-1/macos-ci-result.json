@@ -1,0 +1,68 @@
+{
+  "checked_utc": "2026-12-15T15:14:13.200470+00:00",
+  "commit": "7356f186178dbb8f7f306c097b0ec806970a75d7",
+  "run_id": 49567698038,
+  "scope": "Read-only exact macOS CI job and decoded-log checks; no new local GUI acceptance",
+  "intel": {
+    "job_id": 152624373949,
+    "run_attempt": 1,
+    "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49567698038/job/152624373949",
+    "head_sha": "7356f186178dbb8f7f306c097b0ec806970a75d7",
+    "conclusion": "success",
+    "pytest": {
+      "passed": 1296,
+      "seconds": 365.64
+    },
+    "source_cocoa": {
+      "passed": true,
+      "evidence": "tests/test_macos_accessibility.py passed in full pytest; native child output captured by pytest on success"
+    },
+    "pyinstaller_build_completed": true,
+    "bundle_version": "0.2.1",
+    "bundle_version_and_deep_strict_signature_verified": true,
+    "frozen_offscreen_smoke_passed": true,
+    "frozen_cocoa": {
+      "native_walks": 16,
+      "editor_cycles": 9,
+      "focus_records": 303,
+      "worker_cancelled": true,
+      "fixture_cleanup": true,
+      "table_cleanup": true,
+      "observer_stopped": true,
+      "last_phase_seconds": 15.371733436999989
+    },
+    "upload_artifact_step_success": true,
+    "artifact_id": 16896036013
+  },
+  "apple_silicon": {
+    "job_id": 152624373697,
+    "run_attempt": 1,
+    "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49567698038/job/152624373697",
+    "head_sha": "7356f186178dbb8f7f306c097b0ec806970a75d7",
+    "conclusion": "success",
+    "pytest": {
+      "passed": 1296,
+      "seconds": 140.8
+    },
+    "source_cocoa": {
+      "passed": true,
+      "evidence": "tests/test_macos_accessibility.py passed in full pytest; native child output captured by pytest on success"
+    },
+    "pyinstaller_build_completed": true,
+    "bundle_version": "0.2.1",
+    "bundle_version_and_deep_strict_signature_verified": true,
+    "frozen_offscreen_smoke_passed": true,
+    "frozen_cocoa": {
+      "native_walks": 16,
+      "editor_cycles": 9,
+      "focus_records": 303,
+      "worker_cancelled": true,
+      "fixture_cleanup": true,
+      "table_cleanup": true,
+      "observer_stopped": true,
+      "last_phase_seconds": 6.668556292000005
+    },
+    "upload_artifact_step_success": true,
+    "artifact_id": 16893843177
+  }
+}
