@@ -1,0 +1,89 @@
+{
+  "checked_utc": "2026-12-15T17:26:59.928855+00:00",
+  "scope": "Supplemental main helper commit CI; release assets remain candidate7356f18 mainCI49567698038",
+  "commit": "dc40cb33d9883e86702ed6bcd18f2f43ea4aa360",
+  "run_id": 49598481692,
+  "url": "https://github.com/wa-pis/csv-workbench/actions/runs/49598481692",
+  "run_attempt": 1,
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "platform": "intel",
+      "job_id": 152734907179,
+      "url": "https://github.com/wa-pis/csv-workbench/actions/runs/49598481692/job/152734907179",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "pytest": {
+        "passed": 1296,
+        "skipped": 0,
+        "seconds": 243.48
+      },
+      "build_frozen_smoke_upload": "success",
+      "macos": {
+        "source_cocoa": "passed",
+        "bundle_version": "0.2.1",
+        "signature": "verified deep strict",
+        "frozen_native_walks": 16,
+        "editor_cycles": 9,
+        "focus_records": 303,
+        "worker_cancelled": true,
+        "fixture_cleanup": true,
+        "table_cleanup": true,
+        "observer_stopped": true
+      }
+    },
+    {
+      "platform": "linux",
+      "job_id": 152734907922,
+      "url": "https://github.com/wa-pis/csv-workbench/actions/runs/49598481692/job/152734907922",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "pytest": {
+        "passed": 1295,
+        "skipped": 1,
+        "seconds": 117.1
+      },
+      "build_frozen_smoke_upload": "success"
+    },
+    {
+      "platform": "arm",
+      "job_id": 152734908065,
+      "url": "https://github.com/wa-pis/csv-workbench/actions/runs/49598481692/job/152734908065",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "pytest": {
+        "passed": 1296,
+        "skipped": 0,
+        "seconds": 88.62
+      },
+      "build_frozen_smoke_upload": "success",
+      "macos": {
+        "source_cocoa": "passed",
+        "bundle_version": "0.2.1",
+        "signature": "verified deep strict",
+        "frozen_native_walks": 16,
+        "editor_cycles": 9,
+        "focus_records": 303,
+        "worker_cancelled": true,
+        "fixture_cleanup": true,
+        "table_cleanup": true,
+        "observer_stopped": true
+      }
+    },
+    {
+      "platform": "windows",
+      "job_id": 152734908347,
+      "url": "https://github.com/wa-pis/csv-workbench/actions/runs/49598481692/job/152734908347",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "pytest": {
+        "passed": 1294,
+        "skipped": 2,
+        "seconds": 216.91
+      },
+      "build_frozen_smoke_upload": "success"
+    }
+  ],
+  "reruns_performed": false
+}

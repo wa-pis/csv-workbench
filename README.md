@@ -2,24 +2,24 @@
 
 Локальное настольное приложение для просмотра, редактирования и анализа CSV и TSV.
 
-## Скачать v0.2.0
+## Скачать v0.2.1
 
-**v0.2.0 выпущен 9 декабря 2026 года.** Автономные пакеты доступны для всех четырёх платформ.
+**v0.2.1 выпущен 15 декабря 2026 года.** Автономные пакеты доступны для всех четырёх платформ.
 
-[GitHub Release v0.2.0](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.0) · [Что изменилось](docs/releases/v0.2.0.md) · [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/SHA256SUMS). Для готовых сборок Python устанавливать не нужно.
+[GitHub Release v0.2.1](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.1) · [Что изменилось](docs/releases/v0.2.1.md) · [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/SHA256SUMS). Для готовых сборок Python устанавливать не нужно.
 
 | Платформа | Скачать | Запуск |
 | --- | --- | --- |
-| Windows x64 | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/csv-workbench-v0.2.0-windows-x64.zip) | Распакуйте архив целиком и запустите `csv-workbench.exe`. |
-| Linux x64 | [TAR.GZ](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/csv-workbench-v0.2.0-linux-x64.tar.gz) | Распакуйте архив и запустите `./csv-workbench` из полученной папки. |
-| macOS Intel | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/csv-workbench-v0.2.0-macos-x64.zip) | Распакуйте ZIP и откройте `csv-workbench.app`. |
-| macOS Apple Silicon | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/csv-workbench-v0.2.0-macos-arm64.zip) | Распакуйте ZIP и откройте `csv-workbench.app`. |
+| Windows x64 | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-windows-x64.zip) | Распакуйте архив целиком и запустите `csv-workbench.exe`. |
+| Linux x64 | [TAR.GZ](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-linux-x64.tar.gz) | Распакуйте архив и запустите `./csv-workbench` из полученной папки. |
+| macOS Intel | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-macos-x64.zip) | Распакуйте ZIP и откройте `csv-workbench.app`. |
+| macOS Apple Silicon | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-macos-arm64.zip) | Распакуйте ZIP и откройте `csv-workbench.app`. |
 
 После скачивания сверьте SHA-256 архива с опубликованным `SHA256SUMS`, затем распакуйте архив целиком. Для macOS нужна версия 14 или новее; приложение не имеет нотариального заверения Apple. Полная реальная проверка VoiceOver не выполнялась. Для Linux нужна настольная среда с системными библиотеками Qt.
 
 ## Диагностика запуска macOS
 
-[Журнал жизненного цикла macOS](openspec/changes/archive/2026-12-09-diagnose-macos-app-lifecycle/proposal.md) реализован в исходниках main и ещё не выпущен; опубликованные пакеты v0.2.0 его не содержат. На macOS каждый запуск создаёт `~/Library/Logs/CSV Workbench/run-<pid>-<random>/` с `events.jsonl` для этапов запуска/завершения и Python exceptions, а также `native-fault.log` для доступных faulthandler свидетельств native-сбоя. Чтобы найти журнал, в Finder выберите **Переход → Переход к папке…** и введите `~/Library/Logs/CSV Workbench/`; для разбора нужны оба файла соответствующего запуска.
+[Журнал жизненного цикла macOS](openspec/changes/archive/2026-12-09-diagnose-macos-app-lifecycle/proposal.md) включён в публичные пакеты начиная с v0.2.1; пакеты v0.2.0 его не содержат. На macOS каждый запуск создаёт `~/Library/Logs/CSV Workbench/run-<pid>-<random>/` с `events.jsonl` для этапов запуска/завершения и Python exceptions, а также `native-fault.log` для доступных faulthandler свидетельств native-сбоя. Чтобы найти журнал, в Finder выберите **Переход → Переход к папке…** и введите `~/Library/Logs/CSV Workbench/`; для разбора нужны оба файла соответствующего запуска.
 
 В журнал входят время, PID, версия/архитектура и пути Python/entrypoint; исключения содержат тип и позиции стека без сообщений, строк исходного кода или locals. Аргументы запуска, CSV-пути, SQL и значения ячеек не записываются. Хранятся десять старых неактивных запусков и все активные; недоступный каталог журналов не должен мешать работе приложения.
 

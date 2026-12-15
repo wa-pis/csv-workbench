@@ -1,0 +1,51 @@
+{
+  "id": 483436907,
+  "html_url": "https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.1",
+  "tag_name": "v0.2.1",
+  "target_commitish": "7356f186178dbb8f7f306c097b0ec806970a75d7",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-15T17:15:15Z",
+  "assets": [
+    {
+      "id": 886232131,
+      "name": "csv-workbench-v0.2.1-linux-x64.tar.gz",
+      "size": 134720781,
+      "state": "uploaded",
+      "digest": "sha256:bc5df036fb054ead40dc8f092a48eae0cf4234dd6ae6c71497b6cbac619642c3",
+      "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-linux-x64.tar.gz"
+    },
+    {
+      "id": 886232135,
+      "name": "csv-workbench-v0.2.1-macos-arm64.zip",
+      "size": 89901222,
+      "state": "uploaded",
+      "digest": "sha256:e0dc78c3fd61d2a4b869dd51a4ad252ec00a5188a15842cdf2983ad894807bad",
+      "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-macos-arm64.zip"
+    },
+    {
+      "id": 886232128,
+      "name": "csv-workbench-v0.2.1-macos-x64.zip",
+      "size": 102475319,
+      "state": "uploaded",
+      "digest": "sha256:6546de6ae79bdd890a7fa92d0003075198c72c67a0ef0392accfe969fedc04b4",
+      "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-macos-x64.zip"
+    },
+    {
+      "id": 886232130,
+      "name": "csv-workbench-v0.2.1-windows-x64.zip",
+      "size": 109804518,
+      "state": "uploaded",
+      "digest": "sha256:23a7b4f016af18de1d1fb768565c6ca63973820717c079e6de0441efd02e8141",
+      "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-windows-x64.zip"
+    },
+    {
+      "id": 885744623,
+      "name": "SHA256SUMS",
+      "size": 411,
+      "state": "uploaded",
+      "digest": "sha256:18212c135788fa604868ba4d3d486cf08fb05209d23a3bd120d611943496078e",
+      "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/SHA256SUMS"
+    }
+  ]
+}

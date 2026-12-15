@@ -1,0 +1,35 @@
+{
+  "verified_at_utc": "2026-12-15T17:16:40.387287+00:00",
+  "source_commit": "7356f186178dbb8f7f306c097b0ec806970a75d7",
+  "source_ci_run_id": 49567698038,
+  "local_upload_failure": "connection reset by peer; no completed package assets",
+  "incomplete_draft_assets_removed": [
+    886040474,
+    886040477,
+    886040482,
+    886040492
+  ],
+  "checksum_asset_preserved": 885744623,
+  "cloud_upload": {
+    "id": 49598557746,
+    "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49598557746",
+    "head_sha": "dc40cb33d9883e86702ed6bcd18f2f43ea4aa360",
+    "event": "workflow_dispatch",
+    "conclusion": "success",
+    "run_attempt": 2
+  },
+  "jobs": [
+    {
+      "id": 152738185680,
+      "name": "upload",
+      "conclusion": "success",
+      "started_at": "2026-12-15T17:12:49Z",
+      "completed_at": "2026-12-15T17:13:37Z"
+    }
+  ],
+  "attempt_1": "Stopped before upload because existing starter assets had no digest; no overwrite",
+  "attempt_2": "Downloaded original wrappers; verified immutable outer/inner hashes; uploaded only missing four packages and verified all five server digests; remained draft",
+  "local_rebuild": false,
+  "repackaging": false,
+  "publication_performed_by_workflow": false
+}
