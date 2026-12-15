@@ -15,7 +15,7 @@
 | macOS Intel | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/csv-workbench-v0.2.0-macos-x64.zip) | Распакуйте ZIP и откройте `csv-workbench.app`. |
 | macOS Apple Silicon | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.0/csv-workbench-v0.2.0-macos-arm64.zip) | Распакуйте ZIP и откройте `csv-workbench.app`. |
 
-После скачивания сверьте SHA-256 архива с опубликованным `SHA256SUMS`, затем распакуйте архив целиком. Для macOS нужна версия 14 или новее; приложение не имеет нотариального заверения Apple. Полная реальная проверка VoiceOver отложена и не выполнена. Для Linux нужна настольная среда с системными библиотеками Qt.
+После скачивания сверьте SHA-256 архива с опубликованным `SHA256SUMS`, затем распакуйте архив целиком. Для macOS нужна версия 14 или новее; приложение не имеет нотариального заверения Apple. Полная реальная проверка VoiceOver не выполнялась. Для Linux нужна настольная среда с системными библиотеками Qt.
 
 ## Диагностика запуска macOS
 
