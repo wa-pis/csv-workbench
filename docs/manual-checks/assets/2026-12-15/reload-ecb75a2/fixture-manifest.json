@@ -1,0 +1,157 @@
+{
+  "purpose": "Synthetic large CSV for exact ecb75a2 ARM manual safe-reload acceptance",
+  "headers": [
+    "id",
+    "bucket",
+    "value",
+    "number",
+    "note",
+    "nullish",
+    "unicode",
+    "quoted"
+  ],
+  "format": {
+    "delimiter": ",",
+    "encoding": "utf-8",
+    "quote": "\"",
+    "header": true,
+    "line_ending": "CRLF",
+    "quoting": "QUOTE_NOTNULL"
+  },
+  "files": {
+    "v1": {
+      "path": "/private/tmp/csv-reload-manual-20261215/base-v1.csv",
+      "rows": 5000000,
+      "bytes": 332778404,
+      "sha256": "29d15c9c2505b21a2b15b825f7cb83654a73aaea3f7f85a8ca80967f846d72b6"
+    },
+    "v2": {
+      "path": "/private/tmp/csv-reload-manual-20261215/replacement-v2.csv",
+      "rows": 5000001,
+      "bytes": 332778489,
+      "sha256": "6194935bfff61a7b5ca2931bd09d662434c58bec3a4085ee8057afe8463728e3"
+    },
+    "working_initial": {
+      "path": "/private/tmp/csv-reload-manual-20261215/working.csv",
+      "rows": 5000000,
+      "bytes": 332778404,
+      "sha256": "29d15c9c2505b21a2b15b825f7cb83654a73aaea3f7f85a8ca80967f846d72b6"
+    }
+  },
+  "expected_bucket_g1_sorted_id_desc": {
+    "v1_count": 1250000,
+    "v2_count": 1250001,
+    "v1_first_three": [
+      [
+        "4999997",
+        "g1",
+        "keep",
+        "9997",
+        "row-4999997",
+        "NULL",
+        "ёж",
+        "a,\"b-7\""
+      ],
+      [
+        "4999993",
+        "g1",
+        "keep",
+        "9993",
+        "row-4999993",
+        "",
+        "ёж",
+        "a,\"b-3\""
+      ],
+      [
+        "4999989",
+        "g1",
+        "keep",
+        "9989",
+        "row-4999989",
+        null,
+        "ёж",
+        "a,\"b-9\""
+      ]
+    ],
+    "v2_first_three": [
+      [
+        "6000001",
+        "g1",
+        "keep_new",
+        "9001",
+        "external-v2-marker",
+        null,
+        "ЁЖ новая",
+        "a,\"v2\""
+      ],
+      [
+        "4999997",
+        "g1",
+        "keep",
+        "9997",
+        "row-4999997",
+        "NULL",
+        "ёж",
+        "a,\"b-7\""
+      ],
+      [
+        "4999993",
+        "g1",
+        "keep",
+        "9993",
+        "row-4999993",
+        "",
+        "ёж",
+        "a,\"b-3\""
+      ]
+    ],
+    "last": [
+      "0000001",
+      "g1",
+      "keep",
+      "1",
+      "row-0000001",
+      "",
+      "ёж",
+      "a,\"b-1\""
+    ]
+  },
+  "null_empty_literal_example": {
+    "row1": [
+      "0000001",
+      "g1",
+      "keep",
+      "1",
+      "row-0000001",
+      "",
+      "ёж",
+      "a,\"b-1\""
+    ],
+    "row2": [
+      "0000002",
+      "g2",
+      "hide",
+      "2",
+      "row-0000002",
+      "NULL",
+      "ЁЖ",
+      "a,\"b-2\""
+    ],
+    "row3": [
+      "0000003",
+      "g3",
+      "keep",
+      "3",
+      "row-0000003",
+      null,
+      "ёж",
+      "a,\"b-3\""
+    ]
+  },
+  "copy_modes": {
+    "replacement": "APFS clone",
+    "working": "APFS clone"
+  },
+  "generation_seconds": 4.196890333001647,
+  "warning": "Do not mutate base-v1.csv or replacement-v2.csv. Root may atomically replace working.csv using a new clone of replacement-v2.csv when GUI scenario reaches external change."
+}

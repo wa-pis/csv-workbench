@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-15",
+  "timezone": "Europe/Samara",
+  "commit": "ecb75a261c34e3d2895a5a3bfca6c61c187ded9b",
+  "method": "Native CUA UI actions and AX observations; summary notes, not raw AX dumps or a backend self-test",
+  "fixture_rows": 5000000,
+  "columns": 8,
+  "window": "ordinary window; no fullscreen toggle",
+  "filter": {
+    "column": "bucket",
+    "contains": "g1"
+  },
+  "sort": {
+    "column": "id",
+    "descending": true
+  },
+  "format": {
+    "delimiter": ",",
+    "header": true,
+    "encoding": null,
+    "quote": "\""
+  },
+  "clean_reload": {
+    "source_v2_rows": 5000001,
+    "first_ids": [
+      "6000001",
+      "4999997",
+      "4999993"
+    ],
+    "new_first_value": "keep_new",
+    "buffered_rows": 200,
+    "banner_cleared": true,
+    "saved_sessions_deeply_equal": true
+  },
+  "dirty_marker": {
+    "row_id_text": "6000001",
+    "column": "value",
+    "value": "LOCAL_UNSAVED_RELOAD_CHECK",
+    "committed_in_filtered_sorted_view": true
+  },
+  "confirmation_cancel": {
+    "mac_discard_label": "Don't Save",
+    "initial_focus": "Cancel",
+    "key_used": "Return",
+    "old_first_id_kept": "6000001",
+    "local_marker_kept": true,
+    "unsaved_status_kept": true,
+    "dirty_tab_star_kept": true,
+    "source_change_banner_kept": true
+  },
+  "active_cancel": {
+    "observed_before_click": [
+      "Reading CSV…",
+      "enabled Cancel running operations",
+      "Unsaved edits",
+      "working.csv *",
+      "6000001",
+      "LOCAL_UNSAVED_RELOAD_CHECK"
+    ],
+    "clicked_fresh_observed_cancel_button": true,
+    "after_click_idle": true,
+    "local_marker_kept": true,
+    "dirty_status_kept": true,
+    "banner_kept": true,
+    "down_arrow_focused": "Row 2, id: 4999997",
+    "selection_dialog_still_bucket_g1_id_descending": true,
+    "subsequent_observation_old_marker_still_visible": true
+  },
+  "retry_success": {
+    "first_ids": [
+      "4999997",
+      "4999993",
+      "4999989"
+    ],
+    "first_value": "keep",
+    "total_rows": 5000000,
+    "buffered_rows": 200,
+    "banner_cleared": true,
+    "dirty_star_cleared": true,
+    "unsaved_status_cleared": true,
+    "undo_disabled": true,
+    "redo_disabled": true
+  },
+  "shutdown": {
+    "action": "Command+Q",
+    "subsequent_AX_query_result": "procNotFound (-600), after Quit",
+    "lifecycle_exit_code": 0,
+    "python_exceptions": 0,
+    "native_fault_bytes": 0,
+    "pid_gone": true
+  },
+  "settings_restored": true,
+  "runtime_changed": false,
+  "scope_limits": [
+    "20m fixture prepared but not opened; active cancellation observed on actual 5m reload",
+    "No additional wide CSV or changed-schema manual check",
+    "No VoiceOver acceptance",
+    "Lifecycle events corroborate startup and normal shutdown; they do not prove reload cancellation or the cause of the historical OS alert"
+  ]
+}

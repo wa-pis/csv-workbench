@@ -1,0 +1,45 @@
+{
+  "scope": "Backend fixture preflight only; no GUI acceptance",
+  "files": {
+    "v1": {
+      "sha256_verified": true,
+      "stats": [
+        5000000,
+        1250000,
+        "0000001",
+        "4999997",
+        1666666,
+        1666667,
+        1666667
+      ],
+      "first_three_verified": true
+    },
+    "v2": {
+      "sha256_verified": true,
+      "stats": [
+        5000001,
+        1250001,
+        "0000001",
+        "6000001",
+        1666667,
+        1666667,
+        1666667
+      ],
+      "first_three_verified": true
+    },
+    "working_initial": {
+      "sha256_verified": true,
+      "stats": [
+        5000000,
+        1250000,
+        "0000001",
+        "4999997",
+        1666666,
+        1666667,
+        1666667
+      ],
+      "first_three_verified": true
+    }
+  },
+  "seconds": 3.4187478330022714
+}
