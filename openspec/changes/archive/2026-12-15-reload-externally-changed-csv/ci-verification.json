@@ -1,0 +1,266 @@
+{
+  "checked_at_utc": "2026-12-15 06:39:23 UTC",
+  "repository": "wa-pis/csv-workbench",
+  "commit": "b1459ecdfe0792691f30c7ff6307c910d2056c2b",
+  "run": {
+    "id": 49480187724,
+    "name": "Desktop builds",
+    "run_number": 98,
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "event": "push",
+    "head_branch": "main",
+    "head_sha": "b1459ecdfe0792691f30c7ff6307c910d2056c2b",
+    "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49480187724"
+  },
+  "pytest": {
+    "windows": {
+      "passed": 1294,
+      "skipped": 2,
+      "seconds": 242.04,
+      "summary": "1294 passed, 2 skipped in 242.04s"
+    },
+    "linux": {
+      "passed": 1295,
+      "skipped": 1,
+      "seconds": 81.31,
+      "summary": "1295 passed, 1 skipped in 81.31s"
+    },
+    "intel": {
+      "passed": 1296,
+      "skipped": 0,
+      "seconds": 208.49,
+      "summary": "1296 passed in 208.49s"
+    },
+    "arm": {
+      "passed": 1296,
+      "skipped": 0,
+      "seconds": 142.34,
+      "summary": "1296 passed in 142.34s"
+    }
+  },
+  "jobs": [
+    {
+      "id": 152321489802,
+      "name": "build (windows-2025)",
+      "runner": "windows-2025",
+      "architecture": "X64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/job/152321489802",
+      "required_steps": [
+        {
+          "name": "Run uv run --locked --extra dev --extra build pytest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "standalone_build": true,
+      "frozen_offscreen_smoke_passed": true,
+      "checkout_sha_confirmed_in_log": true
+    },
+    {
+      "id": 152321489471,
+      "name": "build (ubuntu-24.04)",
+      "runner": "ubuntu-24.04",
+      "architecture": "X64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/job/152321489471",
+      "required_steps": [
+        {
+          "name": "Run uv run --locked --extra dev --extra build pytest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "standalone_build": true,
+      "frozen_offscreen_smoke_passed": true,
+      "checkout_sha_confirmed_in_log": true
+    },
+    {
+      "id": 152321489203,
+      "name": "build (macos-15-intel)",
+      "runner": "macos-15-intel",
+      "architecture": "X64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/job/152321489203",
+      "required_steps": [
+        {
+          "name": "Run uv run --locked --extra dev --extra build pytest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "standalone_build": true,
+      "frozen_offscreen_smoke_passed": true,
+      "checkout_sha_confirmed_in_log": true
+    },
+    {
+      "id": 152321489570,
+      "name": "build (macos-26)",
+      "runner": "macos-26",
+      "architecture": "ARM64",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/job/152321489570",
+      "required_steps": [
+        {
+          "name": "Run uv run --locked --extra dev --extra build pytest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run uv run --locked --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "standalone_build": true,
+      "frozen_offscreen_smoke_passed": true,
+      "checkout_sha_confirmed_in_log": true
+    }
+  ],
+  "frozen_cocoa": {
+    "intel": {
+      "source_native_cocoa_test_passed_in_full_pytest": true,
+      "frozen_native_cocoa_passed": true,
+      "focus_events": 303,
+      "sequence_continuous": true,
+      "editor_cycles": 9,
+      "editors_destroyed": 9,
+      "native_walks": 16,
+      "native_max_walk_seconds": 1.4635335520000012,
+      "busy_native_worker_operations": 1,
+      "worker_cancelled": true,
+      "cancel_seconds": 0.0070835149999766145,
+      "fixture_cleanup_complete": true,
+      "table_cleanup_complete": true,
+      "observer_stopped": true,
+      "no_events_after_observer_stop": true,
+      "last_internal_phase_seconds": 11.496821178000005,
+      "bundle_version": "0.2.0",
+      "codesign_verify_deep_strict_passed": true
+    },
+    "arm": {
+      "source_native_cocoa_test_passed_in_full_pytest": true,
+      "frozen_native_cocoa_passed": true,
+      "focus_events": 303,
+      "sequence_continuous": true,
+      "editor_cycles": 9,
+      "editors_destroyed": 9,
+      "native_walks": 16,
+      "native_max_walk_seconds": 0.19347050000004629,
+      "busy_native_worker_operations": 1,
+      "worker_cancelled": true,
+      "cancel_seconds": 0.01425758299996005,
+      "fixture_cleanup_complete": true,
+      "table_cleanup_complete": true,
+      "observer_stopped": true,
+      "no_events_after_observer_stop": true,
+      "last_internal_phase_seconds": 6.124657667000008,
+      "bundle_version": "0.2.0",
+      "codesign_verify_deep_strict_passed": true
+    }
+  },
+  "artifacts": [
+    {
+      "id": 16851692271,
+      "name": "csv-workbench-Linux-X64",
+      "size_in_bytes": 133829194,
+      "expired": false,
+      "created_at": "2026-12-15T06:35:46Z",
+      "expires_at": "2027-03-15T06:32:57Z",
+      "digest": "sha256:c2277a516e2babf8e795b691e67c1c295dca8d3c0d896d27290183b28a93e749",
+      "head_sha": "b1459ecdfe0792691f30c7ff6307c910d2056c2b",
+      "run_id": 49480187724,
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/artifacts/16851692271"
+    },
+    {
+      "id": 16851003262,
+      "name": "csv-workbench-macOS-X64",
+      "size_in_bytes": 101956327,
+      "expired": false,
+      "created_at": "2026-12-15T06:38:05Z",
+      "expires_at": "2027-03-15T06:32:57Z",
+      "digest": "sha256:e61ec5ce8c5558480c2d499b576fea529f051e17447c4f35f28591c5ea2e1d01",
+      "head_sha": "b1459ecdfe0792691f30c7ff6307c910d2056c2b",
+      "run_id": 49480187724,
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/artifacts/16851003262"
+    },
+    {
+      "id": 16850997275,
+      "name": "csv-workbench-macOS-ARM64",
+      "size_in_bytes": 89351016,
+      "expired": false,
+      "created_at": "2026-12-15T06:36:34Z",
+      "expires_at": "2027-03-15T06:32:57Z",
+      "digest": "sha256:6ce4c79a2ce0e51d40d7553c0c165b2a83248ae28669bbe1aaaa9b3162ef7303",
+      "head_sha": "b1459ecdfe0792691f30c7ff6307c910d2056c2b",
+      "run_id": 49480187724,
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/artifacts/16850997275"
+    },
+    {
+      "id": 16850893460,
+      "name": "csv-workbench-Windows-X64",
+      "size_in_bytes": 109284494,
+      "expired": false,
+      "created_at": "2026-12-15T06:38:44Z",
+      "expires_at": "2027-03-15T06:32:57Z",
+      "digest": "sha256:8a756507bb09847f7118ea6534f4d020a89017588ce63de3b68333ff18f1e1d8",
+      "head_sha": "b1459ecdfe0792691f30c7ff6307c910d2056c2b",
+      "run_id": 49480187724,
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/artifacts/16850893460"
+    }
+  ],
+  "validation": {
+    "all_four_jobs_passed": true,
+    "first_attempt": true,
+    "all_required_steps_passed": true,
+    "all_artifacts_nonempty": true,
+    "all_artifacts_nonexpired_at_check": true,
+    "all_artifact_head_shas_match": true
+  },
+  "limits": [
+    "Artifacts were checked through GitHub metadata and were not downloaded.",
+    "Internal Cocoa phase timings exclude cold process startup; the external 60-second timeout remains unchanged.",
+    "This CI verification does not claim new manual GUI acceptance or VoiceOver acceptance; VoiceOver remains deferred."
+  ]
+}

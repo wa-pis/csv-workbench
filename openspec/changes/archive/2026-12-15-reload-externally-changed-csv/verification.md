@@ -30,4 +30,15 @@ git diff --check
 
 ## CI и завершение
 
-Коммит, пуш и проверка автономных пакетов четырёх платформ выполняются после локальных проверок; результаты будут добавлены по фактическому завершению.
+Реализация отправлена в main коммитом `b1459ecdfe0792691f30c7ff6307c910d2056c2b`. [CI 49480187724](https://github.com/wa-pis/csv-workbench/actions/runs/49480187724) завершился success на всех четырёх платформах с первой попытки.
+
+| Платформа | pytest | Автономный пакет |
+| --- | --- | --- |
+| Windows | 1294 passed, 2 skipped in 242.04s | [Windows-X64](https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/artifacts/16850893460) |
+| Linux | 1295 passed, 1 skipped in 81.31s | [Linux-X64](https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/artifacts/16851692271) |
+| macOS Intel | 1296 passed in 208.49s | [macOS-X64](https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/artifacts/16851003262) |
+| Apple Silicon | 1296 passed in 142.34s | [macOS-ARM64](https://github.com/wa-pis/csv-workbench/actions/runs/49480187724/artifacts/16850997275) |
+
+Подтверждены checkout точного SHA, pytest, PyInstaller/frozen smoke и upload на всех платформах. Обе macOS прошли source/frozen Cocoa и проверку версии/подписи пакета: по 16 native walks, 9 циклов редактора, 303 focus events, активная отмена worker и cleanup. Все четыре артефакта непустые, неистёкшие и привязаны к точному SHA. [Машиночитаемые результаты, размеры и SHA-256](ci-verification.json). Пакеты не скачивались; ручной GUI-прогон не заявляется.
+
+Этап закрыт по результатам локальных проверок и CI. Заключительный коммит архивации/отчёта проходит отдельный CI без изменения runtime; после его завершения автоматизация останавливается.
