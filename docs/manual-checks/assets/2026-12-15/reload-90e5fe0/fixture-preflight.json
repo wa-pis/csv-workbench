@@ -1,0 +1,12 @@
+{
+  "scope": "Read-only SHA/size checks of both immutable inputs and new initial working clone; no GUI acceptance",
+  "immutable_v1_matches_prior_manifest": true,
+  "immutable_v2_matches_prior_manifest": true,
+  "working_matches_immutable_v1": true,
+  "source_manifest": "/private/tmp/csv-reload-manual-20261215/fixture-manifest.json",
+  "source_backend_preflight": "/private/tmp/csv-reload-manual-20261215/fixture-preflight.json",
+  "working": "/private/tmp/csv-reload-90e5fe0-fixture/working.csv",
+  "rows": 5000000,
+  "bytes": 332778404,
+  "sha256": "29d15c9c2505b21a2b15b825f7cb83654a73aaea3f7f85a8ca80967f846d72b6"
+}

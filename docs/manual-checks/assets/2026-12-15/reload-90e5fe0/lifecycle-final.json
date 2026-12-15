@@ -1,0 +1,69 @@
+{
+  "run_directory": "run-70301-28i43q8l",
+  "pid": 70301,
+  "process_alive": false,
+  "events": [
+    {
+      "utc": "2026-12-15T12:57:40.533945+00:00",
+      "pid": 70301,
+      "elapsed_seconds": 0.00010841699986485764,
+      "event": "startup",
+      "ppid": 1,
+      "version": "0.2.0",
+      "mode": "normal",
+      "executable": "/private/tmp/csv-reload-90e5fe0/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+      "entrypoint": "/private/tmp/csv-reload-90e5fe0/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+      "frozen": true,
+      "python": "3.12.10",
+      "arch": "arm64",
+      "native_fault_capture": true,
+      "faulthandler_preexisting": false
+    },
+    {
+      "utc": "2026-12-15T12:57:40.713295+00:00",
+      "pid": 70301,
+      "elapsed_seconds": 0.17936666699824855,
+      "event": "qt_create_start",
+      "pyside": "6.12.1",
+      "qt": "6.12.1"
+    },
+    {
+      "utc": "2026-12-15T12:57:40.786975+00:00",
+      "pid": 70301,
+      "elapsed_seconds": 0.2530476669999189,
+      "event": "qt_create_end",
+      "platform": "cocoa"
+    },
+    {
+      "utc": "2026-12-15T12:57:40.883801+00:00",
+      "pid": 70301,
+      "elapsed_seconds": 0.3498720419956953,
+      "event": "window_shown"
+    },
+    {
+      "utc": "2026-12-15T13:05:18.808545+00:00",
+      "pid": 70301,
+      "elapsed_seconds": 458.2707565000019,
+      "event": "about_to_quit"
+    },
+    {
+      "utc": "2026-12-15T13:05:18.827018+00:00",
+      "pid": 70301,
+      "elapsed_seconds": 458.28922116699687,
+      "event": "main_returned",
+      "return_code": 0
+    },
+    {
+      "utc": "2026-12-15T13:05:18.828420+00:00",
+      "pid": 70301,
+      "elapsed_seconds": 458.2906164169981,
+      "event": "process_exit",
+      "phase": "atexit",
+      "return_code": 0,
+      "python_exceptions": 0,
+      "write_failed": false
+    }
+  ],
+  "native_fault_bytes": 0,
+  "final_source_sha256": "29d15c9c2505b21a2b15b825f7cb83654a73aaea3f7f85a8ca80967f846d72b6"
+}

@@ -1,0 +1,43 @@
+{
+  "checked_utc": "2026-12-15T12:57:11.477552+00:00",
+  "commit": "90e5fe080cb922a7e8c0deaee512d4a88f499225",
+  "run_id": 49524138857,
+  "artifact_id": 16871541260,
+  "artifact_name": "csv-workbench-macOS-ARM64",
+  "artifact_expired": false,
+  "artifact_expires_at": "2027-03-15T10:57:50Z",
+  "artifact_size_bytes": 89350467,
+  "artifact_sha256": "897d70737809acbc815f828c3b6280507fc4ce4fd4172ccb85293f3aa76d4db0",
+  "artifact_digest_verified": true,
+  "inner_archive": "/private/tmp/csv-reload-90e5fe0/csv-workbench-Darwin-arm64.zip",
+  "inner_sha256": "dfa26f7d524c987d0104ecb410e18ad57badd8bda3b6748052d8293814b70062",
+  "inner_members": 355,
+  "application": "/private/tmp/csv-reload-90e5fe0/extracted/csv-workbench.app",
+  "executable": "/private/tmp/csv-reload-90e5fe0/extracted/csv-workbench.app/Contents/MacOS/csv-workbench",
+  "executable_sha256": "4e8a2539d73fe63b3e79ca799f5175eb268f25212248b4c0a8a388292b08186e",
+  "architectures": "arm64",
+  "bundle_version": "0.2.0",
+  "bundle_short_version": "0.2.0",
+  "codesign_verify_deep_strict": true,
+  "bundled_pyside6_static_assignments": {
+    "__version__": "6.12.1",
+    "__version_info__": [
+      6,
+      12,
+      1,
+      "",
+      ""
+    ]
+  },
+  "bundled_qtcore_plists": [
+    {
+      "path": "Contents/Frameworks/PySide6/Qt/lib/QtCore.framework/Versions/A/Resources/Info.plist",
+      "CFBundleVersion": "6.12.1",
+      "CFBundleShortVersionString": "6.12"
+    }
+  ],
+  "versions_source": "Bundled executable PYZ PySide6 module constants and bundled QtCore.framework Info.plist, statically read; not local environment versions.",
+  "application_launched": false,
+  "smoke_tests_run": false,
+  "gui_touched": false
+}

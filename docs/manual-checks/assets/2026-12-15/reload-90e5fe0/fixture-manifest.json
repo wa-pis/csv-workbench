@@ -1,0 +1,128 @@
+{
+  "purpose": "Fresh synthetic 5m working CSV for exact 90e5fe0 manual reload acceptance; preparation only",
+  "created_at_utc": "2026-12-15T12:51:33.106203+00:00",
+  "source_manifest": "/private/tmp/csv-reload-manual-20261215/fixture-manifest.json",
+  "source_backend_preflight": "/private/tmp/csv-reload-manual-20261215/fixture-preflight.json",
+  "immutable_inputs": {
+    "v1": {
+      "path": "/private/tmp/csv-reload-manual-20261215/base-v1.csv",
+      "rows": 5000000,
+      "bytes": 332778404,
+      "sha256": "29d15c9c2505b21a2b15b825f7cb83654a73aaea3f7f85a8ca80967f846d72b6",
+      "sha256_matches_prior_manifest": true,
+      "last_record_csv": "\"5000000\",\"g0\",\"hide\",\"0\",\"row-5000000\",\"NULL\",\"ЁЖ\",\"a,\"\"b-0\"\"\""
+    },
+    "v2": {
+      "path": "/private/tmp/csv-reload-manual-20261215/replacement-v2.csv",
+      "rows": 5000001,
+      "bytes": 332778489,
+      "sha256": "6194935bfff61a7b5ca2931bd09d662434c58bec3a4085ee8057afe8463728e3",
+      "sha256_matches_prior_manifest": true,
+      "last_record_csv": "\"6000001\",\"g1\",\"keep_new\",\"9001\",\"external-v2-marker\",,\"ЁЖ новая\",\"a,\"\"v2\"\"\""
+    }
+  },
+  "working_initial": {
+    "path": "/private/tmp/csv-reload-90e5fe0-fixture/working.csv",
+    "rows": 5000000,
+    "bytes": 332778404,
+    "sha256": "29d15c9c2505b21a2b15b825f7cb83654a73aaea3f7f85a8ca80967f846d72b6",
+    "copy_mode": "APFS clone"
+  },
+  "format": {
+    "delimiter": ",",
+    "encoding": "utf-8",
+    "quote": "\"",
+    "header": true,
+    "line_ending": "CRLF",
+    "quoting": "QUOTE_NOTNULL"
+  },
+  "headers": [
+    "id",
+    "bucket",
+    "value",
+    "number",
+    "note",
+    "nullish",
+    "unicode",
+    "quoted"
+  ],
+  "oracle_filter_bucket_contains_g1_id_desc": {
+    "v1_count": 1250000,
+    "v2_count": 1250001,
+    "v1_first_three": [
+      [
+        "4999997",
+        "g1",
+        "keep",
+        "9997",
+        "row-4999997",
+        "NULL",
+        "ёж",
+        "a,\"b-7\""
+      ],
+      [
+        "4999993",
+        "g1",
+        "keep",
+        "9993",
+        "row-4999993",
+        "",
+        "ёж",
+        "a,\"b-3\""
+      ],
+      [
+        "4999989",
+        "g1",
+        "keep",
+        "9989",
+        "row-4999989",
+        null,
+        "ёж",
+        "a,\"b-9\""
+      ]
+    ],
+    "v2_first_three": [
+      [
+        "6000001",
+        "g1",
+        "keep_new",
+        "9001",
+        "external-v2-marker",
+        null,
+        "ЁЖ новая",
+        "a,\"v2\""
+      ],
+      [
+        "4999997",
+        "g1",
+        "keep",
+        "9997",
+        "row-4999997",
+        "NULL",
+        "ёж",
+        "a,\"b-7\""
+      ],
+      [
+        "4999993",
+        "g1",
+        "keep",
+        "9993",
+        "row-4999993",
+        "",
+        "ёж",
+        "a,\"b-3\""
+      ]
+    ],
+    "last": [
+      "0000001",
+      "g1",
+      "keep",
+      "1",
+      "row-0000001",
+      "",
+      "ёж",
+      "a,\"b-1\""
+    ]
+  },
+  "mutation_policy": "Only root may mutate working.csv after this initial clone. Original v1/v2 and previous working.csv remain unchanged."
+}

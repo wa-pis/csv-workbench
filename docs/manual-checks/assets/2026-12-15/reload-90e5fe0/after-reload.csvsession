@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "source": "/private/tmp/csv-reload-90e5fe0-fixture/working.csv",
+  "selection": {
+    "filters": [
+      [
+        "bucket",
+        "g1"
+      ]
+    ],
+    "sort_column": "id",
+    "descending": true,
+    "visible_columns": null,
+    "match_any": false,
+    "extra_sort": [],
+    "column_order": [],
+    "exact_filters": [],
+    "pinned_columns": [],
+    "column_types": [],
+    "value_filters": []
+  },
+  "format": {
+    "delimiter": ",",
+    "header": true,
+    "encoding": null,
+    "quote": "\""
+  }
+}

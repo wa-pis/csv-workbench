@@ -1,0 +1,9 @@
+{
+  "domain": "com.csv-workbench.CSV Workbench",
+  "values_identical": true,
+  "baseline_key_count": 1,
+  "restored_key_count": 1,
+  "baseline_sha256": "5551af821c9fc1b291f45fb7c2d774daf0a0f696fa056437c106a99d6457d1ea",
+  "restored_sha256": "5551af821c9fc1b291f45fb7c2d774daf0a0f696fa056437c106a99d6457d1ea",
+  "content_published": false
+}
