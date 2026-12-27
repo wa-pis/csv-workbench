@@ -1,0 +1,134 @@
+{
+  "head_sha": "4fe8b3372b2b0a370b65bda1dfcd2a2b9cfbe43f",
+  "terminal_run": "https://github.com/wa-pis/csv-workbench/actions/runs/52157292859",
+  "platforms": {
+    "Linux-X64": {
+      "status": "passed",
+      "tests": {
+        "passed": 256,
+        "skipped": 0,
+        "seconds": 75.59
+      },
+      "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52157292859/artifacts/17995088068",
+      "wheel": "csv_workbench-0.2.1-py3-none-any.whl",
+      "wheel_sha256": "399610f19f222c6908c6eb741471a430b33705971b77b186c0b9663c696ba3a7",
+      "runtime_distributions": 14,
+      "qt_installed": false,
+      "pywinpty_in_runtime": false,
+      "native_backend": "posix-pty",
+      "stdin_isatty": true,
+      "stdout_isatty": true,
+      "console_modes": null,
+      "preview_open_ctrl_end_ctrl_home_quit": true,
+      "csv_tsv_headless": true,
+      "desktop_without_qt_exit_code": 1,
+      "desktop": {
+        "status": "passed",
+        "tests": {
+          "passed": 1311,
+          "skipped": 1,
+          "seconds": 77.28
+        },
+        "build_smoke_upload": "passed",
+        "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52157292775/artifacts/17995461311"
+      }
+    },
+    "Windows-X64": {
+      "status": "passed",
+      "tests": {
+        "passed": 254,
+        "skipped": 2,
+        "seconds": 103.02
+      },
+      "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52157292859/artifacts/17995181884",
+      "wheel": "csv_workbench-0.2.1-py3-none-any.whl",
+      "wheel_sha256": "dd0bc5b2a5e7e9176199ba827797f100458dfb2df8021fcf84a70ff4bf3297eb",
+      "runtime_distributions": 14,
+      "qt_installed": false,
+      "pywinpty_in_runtime": false,
+      "native_backend": "windows-conpty",
+      "stdin_isatty": true,
+      "stdout_isatty": true,
+      "console_modes": [
+        503,
+        7
+      ],
+      "preview_open_ctrl_end_ctrl_home_quit": true,
+      "csv_tsv_headless": true,
+      "desktop_without_qt_exit_code": 1,
+      "desktop": {
+        "status": "passed",
+        "tests": {
+          "passed": 1310,
+          "skipped": 2,
+          "seconds": 223.59
+        },
+        "build_smoke_upload": "passed",
+        "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52157292775/artifacts/17994263929"
+      }
+    },
+    "macOS-ARM64": {
+      "status": "passed",
+      "tests": {
+        "passed": 256,
+        "skipped": 0,
+        "seconds": 77.13
+      },
+      "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52157292859/artifacts/17994259912",
+      "wheel": "csv_workbench-0.2.1-py3-none-any.whl",
+      "wheel_sha256": "399610f19f222c6908c6eb741471a430b33705971b77b186c0b9663c696ba3a7",
+      "runtime_distributions": 14,
+      "qt_installed": false,
+      "pywinpty_in_runtime": false,
+      "native_backend": "posix-pty",
+      "stdin_isatty": true,
+      "stdout_isatty": true,
+      "console_modes": null,
+      "preview_open_ctrl_end_ctrl_home_quit": true,
+      "csv_tsv_headless": true,
+      "desktop_without_qt_exit_code": 1,
+      "desktop": {
+        "status": "passed",
+        "tests": {
+          "passed": 1312,
+          "skipped": 0,
+          "seconds": 131.84
+        },
+        "build_smoke_upload": "passed",
+        "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52157292775/artifacts/17994783667"
+      }
+    },
+    "macOS-X64": {
+      "status": "passed",
+      "tests": {
+        "passed": 256,
+        "skipped": 0,
+        "seconds": 220.07
+      },
+      "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52157292859/artifacts/17995670071",
+      "wheel": "csv_workbench-0.2.1-py3-none-any.whl",
+      "wheel_sha256": "399610f19f222c6908c6eb741471a430b33705971b77b186c0b9663c696ba3a7",
+      "runtime_distributions": 14,
+      "qt_installed": false,
+      "pywinpty_in_runtime": false,
+      "native_backend": "posix-pty",
+      "stdin_isatty": true,
+      "stdout_isatty": true,
+      "console_modes": null,
+      "preview_open_ctrl_end_ctrl_home_quit": true,
+      "csv_tsv_headless": true,
+      "desktop_without_qt_exit_code": 1,
+      "desktop": {
+        "status": "passed",
+        "tests": {
+          "passed": 1312,
+          "skipped": 0,
+          "seconds": 403.33
+        },
+        "build_smoke_upload": "passed",
+        "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52157292775/artifacts/17995466150"
+      }
+    }
+  },
+  "desktop_run": "https://github.com/wa-pis/csv-workbench/actions/runs/52157292775"
+}
