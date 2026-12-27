@@ -16,10 +16,13 @@ from csv_workbench.terminal_model import (
     SourceChangedError,
     TableState,
     document_count,
+    find_in_document,
     inspect_format,
+    load_distinct_page,
     load_page,
     load_view_page,
     open_document,
+    prepare_distinct,
     prepare_view,
     safe_text,
     view_count,
@@ -541,8 +544,11 @@ def test_terminal_query_projects_column_windows_on_disk(tmp_path, width, monkeyp
         Selection(match_any=1),
         Selection(filters=(("id", None),)),
         Selection(exact_filters=(("id", "equals", 1),)),
-        Selection(visible_columns=("id",)),
-        Selection(column_order=("id",)),
+        Selection(visible_columns=()),
+        Selection(visible_columns=("id", "id")),
+        Selection(visible_columns=("missing",)),
+        Selection(column_order=("id", "id")),
+        Selection(column_order=("missing",)),
     ],
 )
 def test_terminal_query_rejects_invalid_state_before_preparing(tmp_path, monkeypatch, selection):
@@ -625,5 +631,337 @@ def test_terminal_query_rejects_reads_after_source_change(tmp_path):
         with pytest.raises(SourceChangedError, match="changed"):
             view_count(view)
         assert page.rows == (("2",), ("1",))
+    finally:
+        view.close()
+
+
+def test_visible_columns_keep_hidden_filters_sort_keys_and_full_csv_navigation(tmp_path):
+    path = tmp_path / "projected.csv"
+    path.write_text(
+        "id,tag,text,rank\n"
+        + "".join(f"{i:04},{'keep' if i >= 201 else 'skip'},value{i},{i:04}\n" for i in range(803)),
+        encoding="utf-8",
+    )
+    document, _ = open_document(path, CsvFormat())
+    selection = Selection(
+        filters=(("tag", "keep"),),
+        sort_column="rank",
+        descending=True,
+        visible_columns=("text", "id"),
+        column_order=("text", "id"),
+    )
+    view, page = prepare_view(document, selection)
+    try:
+        assert view.columns == ("text", "id") and view.total == 602
+        assert page.columns == view.columns and page.rows[0] == ("value802", "0802")
+        state = TableState(document, page, total=view.total, view_columns=view.columns)
+        assert state.columns == view.columns and state.clamp(9999, 9999) == (601, 1)
+        last = load_view_page(view, 600)
+        assert last.rows == (("value202", "0202"), ("value201", "0201"))
+        assert view.selection == selection and document.columns == ("id", "tag", "text", "rank")
+    finally:
+        view.close()
+
+
+@pytest.mark.parametrize("width", [130, 2050])
+def test_projected_windows_use_visible_coordinates_for_narrow_and_wide(tmp_path, width):
+    path = tmp_path / "columns.csv"
+    names = tuple(f"c{i:04}" for i in range(width))
+    path.write_text(
+        ",".join(names)
+        + "\n"
+        + "\n".join(
+            ",".join(f"{row:04}-{column:04}" for column in range(width)) for row in range(4)
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    document, _ = open_document(path, CsvFormat())
+    selection = Selection(
+        sort_column=names[-1],
+        descending=True,
+        visible_columns=names[60:130],
+        column_order=(names[129], names[64]),
+    )
+    view, first = prepare_view(document, selection)
+    try:
+        expected = (
+            names[129],
+            names[64],
+            *(n for n in names[60:130] if n not in {names[129], names[64]}),
+        )
+        assert view.columns == expected and len(first.columns) == 64
+        assert first.rows[0][0] == "0003-0129" and first.rows[0][1] == "0003-0064"
+        page = load_view_page(view, 1, 64)
+        assert page.columns == expected[64:] and len(page.columns) == 6
+        assert page.rows[0] == tuple(f"0002-{int(name[1:]):04}" for name in expected[64:])
+        state = TableState(document, page, total=4, row=1, column=69, view_columns=view.columns)
+        assert state.clamp(1, width) == (1, 69) and state.contains(1, 69)
+        assert find_in_document(document, selection, "0002-0129", (-1, -1), view=view) == (1, 0)
+        assert find_in_document(document, selection, "0002-0129", (4, 70), False, view=view) == (
+            1,
+            0,
+        )
+        with pytest.raises(ValueError, match="column offset"):
+            load_view_page(view, 0, 70)
+    finally:
+        view.close()
+
+
+def test_find_covers_projected_full_view_in_both_directions_and_literal_unicode(tmp_path):
+    path = tmp_path / "search.csv"
+    path.write_text(
+        "id,tag,text\n"
+        + "".join(
+            f"{i:04},{'keep' if i >= 201 else 'skip'},{'ΟΣ %_' if i in {205, 608} else 'other'}\n"
+            for i in range(703)
+        ),
+        encoding="utf-8",
+    )
+    before = path.read_bytes()
+    document, _ = open_document(path, CsvFormat())
+    selection = Selection(
+        filters=(("tag", "keep"),),
+        sort_column="id",
+        descending=True,
+        visible_columns=("id", "text"),
+        column_order=("text", "id"),
+    )
+    view, _ = prepare_view(document, selection)
+    try:
+        assert find_in_document(document, selection, "οσ", (-1, -1), view=view) == (94, 0)
+        assert find_in_document(document, selection, "%_", (94, 0), view=view) == (497, 0)
+        assert find_in_document(document, selection, "%_", (497, 0), view=view) is None
+        assert find_in_document(document, selection, "%_", (view.total, 2), False, view=view) == (
+            497,
+            0,
+        )
+        assert find_in_document(document, selection, "οσ", (497, 0), False, view=view) == (94, 0)
+        assert find_in_document(document, selection, "absent", (-1, -1), view=view) is None
+        assert path.read_bytes() == before
+    finally:
+        view.close()
+    # No prepared view still uses all source records, including unbuffered rows.
+    assert find_in_document(document, Selection(), "%_", (-1, -1)) == (205, 2)
+
+
+def test_find_ignores_hidden_columns_and_uses_column_window_beyond_64(tmp_path):
+    path = tmp_path / "search-columns.csv"
+    names = tuple(f"c{i}" for i in range(70))
+    rows = [["other"] * 70 for _ in range(3)]
+    rows[2][69] = "target"
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer(handle).writerows([names, *rows])
+    document, _ = open_document(path, CsvFormat())
+    view, _ = prepare_view(document, Selection())
+    try:
+        assert find_in_document(document, Selection(), "target", (-1, -1), view=view) == (2, 69)
+    finally:
+        view.close()
+    hidden = Selection(visible_columns=names[:2])
+    view, _ = prepare_view(document, hidden)
+    try:
+        assert find_in_document(document, hidden, "target", (-1, -1), view=view) is None
+    finally:
+        view.close()
+
+
+@pytest.mark.parametrize("width", [3, 2050])
+def test_unique_counts_full_filtered_snapshot_and_keeps_null_empty_distinct(
+    tmp_path, width, monkeypatch
+):
+    import csv_workbench.terminal_model as model
+
+    path = tmp_path / "frequencies.csv"
+    names = ["id", "tag", "value", *(f"extra{i}" for i in range(width - 3))]
+    values = [None, "", "NULL", "ΟΣ", "οσ"]
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        output = writer(handle, quoting=QUOTE_NOTNULL)
+        output.writerow(names)
+        for i in range(211):
+            output.writerow(
+                [f"{i:04}", "keep" if i >= 201 else "skip", values[i % 5], *(["x"] * (width - 3))]
+            )
+    original = path.read_bytes()
+    document, _ = open_document(path, CsvFormat())
+    selection = Selection(
+        filters=(("tag", "keep"),),
+        sort_column="id",
+        descending=True,
+        visible_columns=("value", "id"),
+        column_order=("value", "id"),
+    )
+    view, _ = prepare_view(document, selection)
+
+    def no_rescan(*args, **kwargs):
+        raise AssertionError("unique must reuse the accepted snapshot")
+
+    monkeypatch.setattr(model, "prepare_result", no_rescan)
+    distinct, page = prepare_distinct(document, selection, "value", view=view)
+    directory = distinct.result.path.parent
+    try:
+        assert distinct.source_column == "value" and distinct.total == 5
+        assert page.columns == ("Value", "Frequency")
+        assert page.rows == (("", 2), ("NULL", 2), ("ΟΣ", 2), ("οσ", 2), (None, 2))
+        assert all(isinstance(row[1], int) for row in page.rows)
+        assert sum(row[1] for row in page.rows) == view.total == 10
+        assert load_distinct_page(distinct, 0) == page
+        assert path.read_bytes() == original
+    finally:
+        distinct.close()
+        view.close()
+    assert not directory.exists()
+    distinct.close()
+    with pytest.raises(ValueError, match="closed"):
+        load_distinct_page(distinct, 0)
+
+
+def test_unique_without_prepared_view_pages_all_values_beyond_buffer(tmp_path):
+    path = tmp_path / "many-values.csv"
+    path.write_text(
+        "value\n" + "".join(f"v{i:04}\nv{i:04}\n" for i in range(503)), encoding="utf-8"
+    )
+    document, _ = open_document(path, CsvFormat())
+    distinct, first = prepare_distinct(document, Selection(), "value")
+    try:
+        assert distinct.total == 503 and len(first.rows) == 200 and first.has_more
+        assert first.rows[0] == ("v0000", 2)
+        last = load_distinct_page(distinct, 400)
+        assert len(last.rows) == 103 and not last.has_more
+        assert last.rows[-1] == ("v0502", 2)
+    finally:
+        distinct.close()
+
+
+def test_unique_empty_selection_preserves_result_schema(tmp_path):
+    path = tmp_path / "empty.csv"
+    path.write_text("id,value\n001,first\n")
+    document, _ = open_document(path, CsvFormat())
+    selection = Selection(filters=(("id", "absent"),), visible_columns=("value",))
+    view, _ = prepare_view(document, selection)
+    try:
+        distinct, page = prepare_distinct(document, selection, "value", view=view)
+        try:
+            assert distinct.total == 0 and page.rows == () and not page.has_more
+            assert page.columns == ("Value", "Frequency")
+        finally:
+            distinct.close()
+    finally:
+        view.close()
+
+
+@pytest.mark.parametrize("operation", ["search", "unique"])
+def test_search_and_unique_reject_changed_source_and_cancelled_requests(tmp_path, operation):
+    path = tmp_path / "changed.csv"
+    path.write_text("id,value\n001,text\n")
+    document, _ = open_document(path, CsvFormat())
+    selection = Selection(visible_columns=("value",))
+    view, _ = prepare_view(document, selection)
+    token = Cancellation()
+    token.cancel()
+    call = lambda: (
+        find_in_document(document, selection, "text", (-1, -1), cancel=token, view=view)
+        if operation == "search"
+        else prepare_distinct(document, selection, "value", cancel=token, view=view)
+    )
+    try:
+        with pytest.raises(CancelledError):
+            call()
+        path.write_text("id,value\n002,new revision\n")
+        with pytest.raises(SourceChangedError):
+            if operation == "search":
+                find_in_document(document, selection, "text", (-1, -1), view=view)
+            else:
+                prepare_distinct(document, selection, "value", view=view)
+    finally:
+        view.close()
+
+
+@pytest.mark.parametrize("outcome", ["cancel", "revision", "page-error"])
+def test_unique_cleans_finished_result_if_initial_publication_fails(tmp_path, monkeypatch, outcome):
+    import csv_workbench.terminal_model as model
+
+    path = tmp_path / "late-distinct.csv"
+    path.write_text("id\n1\n2\n")
+    document, _ = open_document(path, CsvFormat())
+    token = Cancellation()
+    original = model.prepare_result
+    directories = []
+
+    def finished(*args, **kwargs):
+        result = original(*args, **kwargs)
+        directories.append(result.path.parent)
+        if outcome == "cancel":
+            token.cancel()
+        elif outcome == "revision":
+            path.write_text("id\nnew revision\n")
+        return result
+
+    monkeypatch.setattr(model, "prepare_result", finished)
+    if outcome == "page-error":
+
+        def broken(*args, **kwargs):
+            raise OSError("frequency page failed")
+
+        monkeypatch.setattr(model, "load_distinct_page", broken)
+    error = {"cancel": CancelledError, "revision": SourceChangedError, "page-error": OSError}[
+        outcome
+    ]
+    with pytest.raises(error):
+        prepare_distinct(document, Selection(), "id", token)
+    assert directories and all(not directory.exists() for directory in directories)
+
+
+def test_search_and_unique_reject_mismatched_closed_or_hidden_views(tmp_path):
+    path = tmp_path / "views.csv"
+    path.write_text("id,value\n001,text\n")
+    document, _ = open_document(path, CsvFormat())
+    selection = Selection(visible_columns=("value",))
+    view, _ = prepare_view(document, selection)
+    try:
+        with pytest.raises(ValueError, match="match"):
+            find_in_document(document, Selection(), "text", (-1, -1), view=view)
+        with pytest.raises(ValueError, match="visible"):
+            prepare_distinct(document, selection, "id", view=view)
+        with pytest.raises(ValueError, match="Enter text"):
+            find_in_document(document, selection, "", (-1, -1), view=view)
+        with pytest.raises(ValueError, match="anchor"):
+            find_in_document(document, selection, "x", (0, 99), view=view)
+    finally:
+        view.close()
+    with pytest.raises(ValueError, match="closed"):
+        find_in_document(document, selection, "x", (-1, -1), view=view)
+
+
+@pytest.mark.parametrize("outcome", ["cancel", "failure"])
+def test_snapshot_unique_cleans_only_unpublished_result_after_grouping(
+    tmp_path, monkeypatch, outcome
+):
+    import csv_workbench.terminal_model as model
+
+    path = tmp_path / "snapshot.csv"
+    path.write_text("id,value\n001,a\n002,a\n003,b\n")
+    document, _ = open_document(path, CsvFormat())
+    selection = Selection(visible_columns=("value",))
+    view, _ = prepare_view(document, selection)
+    original = model.write_distinct_result
+    directories = []
+    token = Cancellation()
+
+    def finished(files, column, output, **kwargs):
+        directories.append(output.parent)
+        original(files, column, output, **kwargs)
+        if outcome == "cancel":
+            token.cancel()
+        else:
+            raise OSError("grouping completed but the caller failed")
+
+    monkeypatch.setattr(model, "write_distinct_result", finished)
+    try:
+        with pytest.raises(CancelledError if outcome == "cancel" else OSError):
+            prepare_distinct(document, selection, "value", token, view=view)
+        assert directories and all(not directory.exists() for directory in directories)
+        assert view.result.path.exists()
+        assert load_view_page(view, 0).rows == (("a",), ("a",), ("b",))
     finally:
         view.close()

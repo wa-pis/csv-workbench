@@ -15,17 +15,31 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
-from textual.widgets import Button, Checkbox, DataTable, Footer, Header, Input, Select, Static
+from textual.widgets import (
+    Button,
+    Checkbox,
+    DataTable,
+    Footer,
+    Header,
+    Input,
+    Select,
+    SelectionList,
+    Static,
+)
 
 from csv_workbench.core import CSV_ENCODINGS, Cancellation, CsvFormat, Selection
 from csv_workbench.terminal_model import (
     SourceChangedError,
     TableState,
     document_count,
+    export_selection,
+    find_in_document,
     inspect_format,
+    load_distinct_page,
     load_page,
     load_view_page,
     open_document,
+    prepare_distinct,
     prepare_view,
     safe_text,
     view_count,
@@ -96,7 +110,7 @@ class CsvGrid(DataTable):
             elif event.key == "ctrl+home":
                 await self.app.navigate_to(0, self.app.cursor_column)
             elif self.app.document:
-                column = 0 if event.key == "home" else len(self.app.document.columns) - 1
+                column = 0 if event.key == "home" else len(self.app.columns) - 1
                 await self.app.navigate_to(self.app.cursor_row, column)
 
 
@@ -354,6 +368,8 @@ class QueryDialog(ModalScreen):
                  background: $surface; padding: 1 2; }
     #query-fields { height: 1fr; min-height: 3; }
     #filter-rows, #sort-rows { height: auto; }
+    #visible-columns { height: 8; }
+    #column-actions { height: 3; }
     #query-error { height: auto; min-height: 1; color: $warning; }
     #query-buttons { height: 3; }
     #query-buttons Button { min-width: 10; margin-right: 1; }
@@ -367,8 +383,20 @@ class QueryDialog(ModalScreen):
 
     def compose(self):
         with Vertical(id="query-box"):
-            yield Static("Filters and sorting — entire CSV")
+            yield Static("Columns, filters and sorting — entire CSV")
             with VerticalScroll(id="query-fields"):
+                yield Static("Visible columns (source order)")
+                chosen = self.selection.visible_columns
+                yield SelectionList(
+                    *(
+                        (Text(safe_text(column)), column, chosen is None or column in chosen)
+                        for column in self.columns
+                    ),
+                    id="visible-columns",
+                )
+                with Horizontal(id="column-actions"):
+                    yield Button("All columns", id="all-columns")
+                    yield Button("None", id="no-columns")
                 yield Static("Combine conditions")
                 yield Select(
                     [("All conditions (AND)", False), ("Any condition (OR)", True)],
@@ -403,6 +431,10 @@ class QueryDialog(ModalScreen):
                 yield Button("Cancel", id="cancel-query")
 
     def selection_value(self):
+        selected = set(self.query_one("#visible-columns", SelectionList).selected)
+        visible = tuple(column for column in self.columns if column in selected)
+        if not visible:
+            raise ValueError("Select at least one visible column.")
         filters, exact, keys = [], [], []
         for row in self.query(FilterRow):
             column = row.query_one(".filter-column", Select).value
@@ -442,7 +474,17 @@ class QueryDialog(ModalScreen):
             sort_column=first[0],
             descending=first[1],
             extra_sort=tuple(extra),
+            visible_columns=None if visible == self.columns else visible,
+            column_order=self.selection.column_order,
         )
+
+    @on(Button.Pressed, "#all-columns")
+    def all_columns(self):
+        self.query_one("#visible-columns", SelectionList).select_all()
+
+    @on(Button.Pressed, "#no-columns")
+    def no_columns(self):
+        self.query_one("#visible-columns", SelectionList).deselect_all()
 
     @on(Button.Pressed, "#add-filter")
     async def add_filter(self):
@@ -484,6 +526,229 @@ class QueryDialog(ModalScreen):
         await self.app.apply_selection(Selection())
 
     @on(Button.Pressed, "#cancel-query")
+    def action_close(self):
+        self.dismiss()
+
+
+class FindDialog(ModalScreen):
+    BINDINGS: ClassVar = [Binding("escape", "close", "Close", priority=True)]
+    DEFAULT_CSS = """
+    FindDialog { align: center middle; }
+    #find-box { width: 70; max-width: 94%; height: auto; border: thick $accent;
+                background: $surface; padding: 1 2; }
+    #find-buttons { height: 3; }
+    #find-buttons Button { min-width: 10; margin-right: 1; }
+    #find-error { height: auto; max-height: 3; color: $warning; }
+    """
+
+    def __init__(self, value=""):
+        super().__init__()
+        self.value = value
+
+    def compose(self):
+        with Vertical(id="find-box"):
+            yield Static("Find in all visible columns of the entire selection")
+            yield LiteralInput(self.value, placeholder="Literal text, ignores case", id="find-text")
+            yield Static("", id="find-error", markup=False)
+            with Horizontal(id="find-buttons"):
+                yield Button("Previous", id="find-previous")
+                yield Button("Next", id="find-next", variant="primary")
+                yield Button("Cancel", id="cancel-find")
+
+    def on_mount(self):
+        self.query_one(Input).focus()
+
+    @on(Input.Submitted, "#find-text")
+    @on(Button.Pressed, "#find-next")
+    async def next(self):
+        await self.start(True)
+
+    @on(Button.Pressed, "#find-previous")
+    async def previous(self):
+        await self.start(False)
+
+    async def start(self, forward):
+        value = self.query_one("#find-text", Input).value
+        if not value:
+            self.query_one("#find-error", Static).update("Enter text to find")
+            return
+        self.dismiss()
+        await self.app.find_text(value, forward=forward, new_search=True)
+
+    @on(Button.Pressed, "#cancel-find")
+    def action_close(self):
+        self.dismiss()
+
+
+class UniqueDialog(ModalScreen):
+    BINDINGS: ClassVar = [Binding("escape", "close", "Close", priority=True)]
+    DEFAULT_CSS = """
+    UniqueDialog { align: center middle; }
+    #unique-box { width: 94%; max-width: 110; height: 94%; border: thick $accent;
+                  background: $surface; padding: 1 2; }
+    #unique-fields { height: 3; }
+    #unique-fields Select { width: 1fr; }
+    #unique-fields Button { min-width: 10; }
+    #unique-table { height: 1fr; min-height: 3; }
+    #unique-status { height: auto; min-height: 2; max-height: 3; }
+    #unique-buttons { height: 3; }
+    #unique-buttons Button { min-width: 10; margin-right: 1; }
+    """
+
+    def __init__(self, columns, column):
+        super().__init__()
+        self.columns = columns
+        self.column = column
+        self.result = None
+        self.page = None
+        self.closed = False
+
+    def compose(self):
+        with Vertical(id="unique-box"):
+            yield Static("Unique values and frequencies — entire current selection")
+            with Horizontal(id="unique-fields"):
+                yield Select(
+                    column_options(self.columns),
+                    value=self.column,
+                    allow_blank=False,
+                    id="unique-column",
+                )
+                yield Button("Count values", id="count-unique", variant="primary")
+            yield DataTable(id="unique-table", cursor_type="cell", zebra_stripes=True)
+            yield Static("Choose a column and Count values", id="unique-status", markup=False)
+            with Horizontal(id="unique-buttons"):
+                yield Button("Previous", id="unique-previous", disabled=True)
+                yield Button("Next", id="unique-next", disabled=True)
+                yield Button("Cancel work", id="cancel-unique")
+                yield Button("Close", id="close-unique")
+
+    def show_page(self, page):
+        self.page = page
+        table = self.query_one("#unique-table", DataTable)
+        table.clear(columns=True)
+        for column in page.columns:
+            table.add_column(Text(safe_text(column)), width=28)
+        for index, row in enumerate(page.rows):
+            table.add_row(
+                *(Text(safe_text(value)) for value in row), label=str(page.offset + index + 1)
+            )
+        self.query_one("#unique-previous", Button).disabled = page.offset == 0
+        self.query_one("#unique-next", Button).disabled = not page.has_more
+        first = page.offset + 1 if page.rows else 0
+        last = page.offset + len(page.rows)
+        self.query_one("#unique-status", Static).update(
+            f"{safe_text(self.result.source_column, 80)} | "
+            f"Values {first:,}–{last:,} / {self.result.total:,} | "
+            "NULL and empty are separate; Value order, NULL last"
+        )
+
+    @on(Button.Pressed, "#count-unique")
+    async def count(self):
+        await self.app.count_unique(self)
+
+    @on(Button.Pressed, "#unique-previous")
+    async def previous(self):
+        if self.page:
+            await self.app.unique_page(self, max(0, self.page.offset - 200))
+
+    @on(Button.Pressed, "#unique-next")
+    async def next(self):
+        if self.page and self.page.has_more:
+            await self.app.unique_page(self, self.page.offset + 200)
+
+    @on(Button.Pressed, "#cancel-unique")
+    async def cancel_work(self):
+        await self.app.cancel_operation()
+
+    @on(Button.Pressed, "#close-unique")
+    async def action_close(self):
+        self.closed = True
+        await self.app.cancel_operation()
+        self.app.release_distinct(self.result)
+        self.result = None
+        self.dismiss()
+        await self.app._cleanup_retired_views()
+
+
+class ExportDialog(ModalScreen):
+    BINDINGS: ClassVar = [Binding("escape", "close", "Close", priority=True)]
+    DEFAULT_CSS = """
+    ExportDialog { align: center middle; }
+    #export-box { width: 94%; max-width: 100; height: 94%; border: thick $accent;
+                  background: $surface; padding: 1 2; }
+    #export-fields { height: 1fr; min-height: 3; }
+    #export-fields Input, #export-fields Select { margin-bottom: 1; }
+    #export-error { height: auto; min-height: 1; max-height: 3; color: $warning; }
+    #export-buttons { height: 3; }
+    #export-buttons Button { min-width: 12; margin-right: 1; }
+    """
+
+    def __init__(self, path):
+        super().__init__()
+        self.path = path
+
+    def compose(self):
+        with Vertical(id="export-box"):
+            yield Static("Export all rows and chosen columns of the current selection")
+            with VerticalScroll(id="export-fields"):
+                yield Static("Destination path")
+                yield LiteralInput(str(self.path), id="export-path")
+                yield Static("Format")
+                yield Select(
+                    [("CSV", ","), ("TSV", "\t")], value=",", allow_blank=False, id="export-kind"
+                )
+                yield Static("Delimiter (use \\t for TSV)")
+                yield LiteralInput(",", id="export-delimiter")
+                yield Static("Encoding")
+                options = [("UTF-8 (no BOM)", "default"), ("UTF-8 with BOM", "utf-8-sig")]
+                options.extend(
+                    (label, encoding)
+                    for label, encoding in CSV_ENCODINGS.items()
+                    if encoding not in {None, "utf-8-sig"}
+                )
+                yield Select(options, value="default", allow_blank=False, id="export-encoding")
+                yield Static("Quote character")
+                yield LiteralInput('"', id="export-quote")
+                yield Checkbox("Include header", value=True, id="export-header")
+                yield Checkbox("Confirm overwrite of this destination", id="export-overwrite")
+            yield Static("", id="export-error", markup=False)
+            with Horizontal(id="export-buttons"):
+                yield Button("Export", id="confirm-export", variant="primary")
+                yield Button("Cancel", id="cancel-export")
+
+    @on(Select.Changed, "#export-kind")
+    def kind_changed(self, event):
+        self.query_one("#export-delimiter", Input).value = "\\t" if event.value == "\t" else ","
+
+    @on(Input.Changed, "#export-path")
+    def path_changed(self):
+        self.query_one("#export-overwrite", Checkbox).value = False
+
+    @on(Button.Pressed, "#confirm-export")
+    async def export(self):
+        try:
+            path = self.query_one("#export-path", Input).value
+            if not path:
+                raise ValueError("Enter a destination path")
+            destination = Path(path).expanduser().absolute()
+            delimiter = self.query_one("#export-delimiter", Input).value
+            encoding = self.query_one("#export-encoding", Select).value
+            fmt = CsvFormat(
+                "\t" if delimiter == "\\t" else delimiter,
+                self.query_one("#export-header", Checkbox).value,
+                None if encoding == "default" else encoding,
+                self.query_one("#export-quote", Input).value,
+            )
+            overwrite = self.query_one("#export-overwrite", Checkbox).value
+            if destination.exists() and not overwrite:
+                raise ValueError("Destination exists. Select Confirm overwrite to replace it.")
+        except (ValueError, OSError) as error:
+            self.query_one("#export-error", Static).update(safe_text(str(error), 1000))
+            return
+        self.dismiss()
+        await self.app.export_current(destination, fmt, overwrite=overwrite)
+
+    @on(Button.Pressed, "#cancel-export")
     def action_close(self):
         self.dismiss()
 
@@ -537,7 +802,8 @@ class Job:
 class CsvTerminalApp(App):
     TITLE = "CSV Workbench — Terminal"
     CSS = """
-    #toolbar { height: 3; }
+    #toolbar { height: 6; }
+    #toolbar Horizontal { height: 3; }
     #toolbar Button { min-width: 8; width: auto; margin-right: 1; }
     #csv-grid { height: 1fr; }
     #status { height: auto; min-height: 2; max-height: 4; padding: 0 1; }
@@ -547,6 +813,11 @@ class CsvTerminalApp(App):
         Binding("ctrl+g", "goto", "Go to record"),
         Binding("f3", "query", "Filters / sort"),
         Binding("f6", "count", "Count"),
+        Binding("ctrl+f", "find", "Find"),
+        Binding("f7", "find_next", "Next match"),
+        Binding("shift+f7", "find_previous", "Previous match"),
+        Binding("f4", "unique", "Unique"),
+        Binding("ctrl+e", "export", "Export"),
         Binding("escape", "cancel", "Cancel operation"),
         Binding("ctrl+q", "quit", "Quit", priority=True),
     ]
@@ -557,6 +828,9 @@ class CsvTerminalApp(App):
         self._state = None
         self._view = None
         self._retired_views = []
+        self._distinct_results = []
+        self._find_text = ""
+        self._find_match = None
         self.preview = None
         self.source_changed = False
         self.message = "Open a CSV/TSV file with Ctrl+O"
@@ -577,6 +851,10 @@ class CsvTerminalApp(App):
     @property
     def selection(self):
         return self._view.selection if self._view else Selection()
+
+    @property
+    def columns(self):
+        return self._state.columns if self._state else ()
 
     @property
     def page(self):
@@ -628,14 +906,19 @@ class CsvTerminalApp(App):
 
     def compose(self) -> ComposeResult:
         yield Header()
-        with Horizontal(id="toolbar"):
-            yield Button("Open", id="open-file")
-            yield Button("Query", id="query-view")
-            yield Button("First", id="first-record")
-            yield Button("Last", id="last-record")
-            yield Button("Go to", id="goto-record")
-            yield Button("Count", id="count-records")
-            yield Button("Cancel", id="cancel-operation")
+        with Vertical(id="toolbar"):
+            with Horizontal():
+                yield Button("Open", id="open-file")
+                yield Button("Query", id="query-view")
+                yield Button("Find", id="find-view")
+                yield Button("Unique", id="unique-view")
+                yield Button("Export", id="export-view")
+                yield Button("Cancel", id="cancel-operation")
+            with Horizontal():
+                yield Button("First", id="first-record")
+                yield Button("Last", id="last-record")
+                yield Button("Go to", id="goto-record")
+                yield Button("Count", id="count-records")
         yield CsvGrid(id="csv-grid", cursor_type="cell", zebra_stripes=True)
         yield Static("", id="status", markup=False)
         yield Footer()
@@ -667,6 +950,7 @@ class CsvTerminalApp(App):
         self.job = job
         self._jobs.append(job)
         self.message = label
+        self._dialog_message(label)
         job.task = asyncio.create_task(self._perform(job, work, success, current_source, dispose))
         self._tasks.add(job.task)
         job.task.add_done_callback(self._tasks.discard)
@@ -691,6 +975,7 @@ class CsvTerminalApp(App):
             if self.job is job:
                 self.job = None
                 self.message = "Operation cancelled"
+                self._dialog_message(self.message)
         except Exception as error:  # noqa: BLE001 - report worker errors without killing the TUI
             if self.job is job and job.generation == self._generation:
                 self.job = None
@@ -698,6 +983,7 @@ class CsvTerminalApp(App):
                 if current_source and isinstance(error, SourceChangedError):
                     self.source_changed = True
                     self.message += " — reopen the file to continue reading"
+                self._dialog_message(self.message)
                 if isinstance(self.screen, FormatDialog):
                     self.screen.query_one("#format-error", Static).update(self.message)
         else:
@@ -719,9 +1005,19 @@ class CsvTerminalApp(App):
                 self.job = None
                 if job.token.cancelled:
                     self.message = "Operation cancelled"
+                    self._dialog_message(self.message)
             self._jobs.remove(job)
             await self._cleanup_retired_views()
             self._render_status()
+
+    def _dialog_message(self, message):
+        if isinstance(self.screen, UniqueDialog) and self.screen.is_mounted:
+            self.screen.query_one("#unique-status", Static).update(safe_text(message, 1000))
+
+    def release_distinct(self, result):
+        if result is not None and result in self._distinct_results:
+            self._distinct_results.remove(result)
+            self._retire_view(result)
 
     def _retire_view(self, view):
         if view is not None:
@@ -751,6 +1047,7 @@ class CsvTerminalApp(App):
             self._generation += 1
             self.job.token.cancel()
             self.message = "Cancelling operation…"
+            self._dialog_message(self.message)
             self._render_status()
 
     async def open_file(self, path, fmt=None, *, dialog=None, serial=None):
@@ -790,6 +1087,8 @@ class CsvTerminalApp(App):
         def opened(result):
             self._retire_view(self._view)
             self._view = None
+            self._find_match = None
+            self._find_text = ""
             self._state = TableState(*result)
             self.total = None
             self.cursor_row = self.cursor_column = 0
@@ -819,7 +1118,8 @@ class CsvTerminalApp(App):
             view, page = result
             previous = self._view
             self._view = view
-            self._state = TableState(document, page, total=view.total)
+            self._state = TableState(document, page, total=view.total, view_columns=view.columns)
+            self._find_match = None
             self._retire_view(previous)
             self.message = f"Selection ready — {view.total:,} records in the entire CSV"
             self._render_page()
@@ -873,7 +1173,7 @@ class CsvTerminalApp(App):
         if self.document is None:
             return
         row = max(0, row)
-        column = min(max(0, column), max(0, len(self.document.columns) - 1))
+        column = min(max(0, column), max(0, len(self.columns) - 1))
         if self.total is not None:
             row = min(row, max(0, self.total - 1))
         if self._state.contains(row, column):
@@ -942,7 +1242,17 @@ class CsvTerminalApp(App):
             self._grid.add_column(Text(safe_text(column)), width=24)
         for index, row in enumerate(self.page.rows):
             self._grid.add_row(
-                *(Text(safe_text(value)) for value in row), label=str(self.page.offset + index + 1)
+                *(
+                    Text(
+                        safe_text(value),
+                        style="bold yellow"
+                        if self._find_match
+                        == (self.page.offset + index, self.page.column_offset + column)
+                        else "",
+                    )
+                    for column, value in enumerate(row)
+                ),
+                label=str(self.page.offset + index + 1),
             )
         self._move_cursor()
         self._rendering = False
@@ -979,7 +1289,8 @@ class CsvTerminalApp(App):
             )
             source = (
                 f"File: {self.document.size_bytes:,} bytes | "
-                f"Column: {self.cursor_column + 1:,}/{len(self.document.columns):,} | "
+                f"Column: {self.cursor_column + 1:,}/{len(self.columns):,} "
+                f"(visible of {len(self.document.columns):,}) | "
                 f"{safe_text(str(self.document.path), 200)}"
             )
             lines.extend((details, source))
@@ -1020,6 +1331,162 @@ class CsvTerminalApp(App):
             await self.cancel_operation()
             self.push_screen(QueryDialog(self.document.columns, self.selection))
 
+    async def action_find(self):
+        if self.document and not self.source_changed:
+            await self.cancel_operation()
+            self.push_screen(FindDialog(self._find_text))
+
+    async def action_find_next(self):
+        if self._find_text:
+            await self.find_text(self._find_text)
+        else:
+            await self.action_find()
+
+    async def action_find_previous(self):
+        if self._find_text:
+            await self.find_text(self._find_text, forward=False)
+        else:
+            await self.action_find()
+
+    async def find_text(self, needle, *, forward=True, new_search=False):
+        document, view, selection = self.document, self._view, self.selection
+        if document is None or self.source_changed:
+            return
+        if not needle:
+            self.message = "Enter text to find"
+            self._render_status()
+            return
+        columns = self.columns
+        row, column = self.cursor_row, self.cursor_column
+        self._find_text = needle
+        if new_search:
+            column += -1 if forward else 1
+        anchor = row, column
+        total = self.total
+
+        def find(token):
+            match = find_in_document(document, selection, needle, anchor, forward, token, view=view)
+            wrapped = match is None
+            if wrapped:
+                count = total
+                if not forward and count is None:
+                    count = view_count(view, token) if view else document_count(document, token)
+                start = (-1, -1) if forward else (count, len(columns))
+                match = find_in_document(
+                    document, selection, needle, start, forward, token, view=view
+                )
+            if match is None:
+                return None, wrapped, None
+            offset = TableState.page_offset(match[0])
+            column_offset = TableState.column_offset(match[1])
+            page = (
+                load_view_page(view, offset, column_offset, token)
+                if view
+                else load_page(document, offset, column_offset, token)
+            )
+            return match, wrapped, page
+
+        def found(result):
+            match, wrapped, page = result
+            self._find_match = match
+            if match is None:
+                self.message = "No matches in the entire current selection"
+                self._render_page()
+                return
+            # Search and its bounded target page form one cancellable operation.
+            self._state.set_page(page, row=match[0], column=match[1])
+            self.message = "Match found" + (" — wrapped" if wrapped else "")
+            self._render_page()
+            self._grid.focus()
+
+        self._start_operation(
+            "Searching the entire selection…",
+            find,
+            found,
+            current_source=True,
+            navigation=True,
+        )
+
+    async def action_unique(self):
+        if self.document and not self.source_changed:
+            await self.cancel_operation()
+            column = self.columns[self.cursor_column]
+            self.push_screen(UniqueDialog(self.columns, column))
+
+    async def count_unique(self, dialog):
+        document, view, selection = self.document, self._view, self.selection
+        if document is None or self.source_changed or dialog.closed:
+            return
+        column = dialog.query_one("#unique-column", Select).value
+
+        def counted(result):
+            distinct, page = result
+            if dialog.closed or not dialog.is_mounted:
+                self._retire_view(distinct)
+                return
+            self.release_distinct(dialog.result)
+            self._distinct_results.append(distinct)
+            dialog.result = distinct
+            dialog.show_page(page)
+            self.message = f"Counted {distinct.total:,} unique values in the entire selection"
+
+        self._start_operation(
+            "Counting unique values in the entire selection…",
+            lambda token: prepare_distinct(document, selection, column, token, view=view),
+            counted,
+            current_source=True,
+            dispose=lambda result: result[0].close(),
+        )
+
+    async def unique_page(self, dialog, offset):
+        result = dialog.result
+        if result is None or dialog.closed or self.source_changed:
+            return
+
+        def loaded(page):
+            if not dialog.closed and dialog.is_mounted and dialog.result is result:
+                dialog.show_page(page)
+                self.message = "Unique values page loaded"
+
+        self._start_operation(
+            "Reading unique values…",
+            lambda token: load_distinct_page(result, offset, token),
+            loaded,
+            current_source=True,
+        )
+
+    async def action_export(self):
+        if self.document and not self.source_changed:
+            await self.cancel_operation()
+            source = self.document.path
+            self.push_screen(ExportDialog(source.with_name(source.stem + ".view.csv")))
+
+    async def export_current(self, destination, fmt=None, *, overwrite=False):
+        document, view, selection = self.document, self._view, self.selection
+        if document is None or self.source_changed:
+            return
+
+        def exported(count):
+            self.message = (
+                f"Exported all {count:,} selected records to {safe_text(destination, 200)}"
+            )
+            self._grid.focus()
+
+        self._start_operation(
+            "Exporting the entire current selection…",
+            lambda token: export_selection(
+                document,
+                selection,
+                destination,
+                fmt or CsvFormat(),
+                token,
+                view=view,
+                overwrite=overwrite,
+            ),
+            exported,
+            current_source=True,
+        )
+
     async def action_count(self):
         await self.count_all(force=True)
 
@@ -1032,6 +1499,12 @@ class CsvTerminalApp(App):
             await self.action_open()
         elif event.button.id == "query-view":
             await self.action_query()
+        elif event.button.id == "find-view":
+            await self.action_find()
+        elif event.button.id == "unique-view":
+            await self.action_unique()
+        elif event.button.id == "export-view":
+            await self.action_export()
         elif event.button.id == "first-record":
             await self.navigate_to(0, self.cursor_column)
         elif event.button.id == "last-record":
@@ -1052,6 +1525,8 @@ class CsvTerminalApp(App):
             await self.wait_idle()
             self._retire_view(self._view)
             self._view = None
+            for result in tuple(self._distinct_results):
+                self.release_distinct(result)
             await self._cleanup_retired_views()
             self._executor.shutdown(wait=False, cancel_futures=True)
 

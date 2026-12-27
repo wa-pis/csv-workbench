@@ -961,3 +961,405 @@ def test_query_status_keeps_progress_visible_with_long_path_and_sort_names(tmp_p
             assert app._status.size.height == 4
 
     asyncio.run(scenario())
+
+
+def test_column_picker_projects_source_order_and_keeps_hidden_sort_filter_keys(tmp_path):
+    from textual.widgets import SelectionList
+
+    from csv_workbench.core import Selection
+    from csv_workbench.terminal_ui import QueryDialog
+
+    source = tmp_path / "columns.csv"
+    columns = ["id", "tag", *(f"c{i}" for i in range(2, 130))]
+    source.write_text(
+        ",".join(columns)
+        + "\n"
+        + "".join(
+            f"{i:06},{'keep' if i >= 201 else 'skip'},"
+            + ",".join(f"r{i}c{j}" for j in range(2, 130))
+            + "\n"
+            for i in range(605)
+        )
+    )
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.apply_selection(
+                Selection(filters=(("tag", "keep"),), sort_column="id", descending=True)
+            )
+            await app.wait_idle()
+            await pilot.press("f3")
+            await pilot.pause()
+            dialog = app.screen
+            assert isinstance(dialog, QueryDialog)
+            picker = dialog.query_one("#visible-columns", SelectionList)
+            dialog.no_columns()
+            assert await pilot.click("#apply-query")
+            await pilot.pause()
+            assert "at least one" in str(dialog.query_one("#query-error").render())
+            for name in ("c129", "c2", "c70"):
+                picker.select(name)
+            assert dialog.selection_value().visible_columns == ("c2", "c70", "c129")
+            await pilot.pause(0.3)
+            assert await pilot.click("#apply-query")
+            await app.wait_idle()
+            await pilot.pause()
+            assert app.columns == ("c2", "c70", "c129"), app.message
+            assert app.selection.sort_keys == (("id", True),)
+            assert app.selection.filters == (("tag", "keep"),)
+            assert app.total == 404
+            assert app.page.rows[0] == ("r604c2", "r604c70", "r604c129")
+            await pilot.press("end")
+            await pilot.press("ctrl+end")
+            await app.wait_idle()
+            await pilot.pause()
+            assert app.cursor_row == 403 and app.cursor_column == 2
+            assert app.page.rows[-1][-1] == "r201c129"
+            await pilot.press("f3")
+            await pilot.pause()
+            assert set(app.screen.query_one(SelectionList).selected) == {"c2", "c70", "c129"}
+            assert app.screen.selection_value() == app.selection
+            await pilot.press("escape")
+            assert app.columns == ("c2", "c70", "c129")
+
+    asyncio.run(scenario())
+
+
+def test_find_keys_search_all_visible_columns_wrap_and_highlight_offscreen_cell(tmp_path):
+    from csv_workbench.core import Selection
+    from csv_workbench.terminal_ui import FindDialog
+
+    source = tmp_path / "find.csv"
+    columns = ["id", *(f"c{i}" for i in range(1, 130))]
+    with source.open("w", encoding="utf-8") as handle:
+        handle.write(",".join(columns) + "\n")
+        for row in range(605):
+            values = [f"{row:06}", *(f"r{row}c{col}" for col in range(1, 130))]
+            if row == 201:
+                values[2] = "ёж%_"
+            if row == 405:
+                values[70] = "ЁЖ%_"
+            if row == 603:
+                values[129] = "ёж%_"
+            handle.write(",".join(values) + "\n")
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.apply_selection(
+                Selection(visible_columns=tuple(name for name in columns if name != "c2"))
+            )
+            await app.wait_idle()
+            await pilot.press("ctrl+f")
+            await pilot.pause()
+            assert isinstance(app.screen, FindDialog)
+            await pilot.press("enter")
+            await pilot.pause()
+            assert "Enter text" in str(app.screen.query_one("#find-error").render())
+            app.screen.query_one("#find-text", Input).value = "ёж%_"
+            await pilot.press("enter")
+            await app.wait_idle()
+            await pilot.pause()
+            assert (app.cursor_row, app.cursor_column) == (405, 69)
+            assert app.page.offset == 400 and app.page.column_offset == 64
+            value = app._grid.get_cell_at((5, 5))
+            assert value.plain == "ЁЖ%_" and "yellow" in str(value.style)
+            await pilot.press("f7")
+            await app.wait_idle()
+            assert (app.cursor_row, app.cursor_column) == (603, 128)
+            assert app.page.column_offset == 128 and len(app.page.columns) == 1
+            await pilot.press("f7")
+            await app.wait_idle()
+            assert (app.cursor_row, app.cursor_column) == (405, 69)
+            assert "wrapped" in app.message
+            await pilot.press("shift+f7")
+            await app.wait_idle()
+            assert (app.cursor_row, app.cursor_column) == (603, 128)
+            before = (app.cursor_row, app.cursor_column)
+            await app.find_text("no such literal", new_search=True)
+            await app.wait_idle()
+            assert (app.cursor_row, app.cursor_column) == before
+            assert app._find_match is None and "No matches" in app.message
+            assert app.query_one("#cancel-operation").region.right <= 80
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("cancel_key, expected_row", [("escape", 5), ("down", 6)])
+def test_find_cancelled_late_response_cannot_move_cursor(
+    tmp_path, monkeypatch, cancel_key, expected_row
+):
+    from csv_workbench import terminal_ui
+
+    source = tmp_path / "cancel-find.csv"
+    source.write_text("id,label\n" + "".join(f"{i},target\n" for i in range(501)))
+    entered, release = Event(), Event()
+
+    def uncooperative(*args, **kwargs):
+        entered.set()
+        assert release.wait(5)
+        return 400, 0
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.navigate_to(5, 1)
+            before = app.page
+            monkeypatch.setattr(terminal_ui, "find_in_document", uncooperative)
+            await app.find_text("target", new_search=True)
+            await until(entered.is_set)
+            token = app.job.token
+            await pilot.press(cancel_key)
+            release.set()
+            await app.wait_idle()
+            assert token.cancelled and not app.busy
+            assert app.page is before and (app.cursor_row, app.cursor_column) == (expected_row, 1)
+            assert app._find_match is None
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        release.set()
+
+
+def test_unique_counts_all_filtered_rows_and_pages_without_changing_main_view(tmp_path):
+    from csv_workbench.core import Selection
+    from csv_workbench.terminal_ui import UniqueDialog
+
+    source = tmp_path / "unique.csv"
+    source.write_text(
+        "id,tag,value\n"
+        + "".join(f"{i:06},skip,hidden\n" for i in range(201))
+        + "".join(f"{201 + 2 * i + j:06},keep,v{i:03}\n" for i in range(501) for j in range(2))
+        + '999998,keep,\n999999,keep,""\n'
+    )
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.apply_selection(
+                Selection(
+                    filters=(("tag", "keep"),),
+                    sort_column="id",
+                    descending=True,
+                    visible_columns=("value",),
+                )
+            )
+            await app.wait_idle()
+            previous, page = app._view, app.page
+            await pilot.press("f4")
+            await pilot.pause()
+            dialog = app.screen
+            assert isinstance(dialog, UniqueDialog) and not app.busy
+            assert dialog.result is None
+            assert dialog.query_one("#close-unique").region.bottom <= 24
+            assert await pilot.click("#count-unique")
+            await app.wait_idle()
+            await pilot.pause()
+            directory = dialog.result.result.path.parent
+            assert dialog.result.total == 503
+            assert dialog.page.rows[0] == ("", 1)
+            assert dialog.page.rows[1] == ("v000", 2)
+            assert len(dialog.page.rows) == 200 and dialog.page.has_more
+            assert await pilot.click("#unique-next")
+            await app.wait_idle()
+            assert dialog.page.offset == 200 and dialog.page.rows[0] == ("v199", 2)
+            await pilot.pause(0.3)
+            assert await pilot.click("#unique-next")
+            await app.wait_idle()
+            assert dialog.page.offset == 400 and len(dialog.page.rows) == 103
+            assert dialog.page.rows[-1] == (None, 1) and not dialog.page.has_more
+            assert dialog.query_one("#unique-next").disabled
+            assert await pilot.click("#unique-previous")
+            await app.wait_idle()
+            assert dialog.page.offset == 200
+            assert await pilot.click("#close-unique")
+            await app.wait_idle()
+            assert not directory.exists() and not app._distinct_results
+            assert app._view is previous and app.page is page and app.total == 1004
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("finish", ["close", "quit"])
+def test_unique_close_or_quit_drains_late_result_and_retains_active_reader_resources(
+    tmp_path, monkeypatch, finish
+):
+    from csv_workbench import terminal_ui
+    from csv_workbench.core import Cancellation
+
+    source = tmp_path / "unique-late.csv"
+    source.write_text("value\none\ntwo\n")
+    actual = terminal_ui.prepare_distinct
+    entered, release = Event(), Event()
+    unpublished = []
+
+    def uncooperative(document, selection, column, cancel, **kwargs):
+        result = actual(document, selection, column, Cancellation(), **kwargs)
+        unpublished.append(result[0].result.path.parent)
+        entered.set()
+        assert release.wait(5)
+        return result
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.action_unique()
+            await pilot.pause()
+            dialog = app.screen
+            await dialog.count()
+            await app.wait_idle()
+            previous = dialog.result.result.path.parent
+            monkeypatch.setattr(terminal_ui, "prepare_distinct", uncooperative)
+            await dialog.count()
+            await until(entered.is_set)
+            assert previous.exists() and unpublished[0].exists()
+            token = app.job.token
+            if finish == "close":
+                await dialog.action_close()
+                assert token.cancelled and previous.exists()
+                release.set()
+                await app.wait_idle()
+                assert not previous.exists() and not unpublished[0].exists()
+                assert not app._distinct_results
+                await pilot.press("down")
+                await pilot.pause()
+                assert app.cursor_row == 1
+            else:
+                quitting = asyncio.create_task(app.action_quit())
+                await until(lambda: app._terminal_closing)
+                assert token.cancelled and previous.exists()
+                release.set()
+                await quitting
+                assert not previous.exists() and not unpublished[0].exists()
+        assert all(not directory.exists() for directory in unpublished)
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        release.set()
+
+
+def test_export_dialog_exports_all_filtered_rows_and_requires_per_path_overwrite(tmp_path):
+    from csv import reader
+
+    from textual.widgets import Checkbox, Select
+
+    from csv_workbench.core import Selection
+    from csv_workbench.terminal_ui import ExportDialog
+
+    source = tmp_path / "source.csv"
+    source.write_text(
+        "id,tag,value\n"
+        + "".join(f"{i:06},{'keep' if i >= 201 else 'skip'},ЁЖ{i}\n" for i in range(1003)),
+        encoding="utf-8",
+    )
+    original = source.read_bytes()
+    destination = tmp_path / "output.tsv"
+    destination.write_text("preserve old file")
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.apply_selection(
+                Selection(
+                    filters=(("tag", "keep"),),
+                    sort_column="id",
+                    descending=True,
+                    visible_columns=("id", "value"),
+                )
+            )
+            await app.wait_idle()
+            page, selection = app.page, app.selection
+            await pilot.press("ctrl+e")
+            await pilot.pause()
+            dialog = app.screen
+            assert isinstance(dialog, ExportDialog)
+            assert dialog.query_one("#confirm-export").region.bottom <= 24
+            dialog.query_one("#export-path", Input).value = str(destination)
+            dialog.query_one("#export-kind", Select).value = "\t"
+            dialog.query_one("#export-header", Checkbox).value = False
+            await pilot.pause()
+            assert await pilot.click("#confirm-export")
+            await pilot.pause()
+            assert app.screen is dialog and "Confirm overwrite" in str(
+                dialog.query_one("#export-error").render()
+            )
+            assert destination.read_text() == "preserve old file"
+            dialog.query_one("#export-overwrite", Checkbox).value = True
+            dialog.query_one("#export-path", Input).value = str(tmp_path / "other.tsv")
+            await pilot.pause()
+            assert not dialog.query_one("#export-overwrite", Checkbox).value
+            dialog.query_one("#export-path", Input).value = str(destination)
+            await pilot.pause()
+            dialog.query_one("#export-overwrite", Checkbox).value = True
+            await pilot.pause(0.3)
+            assert await pilot.click("#confirm-export")
+            await app.wait_idle()
+            await pilot.pause()
+            assert "Exported all 802" in app.message
+            assert app.page is page and app.selection == selection and len(page.rows) == 200
+            with destination.open(encoding="utf-8", newline="") as handle:
+                rows = list(reader(handle, delimiter="\t"))
+            assert len(rows) == 802
+            assert rows[0] == ["001002", "ЁЖ1002"]
+            assert rows[-1] == ["000201", "ЁЖ201"]
+            await pilot.press("ctrl+e")
+            await pilot.pause()
+            assert await pilot.click("#cancel-export")
+            assert app.page is page and app.selection == selection
+        assert source.read_bytes() == original
+
+    asyncio.run(scenario())
+
+
+def test_export_cancel_reaches_worker_and_preserves_selection_and_existing_output(
+    tmp_path, monkeypatch
+):
+    from csv_workbench import terminal_ui
+    from csv_workbench.core import Selection
+
+    source = tmp_path / "export-cancel.csv"
+    source.write_text("id\n" + "".join(f"{i:04}\n" for i in range(501)))
+    output = tmp_path / "old.csv"
+    output.write_text("original destination")
+    entered, release = Event(), Event()
+
+    def blocked(document, selection, destination, fmt, cancel, **kwargs):
+        entered.set()
+        assert release.wait(5)
+        cancel.check()
+        return 501
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.apply_selection(Selection(sort_column="id", descending=True))
+            await app.wait_idle()
+            view, page = app._view, app.page
+            monkeypatch.setattr(terminal_ui, "export_selection", blocked)
+            await app.export_current(output, overwrite=True)
+            await until(entered.is_set)
+            token = app.job.token
+            await pilot.press("escape")
+            release.set()
+            await app.wait_idle()
+            assert token.cancelled and not app.busy
+            assert output.read_text() == "original destination"
+            assert app._view is view and app.page is page
+            await app.navigate_to(500)
+            await app.wait_idle()
+            assert app.cursor_row == 500 and app.page.rows[-1] == ("0000",)
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        release.set()
