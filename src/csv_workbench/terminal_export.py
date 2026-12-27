@@ -39,10 +39,12 @@ def _destination_state(path):
 
 
 def _validate_destination(document, destination):
-    if destination.resolve() == document.path.resolve() or (
-        destination.exists() and destination.samefile(document.path)
-    ):
-        raise ValueError("Choose a destination other than the source CSV.")
+    originals = {document.path, getattr(document, "source", document.path)}
+    for original in originals:
+        if destination.resolve() == original.resolve() or (
+            destination.exists() and destination.samefile(original)
+        ):
+            raise ValueError("Choose a destination other than the source CSV.")
     try:
         entry = destination.lstat()
     except FileNotFoundError:

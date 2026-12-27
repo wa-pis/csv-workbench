@@ -27,6 +27,7 @@ jobs:
           -o faulthandler_timeout=60
           tests/test_terminal_entry.py tests/test_terminal_model.py tests/test_terminal_ui.py
           tests/test_terminal_export.py
+          tests/test_terminal_edits.py tests/test_terminal_edit_ui.py
       - name: Test desktop and shared backend in a separate process
         timeout-minutes: 15
         run: >-
@@ -36,6 +37,8 @@ jobs:
           --ignore=tests/test_terminal_model.py
           --ignore=tests/test_terminal_ui.py
           --ignore=tests/test_terminal_export.py
+          --ignore=tests/test_terminal_edits.py
+          --ignore=tests/test_terminal_edit_ui.py
       - run: uv run --locked --extra build python scripts/build_desktop.py
       - uses: actions/upload-artifact@v4
         with:

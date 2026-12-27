@@ -11,7 +11,7 @@ from csv_workbench import __version__
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="csv-workbench-tui",
-        description="Open a read-only CSV/TSV table inside an interactive terminal.",
+        description="View and edit CSV/TSV inside an interactive terminal.",
     )
     parser.add_argument("path", nargs="?", type=Path, help="CSV/TSV file to preview and open")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")

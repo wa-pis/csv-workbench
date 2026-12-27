@@ -1,4 +1,4 @@
-"""Qt-free, read-only document operations for the terminal CSV client.
+"""Qt-free immutable document operations for the terminal CSV client.
 
 Each operation is synchronous so callers can put it on their own worker and pass
 the same backend Cancellation through the entire read. Only a single projected
@@ -25,17 +25,20 @@ from csv_workbench.core import (
     file_revision,
     find_csv_cell,
     iter_csv_rows,
+    prepare_editable_result,
     prepare_result,
     preview_format,
     query_page,
     quote_identifier,
     read_columns,
+    read_editable_page,
     read_format_sample,
     read_page,
     utf8_source,
     write_distinct_result,
 )
 from csv_workbench.csv_lines import retry_csv_read
+from csv_workbench.edits import DiskEdits
 
 MAX_COLUMNS = 64
 MAX_CELL_CHARS = 256
@@ -54,10 +57,18 @@ class Document:
     revision: Revision
     columns: tuple[str, ...]
     size_bytes: int
+    edits: DiskEdits | None = field(default=None, repr=False)
+    base: object | None = field(default=None, repr=False)
+    generation: object | None = field(default=None, repr=False)
 
     @property
     def column_count(self) -> int:
         return len(self.columns)
+
+    @property
+    def source(self) -> Path:
+        """Immutable original bytes retained across Save for source-stable Undo."""
+        return Path(self.base.name) / "source.csv" if self.base is not None else self.path
 
 
 @dataclass(frozen=True)
@@ -129,7 +140,7 @@ def _projected_wide_page(document, offset, first_column, cancel):
     """Use the canonical shared row reader without retaining full-width pages."""
     last_column = first_column + MAX_COLUMNS
     with (
-        utf8_source(document.path, cancel, document.fmt) as source,
+        utf8_source(document.source, cancel, document.fmt) as source,
         closing(iter_csv_rows(source, document.columns, cancel, document.fmt)) as records,
     ):
         rows = tuple(
@@ -157,11 +168,24 @@ def load_page(
     cancel = cancel or Cancellation()
     _check_revision(document.path, document.revision, cancel)
     columns = document.columns[column_offset : column_offset + MAX_COLUMNS]
-    if len(document.columns) > WIDE_CSV_COLUMNS:
+    if document.edits is not None:
+        found, records, has_more = read_editable_page(
+            document.source,
+            offset,
+            Selection(visible_columns=columns),
+            document.edits,
+            cancel=cancel,
+            fmt=document.fmt,
+            limit=PAGE_SIZE,
+        )
+        if tuple(found[1:]) != columns:
+            raise SourceChangedError("The CSV columns changed. Reopen it before reading.")
+        rows = tuple(tuple(row[1:]) for row in records)
+    elif len(document.columns) > WIDE_CSV_COLUMNS:
         rows, has_more = _projected_wide_page(document, offset, column_offset, cancel)
     else:
         found, rows, has_more = read_page(
-            document.path,
+            document.source,
             offset,
             Selection(visible_columns=columns),
             cancel=cancel,
@@ -178,7 +202,7 @@ def load_page(
 def document_count(document: Document, cancel: Cancellation | None = None) -> int:
     cancel = cancel or Cancellation()
     _check_revision(document.path, document.revision, cancel)
-    total = count_rows(document.path, fmt=document.fmt, cancel=cancel)
+    total = count_rows(document.source, fmt=document.fmt, cancel=cancel)
     _check_revision(document.path, document.revision, cancel)
     return total
 
@@ -191,6 +215,7 @@ class PreparedView:
     selection: Selection
     result: object
     total: int
+    identified: bool = False
     _closed: bool = field(default=False, init=False, repr=False)
 
     @property
@@ -362,8 +387,17 @@ def prepare_view(
     cancel = cancel or Cancellation()
     _check_revision(document.path, document.revision, cancel)
     validate_selection(document, selection)
-    result = prepare_result(document.path, selection, cancel=cancel, fmt=document.fmt)
-    view = PreparedView(document, selection, result, 0)
+    if document.edits is None:
+        result = prepare_result(document.source, selection, cancel=cancel, fmt=document.fmt)
+    else:
+        result = prepare_editable_result(
+            document.source,
+            selection,
+            document.edits,
+            cancel=cancel,
+            fmt=document.fmt,
+        )
+    view = PreparedView(document, selection, result, 0, document.edits is not None)
     try:
         _check_view(view, cancel)
         view.total = view_count(view, cancel)
@@ -415,9 +449,9 @@ def find_in_document(
     ):
         raise ValueError("Invalid CSV search anchor.")
     found = find_csv_cell(
-        document.path,
+        document.source,
         selection,
-        {},
+        document.edits if document.edits is not None else {},
         list(columns),
         needle,
         anchor,
@@ -539,8 +573,23 @@ def prepare_distinct(
     result = (
         _snapshot_distinct(view, column, cancel)
         if view
-        else prepare_result(
-            document.path, selection, distinct=column, cancel=cancel, fmt=document.fmt
+        else (
+            prepare_editable_result(
+                document.source,
+                selection,
+                document.edits,
+                distinct=column,
+                cancel=cancel,
+                fmt=document.fmt,
+            )
+            if document.edits is not None
+            else prepare_result(
+                document.source,
+                selection,
+                distinct=column,
+                cancel=cancel,
+                fmt=document.fmt,
+            )
         )
     )
     distinct = PreparedDistinct(document, column, result, 0)

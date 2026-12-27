@@ -1,7 +1,9 @@
-"""Read-only terminal CSV client; importing this module never loads Qt."""
+"""Terminal CSV client; importing this module never loads Qt."""
 
 import asyncio
+import csv
 import inspect
+import io
 import unicodedata
 from concurrent.futures import CancelledError, ThreadPoolExecutor
 from dataclasses import dataclass
@@ -25,9 +27,18 @@ from textual.widgets import (
     Select,
     SelectionList,
     Static,
+    TextArea,
 )
 
 from csv_workbench.core import CSV_ENCODINGS, Cancellation, CsvFormat, Selection
+from csv_workbench.terminal_edits import (
+    EditHistory,
+    prepare_clear,
+    prepare_edit,
+    prepare_fill,
+    prepare_history,
+    save_document,
+)
 from csv_workbench.terminal_model import (
     SourceChangedError,
     TableState,
@@ -44,6 +55,39 @@ from csv_workbench.terminal_model import (
     safe_text,
     view_count,
 )
+
+
+def encode_edit_value(value):
+    """Use explicit escapes so a single-line editor preserves multiline cells."""
+    escaped = {"\\": "\\\\", "\n": "\\n", "\r": "\\r", "\t": "\\t"}
+    return "".join(
+        escaped.get(char, f"\\u{ord(char):04x}" if ord(char) < 32 else char) for char in value
+    )
+
+
+def decode_edit_value(value):
+    output = []
+    index = 0
+    escaped = {"\\": "\\", "n": "\n", "r": "\r", "t": "\t"}
+    while index < len(value):
+        char = value[index]
+        if char != "\\":
+            output.append(char)
+            index += 1
+            continue
+        index += 1
+        if index < len(value) and value[index] in escaped:
+            output.append(escaped[value[index]])
+            index += 1
+        elif index < len(value) and value[index] == "u" and index + 4 < len(value):
+            try:
+                output.append(chr(int(value[index + 1 : index + 5], 16)))
+            except ValueError as error:
+                raise ValueError("Invalid \\uXXXX escape") from error
+            index += 5
+        else:
+            raise ValueError("Use \\\\, \\n, \\r, \\t or \\uXXXX for escapes")
+    return "".join(output)
 
 
 class LiteralInput(Input):
@@ -83,6 +127,27 @@ class LiteralInput(Input):
         return len(self.value)
 
 
+class LiteralTextArea(TextArea):
+    """Display pasted control characters without emitting terminal sequences."""
+
+    def get_line(self, line_index):
+        value = self.document.get_line(line_index)
+        return Text(
+            "".join(
+                chr(0x2400 + ord(char))
+                if ord(char) < 32 and char != "\t"
+                else "␡"
+                if ord(char) == 127
+                else "�"
+                if 128 <= ord(char) < 160 or unicodedata.category(char) == "Cf"
+                else char
+                for char in value
+            ),
+            end="",
+            no_wrap=True,
+        )
+
+
 class CsvGrid(DataTable):
     """Use absolute document navigation instead of stopping at the widget buffer."""
 
@@ -112,6 +177,10 @@ class CsvGrid(DataTable):
             elif self.app.document:
                 column = 0 if event.key == "home" else len(self.app.columns) - 1
                 await self.app.navigate_to(self.app.cursor_row, column)
+        elif event.key in {"enter", "f2"}:
+            event.stop()
+            event.prevent_default()
+            await self.app.action_edit()
 
 
 class FormatDialog(ModalScreen):
@@ -264,6 +333,7 @@ class FormatDialog(ModalScreen):
         if self._timer:
             self._timer.stop()
         await self.app.cancel_operation()
+        self.app._replace_approved_history = None
         self.dismiss()
 
 
@@ -753,6 +823,269 @@ class ExportDialog(ModalScreen):
         self.dismiss()
 
 
+class CellEditDialog(ModalScreen):
+    BINDINGS: ClassVar = [Binding("escape", "close", "Close", priority=True)]
+    DEFAULT_CSS = """
+    CellEditDialog { align: center middle; }
+    #cell-edit-box { width: 76; max-width: 94%; height: auto; max-height: 94%;
+                     border: thick $accent; background: $surface; padding: 1 2; }
+    #cell-edit-error { height: auto; max-height: 3; color: $warning; }
+    #cell-edit-buttons { height: 3; }
+    #cell-edit-buttons Button { min-width: 12; margin-right: 1; }
+    """
+
+    def __init__(self, row, column, name, value):
+        super().__init__()
+        self.row, self.column, self.column_name, self.value = row, column, name, value
+
+    def compose(self):
+        with Vertical(id="cell-edit-box"):
+            yield Static(Text(f"Edit record {self.row + 1:,} — {safe_text(self.column_name)}"))
+            yield Static("Escapes: \\\\ literal backslash, \\n newline, \\r, \\t, \\uXXXX")
+            yield LiteralInput(encode_edit_value(self.value or ""), id="cell-edit-value")
+            yield Checkbox(
+                "NULL (unchecked + blank value means empty string)",
+                value=self.value is None,
+                id="cell-edit-null",
+            )
+            yield Static("", id="cell-edit-error", markup=False)
+            with Horizontal(id="cell-edit-buttons"):
+                yield Button("Apply", id="confirm-cell-edit", variant="primary")
+                yield Button("Cancel", id="cancel-cell-edit")
+
+    def on_mount(self):
+        self.query_one("#cell-edit-value", Input).focus()
+
+    @on(Input.Submitted, "#cell-edit-value")
+    @on(Button.Pressed, "#confirm-cell-edit")
+    async def apply(self):
+        try:
+            value = (
+                None
+                if self.query_one("#cell-edit-null", Checkbox).value
+                else decode_edit_value(self.query_one("#cell-edit-value", Input).value)
+            )
+        except ValueError as error:
+            self.query_one("#cell-edit-error", Static).update(safe_text(str(error)))
+            return
+        self.dismiss()
+        await self.app.edit_cells((self.row, self.column), ((value,),))
+
+    @on(Button.Pressed, "#cancel-cell-edit")
+    def action_close(self):
+        self.dismiss()
+
+
+class RangeEditDialog(ModalScreen):
+    BINDINGS: ClassVar = [Binding("escape", "close", "Close", priority=True)]
+    DEFAULT_CSS = """
+    RangeEditDialog { align: center middle; }
+    #range-edit-box { width: 94%; max-width: 110; height: 94%;
+                      border: thick $accent; background: $surface; padding: 1 2; }
+    #range-edit-fields { height: 1fr; min-height: 3; }
+    #range-edit-fields Horizontal { height: 3; }
+    #range-edit-fields Input { width: 1fr; }
+    #range-tsv { height: 7; }
+    #range-edit-error { height: auto; max-height: 3; color: $warning; }
+    #range-edit-buttons { height: 3; }
+    #range-edit-buttons Button { min-width: 10; margin-right: 1; }
+    """
+
+    def __init__(self, row, column):
+        super().__init__()
+        self.row, self.column = row, column
+
+    def compose(self):
+        with Vertical(id="range-edit-box"):
+            yield Static("Edit a range in the entire current view — one Undo step")
+            with VerticalScroll(id="range-edit-fields"):
+                yield Static("First / last record and visible column (1-based, inclusive)")
+                with Horizontal():
+                    yield LiteralInput(str(self.row + 1), type="integer", id="range-first-row")
+                    yield LiteralInput(str(self.row + 1), type="integer", id="range-last-row")
+                    yield LiteralInput(str(self.column + 1), type="integer", id="range-first-col")
+                    yield LiteralInput(str(self.column + 1), type="integer", id="range-last-col")
+                yield Static(
+                    "Fill value: \\\\, \\n, \\r, \\t, \\uXXXX escapes; blank = empty string"
+                )
+                yield LiteralInput(id="range-fill-value")
+                yield Checkbox("Fill with NULL", id="range-fill-null")
+                yield Static(
+                    'TSV: literal text, empty fields = empty strings; use "quotes" for multiline fields'
+                )
+                yield LiteralTextArea(id="range-tsv", soft_wrap=False, show_line_numbers=False)
+                yield Static(
+                    "Paste TSV fills from the first record/column; dimensions must match the range."
+                )
+            yield Static("", id="range-edit-error", markup=False)
+            with Horizontal(id="range-edit-buttons"):
+                yield Button("Fill", id="fill-range", variant="primary")
+                yield Button("Clear NULL", id="clear-range")
+                yield Button("Paste TSV", id="paste-range")
+                yield Button("Cancel", id="cancel-range-edit")
+
+    def bounds(self):
+        try:
+            first = (
+                int(self.query_one("#range-first-row", Input).value) - 1,
+                int(self.query_one("#range-first-col", Input).value) - 1,
+            )
+            last = (
+                int(self.query_one("#range-last-row", Input).value) - 1,
+                int(self.query_one("#range-last-col", Input).value) - 1,
+            )
+        except ValueError as error:
+            raise ValueError("Enter positive record and column numbers") from error
+        if min(*first, *last) < 0 or first[0] > last[0] or first[1] > last[1]:
+            raise ValueError("Enter an increasing range of positive record/column numbers")
+        if last[1] >= len(self.app.columns) or (
+            self.app.total is not None and last[0] >= self.app.total
+        ):
+            raise ValueError("The range must stay inside the current selection")
+        return first, last
+
+    @on(Button.Pressed, "#fill-range")
+    @on(Button.Pressed, "#clear-range")
+    @on(Button.Pressed, "#paste-range")
+    async def apply(self, event):
+        try:
+            start, end = self.bounds()
+            if event.button.id == "paste-range":
+                text = self.query_one("#range-tsv", TextArea).text
+                if len(text) > 1_048_576:
+                    raise ValueError(
+                        "TSV input is limited to 1,048,576 characters; use Fill for large ranges"
+                    )
+                rows = tuple(
+                    tuple(row)
+                    for row in csv.reader(
+                        io.StringIO(text, newline=""),
+                        delimiter="\t",
+                        strict=True,
+                    )
+                )
+                if (
+                    not rows
+                    or len(rows) != end[0] - start[0] + 1
+                    or any(len(row) != end[1] - start[1] + 1 for row in rows)
+                ):
+                    raise ValueError("TSV dimensions must exactly match the rectangular range")
+                operation = lambda: self.app.edit_cells(start, rows)
+            elif event.button.id == "clear-range":
+                operation = lambda: self.app.fill_cells(start, end, None, clear=True)
+            else:
+                value = (
+                    None
+                    if self.query_one("#range-fill-null", Checkbox).value
+                    else decode_edit_value(self.query_one("#range-fill-value", Input).value)
+                )
+                operation = lambda: self.app.fill_cells(start, end, value)
+        except (ValueError, csv.Error) as error:
+            self.query_one("#range-edit-error", Static).update(safe_text(str(error), 1000))
+            return
+        self.dismiss()
+        await operation()
+
+    @on(Button.Pressed, "#cancel-range-edit")
+    def action_close(self):
+        self.dismiss()
+
+
+class SaveDialog(ModalScreen):
+    BINDINGS: ClassVar = [Binding("escape", "close", "Close", priority=True)]
+    DEFAULT_CSS = """
+    SaveDialog { align: center middle; }
+    #save-box { width: 76; max-width: 94%; height: auto; border: thick $accent;
+                background: $surface; padding: 1 2; }
+    #save-error { height: auto; max-height: 3; color: $warning; }
+    #save-buttons { height: 3; }
+    #save-buttons Button { min-width: 12; margin-right: 1; }
+    """
+
+    def __init__(self, source):
+        super().__init__()
+        self.source = source
+
+    def compose(self):
+        with Vertical(id="save-box"):
+            yield Static("Save As — entire CSV in source order, original format")
+            yield LiteralInput(
+                str(self.source.with_name(self.source.stem + ".edited" + self.source.suffix)),
+                id="save-path",
+            )
+            yield Checkbox("Confirm overwrite of this destination", id="save-overwrite")
+            yield Static("", id="save-error", markup=False)
+            with Horizontal(id="save-buttons"):
+                yield Button("Save As", id="confirm-save", variant="primary")
+                yield Button("Cancel", id="cancel-save")
+
+    def on_mount(self):
+        self.query_one("#save-path", Input).focus()
+
+    @on(Input.Changed, "#save-path")
+    def path_changed(self):
+        self.query_one("#save-overwrite", Checkbox).value = False
+
+    @on(Input.Submitted, "#save-path")
+    @on(Button.Pressed, "#confirm-save")
+    async def save(self):
+        try:
+            value = self.query_one("#save-path", Input).value
+            if not value:
+                raise ValueError("Enter a destination path")
+            destination = Path(value).expanduser().absolute()
+            overwrite = self.query_one("#save-overwrite", Checkbox).value
+            if destination.exists() and not overwrite:
+                raise ValueError("Destination exists. Select Confirm overwrite to replace it.")
+        except (ValueError, OSError) as error:
+            self.query_one("#save-error", Static).update(safe_text(str(error), 1000))
+            return
+        self.dismiss()
+        await self.app.save_current(destination, overwrite=overwrite)
+
+    @on(Button.Pressed, "#cancel-save")
+    def action_close(self):
+        self.dismiss()
+
+
+class UnsavedDialog(ModalScreen):
+    BINDINGS: ClassVar = [Binding("escape", "close", "Cancel", priority=True)]
+    DEFAULT_CSS = """
+    UnsavedDialog { align: center middle; }
+    #unsaved-box { width: 65; max-width: 94%; height: auto; border: thick $warning;
+                   background: $surface; padding: 1 2; }
+    #unsaved-buttons { height: 3; }
+    #unsaved-buttons Button { min-width: 10; margin-right: 1; }
+    """
+
+    def __init__(self, continuation):
+        super().__init__()
+        self.continuation = continuation
+
+    def compose(self):
+        with Vertical(id="unsaved-box"):
+            yield Static("Unsaved changes — save the entire CSV before continuing?")
+            with Horizontal(id="unsaved-buttons"):
+                yield Button("Save", id="unsaved-save", variant="primary")
+                yield Button("Discard", id="unsaved-discard")
+                yield Button("Cancel", id="unsaved-cancel")
+
+    @on(Button.Pressed, "#unsaved-save")
+    async def save(self):
+        self.dismiss()
+        await self.app.save_current(after=self.continuation)
+
+    @on(Button.Pressed, "#unsaved-discard")
+    async def discard(self):
+        self.dismiss()
+        self.app._replace_approved_history = self.app._history
+        await self.continuation()
+
+    @on(Button.Pressed, "#unsaved-cancel")
+    def action_close(self):
+        self.dismiss()
+
+
 class GoToDialog(ModalScreen):
     BINDINGS: ClassVar = [("escape", "close", "Close")]
     DEFAULT_CSS = """
@@ -790,6 +1123,21 @@ class GoToDialog(ModalScreen):
 
 
 @dataclass
+class EditOutcome:
+    change: object
+    page: object
+    row: int
+    column: int
+
+    @property
+    def committed(self):
+        return self.change.committed
+
+    def close(self):
+        self.change.discard()
+
+
+@dataclass
 class Job:
     generation: int
     label: str
@@ -797,12 +1145,13 @@ class Job:
     task: asyncio.Task | None = None
     navigation: bool = False
     target: tuple[int, int] | None = None
+    mutation: bool = False
 
 
 class CsvTerminalApp(App):
     TITLE = "CSV Workbench — Terminal"
     CSS = """
-    #toolbar { height: 6; }
+    #toolbar { height: 9; }
     #toolbar Horizontal { height: 3; }
     #toolbar Button { min-width: 8; width: auto; margin-right: 1; }
     #csv-grid { height: 1fr; }
@@ -818,6 +1167,13 @@ class CsvTerminalApp(App):
         Binding("shift+f7", "find_previous", "Previous match"),
         Binding("f4", "unique", "Unique"),
         Binding("ctrl+e", "export", "Export"),
+        Binding("f2", "edit", "Edit cell"),
+        Binding("ctrl+r", "edit_range", "Edit range"),
+        Binding("ctrl+z", "undo", "Undo"),
+        Binding("ctrl+y", "redo", "Redo"),
+        Binding("ctrl+shift+z", "redo", "Redo", show=False),
+        Binding("ctrl+s", "save", "Save"),
+        Binding("ctrl+shift+s", "save_as", "Save As"),
         Binding("escape", "cancel", "Cancel operation"),
         Binding("ctrl+q", "quit", "Quit", priority=True),
     ]
@@ -826,6 +1182,8 @@ class CsvTerminalApp(App):
         super().__init__()
         self.initial_path = initial_path
         self._state = None
+        self._history = None
+        self._replace_approved_history = None
         self._view = None
         self._retired_views = []
         self._distinct_results = []
@@ -847,6 +1205,14 @@ class CsvTerminalApp(App):
     @property
     def document(self):
         return self._state.document if self._state else None
+
+    @property
+    def dirty(self):
+        return bool(self._history and self._history.dirty)
+
+    @property
+    def _mutating(self):
+        return any(job.mutation for job in self._jobs)
 
     @property
     def selection(self):
@@ -919,6 +1285,13 @@ class CsvTerminalApp(App):
                 yield Button("Last", id="last-record")
                 yield Button("Go to", id="goto-record")
                 yield Button("Count", id="count-records")
+                yield Button("Edit", id="edit-cell")
+                yield Button("Range", id="edit-range")
+            with Horizontal():
+                yield Button("Undo", id="undo-edit")
+                yield Button("Redo", id="redo-edit")
+                yield Button("Save", id="save-document")
+                yield Button("Save As", id="save-as-document")
         yield CsvGrid(id="csv-grid", cursor_type="cell", zebra_stripes=True)
         yield Static("", id="status", markup=False)
         yield Footer()
@@ -940,13 +1313,18 @@ class CsvTerminalApp(App):
         current_source=False,
         navigation=False,
         dispose=None,
+        mutation=False,
     ):
         if self._terminal_closing:
+            return
+        if self._mutating:
+            self.message = "Finish or cancel the current edit/save operation first"
+            self._render_status()
             return
         if self.job:
             self.job.token.cancel()
         self._generation += 1
-        job = Job(self._generation, label, Cancellation(), navigation=navigation)
+        job = Job(self._generation, label, Cancellation(), navigation=navigation, mutation=mutation)
         self.job = job
         self._jobs.append(job)
         self.message = label
@@ -962,7 +1340,10 @@ class CsvTerminalApp(App):
             job.token.check()
             result = work(job.token)
             try:
-                job.token.check()
+                # Save's atomic publication is final: a late Cancel cannot hide
+                # its accepted path/revision or leave the document falsely dirty.
+                if not getattr(result, "committed", False):
+                    job.token.check()
             except BaseException:
                 if dispose:
                     dispose(result)
@@ -987,7 +1368,7 @@ class CsvTerminalApp(App):
                 if isinstance(self.screen, FormatDialog):
                     self.screen.query_one("#format-error", Static).update(self.message)
         else:
-            if (
+            if getattr(result, "committed", False) or (
                 self.job is job
                 and job.generation == self._generation
                 and not self._terminal_closing
@@ -1050,7 +1431,15 @@ class CsvTerminalApp(App):
             self._dialog_message(self.message)
             self._render_status()
 
-    async def open_file(self, path, fmt=None, *, dialog=None, serial=None):
+    async def open_file(self, path, fmt=None, *, dialog=None, serial=None, _approved=False):
+        if self._mutating:
+            self.message = "Finish or cancel the current edit/save operation first"
+            self._render_status()
+            return
+        if self.dirty and dialog is None and not _approved:
+            await self._guard_unsaved(lambda: self.open_file(path, fmt, _approved=True))
+            return
+
         async def ready(preview):
             if dialog is not None and (not dialog.is_mounted or dialog._serial != serial):
                 return
@@ -1079,6 +1468,11 @@ class CsvTerminalApp(App):
             self.message = "Choose a file first"
             self._render_status()
             return
+        if self._mutating:
+            return
+        if self.dirty and self._replace_approved_history is not self._history:
+            await self._guard_unsaved(lambda: self.confirm_format(fmt, path=path))
+            return
         if isinstance(self.screen, FormatDialog):
             if self.screen._timer:
                 self.screen._timer.stop()
@@ -1090,6 +1484,8 @@ class CsvTerminalApp(App):
             self._find_match = None
             self._find_text = ""
             self._state = TableState(*result)
+            self._history = EditHistory(self.document)
+            self._replace_approved_history = None
             self.total = None
             self.cursor_row = self.cursor_column = 0
             self.source_changed = False
@@ -1154,7 +1550,7 @@ class CsvTerminalApp(App):
         )
 
     async def count_all(self, force=False):
-        if self.document and not self.source_changed:
+        if self.document and not self.source_changed and not self._mutating:
             if self.total is None or force:
                 self._schedule_count()
             else:
@@ -1162,7 +1558,7 @@ class CsvTerminalApp(App):
                 self._render_status()
 
     async def goto_end(self):
-        if self.document is None or self.source_changed:
+        if self.document is None or self.source_changed or self._mutating:
             return
         if self.total is None:
             self._schedule_count(end=True)
@@ -1171,6 +1567,8 @@ class CsvTerminalApp(App):
 
     async def navigate_to(self, row, column=0):
         if self.document is None:
+            return
+        if self._mutating:
             return
         row = max(0, row)
         column = min(max(0, column), max(0, len(self.columns) - 1))
@@ -1277,6 +1675,7 @@ class CsvTerminalApp(App):
     def _render_status(self):
         if self._status is None or self._terminal_closing:
             return
+        self.sub_title = "Unsaved changes *" if self.dirty else ""
         message = safe_text(self.message, 1000)
         lines = [message]
         if self.document:
@@ -1291,7 +1690,7 @@ class CsvTerminalApp(App):
                 f"File: {self.document.size_bytes:,} bytes | "
                 f"Column: {self.cursor_column + 1:,}/{len(self.columns):,} "
                 f"(visible of {len(self.document.columns):,}) | "
-                f"{safe_text(str(self.document.path), 200)}"
+                f"{'* UNSAVED | ' if self.dirty else ''}{safe_text(str(self.document.path), 200)}"
             )
             lines.extend((details, source))
             if self._view is not None:
@@ -1318,21 +1717,34 @@ class CsvTerminalApp(App):
             rendered.append(text.plain)
         self._status.update(Text("\n".join(rendered), no_wrap=True))
 
-    async def action_open(self):
+    async def _guard_unsaved(self, continuation):
+        if self._mutating:
+            await self.cancel_operation()
+            await self.wait_idle()
+        if self.dirty:
+            if not isinstance(self.screen, UnsavedDialog):
+                self.push_screen(UnsavedDialog(continuation))
+            return
+        await continuation()
+
+    async def _show_open(self):
         await self.cancel_operation()
         self.push_screen(FormatDialog())
 
+    async def action_open(self):
+        await self._guard_unsaved(self._show_open)
+
     def action_goto(self):
-        if self.document:
+        if self.document and not self._mutating:
             self.push_screen(GoToDialog())
 
     async def action_query(self):
-        if self.document and not self.source_changed:
+        if self.document and not self.source_changed and not self._mutating:
             await self.cancel_operation()
             self.push_screen(QueryDialog(self.document.columns, self.selection))
 
     async def action_find(self):
-        if self.document and not self.source_changed:
+        if self.document and not self.source_changed and not self._mutating:
             await self.cancel_operation()
             self.push_screen(FindDialog(self._find_text))
 
@@ -1408,7 +1820,7 @@ class CsvTerminalApp(App):
         )
 
     async def action_unique(self):
-        if self.document and not self.source_changed:
+        if self.document and not self.source_changed and not self._mutating:
             await self.cancel_operation()
             column = self.columns[self.cursor_column]
             self.push_screen(UniqueDialog(self.columns, column))
@@ -1456,7 +1868,7 @@ class CsvTerminalApp(App):
         )
 
     async def action_export(self):
-        if self.document and not self.source_changed:
+        if self.document and not self.source_changed and not self._mutating:
             await self.cancel_operation()
             source = self.document.path
             self.push_screen(ExportDialog(source.with_name(source.stem + ".view.csv")))
@@ -1487,6 +1899,165 @@ class CsvTerminalApp(App):
             current_source=True,
         )
 
+    def _can_change(self):
+        if self.document is None or self._mutating:
+            return False
+        if self.source_changed:
+            self.message = "Source changed — unsaved edits are retained; reopen before continuing"
+            self._render_status()
+            return False
+        return True
+
+    def _start_change(self, label, work, *, after=None):
+        if not self._can_change():
+            return
+        row, column = self.cursor_row, self.cursor_column
+
+        def prepare(token):
+            change = work(token)
+            target_row = min(row, max(0, change.view.total - 1))
+            target_column = min(column, len(change.view.columns) - 1)
+            try:
+                page = load_view_page(
+                    change.view,
+                    TableState.page_offset(target_row),
+                    TableState.column_offset(target_column),
+                    Cancellation() if change.committed else token,
+                )
+            except Exception:
+                if not change.committed:
+                    change.discard()
+                    raise
+                # File publication already happened. Its accepted revision and
+                # history must survive even if restoring the old cursor fails.
+                page = change.page
+                target_row = min(target_row, page.offset + max(0, len(page.rows) - 1))
+                target_column = min(target_column, page.column_offset + len(page.columns) - 1)
+            return EditOutcome(change, page, target_row, target_column)
+
+        def accepted(outcome):
+            change = outcome.change
+            change.accept()
+            history_changed = change.history is not self._history
+            previous = self._view
+            self._history = change.history
+            self._view = change.view
+            self._state = TableState(
+                self._history.document,
+                outcome.page,
+                total=change.view.total,
+                view_columns=change.view.columns,
+            )
+            self.cursor_row, self.cursor_column = outcome.row, outcome.column
+            self._find_match = None
+            self._replace_approved_history = None
+            self.source_changed = False
+            self._retire_view(previous)
+            self.message = (
+                label if change.changed or change.committed or history_changed else "No changes"
+            )
+            if change.warning:
+                self.message += " — " + safe_text(change.warning, 500)
+            self._render_page()
+            self._grid.focus()
+            if after is not None and not self._terminal_closing:
+                self.call_later(after)
+
+        return self._start_operation(
+            label,
+            prepare,
+            accepted,
+            current_source=True,
+            mutation=True,
+            dispose=lambda outcome: outcome.close(),
+        )
+
+    async def edit_cells(self, start, values):
+        history, selection, view = self._history, self.selection, self._view
+        self._start_change(
+            "Cells edited — one Undo step",
+            lambda token: prepare_edit(history, selection, start, values, token, view=view),
+        )
+
+    async def fill_cells(self, start, end, value, *, clear=False):
+        history, selection, view = self._history, self.selection, self._view
+        work = (
+            (lambda token: prepare_clear(history, selection, start, end, token, view=view))
+            if clear
+            else (
+                lambda token: prepare_fill(history, selection, start, end, value, token, view=view)
+            )
+        )
+        self._start_change("Range edited — one Undo step", work)
+
+    async def action_edit(self):
+        if not self._can_change() or isinstance(self.screen, ModalScreen) or not self.page.rows:
+            return
+        await self.cancel_operation()
+        value = self.page.rows[self.cursor_row - self.page.offset][
+            self.cursor_column - self.page.column_offset
+        ]
+        self.push_screen(
+            CellEditDialog(
+                self.cursor_row,
+                self.cursor_column,
+                self.columns[self.cursor_column],
+                value,
+            )
+        )
+
+    async def action_edit_range(self):
+        if self._can_change() and not isinstance(self.screen, ModalScreen) and self.page.rows:
+            await self.cancel_operation()
+            self.push_screen(RangeEditDialog(self.cursor_row, self.cursor_column))
+
+    async def action_undo(self):
+        if not self._can_change() or isinstance(self.screen, ModalScreen):
+            return
+        if not self._history.can_undo:
+            self.message = "Nothing to Undo"
+            self._render_status()
+            return
+        history, selection = self._history, self.selection
+        self._start_change(
+            "Undo complete", lambda token: prepare_history(history, selection, -1, token)
+        )
+
+    async def action_redo(self):
+        if not self._can_change() or isinstance(self.screen, ModalScreen):
+            return
+        if not self._history.can_redo:
+            self.message = "Nothing to Redo"
+            self._render_status()
+            return
+        history, selection = self._history, self.selection
+        self._start_change(
+            "Redo complete", lambda token: prepare_history(history, selection, 1, token)
+        )
+
+    async def action_save(self):
+        if not isinstance(self.screen, ModalScreen):
+            if self.document and not self.dirty:
+                self.message = "No unsaved changes"
+                self._render_status()
+                return
+            await self.save_current()
+
+    async def action_save_as(self):
+        if self._can_change() and not isinstance(self.screen, ModalScreen):
+            await self.cancel_operation()
+            self.push_screen(SaveDialog(self.document.path))
+
+    async def save_current(self, destination=None, *, overwrite=False, after=None):
+        history, selection = self._history, self.selection
+        self._start_change(
+            "Saved entire CSV in source order",
+            lambda token: save_document(
+                history, selection, destination, token, overwrite=overwrite
+            ),
+            after=after,
+        )
+
     async def action_count(self):
         await self.count_all(force=True)
 
@@ -1515,6 +2086,18 @@ class CsvTerminalApp(App):
             await self.count_all(force=True)
         elif event.button.id == "cancel-operation":
             await self.cancel_operation()
+        elif event.button.id == "edit-cell":
+            await self.action_edit()
+        elif event.button.id == "edit-range":
+            await self.action_edit_range()
+        elif event.button.id == "undo-edit":
+            await self.action_undo()
+        elif event.button.id == "redo-edit":
+            await self.action_redo()
+        elif event.button.id == "save-document":
+            await self.action_save()
+        elif event.button.id == "save-as-document":
+            await self.action_save_as()
 
     async def _shutdown_terminal_jobs(self):
         if not self._terminal_closing:
@@ -1528,11 +2111,17 @@ class CsvTerminalApp(App):
             for result in tuple(self._distinct_results):
                 self.release_distinct(result)
             await self._cleanup_retired_views()
+            self._history = None
+            self._replace_approved_history = None
+            self._state = None
             self._executor.shutdown(wait=False, cancel_futures=True)
 
-    async def action_quit(self):
+    async def _quit_now(self):
         await self._shutdown_terminal_jobs()
         self.exit()
+
+    async def action_quit(self):
+        await self._guard_unsaved(self._quit_now)
 
     async def on_unmount(self):
         await self._shutdown_terminal_jobs()
