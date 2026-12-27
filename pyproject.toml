@@ -22,9 +22,13 @@ dev = ["pytest>=8", "ruff>=0.7"]
 build = [
     "pyinstaller>=6,<7",
 ]
+tui = [
+    "textual>=8.2.8,<9",
+]
 
 [project.scripts]
 csv-workbench = "csv_workbench.main:main"
+csv-workbench-tui = "csv_workbench.terminal:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/csv_workbench"]
