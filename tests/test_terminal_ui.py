@@ -1,4 +1,5 @@
 import asyncio
+import subprocess
 import sys
 from threading import Event
 
@@ -36,6 +37,35 @@ async def opened(app, path, pilot, fmt=None):
     await app.wait_idle()
     await pilot.pause()
     assert app.document.path == path.resolve()
+
+
+def test_wait_idle_yields_to_completed_job_callbacks_without_spinning():
+    # A busy loop also starves asyncio timeouts. Keep the watchdog outside the
+    # event loop so this regression fails promptly instead of hanging pytest.
+    code = """
+import asyncio
+from types import SimpleNamespace
+from csv_workbench.terminal_ui import CsvTerminalApp
+
+async def scenario():
+    task = asyncio.create_task(asyncio.sleep(0))
+    await task
+    tracked = {task}
+    task.add_done_callback(tracked.discard)
+    observed = []
+    asyncio.get_running_loop().call_soon(observed.append, "event-loop-progress")
+    await CsvTerminalApp.wait_idle(SimpleNamespace(_tasks=tracked))
+    assert not tracked
+    assert observed == ["event-loop-progress"]
+    print("completed-job-callback-drained", flush=True)
+
+asyncio.run(scenario())
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", code], check=False, capture_output=True, text=True, timeout=10
+    )
+    assert result.returncode == 0, result.stderr
+    assert "completed-job-callback-drained" in result.stdout
 
 
 def test_keyboard_crosses_buffers_reaches_end_and_resizes(tmp_path):

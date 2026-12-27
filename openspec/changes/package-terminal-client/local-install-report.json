@@ -8,9 +8,9 @@
   "isolated_cwd": "<isolated-cwd>",
   "isolated_python": true,
   "installation": {
-    "python": "<workspace>/build/terminal-install-final/bin/python",
-    "prefix": "<workspace>/build/terminal-install-final",
-    "package_path": "<workspace>/build/terminal-install-final/lib/python3.12/site-packages/csv_workbench/__init__.py",
+    "python": "<workspace>/build/terminal-install-fixed/bin/python",
+    "prefix": "<workspace>/build/terminal-install-fixed",
+    "package_path": "<workspace>/build/terminal-install-fixed/lib/python3.12/site-packages/csv_workbench/__init__.py",
     "version": "0.2.1",
     "distributions": [
       {
@@ -108,7 +108,7 @@
     }
   ],
   "desktop_without_qt": {
-    "entry_point": "<workspace>/build/terminal-install-final/bin/csv-workbench",
+    "entry_point": "<workspace>/build/terminal-install-fixed/bin/csv-workbench",
     "exit_code": 1,
     "optional_desktop_instruction": true,
     "traceback": false
@@ -147,11 +147,11 @@
   ],
   "terminal": {
     "backend": "posix-pty",
-    "installed_console_script": "<workspace>/build/terminal-install-final/bin/csv-workbench-tui",
+    "installed_console_script": "<workspace>/build/terminal-install-fixed/bin/csv-workbench-tui",
     "native_handles": {
       "stdin_isatty": true,
       "stdout_isatty": true,
-      "terminal_module": "<workspace>/build/terminal-install-final/lib/python3.12/site-packages/csv_workbench/terminal.py"
+      "terminal_module": "<workspace>/build/terminal-install-fixed/lib/python3.12/site-packages/csv_workbench/terminal.py"
     },
     "format_preview": true,
     "confirmed_open_by_keyboard": true,

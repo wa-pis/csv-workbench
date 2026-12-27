@@ -1421,6 +1421,9 @@ class CsvTerminalApp(App):
         """Wait for all readers, including cancelled generations, to release resources."""
         while self._tasks:
             await asyncio.gather(*tuple(self._tasks))
+            # gather(done_tasks) may already be done and therefore not yield.
+            # Give their queued discard callbacks a turn before checking again.
+            await asyncio.sleep(0)
         await asyncio.sleep(0)
 
     async def cancel_operation(self):
