@@ -41,6 +41,25 @@ Export / Ctrl+E сохраняет все строки основной прин
 
 Покрыты выбранные столбцы за исходным окном 64, скрытые фильтры/ключи сортировки, относительные координаты на ширине 2050, поиск во всех строках и направлениях, wrap и атомарная публикация найденной страницы, отмена и supersession стрелками, частоты NULL/empty/Unicode и все unique-страницы, отмена/закрытие/Quit с поздним результатом и активным читателем, все строки экспорта, параметры CSV/TSV, aliases и гонки назначения, отсутствие поддержки hard link, ошибки I/O/кодировки, отмена после writer до публикации и cleanup.
 
-Локальный desktop/shared-прогон: **1297 passed, 1 failed**, 49.48 s. Нативный `test_native_table_accessibility_survives_selection_and_model_resets` наблюдал `WindowDeactivate` / `ApplicationInactive` и завершился проверкой реального keyboard focus. Изолированная повторная проверка также потеряла активацию окна (`native test window did not become active`). Терминальные пути Qt не импортируют; `accessibility_smoke.py`, desktop `ui.py`, `main.py` и общий `core.py` в этом этапе не менялись. Этот локальный нативный сценарий не объявляется успешно пройденным; результат будет отдельно проверен в CI macOS.
+Локальный desktop/shared-прогон: **1297 passed, 1 failed**, 49.48 s. Нативный `test_native_table_accessibility_survives_selection_and_model_resets` наблюдал `WindowDeactivate` / `ApplicationInactive` и завершился проверкой реального keyboard focus. Изолированная повторная проверка также потеряла активацию окна (`native test window did not become active`). Терминальные пути Qt не импортируют; `accessibility_smoke.py`, desktop `ui.py`, `main.py` и общий `core.py` в этом этапе не менялись. Этот локальный нативный сценарий не объявляется успешно пройденным; отдельно в свежем macOS Intel CI он прошёл вместе со всеми 1298 desktop/shared tests.
 
-CI точного отправленного коммита ещё предстоит проверить; успешный CI предыдущего этапа не приписывается этому изменению.
+## CI точной реализации
+
+Коммит **`376ad9b0bf4f4eae7b10fec8b29221630cd06cee`**, [CI 52142502378](https://github.com/wa-pis/csv-workbench/actions/runs/52142502378). Linux, Windows и macOS Intel завершили terminal tests, desktop/shared tests, автономные desktop-сборки, smoke-проверки и загрузку артефактов успешно. Первое задание Apple Silicon GitHub отменил, не выделив runner; успешный результат ему не приписывается. Запущена одна адресная повторная попытка только ARM, остальные задания не повторялись.
+
+| Платформа | Terminal tests | Desktop/shared tests | Автономный desktop-артефакт |
+| --- | --- | --- | --- |
+| Linux | 154 passed, 58.49 s | 1297 passed, 1 skipped, 113.93 s | [Скачать](https://github.com/wa-pis/csv-workbench/actions/runs/52142502378/artifacts/17988114608) |
+| Windows | 154 passed, 52.26 s | 1296 passed, 2 skipped, 196.50 s | [Скачать](https://github.com/wa-pis/csv-workbench/actions/runs/52142502378/artifacts/17989153318) |
+| macOS Intel | 154 passed, 115.81 s | 1298 passed, 250.88 s | [Скачать](https://github.com/wa-pis/csv-workbench/actions/runs/52142502378/artifacts/17988918192) |
+| macOS Apple Silicon | Повтор в очереди | Не запускались | Пока нет |
+
+Свежий Intel CI подтвердил нативный macOS focus-сценарий, который локально не прошёл. Время в таблице относится к прогону тестов и не является замером производительности CSV-операций. Артефакты — автономные desktop-пакеты; терминальный клиент запускается из исходников с extra `tui`.
+
+Первая ARM-попытка (`job 161234485556`) ожидала с 17:07:18 до 17:22:19 UTC, **15 мин 01 с**, без назначенного runner и без единого шага. GitHub сообщил `The job was not acquired by Runner of type hosted even after multiple attempts` и отдельно уведомил о нехватке macOS arm64 capacity. Итог первого workflow — `failure`, ARM job — `cancelled`; код и тесты ARM не выполнялись. Адресный повтор (`attempt 2`, `job 161241640476`) поставлен в очередь в 17:25:15 UTC. Отмена инфраструктуры не представляется ошибкой тестов или зелёной ARM-сборкой.
+
+## Закрытие этапа
+
+OpenSpec закрыт по выполненной реализации, 154 локальным Qt-free terminal tests на Apple Silicon, сквозной функциональной проверке 1 млн строк и успешным CI Windows/Linux/macOS Intel. Четыре требования перенесены в основную спецификацию. Инфраструктурное ожидание повторного ARM CI указано отдельно; успешный CI всех четырёх платформ не заявляется. README обновлён, следующий запланированный этап — `edit-csv-in-terminal`; его реализация в это изменение не входит.
+
+После архивирования `openspec validate --all --strict --no-interactive` подтвердил все три основные спецификации, 152 локальные Markdown-ссылки существуют, `git diff --check` прошёл. Изменены только roadmap и документы OpenSpec; дерево `src`, `tests`, `scripts`, `.github`, `pyproject.toml` и `uv.lock` совпадает с `376ad9b`. Документальный коммит использует `[skip ci]`, не повторяя три успешных задания из-за архивирования отчёта.

@@ -4,7 +4,7 @@
 
 ## Текущий статус
 
-Текущий публичный desktop-релиз — **v0.2.1**. В `main` развиваются интерактивные терминальные сценарии CSV/TSV: просмотр, фильтры AND/OR и составная сортировка всей выборки реализованы через OpenSpec. Следующая часть направления — выбор столбцов, поиск, unique и экспорт в терминале. Ниже сохранены план и история завершённых этапов с результатами проверок и их ограничениями.
+Текущий публичный desktop-релиз — **v0.2.1**. В `main` через OpenSpec реализованы терминальные сценарии CSV/TSV: просмотр, фильтры AND/OR, составная сортировка, выбор столбцов, поиск, unique с частотами и экспорт всей выборки. Следующий запланированный этап — редактирование в терминале с Undo/Redo и Save / Save As. Ниже сохранены план и история завершённых этапов с результатами проверок и их ограничениями.
 
 ## Терминальный клиент CSV/TSV — план
 
@@ -14,7 +14,7 @@
 | --- | --- | --- | --- |
 | 1 | [`open-csv-in-terminal`](openspec/changes/archive/2026-12-27-open-csv-in-terminal/proposal.md) | Отдельная команда запуска TUI, открытие CSV/TSV с настройкой формата, ограниченный буфер строк и столбцов, навигация по всему файлу, статистика, фоновое чтение и отмена. Юнит-тесты и проверки терминального интерфейса без GUI. | Закрыт; 49 terminal tests, CI четырёх платформ. [Замеры](openspec/changes/archive/2026-12-27-open-csv-in-terminal/benchmarks.md) · [Проверка](openspec/changes/archive/2026-12-27-open-csv-in-terminal/verification.md) |
 | 2 | [`filter-sort-csv-in-terminal`](openspec/changes/archive/2026-12-27-filter-sort-csv-in-terminal/proposal.md) | AND/OR-фильтры и составная строковая сортировка всей выборки, включая неподгруженные строки и столбцы; дисковый результат, ограниченное окно, статистика, фон и отмена. | Закрыт; 97 terminal tests на каждой платформе, 1298 shared/desktop локально, [CI четырёх платформ](https://github.com/wa-pis/csv-workbench/actions/runs/52119317720). Сквозной сценарий 1 млн строк с активной отменой. [Проверка](openspec/changes/archive/2026-12-27-filter-sort-csv-in-terminal/verification.md) |
-| 3 | [`query-csv-in-terminal`](openspec/changes/query-csv-in-terminal/proposal.md) | Выбор столбцов, поиск, unique с частотами и экспорт всей текущей выборки, включая неподгруженные строки; фон и отмена. | Реализован; 154 terminal tests, сквозной сценарий 1 млн строк. Завершение проверяется в CI. [Проверка](openspec/changes/query-csv-in-terminal/verification.md) |
+| 3 | [`query-csv-in-terminal`](openspec/changes/archive/2026-12-27-query-csv-in-terminal/proposal.md) | Выбор столбцов, поиск, unique с частотами и экспорт всей текущей выборки, включая неподгруженные строки; фон и отмена. | Закрыт по реализации и проверкам; 154 terminal tests, сквозной сценарий 1 млн строк. [CI](https://github.com/wa-pis/csv-workbench/actions/runs/52142502378): Windows, Linux и macOS Intel прошли; ARM отменён GitHub без запуска из-за нехватки runner, один адресный повтор в очереди. [Проверка и ограничения](openspec/changes/archive/2026-12-27-query-csv-in-terminal/verification.md) |
 | 4 | `edit-csv-in-terminal` | Редактирование ячеек и диапазонов через общий слой правок, Undo/Redo, Save / Save As всего CSV, отдельный экспорт выборки и защита при внешнем изменении источника. | Запланирован после выборок; отдельный OpenSpec перед реализацией |
 | 5 | `package-terminal-client` | Установка терминального клиента без Qt, проверка запуска в терминалах Windows/Linux/macOS Intel и Apple Silicon, инструкция для SSH и решение об автономных console-сборках. | Запланирован; отдельный OpenSpec перед реализацией |
 
