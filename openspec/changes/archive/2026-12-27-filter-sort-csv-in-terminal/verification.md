@@ -33,4 +33,17 @@ Contains использует общую буквальную Unicode-подст
 
 Покрыты полный результат за пределами первой страницы, AND/OR и смешанные contains/exact-условия, Unicode, NULL/empty/текст NULL, составные ключи и стабильные равенства, NULLS LAST в обоих направлениях, header-only/нулевые совпадения/Reset, свой формат, окна 130 и 2050 столбцов, смена ревизии, отказ до сканирования некорректной выборки, cleanup при ошибке/отмене/непринятой первой странице. Pilot проверяет форму и inline-ошибки, F3/стрелки/F6/конец/Reset, resize 80×24, видимость статуса, безопасные заголовки, поздние ответы, активного читателя старого результата, ошибочное открытие нового файла и выход с активным запросом.
 
-CI точного отправленного коммита будет проверен отдельно; успешный CI предыдущего этапа не приписывается этому изменению.
+## CI точной реализации
+
+Коммит **`048e25f644cd329223d230072b7b8e1b8781592d`**, [CI 52119317720](https://github.com/wa-pis/csv-workbench/actions/runs/52119317720): **completed / success**, все четыре задания успешны, без повторных запусков. В каждом задании пройдены terminal tests в свежем процессе без Qt, отдельные desktop/shared tests, автономная desktop-сборка, её smoke-проверки и загрузка артефакта.
+
+| Платформа | Terminal tests | Desktop/shared tests | Автономный desktop-артефакт |
+| --- | --- | --- | --- |
+| macOS Apple Silicon | 97 passed, 31.04 s | 1298 passed, 125.36 s | [Скачать](https://github.com/wa-pis/csv-workbench/actions/runs/52119317720/artifacts/17980685129) |
+| Linux | 97 passed, 25.48 s | 1297 passed, 1 skipped, 92.81 s | [Скачать](https://github.com/wa-pis/csv-workbench/actions/runs/52119317720/artifacts/17979294042) |
+| Windows | 97 passed, 29.26 s | 1296 passed, 2 skipped, 191.90 s | [Скачать](https://github.com/wa-pis/csv-workbench/actions/runs/52119317720/artifacts/17980436969) |
+| macOS Intel | 97 passed, 65.80 s | 1298 passed, 248.13 s | [Скачать](https://github.com/wa-pis/csv-workbench/actions/runs/52119317720/artifacts/17980263493) |
+
+Время в таблице относится к прогону тестов CI и не является замером производительности CSV-операций. Терминальный клиент запускается из исходников с extra `tui`; отдельная установка без Qt и автономные терминальные пакеты остаются этапом `package-terminal-client`.
+
+После CI обновлены только этот отчёт и roadmap. Дерево `src`, `tests`, `scripts`, `.github`, `pyproject.toml` и `uv.lock` проверено на совпадение с `048e25f`; документальная фиксация результатов использует `[skip ci]`.
