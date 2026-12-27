@@ -20,7 +20,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libegl1 libxcb-cursor0 libxkbcommon-x11-0
       - run: uv sync --locked --python 3.12 --extra dev --extra build --extra tui
-      - run: uv run --locked --extra dev --extra build --extra tui pytest
+      - name: Test terminal client in a fresh process
+        timeout-minutes: 5
+        run: >-
+          uv run --locked --extra dev --extra build --extra tui pytest -vv
+          -o faulthandler_timeout=60
+          tests/test_terminal_entry.py tests/test_terminal_model.py tests/test_terminal_ui.py
+      - name: Test desktop and shared backend in a separate process
+        timeout-minutes: 15
+        run: >-
+          uv run --locked --extra dev --extra build --extra tui pytest
+          -o faulthandler_timeout=90
+          --ignore=tests/test_terminal_entry.py
+          --ignore=tests/test_terminal_model.py
+          --ignore=tests/test_terminal_ui.py
       - run: uv run --locked --extra build python scripts/build_desktop.py
       - uses: actions/upload-artifact@v4
         with:

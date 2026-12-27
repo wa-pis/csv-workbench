@@ -1,4 +1,5 @@
 import asyncio
+import sys
 from threading import Event
 
 import pytest
@@ -10,6 +11,14 @@ from textual.widgets import DataTable, Input
 
 from csv_workbench.core import CsvFormat
 from csv_workbench.terminal_ui import CsvTerminalApp, FormatDialog
+
+
+@pytest.fixture(scope="module", autouse=True)
+def qt_free_terminal_process():
+    assert not any(name == "PySide6" or name.startswith("PySide6.") for name in sys.modules), (
+        "Run terminal tests in a fresh pytest process, separately from desktop tests. "
+        "See the two test commands in README.md; the actual terminal entry never loads Qt."
+    )
 
 
 async def until(predicate, timeout=5):

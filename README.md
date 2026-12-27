@@ -149,10 +149,11 @@ SELECT category, count(*) AS frequency FROM populated GROUP BY category;
 
 В меню **Edit** можно копировать и вставлять диапазоны через буфер обмена (TSV), очищать выделенные ячейки, добавлять, дублировать и удалять строки. Вставка начинается с текущей ячейки и должна помещаться в загруженную область. Добавленные и дублированные строки идут в конец исходного порядка; в режиме фильтрации они видны только при совпадении с фильтром. Для дублирования покажите все столбцы. Каждая операция отменяется целиком одним **Undo**.
 
-Проверки:
+Проверки desktop и терминального клиента запускаются в двух отдельных процессах: терминальный интерфейс проверяется без уже загруженного Qt, как при реальном запуске. CI выполняет обе группы на каждой платформе:
 
 ```sh
-uv run --locked --extra dev --extra tui pytest
+uv run --locked --extra dev --extra tui pytest --ignore=tests/test_terminal_entry.py --ignore=tests/test_terminal_model.py --ignore=tests/test_terminal_ui.py
+uv run --locked --extra dev --extra tui pytest tests/test_terminal_entry.py tests/test_terminal_model.py tests/test_terminal_ui.py
 uv run --locked --extra dev --extra tui ruff check src tests
 uv run --locked --extra dev --extra tui ruff format --check src tests
 ```
