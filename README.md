@@ -32,13 +32,29 @@
 Из корня проекта, с Python 3.12+ и uv:
 
 ```sh
-uv sync --locked --python 3.12 --extra dev
-uv run --locked csv-workbench
+uv sync --locked --python 3.12 --extra desktop --extra dev
+uv run --locked --extra desktop csv-workbench
 ```
 
-### Терминальный клиент (из исходников)
+### Терминальный клиент без Qt
 
-В `main` доступен отдельный интерактивный клиент: таблица работает прямо в терминале. Он ещё не входит в опубликованные пакеты v0.2.1.
+В `main` доступен отдельный интерактивный клиент: таблица работает прямо в терминале. Нужен Python 3.12+; Qt и графическая среда не требуются. Он ещё не входит в опубликованные desktop-пакеты v0.2.1 и не публиковался отдельно в PyPI.
+
+Для постоянной установки из корня скачанного проекта:
+
+```sh
+uv tool install '.[tui]'
+csv-workbench-tui /path/to/file.csv
+```
+
+Если команда после установки не найдена, выполните `uv tool update-shell` и откройте новый терминал. После обновления исходников повторите `uv tool install --reinstall '.[tui]'`. Из [Terminal client CI](https://github.com/wa-pis/csv-workbench/actions/workflows/terminal.yml) можно скачать артефакт своей платформы и установить содержащийся в нём wheel (подставьте фактическое имя файла):
+
+```sh
+uv tool install './csv_workbench-0.2.1-py3-none-any.whl[tui]'
+csv-workbench-tui --version
+```
+
+Альтернатива — `python -m pip install './csv_workbench-0.2.1-py3-none-any.whl[tui]'` в отдельном venv. Wheel содержит Python-код; движки DuckDB/Polars и Textual устанавливаются обычным resolver. Это пакет для Python, не автономный executable. Для Windows используйте интерактивный Windows Terminal/PowerShell; на Linux и macOS — обычный терминал. Вариант для разработки из исходников:
 
 ```sh
 uv sync --locked --python 3.12 --extra tui
@@ -91,13 +107,13 @@ TSV-вставка принимает до 1 048 576 символов и дол�
 
 **Ctrl+S** сохраняет **весь CSV**, со всеми строками и столбцами в исходном порядке и формате открытия, независимо от текущего фильтра, сортировки и выбранных столбцов. В режиме кодировки Auto используется UTF-8. **Ctrl+Shift+S** сохраняет весь документ по новому пути и переключает его на этот файл; замена существующего назначения требует явного подтверждения. **Ctrl+E** по-прежнему экспортирует только выборку и не сбрасывает признак несохранённых правок. Undo после Save снова делает документ изменённым; Redo к сохранённому состоянию возвращает чистый статус.
 
-Перед Open/Quit с правками предлагаются Save/Discard/Cancel. Ошибка или отмена сохранения/открытия сохраняет прежний документ. После внешнего изменения файла остаётся доступно загруженное окно; новые чтения и небезопасное сохранение блокируются до явного переоткрытия. Терминальный путь не импортирует Qt, но зависимости проекта пока включают PySide6 — отдельная установка без Qt будет подготовлена позже.
+Перед Open/Quit с правками предлагаются Save/Discard/Cancel. Ошибка или отмена сохранения/открытия сохраняет прежний документ. После внешнего изменения файла остаётся доступно загруженное окно; новые чтения и небезопасное сохранение блокируются до явного переоткрытия. Набор `tui` не устанавливает Qt. Для графического клиента отдельно установите `desktop`; оба набора можно использовать вместе.
 
-Нужны интерактивные stdin/stdout: перенаправление вывода не поддерживается, `--help` и `--version` работают и без терминала. В интерактивном SSH-сеансе используется та же команда; реальный SSH-сеанс пока не проверен. Если терминал перехватывает сочетание клавиш, доступны кнопки с навигацией через Tab / Shift+Tab / Enter. [Метод и замеры на 5/20 млн строк](openspec/changes/archive/2026-12-27-open-csv-in-terminal/benchmarks.md) отдельно описывают пределы измерений RAM и временного диска.
+Нужны интерактивные stdin/stdout: перенаправление вывода не поддерживается, `--help` и `--version` работают и без терминала. Для SSH установите клиент на удалённом компьютере, подключитесь с выделением терминала (`ssh -t user@host`) и запустите там `csv-workbench-tui /path/to/file.csv`: путь относится к удалённому компьютеру. Реальный SSH-сеанс пока не проверен. CI отдельно проверяет установленный wheel через POSIX PTY на Linux/macOS и ConPTY на Windows, а функциональные сценарии — headless; эти проверки не охватывают все эмуляторы терминала. Если терминал перехватывает сочетание клавиш, доступны кнопки с навигацией через Tab / Shift+Tab / Enter. [Метод и замеры на 5/20 млн строк](openspec/changes/archive/2026-12-27-open-csv-in-terminal/benchmarks.md) отдельно описывают пределы измерений RAM и временного диска.
 
 ### Работа в desktop-приложении
 
-На macOS закреплены стабильные PySide6-Essentials и shiboken6 **6.12.1** из PyPI с исправлением [ошибки владения Accessibility-интерфейсами таблиц](https://qt-project.atlassian.net/browse/QTBUG-149612). Временный snapshot больше не используется. Применяйте `uv sync --locked`, чтобы получить закреплённые версии; CI выполняет обязательные нативные регрессионные проверки source и автономной сборки на обеих архитектурах macOS.
+На macOS закреплены стабильные PySide6-Essentials и shiboken6 **6.12.1** из PyPI с исправлением [ошибки владения Accessibility-интерфейсами таблиц](https://qt-project.atlassian.net/browse/QTBUG-149612). Временный snapshot больше не используется. Применяйте `uv sync --locked --extra desktop`, чтобы получить закреплённые версии; CI выполняет обязательные нативные регрессионные проверки source и автономной сборки на обеих архитектурах macOS.
 
 Для широких CSV на macOS Accessibility предоставляет группу видимых ячеек (до 512 на представление), чтобы обход таблицы не блокировал интерфейс. Ячейки сообщают строку, столбец, значение и выделение; редактор доступен отдельно. Для перехода используйте стрелки и Enter для редактирования. Табличная навигация VoiceOver может отличаться от стандартной AXTable; полный сценарий VoiceOver пока не проверен.
 
@@ -184,11 +200,20 @@ SELECT category, count(*) AS frequency FROM populated GROUP BY category;
 Проверки desktop и терминального клиента запускаются в двух отдельных процессах: терминальный интерфейс проверяется без уже загруженного Qt, как при реальном запуске. CI выполняет обе группы на каждой платформе:
 
 ```sh
-uv run --locked --extra dev --extra tui pytest --ignore=tests/test_terminal_entry.py --ignore=tests/test_terminal_model.py --ignore=tests/test_terminal_ui.py --ignore=tests/test_terminal_export.py --ignore=tests/test_terminal_edits.py --ignore=tests/test_terminal_edit_ui.py
-uv run --locked --extra dev --extra tui pytest tests/test_terminal_entry.py tests/test_terminal_model.py tests/test_terminal_ui.py tests/test_terminal_export.py tests/test_terminal_edits.py tests/test_terminal_edit_ui.py
+uv run --locked --extra desktop --extra dev --extra build pytest --ignore=tests/test_terminal_entry.py --ignore=tests/test_terminal_model.py --ignore=tests/test_terminal_ui.py --ignore=tests/test_terminal_export.py --ignore=tests/test_terminal_edits.py --ignore=tests/test_terminal_edit_ui.py --ignore=tests/test_terminal_packaging.py
+uv run --locked --extra dev --extra tui pytest tests/test_terminal_entry.py tests/test_terminal_model.py tests/test_terminal_ui.py tests/test_terminal_export.py tests/test_terminal_edits.py tests/test_terminal_edit_ui.py tests/test_terminal_packaging.py tests/test_desktop_entry.py
 uv run --locked --extra dev --extra tui ruff check src tests
 uv run --locked --extra dev --extra tui ruff format --check src tests
 ```
+
+Чтобы проверить именно установленный wheel в отдельном окружении без Qt:
+
+```sh
+uv build --wheel --out-dir dist/terminal
+uv run --locked --extra dev --extra tui python scripts/check_terminal_install.py --wheel-dir dist/terminal --environment build/terminal-install --report build/terminal-install-report.json
+```
+
+Папка `build/terminal-install` должна быть новой: скрипт отказывается перезаписывать существующее окружение. Для повторной проверки уже установленного пакета передайте `--python build/terminal-install/bin/python` вместо `--wheel-dir`/`--environment`; на Windows — `--python build/terminal-install/Scripts/python.exe`. Windows ConPTY helper устанавливается только с набором `dev`, отдельно от целевого терминального клиента. JSON-отчёт содержит фактические зависимости и результаты headless и PTY/ConPTY по отдельности.
 
 Тяжёлые операции вкладок выполняются по очереди. Нижняя строка показывает ожидание, а **Cancel** отменяет активные и ожидающие операции текущей вкладки. Переключаться между вкладками и читать уже подготовленные страницы можно во время обработки.
 Замеры больших файлов: [отчёт](BENCHMARK.md).
@@ -198,8 +223,8 @@ uv run --locked --extra dev --extra tui ruff format --check src tests
 Автономная сборка для текущей ОС:
 
 ```sh
-uv sync --locked --python 3.12 --extra build
-uv run --locked --extra build python scripts/build_desktop.py
+uv sync --locked --python 3.12 --extra desktop --extra build
+uv run --locked --extra desktop --extra build python scripts/build_desktop.py
 ```
 
 Скрипт собирает приложение, проверяет запуск бинарника и сохраняет архив в `dist/`. GitHub Actions выполняет ту же проверку отдельно для каждой платформы.

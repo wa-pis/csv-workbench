@@ -5,20 +5,26 @@ build-backend = "hatchling.build"
 [project]
 name = "csv-workbench"
 version = "0.2.1"
-description = "Cross-platform desktop CSV explorer powered by DuckDB"
+description = "Cross-platform desktop and terminal CSV explorer powered by DuckDB"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "charset-normalizer>=3.4,<4",
     "duckdb>=1.2,<2",
     "polars>=1.42,<2",
+]
+
+[project.optional-dependencies]
+desktop = [
     "PySide6-Essentials>=6.7,<7; sys_platform != 'darwin'",
     "PySide6-Essentials==6.12.1; sys_platform == 'darwin'",
     "shiboken6==6.12.1; sys_platform == 'darwin'",
 ]
-
-[project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.7"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.7",
+    "pywinpty>=3,<4; sys_platform == 'win32'",
+]
 build = [
     "pyinstaller>=6,<7",
 ]

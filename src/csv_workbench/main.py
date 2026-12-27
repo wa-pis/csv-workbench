@@ -1,5 +1,6 @@
 import os
 import sys
+from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -7,6 +8,21 @@ from csv_workbench.app_diagnostics import start_diagnostics
 
 
 def main() -> int:
+    try:
+        if find_spec("PySide6") is None:
+            raise ModuleNotFoundError("No module named 'PySide6'", name="PySide6")
+    except ModuleNotFoundError as exc:
+        if exc.name != "PySide6":
+            raise
+        print(
+            "The desktop client requires the optional 'desktop' dependencies. "
+            "Install the same project or wheel with the 'desktop' extra. "
+            "In a checkout run: uv run --extra desktop csv-workbench; "
+            "or python -m pip install '.[desktop]'. "
+            "For the terminal client use csv-workbench-tui.",
+            file=sys.stderr,
+        )
+        return 1
     mode = ('smoke' if sys.argv[1:] == ['--smoke-test'] else
             'accessibility-smoke' if sys.argv[1:] == ['--accessibility-smoke-test'] else 'normal')
     diagnostics = start_diagnostics(mode)

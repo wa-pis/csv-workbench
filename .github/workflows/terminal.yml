@@ -1,0 +1,44 @@
+name: Terminal client
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel, windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install terminal test helpers without desktop dependencies
+        run: uv sync --locked --python 3.12 --extra dev --extra tui
+      - name: Check Python code
+        run: uv run --locked --extra dev --extra tui ruff check src tests scripts/check_terminal_install.py
+      - name: Test terminal client without Qt
+        timeout-minutes: 10
+        run: >-
+          uv run --locked --extra dev --extra tui pytest -vv
+          -o faulthandler_timeout=90
+          tests/test_terminal_entry.py tests/test_terminal_model.py tests/test_terminal_ui.py
+          tests/test_terminal_export.py tests/test_terminal_edits.py tests/test_terminal_edit_ui.py
+          tests/test_terminal_packaging.py tests/test_desktop_entry.py
+      - name: Build terminal wheel
+        run: uv build --wheel --out-dir dist/terminal
+      - name: Install wheel in clean environment and check headless and real terminal launch
+        timeout-minutes: 10
+        run: >-
+          uv run --locked --extra dev --extra tui python scripts/check_terminal_install.py
+          --wheel-dir dist/terminal --environment build/terminal-install
+          --report build/terminal-install-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: csv-workbench-terminal-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            dist/terminal/*.whl
+            build/terminal-install-report.json
+          if-no-files-found: error

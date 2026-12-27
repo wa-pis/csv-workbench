@@ -106,6 +106,8 @@ raise SystemExit(main([]))
     )
     assert result.returncode == 1, result.stderr
     assert "uv run --extra tui" in result.stderr
+    assert "same project or wheel" in result.stderr
+    assert "python -m pip install '.[tui]'" in result.stderr
     assert "Traceback" not in result.stderr
 
 

@@ -33,8 +33,9 @@ def main(argv=None):
             raise
         print(
             "The terminal client requires the optional 'tui' dependencies. "
-            "In the project run: uv run --extra tui csv-workbench-tui; "
-            "or install: pip install 'csv-workbench[tui]'.",
+            "Install the same project or wheel with the 'tui' extra. "
+            "In a checkout run: uv run --extra tui csv-workbench-tui; "
+            "or python -m pip install '.[tui]'.",
             file=sys.stderr,
         )
         return 1
