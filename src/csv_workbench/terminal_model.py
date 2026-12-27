@@ -8,7 +8,7 @@ the terminal application.
 
 import unicodedata
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import islice
 from pathlib import Path
 
@@ -22,7 +22,10 @@ from csv_workbench.core import (
     detect_delimiter,
     file_revision,
     iter_csv_rows,
+    prepare_result,
     preview_format,
+    query_page,
+    quote_identifier,
     read_columns,
     read_format_sample,
     read_page,
@@ -173,6 +176,179 @@ def document_count(document: Document, cancel: Cancellation | None = None) -> in
     total = count_rows(document.path, fmt=document.fmt, cancel=cancel)
     _check_revision(document.path, document.revision, cancel)
     return total
+
+
+@dataclass
+class PreparedView:
+    """An owned immutable disk selection; the caller retires it after readers finish."""
+
+    document: Document
+    selection: Selection
+    result: object
+    total: int
+    _closed: bool = field(default=False, init=False, repr=False)
+
+    def close(self):
+        if not self._closed:
+            self.result.scratch.cleanup()
+            self._closed = True
+
+    def check_open(self):
+        if self._closed:
+            raise ValueError("The terminal CSV selection is closed.")
+
+
+def validate_selection(document: Document, selection: Selection) -> None:
+    """Reject malformed/unsupported view state before scanning a potentially huge CSV."""
+    if not isinstance(selection, Selection):
+        raise ValueError("Invalid terminal CSV selection.")  # noqa: TRY004
+    if (
+        selection.visible_columns is not None
+        or selection.column_order
+        or selection.pinned_columns
+        or selection.column_types
+        or selection.value_filters
+    ):
+        raise ValueError("The terminal selection supports filters and sorting only.")
+    if not isinstance(selection.match_any, bool) or not isinstance(selection.descending, bool):
+        raise ValueError("Invalid terminal CSV filter or sort mode.")  # noqa: TRY004
+
+    def column(name):
+        if not isinstance(name, str) or name not in document.columns:
+            raise ValueError(f"Unknown CSV column: {name}")
+
+    if not isinstance(selection.filters, tuple):
+        raise ValueError("Invalid terminal CSV filters.")  # noqa: TRY004
+    for condition in selection.filters:
+        if (
+            not isinstance(condition, tuple)
+            or len(condition) != 2
+            or not isinstance(condition[1], str)
+        ):
+            raise ValueError("Invalid terminal CSV filter.")
+        column(condition[0])
+    if not isinstance(selection.exact_filters, tuple):
+        raise ValueError("Invalid terminal CSV exact filters.")  # noqa: TRY004
+    for condition in selection.exact_filters:
+        if (
+            not isinstance(condition, tuple)
+            or len(condition) != 3
+            or not isinstance(condition[1], str)
+            or condition[1] not in {"equals", "not_equals"}
+            or (condition[2] is not None and not isinstance(condition[2], str))
+        ):
+            raise ValueError("Invalid terminal CSV exact filter.")
+        column(condition[0])
+    if not isinstance(selection.extra_sort, tuple):
+        raise ValueError("Invalid terminal CSV sort keys.")  # noqa: TRY004
+    if selection.sort_column is None and selection.extra_sort:
+        raise ValueError("A secondary sort key requires a primary key.")
+    if selection.sort_column is not None:
+        column(selection.sort_column)
+    keys = []
+    for key in selection.sort_keys:
+        if not isinstance(key, tuple) or len(key) != 2 or not isinstance(key[1], bool):
+            raise ValueError("Invalid terminal CSV sort key.")
+        column(key[0])
+        keys.append(key[0])
+    if len(set(keys)) != len(keys):
+        raise ValueError("Duplicate terminal CSV sort key.")
+
+
+def _check_view(view: PreparedView, cancel: Cancellation):
+    view.check_open()
+    _check_revision(view.document.path, view.document.revision, cancel)
+
+
+def view_count(view: PreparedView, cancel: Cancellation | None = None) -> int:
+    """Count the full prepared selection, never merely its currently displayed page."""
+    from csv_workbench.wide import WideResult, _connection
+
+    cancel = cancel or Cancellation()
+    _check_view(view, cancel)
+    if isinstance(view.result, WideResult):
+        with _connection(view.result.path, cancel, readonly=True) as db:
+            total = db.execute("SELECT count(*) FROM positions").fetchone()[0]
+    else:
+        with cancel.connection() as connection:
+            total = connection.execute(
+                "SELECT count(*) FROM read_parquet(?)", [str(view.result.path)]
+            ).fetchone()[0]
+    _check_view(view, cancel)
+    return total
+
+
+def load_view_page(
+    view: PreparedView,
+    offset: int,
+    column_offset: int = 0,
+    cancel: Cancellation | None = None,
+) -> Page:
+    """Project a prepared full-file selection without retaining full-width pages."""
+    from csv_workbench.wide import WideResult
+
+    if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:
+        raise ValueError("Invalid CSV row offset.")
+    if (
+        not isinstance(column_offset, int)
+        or isinstance(column_offset, bool)
+        or not 0 <= column_offset < len(view.document.columns)
+    ):
+        raise ValueError("Invalid CSV column offset.")
+    cancel = cancel or Cancellation()
+    _check_view(view, cancel)
+    columns = view.document.columns[column_offset : column_offset + MAX_COLUMNS]
+    if isinstance(view.result, WideResult):
+        # iter_rows seeks through positions; only one complete wide payload is
+        # decoded at a time, and only the projected cells survive this expression.
+        with closing(view.result.iter_rows(cancel=cancel, start=offset)) as records:
+            found = tuple(
+                values[column_offset : column_offset + MAX_COLUMNS]
+                for _, _, values in islice(records, PAGE_SIZE + 1)
+            )
+        rows, has_more = found[:PAGE_SIZE], len(found) > PAGE_SIZE
+    else:
+        projection = ", ".join(map(quote_identifier, columns))
+        with cancel.connection() as connection:
+            headers, rows, has_more = query_page(
+                connection,
+                f"SELECT {projection} FROM read_parquet(?)",
+                [str(view.result.path)],
+                offset,
+                PAGE_SIZE,
+            )
+        if tuple(headers) != columns:
+            raise ValueError("The terminal CSV result has inconsistent columns.")
+        rows = tuple(map(tuple, rows))
+    _check_view(view, cancel)
+    return Page(offset, column_offset, columns, rows, has_more)
+
+
+def prepare_view(
+    document: Document,
+    selection: Selection,
+    cancel: Cancellation | None = None,
+) -> tuple[PreparedView, Page]:
+    """Atomically prepare a full-file selection and its bounded initial page.
+
+    Successful return transfers the temporary result to the caller. Every error,
+    revision mismatch and cancellation before that point cleans up this result.
+    Predicate and ordering semantics belong entirely to the shared backend.
+    """
+    cancel = cancel or Cancellation()
+    _check_revision(document.path, document.revision, cancel)
+    validate_selection(document, selection)
+    result = prepare_result(document.path, selection, cancel=cancel, fmt=document.fmt)
+    view = PreparedView(document, selection, result, 0)
+    try:
+        _check_view(view, cancel)
+        view.total = view_count(view, cancel)
+        page = load_view_page(view, 0, cancel=cancel)
+        _check_view(view, cancel)
+        return view, page
+    except BaseException:
+        view.close()
+        raise
 
 
 def safe_text(value, limit: int = MAX_CELL_CHARS) -> str:

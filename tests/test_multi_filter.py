@@ -1,4 +1,4 @@
-from csv import reader
+from csv import QUOTE_NOTNULL, reader, writer
 
 import duckdb
 import pytest
@@ -72,6 +72,54 @@ def test_unicode_filter_is_identical_across_engines(tmp_path):
     result = prepare_result(source, selection)
     with result.scratch:
         assert result.page(0) == expected
+
+
+def test_prepared_selection_uses_canonical_quoted_unicode_header_names(tmp_path):
+    source = tmp_path / "quoted-headers.csv"
+    text = 'Текст"; SELECT 1 --'
+    key = 'Порядок"ключ'
+    value = "'; DROP TABLE csv_data; --[red]%_"
+    with source.open("w", encoding="utf-8", newline="") as handle:
+        output = writer(handle, quoting=QUOTE_NOTNULL)
+        output.writerows([
+            ("id", text, key),
+            ("001", "other", "z"),
+            ("002", value, "b"),
+            ("003", value, "a"),
+        ])
+    selection = Selection(exact_filters=((text, "equals", value),), sort_column=key)
+    expected = (["id", text, key], [("003", value, "a"), ("002", value, "b")], False)
+    assert read_page(source, 0, selection) == expected
+    result = prepare_result(source, selection)
+    with result.scratch:
+        assert result.page(0) == expected
+
+
+def test_prepared_selection_and_direct_stage_share_empty_duplicate_header_schema(tmp_path):
+    from csv_workbench.core import Cancellation, stage_selection
+
+    source = tmp_path / "canonical-headers.csv"
+    source.write_text(
+        'id,,label,label,Label\n001,skip,a,z,z\n002,keep,b,y,b\n003,keep,c,x,a\n',
+        encoding="utf-8",
+    )
+    selection = Selection(
+        filters=(("column1", "keep"),),
+        sort_column="Label_2",
+        visible_columns=("id", "label_1", "Label_2"),
+    )
+    expected = (["id", "label_1", "Label_2"], [("003", "x", "a"), ("002", "y", "b")], False)
+    assert read_page(source, 0, selection) == expected
+    result = prepare_result(source, selection)
+    with result.scratch:
+        assert result.page(0) == expected
+
+    columns, files = stage_selection(source, selection, None, tmp_path, Cancellation())
+    assert columns == expected[0]
+    with duckdb.connect() as connection:
+        assert connection.execute(
+            'SELECT id,label_1,"Label_2" FROM read_parquet(?) ORDER BY "Label_2"', [files],
+        ).fetchall() == expected[1]
 
 
 def test_staging_writes_only_matching_rows_and_needed_columns(tmp_path):

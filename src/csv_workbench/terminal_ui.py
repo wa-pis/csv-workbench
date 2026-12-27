@@ -17,15 +17,18 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Checkbox, DataTable, Footer, Header, Input, Select, Static
 
-from csv_workbench.core import CSV_ENCODINGS, Cancellation, CsvFormat
+from csv_workbench.core import CSV_ENCODINGS, Cancellation, CsvFormat, Selection
 from csv_workbench.terminal_model import (
     SourceChangedError,
     TableState,
     document_count,
     inspect_format,
     load_page,
+    load_view_page,
     open_document,
+    prepare_view,
     safe_text,
+    view_count,
 )
 
 
@@ -250,6 +253,241 @@ class FormatDialog(ModalScreen):
         self.dismiss()
 
 
+FILTER_OPERATORS = (
+    ("Contains (ignore case)", "contains"),
+    ("Equals (exact text)", "equals"),
+    ("Does not equal", "not_equals"),
+    ("Is NULL", "is_null"),
+    ("Is not NULL", "not_null"),
+    ("Is empty string", "is_empty"),
+    ("Is not empty string", "not_empty"),
+)
+
+
+def column_options(columns):
+    # Select labels are Rich renderables; names are data, never markup or ANSI.
+    return [(Text(safe_text(column)), column) for column in columns]
+
+
+class FilterRow(Vertical):
+    DEFAULT_CSS = """
+    FilterRow { height: 6; }
+    FilterRow Horizontal { height: 3; }
+    FilterRow Select { width: 1fr; }
+    FilterRow Button { min-width: 5; width: 5; }
+    """
+
+    def __init__(self, columns, column=None, operator="contains", value=""):
+        super().__init__()
+        self.columns = columns
+        self.column = column or columns[0]
+        self.operator = operator
+        self.value = value
+
+    def compose(self):
+        with Horizontal():
+            yield Select(
+                column_options(self.columns),
+                value=self.column,
+                allow_blank=False,
+                classes="filter-column",
+            )
+            yield Select(
+                FILTER_OPERATORS,
+                value=self.operator,
+                allow_blank=False,
+                classes="filter-operator",
+            )
+            yield Button("−", classes="remove-filter", tooltip="Remove condition")
+        yield LiteralInput(
+            self.value,
+            placeholder="Literal value (empty allowed for Equals)",
+            classes="filter-value",
+            disabled=self.operator not in {"contains", "equals", "not_equals"},
+        )
+
+    @on(Select.Changed, ".filter-operator")
+    def operator_changed(self, event):
+        self.query_one(".filter-value", Input).disabled = event.value not in {
+            "contains",
+            "equals",
+            "not_equals",
+        }
+
+
+class SortRow(Horizontal):
+    DEFAULT_CSS = """
+    SortRow { height: 3; }
+    SortRow Select { width: 1fr; }
+    SortRow Button { min-width: 5; width: 5; }
+    """
+
+    def __init__(self, columns, column=None, descending=False):
+        super().__init__()
+        self.columns = columns
+        self.column = column or columns[0]
+        self.descending = descending
+
+    def compose(self):
+        yield Select(
+            column_options(self.columns),
+            value=self.column,
+            allow_blank=False,
+            classes="sort-column",
+        )
+        yield Select(
+            [("Ascending", False), ("Descending", True)],
+            value=self.descending,
+            allow_blank=False,
+            classes="sort-direction",
+        )
+        yield Button("−", classes="remove-sort", tooltip="Remove sort key")
+
+
+class QueryDialog(ModalScreen):
+    """Edit a draft; only a successfully prepared complete view is published."""
+
+    BINDINGS: ClassVar = [Binding("escape", "close", "Close", priority=True)]
+    DEFAULT_CSS = """
+    QueryDialog { align: center middle; }
+    #query-box { width: 94%; max-width: 110; height: 94%; border: thick $accent;
+                 background: $surface; padding: 1 2; }
+    #query-fields { height: 1fr; min-height: 3; }
+    #filter-rows, #sort-rows { height: auto; }
+    #query-error { height: auto; min-height: 1; color: $warning; }
+    #query-buttons { height: 3; }
+    #query-buttons Button { min-width: 10; margin-right: 1; }
+    #query-fields > Button { margin-bottom: 1; }
+    """
+
+    def __init__(self, columns, selection=None):
+        super().__init__()
+        self.columns = tuple(columns)
+        self.selection = selection or Selection()
+
+    def compose(self):
+        with Vertical(id="query-box"):
+            yield Static("Filters and sorting — entire CSV")
+            with VerticalScroll(id="query-fields"):
+                yield Static("Combine conditions")
+                yield Select(
+                    [("All conditions (AND)", False), ("Any condition (OR)", True)],
+                    value=self.selection.match_any,
+                    allow_blank=False,
+                    id="filter-mode",
+                )
+                yield Static(
+                    "Contains ignores case; Equals matches exact text. NULL and empty differ."
+                )
+                with Vertical(id="filter-rows"):
+                    for column, value in self.selection.filters:
+                        yield FilterRow(self.columns, column, "contains", value)
+                    for column, operator, value in self.selection.exact_filters:
+                        if value is None:
+                            operator = "is_null" if operator == "equals" else "not_null"
+                        elif value == "":
+                            operator = "is_empty" if operator == "equals" else "not_empty"
+                        yield FilterRow(self.columns, column, operator, value or "")
+                yield Button("Add condition", id="add-filter")
+                yield Static(
+                    "Sort keys, highest priority first. Text order; NULL last; ties keep source order."
+                )
+                with Vertical(id="sort-rows"):
+                    for column, descending in self.selection.sort_keys:
+                        yield SortRow(self.columns, column, descending)
+                yield Button("Add sort key", id="add-sort")
+            yield Static("", id="query-error", markup=False)
+            with Horizontal(id="query-buttons"):
+                yield Button("Apply", id="apply-query", variant="primary")
+                yield Button("Reset", id="reset-query")
+                yield Button("Cancel", id="cancel-query")
+
+    def selection_value(self):
+        filters, exact, keys = [], [], []
+        for row in self.query(FilterRow):
+            column = row.query_one(".filter-column", Select).value
+            operator = row.query_one(".filter-operator", Select).value
+            value = row.query_one(".filter-value", Input).value
+            if column not in self.columns:
+                raise ValueError("Choose a column for every filter.")
+            if operator == "contains":
+                if not value:
+                    raise ValueError("Enter text for Contains, or remove the condition.")
+                filters.append((column, value))
+            elif operator in {"equals", "not_equals"}:
+                exact.append((column, operator, value))
+            elif operator in {"is_null", "not_null", "is_empty", "not_empty"}:
+                exact.append(
+                    (
+                        column,
+                        "not_equals" if operator.startswith("not_") else "equals",
+                        None if operator.endswith("null") else "",
+                    )
+                )
+            else:
+                raise ValueError("Choose a filter operation.")
+        for row in self.query(SortRow):
+            column = row.query_one(".sort-column", Select).value
+            descending = row.query_one(".sort-direction", Select).value
+            if column not in self.columns or not isinstance(descending, bool):
+                raise ValueError("Choose a column and direction for every sort key.")
+            if column in {name for name, _ in keys}:
+                raise ValueError("A sort column can appear only once.")
+            keys.append((column, descending))
+        first, *extra = keys or [(None, False)]
+        return Selection(
+            filters=tuple(filters),
+            exact_filters=tuple(exact),
+            match_any=self.query_one("#filter-mode", Select).value,
+            sort_column=first[0],
+            descending=first[1],
+            extra_sort=tuple(extra),
+        )
+
+    @on(Button.Pressed, "#add-filter")
+    async def add_filter(self):
+        row = FilterRow(self.columns)
+        await self.query_one("#filter-rows").mount(row)
+        row.scroll_visible()
+        row.query_one(".filter-value", Input).focus()
+
+    @on(Button.Pressed, "#add-sort")
+    async def add_sort(self):
+        used = {row.query_one(".sort-column", Select).value for row in self.query(SortRow)}
+        column = next((name for name in self.columns if name not in used), self.columns[0])
+        row = SortRow(self.columns, column)
+        await self.query_one("#sort-rows").mount(row)
+        row.scroll_visible()
+        row.query_one(".sort-column", Select).focus()
+
+    @on(Button.Pressed, ".remove-filter")
+    async def remove_filter(self, event):
+        await event.button.parent.parent.remove()
+
+    @on(Button.Pressed, ".remove-sort")
+    async def remove_sort(self, event):
+        await event.button.parent.remove()
+
+    @on(Button.Pressed, "#apply-query")
+    async def apply(self):
+        try:
+            selection = self.selection_value()
+        except ValueError as error:
+            self.query_one("#query-error", Static).update(safe_text(str(error), 1000))
+            return
+        self.dismiss()
+        await self.app.apply_selection(selection)
+
+    @on(Button.Pressed, "#reset-query")
+    async def reset(self):
+        self.dismiss()
+        await self.app.apply_selection(Selection())
+
+    @on(Button.Pressed, "#cancel-query")
+    def action_close(self):
+        self.dismiss()
+
+
 class GoToDialog(ModalScreen):
     BINDINGS: ClassVar = [("escape", "close", "Close")]
     DEFAULT_CSS = """
@@ -307,6 +545,7 @@ class CsvTerminalApp(App):
     BINDINGS: ClassVar = [
         Binding("ctrl+o", "open", "Open"),
         Binding("ctrl+g", "goto", "Go to record"),
+        Binding("f3", "query", "Filters / sort"),
         Binding("f6", "count", "Count"),
         Binding("escape", "cancel", "Cancel operation"),
         Binding("ctrl+q", "quit", "Quit", priority=True),
@@ -316,6 +555,8 @@ class CsvTerminalApp(App):
         super().__init__()
         self.initial_path = initial_path
         self._state = None
+        self._view = None
+        self._retired_views = []
         self.preview = None
         self.source_changed = False
         self.message = "Open a CSV/TSV file with Ctrl+O"
@@ -332,6 +573,10 @@ class CsvTerminalApp(App):
     @property
     def document(self):
         return self._state.document if self._state else None
+
+    @property
+    def selection(self):
+        return self._view.selection if self._view else Selection()
 
     @property
     def page(self):
@@ -385,6 +630,7 @@ class CsvTerminalApp(App):
         yield Header()
         with Horizontal(id="toolbar"):
             yield Button("Open", id="open-file")
+            yield Button("Query", id="query-view")
             yield Button("First", id="first-record")
             yield Button("Last", id="last-record")
             yield Button("Go to", id="goto-record")
@@ -402,7 +648,16 @@ class CsvTerminalApp(App):
         if self.initial_path is not None:
             await self.open_file(Path(self.initial_path))
 
-    def _start_operation(self, label, work, success, *, current_source=False, navigation=False):
+    def _start_operation(
+        self,
+        label,
+        work,
+        success,
+        *,
+        current_source=False,
+        navigation=False,
+        dispose=None,
+    ):
         if self._terminal_closing:
             return
         if self.job:
@@ -412,17 +667,22 @@ class CsvTerminalApp(App):
         self.job = job
         self._jobs.append(job)
         self.message = label
-        job.task = asyncio.create_task(self._perform(job, work, success, current_source))
+        job.task = asyncio.create_task(self._perform(job, work, success, current_source, dispose))
         self._tasks.add(job.task)
         job.task.add_done_callback(self._tasks.discard)
         self._render_status()
         return job
 
-    async def _perform(self, job, work, success, current_source):
+    async def _perform(self, job, work, success, current_source, dispose=None):
         def run():
             job.token.check()
             result = work(job.token)
-            job.token.check()
+            try:
+                job.token.check()
+            except BaseException:
+                if dispose:
+                    dispose(result)
+                raise
             return result
 
         try:
@@ -450,13 +710,35 @@ class CsvTerminalApp(App):
                 outcome = success(result)
                 if inspect.isawaitable(outcome):
                     await outcome
+            elif dispose:
+                # The worker may finish before Cancel/new intent is handled in the
+                # event loop. Such unpublished results still belong to this job.
+                await asyncio.get_running_loop().run_in_executor(self._executor, dispose, result)
         finally:
             if self.job is job:
                 self.job = None
                 if job.token.cancelled:
                     self.message = "Operation cancelled"
             self._jobs.remove(job)
+            await self._cleanup_retired_views()
             self._render_status()
+
+    def _retire_view(self, view):
+        if view is not None:
+            self._retired_views.append(view)
+
+    async def _cleanup_retired_views(self):
+        if self._jobs or not self._retired_views:
+            return
+        retired, self._retired_views = self._retired_views, []
+
+        def cleanup():
+            for view in retired:
+                view.close()
+
+        # All generations/readers have finished. Cleanup uses the same executor,
+        # so deleting disk results never races a reader or blocks the UI loop.
+        await asyncio.get_running_loop().run_in_executor(self._executor, cleanup)
 
     async def wait_idle(self):
         """Wait for all readers, including cancelled generations, to release resources."""
@@ -506,6 +788,8 @@ class CsvTerminalApp(App):
             self.screen.dismiss()
 
         def opened(result):
+            self._retire_view(self._view)
+            self._view = None
             self._state = TableState(*result)
             self.total = None
             self.cursor_row = self.cursor_column = 0
@@ -521,8 +805,37 @@ class CsvTerminalApp(App):
 
         self._start_operation("Opening CSV…", prepare, opened)
 
+    async def apply_selection(self, selection):
+        """Publish selection, exact count and first projected page together."""
+        document = self.document
+        if document is None:
+            return
+        if self.source_changed:
+            self.message = "Source changed — reopen the file to continue reading"
+            self._render_status()
+            return
+
+        def prepared(result):
+            view, page = result
+            previous = self._view
+            self._view = view
+            self._state = TableState(document, page, total=view.total)
+            self._retire_view(previous)
+            self.message = f"Selection ready — {view.total:,} records in the entire CSV"
+            self._render_page()
+            self._grid.focus()
+
+        self._start_operation(
+            "Applying filters and sorting to the entire CSV…",
+            lambda token: prepare_view(document, selection, token),
+            prepared,
+            current_source=True,
+            dispose=lambda result: result[0].close(),
+        )
+
     def _schedule_count(self, *, end=False):
         document = self.document
+        view = self._view
         if document is None or self.source_changed:
             return
 
@@ -534,7 +847,7 @@ class CsvTerminalApp(App):
 
         self._start_operation(
             "Counting records…",
-            lambda token: document_count(document, token),
+            lambda token: view_count(view, token) if view else document_count(document, token),
             counted,
             current_source=True,
             navigation=end,
@@ -588,6 +901,7 @@ class CsvTerminalApp(App):
 
     def _schedule_page(self, row, column):
         document = self.document
+        view = self._view
         offset = self._state.page_offset(row)
         column_offset = self._state.column_offset(column)
 
@@ -607,7 +921,11 @@ class CsvTerminalApp(App):
 
         job = self._start_operation(
             "Reading records…",
-            lambda token: load_page(document, offset, column_offset, token),
+            lambda token: (
+                load_view_page(view, offset, column_offset, token)
+                if view
+                else load_page(document, offset, column_offset, token)
+            ),
             loaded,
             current_source=True,
             navigation=True,
@@ -650,20 +968,44 @@ class CsvTerminalApp(App):
         if self._status is None or self._terminal_closing:
             return
         message = safe_text(self.message, 1000)
+        lines = [message]
         if self.document:
             total = f"{self.total:,}" if self.total is not None else "unknown (Count / F6)"
             rows = len(self.page.rows) if self.page else 0
             columns = len(self.page.columns) if self.page else 0
             position = self.cursor_row + 1 if rows else 0
             details = (
-                f"{safe_text(str(self.document.path), 200)} | "
-                f"File: {self.document.size_bytes:,} bytes | Total: {total} | "
-                f"Record: {position:,} | Column: {self.cursor_column + 1:,}/"
-                f"{len(self.document.columns):,} | Buffered: {rows} rows × {columns} columns"
+                f"Total: {total} | Record: {position:,} | Buffered: {rows} rows × {columns} columns"
             )
-            self._status.update(Text(details + "\n" + message))
-        else:
-            self._status.update(Text(message))
+            source = (
+                f"File: {self.document.size_bytes:,} bytes | "
+                f"Column: {self.cursor_column + 1:,}/{len(self.document.columns):,} | "
+                f"{safe_text(str(self.document.path), 200)}"
+            )
+            lines.extend((details, source))
+            if self._view is not None:
+                selection = self.selection
+                joiner = "OR" if selection.match_any else "AND"
+                conditions = len(selection.conditions) + len(selection.exact_filters)
+                order = (
+                    ", ".join(
+                        f"{safe_text(column, 60)} {'DESC' if descending else 'ASC'}"
+                        for column, descending in selection.sort_keys[:3]
+                    )
+                    or "source order"
+                )
+                if len(selection.sort_keys) > 3:
+                    order += f" (+{len(selection.sort_keys) - 3} keys)"
+                lines.append(f"View: {conditions} filters ({joiner}); sort: {order}")
+        # Reserve one visible line for the operation/error even at 80×24. Paths
+        # and long sort names must not wrap away progress or cancellation status.
+        width = max(1, self.size.width - 2)
+        rendered = []
+        for line in lines:
+            text = Text(line)
+            text.truncate(width, overflow="ellipsis")
+            rendered.append(text.plain)
+        self._status.update(Text("\n".join(rendered), no_wrap=True))
 
     async def action_open(self):
         await self.cancel_operation()
@@ -672,6 +1014,11 @@ class CsvTerminalApp(App):
     def action_goto(self):
         if self.document:
             self.push_screen(GoToDialog())
+
+    async def action_query(self):
+        if self.document and not self.source_changed:
+            await self.cancel_operation()
+            self.push_screen(QueryDialog(self.document.columns, self.selection))
 
     async def action_count(self):
         await self.count_all(force=True)
@@ -683,6 +1030,8 @@ class CsvTerminalApp(App):
     async def toolbar_pressed(self, event):
         if event.button.id == "open-file":
             await self.action_open()
+        elif event.button.id == "query-view":
+            await self.action_query()
         elif event.button.id == "first-record":
             await self.navigate_to(0, self.cursor_column)
         elif event.button.id == "last-record":
@@ -701,6 +1050,9 @@ class CsvTerminalApp(App):
             for job in self._jobs:
                 job.token.cancel()
             await self.wait_idle()
+            self._retire_view(self._view)
+            self._view = None
+            await self._cleanup_retired_views()
             self._executor.shutdown(wait=False, cancel_futures=True)
 
     async def action_quit(self):

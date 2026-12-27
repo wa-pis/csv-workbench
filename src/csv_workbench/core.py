@@ -1235,13 +1235,15 @@ def csv_blocks(source, cancel, block_bytes=CSV_BLOCK_BYTES, *, quote=b'"', delim
         yield pending
 
 
-def stage_selection(path, selection, distinct, directory, cancel, fmt=CsvFormat()):
+def stage_selection(path, selection, distinct, directory, cancel, fmt=CsvFormat(), *, columns=None):
     """Stream just the required columns into Parquet batches."""
     import polars as pl
 
     visible = (distinct,) if distinct is not None else selection.visible_columns
     if visible is not None and not visible:
         raise ValueError("Select at least one visible column.")
+    # Keep one canonical schema across the first and all subsequent CSV blocks.
+    names = list(columns) if columns is not None else source_columns(path, cancel, fmt)
     sort = [column for column, _ in selection.sort_keys] if distinct is None else []
     files = []
     with path.open("rb") as source, cancel.connection() as connection:
@@ -1259,10 +1261,9 @@ def stage_selection(path, selection, distinct, directory, cancel, fmt=CsvFormat(
             infer_schema=False,
             n_threads=2,
         )
-        if not fmt.header:
-            digits = len(str(first_frame.width - 1))
-            first_frame.columns = [f"column{i:0{digits}d}" for i in range(first_frame.width)]
-        names = first_frame.columns
+        # Column names belong to the canonical CSV schema, not Polars' header
+        # decoding/deduplication (which can retain doubled quotes in a header).
+        first_frame.columns = names
         required = set(names if visible is None else visible)
         required.update(selection.filter_columns)
         required.update(sort)
@@ -1361,11 +1362,11 @@ def prepare_result(
             )
         return prepare_narrow_result(
             source, selection,
-            cancel=cancel, fmt=fmt,
+            cancel=cancel, fmt=fmt, columns=columns,
         )
 
 
-def prepare_narrow_result(source, selection, *, cancel, fmt):
+def prepare_narrow_result(source, selection, *, cancel, fmt, columns=None):
     import polars as pl
 
     scratch = TemporaryDirectory(prefix="csv-result-")
@@ -1373,7 +1374,7 @@ def prepare_narrow_result(source, selection, *, cancel, fmt):
     try:
         with TemporaryDirectory(prefix="csv-stage-") as staging:
             columns, files = stage_selection(
-                source, selection, None, Path(staging), cancel, fmt
+                source, selection, None, Path(staging), cancel, fmt, columns=columns,
             )
 
             projection = ", ".join(map(quote_identifier, columns))

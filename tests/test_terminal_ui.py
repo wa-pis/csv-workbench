@@ -504,3 +504,460 @@ def test_ragged_format_preview_does_not_crash_or_replace_existing_document(tmp_p
             assert app.cursor_row == 1
 
     asyncio.run(scenario())
+
+
+def test_query_dialog_filters_and_multisort_use_entire_csv_and_reset(tmp_path):
+    from textual.widgets import Select
+
+    from csv_workbench.core import Selection
+    from csv_workbench.terminal_ui import FilterRow, QueryDialog, SortRow
+
+    source = tmp_path / "query.csv"
+    source.write_text(
+        "id,bucket,label\n"
+        + "".join(
+            f"{i:06},{'skip' if i < 201 else 'keep'},{'other' if i < 201 else 'ЁЖ'}\n"
+            for i in range(1003)
+        ),
+        encoding="utf-8",
+    )
+    original = source.read_bytes()
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await pilot.press("f3")
+            await pilot.pause()
+            dialog = app.screen
+            assert isinstance(dialog, QueryDialog)
+            assert dialog.query_one("#apply-query").region.bottom <= 24
+            await dialog.add_filter()
+            row = list(dialog.query(FilterRow))[-1]
+            row.query_one(".filter-column", Select).value = "bucket"
+            row.query_one(".filter-operator", Select).value = "equals"
+            row.query_one(".filter-value", Input).value = "keep"
+            await dialog.add_filter()
+            row = list(dialog.query(FilterRow))[-1]
+            row.query_one(".filter-column", Select).value = "label"
+            row.query_one(".filter-value", Input).value = "ёж"
+            await dialog.add_sort()
+            row = list(dialog.query(SortRow))[-1]
+            row.query_one(".sort-column", Select).value = "bucket"
+            await dialog.add_sort()
+            row = list(dialog.query(SortRow))[-1]
+            row.query_one(".sort-column", Select).value = "id"
+            row.query_one(".sort-direction", Select).value = True
+            await pilot.pause()
+            assert await pilot.click("#apply-query")
+            await app.wait_idle()
+            await pilot.pause()
+            assert app.total == 802
+            assert app.page.rows[0] == ("001002", "keep", "ЁЖ")
+            assert app.cursor_row == 0
+            assert app.selection.sort_keys == (("bucket", False), ("id", True))
+            assert "View: 2 filters (AND)" in str(app._status.render())
+            await app.navigate_to(199)
+            await pilot.press("down")
+            await app.wait_idle()
+            await pilot.pause()
+            assert app.cursor_row == 200 and app.page.offset == 200
+            assert app.page.rows[0][0] == "000802"
+            await pilot.press("ctrl+end")
+            await app.wait_idle()
+            await pilot.pause()
+            assert app.cursor_row == 801 and app.page.rows[-1][0] == "000201"
+            await pilot.press("f6")
+            await app.wait_idle()
+            assert app.total == 802
+            await pilot.press("f3")
+            await pilot.pause()
+            assert len(app.screen.query(FilterRow)) == 2
+            assert len(app.screen.query(SortRow)) == 2
+            assert app.screen.selection_value() == app.selection
+            assert await pilot.click("#reset-query")
+            await app.wait_idle()
+            await pilot.pause()
+            assert app.selection == Selection() and app.total == 1003
+            assert app.page.rows[0] == ("000000", "skip", "other")
+            assert app.cursor_row == 0
+            assert len(app.page.rows) == 200
+        assert source.read_bytes() == original
+
+    asyncio.run(scenario())
+
+
+def test_query_draft_exact_null_empty_or_and_validation(tmp_path):
+    from textual.widgets import Select
+
+    from csv_workbench.core import Selection
+    from csv_workbench.terminal_ui import FilterRow, SortRow
+
+    source = tmp_path / "nullable.csv"
+    source.write_text('id,value\n0,\n1,""\n2,NULL\n3,other\n', encoding="utf-8")
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await pilot.press("f3")
+            await pilot.pause()
+            dialog = app.screen
+            await dialog.add_filter()
+            row = dialog.query_one(FilterRow)
+            row.query_one(".filter-column", Select).value = "value"
+            assert await pilot.click("#apply-query")
+            await pilot.pause()
+            assert app.screen is dialog and "Enter text" in str(
+                dialog.query_one("#query-error").render()
+            )
+            assert app.selection == Selection()
+            for operator, expected in [
+                ("is_null", ("equals", None)),
+                ("not_null", ("not_equals", None)),
+                ("is_empty", ("equals", "")),
+                ("not_empty", ("not_equals", "")),
+            ]:
+                row.query_one(".filter-operator", Select).value = operator
+                await pilot.pause()
+                assert row.query_one(".filter-value", Input).disabled
+                assert dialog.selection_value().exact_filters == (("value", *expected),)
+            row.query_one(".filter-operator", Select).value = "is_null"
+            await dialog.add_filter()
+            second = list(dialog.query(FilterRow))[1]
+            second.query_one(".filter-column", Select).value = "value"
+            second.query_one(".filter-operator", Select).value = "equals"
+            second.query_one(".filter-value", Input).value = "NULL"
+            dialog.query_one("#filter-mode", Select).value = True
+            await dialog.add_sort()
+            await dialog.add_sort()
+            keys = list(dialog.query(SortRow))
+            keys[1].query_one(".sort-column", Select).value = "id"
+            assert await pilot.click("#apply-query")
+            await pilot.pause()
+            assert app.screen is dialog and "only once" in str(
+                dialog.query_one("#query-error").render()
+            )
+            await keys[1].remove()
+            await pilot.pause(0.25)
+            assert await pilot.click("#apply-query")
+            await app.wait_idle()
+            await pilot.pause()
+            assert app.selection.match_any and app.total == 2, app.message
+            assert app.page.rows == (("0", None), ("2", "NULL"))
+            assert "filters (OR)" in str(app._status.render())
+
+    asyncio.run(scenario())
+
+
+def test_cancelled_prepared_query_keeps_previous_view_and_releases_late_result(
+    tmp_path,
+    monkeypatch,
+):
+    from csv_workbench import terminal_ui
+    from csv_workbench.core import Cancellation, Selection
+
+    source = tmp_path / "late.csv"
+    source.write_text("id,tag\n" + "".join(f"{i:04},keep\n" for i in range(501)))
+    actual = terminal_ui.prepare_view
+    entered, release = Event(), Event()
+    discarded = []
+
+    def uncooperative(document, selection, cancel):
+        entered.set()
+        assert release.wait(5)
+        # A completed backend result can still race a cancellation in the caller.
+        result = actual(document, selection, Cancellation())
+        discarded.append(result[0].result.path.parent)
+        return result
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(100, 30)) as pilot:
+            await opened(app, source, pilot)
+            previous_selection = Selection(filters=(("tag", "keep"),))
+            await app.apply_selection(previous_selection)
+            await app.wait_idle()
+            previous, page = app._view, app.page
+            previous_directory = previous.result.path.parent
+            monkeypatch.setattr(terminal_ui, "prepare_view", uncooperative)
+            await app.apply_selection(Selection(sort_column="id", descending=True))
+            await until(entered.is_set)
+            token = app.job.token
+            await pilot.resize_terminal(80, 24)
+            await pilot.press("escape")
+            release.set()
+            await app.wait_idle()
+            assert token.cancelled and not app.busy
+            assert app._view is previous and app.page is page
+            assert app.selection == previous_selection and app.total == 501
+            assert previous_directory.exists()
+            assert discarded and all(not path.exists() for path in discarded)
+            await app.navigate_to(500)
+            await app.wait_idle()
+            assert app.cursor_row == 500 and app.page.rows[-1][0] == "0500"
+        assert not previous_directory.exists()
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        release.set()
+
+
+def test_completed_stale_query_result_is_disposed_without_publication(tmp_path):
+    from csv_workbench.core import CsvFormat, Selection
+    from csv_workbench.terminal_model import open_document, prepare_view
+
+    source = tmp_path / "finished.csv"
+    source.write_text("id\n01\n02\n")
+    document, _ = open_document(source, CsvFormat())
+    prepared = prepare_view(document, Selection(sort_column="id", descending=True))
+    directory = prepared[0].result.path.parent
+
+    async def scenario():
+        app = CsvTerminalApp()
+        completed, delivered = Event(), []
+
+        def work(token):
+            completed.set()
+            return prepared
+
+        async with app.run_test():
+            app._start_operation(
+                "preparing",
+                work,
+                delivered.append,
+                dispose=lambda result: result[0].close(),
+            )
+            await asyncio.sleep(0)
+            assert completed.wait(2)
+            await app.cancel_operation()
+            await app.wait_idle()
+            assert not app.busy and not delivered and not directory.exists()
+
+    asyncio.run(scenario())
+
+
+def test_query_error_empty_result_and_reopen_retire_results(tmp_path):
+    from csv_workbench.core import Selection
+
+    source = tmp_path / "source.csv"
+    source.write_text("id,value\n1,keep\n2,other\n")
+    other = tmp_path / "other.csv"
+    other.write_text("id\nnew\n")
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.apply_selection(Selection(exact_filters=(("value", "equals", "keep"),)))
+            await app.wait_idle()
+            previous, previous_page = app._view, app.page
+            old_directory = previous.result.path.parent
+            await app.apply_selection(Selection(sort_column="missing"))
+            await app.wait_idle()
+            assert app._view is previous and app.page is previous_page
+            assert "Unknown CSV column" in app.message
+            assert old_directory.exists()
+            await app.open_file(tmp_path / "missing.csv")
+            await app.wait_idle()
+            assert app._view is previous and old_directory.exists()
+            await app.apply_selection(Selection(filters=(("value", "no match"),)))
+            await app.wait_idle()
+            assert app.total == 0 and app.page.rows == ()
+            assert app.page.columns == ("id", "value") and app.cursor_row == 0
+            assert not old_directory.exists()
+            empty_directory = app._view.result.path.parent
+            await pilot.press("f3")
+            await pilot.pause()
+            assert await pilot.click("#cancel-query")
+            assert app.total == 0 and empty_directory.exists()
+            await opened(app, other, pilot)
+            assert app.selection == Selection() and app._view is None
+            assert not empty_directory.exists()
+
+    asyncio.run(scenario())
+
+
+def test_query_draft_esc_keeps_selection_and_header_labels_are_literal():
+    from textual.widgets import Select
+
+    from csv_workbench.core import Selection
+    from csv_workbench.terminal_ui import FilterRow, QueryDialog, column_options
+
+    column = "[bold]name\x1b]title\x07\u202e"
+    label, value = column_options((column,))[0]
+    assert value == column and isinstance(label, Text) and not label.spans
+    assert "\\x1b" in label.plain and "\\u202e" in label.plain
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await app.push_screen(QueryDialog((column,), Selection()))
+            await app.screen.add_filter()
+            row = app.screen.query_one(FilterRow)
+            assert row.query_one(".filter-column", Select).value == column
+            row.query_one(".filter-value", Input).value = "[bold]\x1b\u202e"
+            await pilot.press("escape")
+            await pilot.pause()
+            assert not isinstance(app.screen, QueryDialog)
+            assert app.document is None and app.selection == Selection()
+
+    asyncio.run(scenario())
+
+
+def test_query_replacement_keeps_old_disk_view_alive_until_page_reader_finishes(
+    tmp_path,
+    monkeypatch,
+):
+    from csv_workbench import terminal_ui
+    from csv_workbench.core import Cancellation, Selection
+
+    source = tmp_path / "readers.csv"
+    source.write_text("id\n" + "".join(f"{i:04}\n" for i in range(501)))
+    actual = terminal_ui.load_view_page
+    entered, release, read_finished = Event(), Event(), Event()
+    seen = []
+
+    def active_reader(view, offset, column_offset, cancel):
+        path = view.result.path.parent
+        entered.set()
+        assert release.wait(5)
+        assert path.exists()
+        view.check_open()
+        result = actual(view, offset, column_offset, Cancellation())
+        seen.append((path, result.rows[0][0]))
+        read_finished.set()
+        return result
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(100, 30)) as pilot:
+            await opened(app, source, pilot)
+            await app.apply_selection(Selection(sort_column="id"))
+            await app.wait_idle()
+            previous = app._view
+            old_path = previous.result.path.parent
+            monkeypatch.setattr(terminal_ui, "load_view_page", active_reader)
+            await app.navigate_to(400)
+            await until(entered.is_set)
+            reader_token = app.job.token
+            await app.apply_selection(Selection(sort_column="id", descending=True))
+            assert reader_token.cancelled and old_path.exists()
+            previous.check_open()
+            assert not read_finished.is_set()
+            release.set()
+            await app.wait_idle()
+            assert read_finished.is_set() and seen == [(old_path, "0400")]
+            assert not old_path.exists()
+            with pytest.raises(ValueError, match="closed"):
+                previous.check_open()
+            assert app.selection.descending and app.page.rows[0][0] == "0500"
+            assert app._view.result.path.exists()
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        release.set()
+
+
+def test_quit_waits_for_late_prepared_query_and_cleans_both_results(tmp_path, monkeypatch):
+    from time import monotonic, sleep
+
+    from csv_workbench import terminal_ui
+    from csv_workbench.core import Cancellation, Selection
+
+    source = tmp_path / "quit.csv"
+    source.write_text("id\n01\n02\n")
+    actual = terminal_ui.prepare_view
+    entered = Event()
+    paths = []
+
+    def finishing_after_cancel(document, selection, cancel):
+        entered.set()
+        deadline = monotonic() + 5
+        while not cancel.cancelled and monotonic() < deadline:
+            sleep(0.005)
+        assert cancel.cancelled
+        result = actual(document, selection, Cancellation())
+        paths.append(result[0].result.path.parent)
+        return result
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.apply_selection(Selection(sort_column="id"))
+            await app.wait_idle()
+            paths.append(app._view.result.path.parent)
+            monkeypatch.setattr(terminal_ui, "prepare_view", finishing_after_cancel)
+            await app.apply_selection(Selection(sort_column="id", descending=True))
+            await until(entered.is_set)
+            await pilot.press("ctrl+q")
+            assert not app._tasks and not app._retired_views and app._view is None
+        assert len(paths) == 2 and all(not path.exists() for path in paths)
+
+    asyncio.run(scenario())
+
+
+def test_changed_source_freezes_prepared_view_and_reopen_restores_source_order(tmp_path):
+    from csv_workbench.core import Selection
+
+    source = tmp_path / "changed.csv"
+    source.write_text("id\n01\n02\n")
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.apply_selection(Selection(sort_column="id", descending=True))
+            await app.wait_idle()
+            view, page = app._view, app.page
+            old_path = view.result.path.parent
+            source.write_text("id\nnew\n")
+            await app.count_all(force=True)
+            await app.wait_idle()
+            assert app.source_changed and app._view is view and app.page is page
+            assert app.total == 2 and "reopen" in app.message
+            await app.apply_selection(Selection())
+            assert app._view is view and old_path.exists()
+            await opened(app, source, pilot)
+            assert not app.source_changed and app._view is None
+            assert app.page.rows == (("new",),) and not old_path.exists()
+
+    asyncio.run(scenario())
+
+
+def test_query_status_keeps_progress_visible_with_long_path_and_sort_names(tmp_path):
+    from rich.cells import cell_len
+
+    from csv_workbench.core import Selection
+
+    folder = tmp_path / ("folder" * 25)
+    folder.mkdir()
+    source = folder / ("source" * 25 + ".csv")
+    columns = ["very_long_sort_column" * 8 + str(i) for i in range(4)]
+    source.write_text(",".join(columns) + "\n1,2,3,4\n")
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, source, pilot)
+            await app.apply_selection(
+                Selection(
+                    sort_column=columns[0],
+                    extra_sort=tuple((name, False) for name in columns[1:]),
+                )
+            )
+            await app.wait_idle()
+            app.message = "Operation cancelled — " + "details " * 100
+            app._render_status()
+            await pilot.pause()
+            text = app._status.render().plain
+            lines = text.splitlines()
+            assert len(lines) == 4 and lines[0].startswith("Operation cancelled")
+            assert "Total: 1" in lines[1] and "Buffered: 1 rows" in lines[1]
+            assert all(cell_len(line) <= 78 for line in lines)
+            assert app._status.size.height == 4
+
+    asyncio.run(scenario())
