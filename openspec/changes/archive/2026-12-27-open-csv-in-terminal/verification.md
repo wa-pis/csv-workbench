@@ -23,4 +23,19 @@
 
 ## CI
 
-Headless TUI-тесты включены в существующий CI для Windows, Linux, macOS Intel и Apple Silicon вместе с desktop-регрессиями и автономными desktop-сборками. Первая попытка для `36d0b58` прошла Linux и Apple Silicon, но Windows отвергла имя тестового файла с `*`/`?`. Фикстура исправлена: Windows проверяет допустимое имя с `[]`, POSIX дополнительно сохраняет `*`/`?`. Оставшаяся устаревшая Intel-задача отменена перед повтором. Повтор для `924d2fb` прошёл Linux, Apple Silicon и Windows, но на Intel общая сессия остановилась после `test_terminal_model.py` перед TUI-тестами; после 15 минут на шаге попытка остановлена для получения журнала. По этому выводу точный тест и причина не установлены. CI разделён на свежий Qt-free процесс для всех 49 terminal tests и отдельный процесс для desktop/shared tests, с подробным выводом, faulthandler и ограничениями времени; тесты не исключены из общего покрытия. Fixture явно проверяет отсутствие Qt перед TUI-сценариями. Итоговый прогон будет зафиксирован после push; до этого задачи CI и закрытия OpenSpec остаются открытыми.
+Итоговый [прогон b996c3a](https://github.com/wa-pis/csv-workbench/actions/runs/52109184696) завершился success на Windows, Linux, macOS Intel и Apple Silicon: обе группы тестов, автономные desktop-сборки, проверки запуска и upload артефактов. Повторных запусков этой попытки не было. Перед TUI-сценариями fixture проверяет отсутствие загруженного Qt. Сверка collection подтвердила **49 terminal + 1296 desktop/shared = 1345 tests** на macOS, без пересечений и потерь относительно полной коллекции; платформенные skips сохраняются.
+
+| Платформа | Terminal tests | Desktop/shared tests | Сборка и артефакт |
+| --- | --- | --- | --- |
+| Linux | 49 passed | 1295 passed, 1 skipped | [success / artifact](https://github.com/wa-pis/csv-workbench/actions/runs/52109184696/artifacts/17976006842) |
+| Windows | 49 passed | 1294 passed, 2 skipped | [success / artifact](https://github.com/wa-pis/csv-workbench/actions/runs/52109184696/artifacts/17976217030) |
+| macOS Intel | 49 passed | 1296 passed | [success / artifact](https://github.com/wa-pis/csv-workbench/actions/runs/52109184696/artifacts/17976103361) |
+| macOS Apple Silicon | 49 passed | 1296 passed | [success / artifact](https://github.com/wa-pis/csv-workbench/actions/runs/52109184696/artifacts/17975973419) |
+
+На Intel изолированная терминальная группа заняла 43.82 s, desktop/shared — 391.43 s. На Apple Silicon — 20.42 s / 129.60 s, Linux — 12.50 s / 78.39 s, Windows — 16.14 s / 193.33 s. Финальное архивирование меняет только документацию; runtime, тесты, workflow и зависимости остаются идентичны проверенному `b996c3a`. Повторная сборка для документального закрытия не запускается.
+
+## Особенности предыдущих проверок
+
+Первая попытка для `36d0b58` прошла Linux и Apple Silicon, но Windows отвергла имя тестового файла с `*`/`?`. Фикстура исправлена: Windows проверяет допустимое имя с `[]`, POSIX дополнительно сохраняет `*`/`?`. Оставшаяся устаревшая Intel-задача отменена перед повтором.
+
+Прогон `924d2fb` прошёл Linux, Apple Silicon и Windows, но на Intel общая сессия остановилась после `test_terminal_model.py` перед TUI-тестами; после 15 минут на шаге попытка остановлена для получения журнала. По этому выводу точный тест и причина не установлены. CI разделён на свежий Qt-free процесс для всех 49 terminal tests и отдельный процесс для desktop/shared tests, с подробным выводом, faulthandler и ограничениями времени; тесты не исключены из покрытия. Терминальная группа на Intel после разделения прошла. Это соответствует реальному запуску отдельного клиента; исправление причины смешанной сессии Qt не заявляется.
