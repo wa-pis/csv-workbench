@@ -313,12 +313,15 @@ def test_unsaved_open_cancel_failed_open_and_discard(tmp_path):
             assert isinstance(app.screen, UnsavedDialog)
             await pilot.click("#unsaved-cancel")
             assert app._history is history and app.dirty
-            await app.open_file(tmp_path / "missing.csv")
+            missing = tmp_path / "missing.csv"
+            await app.open_file(missing)
             await pilot.pause()
             await pilot.click("#unsaved-discard")
             await app.wait_idle()
             assert app._history is history and app.page.rows == (("edited",),)
-            assert app.dirty and "No such file" in app.message
+            assert app.document.path == source.resolve()
+            assert app.dirty and missing.name in app.message
+            assert not missing.exists()
             await app.open_file(other)
             await pilot.pause()
             assert isinstance(app.screen, UnsavedDialog)
