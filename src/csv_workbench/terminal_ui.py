@@ -165,16 +165,28 @@ class FormatDialog(ModalScreen):
         )
 
     def show_preview(self, preview):
-        if preview is None or not self.is_mounted:
+        if preview is None:
             return
         self.preview = preview
         table = self.query_one("#format-preview", DataTable)
         table.clear(columns=True)
-        for column in preview.columns[:64]:
+        width = min(64, max(len(preview.columns), max(map(len, preview.rows), default=0)))
+        for index in range(width):
+            column = (
+                preview.columns[index]
+                if index < len(preview.columns)
+                else f"(extra field {index + 1})"
+            )
             table.add_column(Text(safe_text(column)), width=20)
         for row in preview.rows[:10]:
-            table.add_row(*(Text(safe_text(cell)) for cell in row[:64]))
-        self.query_one("#format-error", Static).update("Preview ready — source stays unchanged")
+            table.add_row(*(Text(safe_text(cell)) for cell in row[:width]))
+        inconsistent = any(len(row) != min(64, len(preview.columns)) for row in preview.rows)
+        message = (
+            "Preview records have inconsistent field counts — check the format"
+            if inconsistent
+            else "Preview ready — source stays unchanged"
+        )
+        self.query_one("#format-error", Static).update(message)
 
     def _changed(self):
         if self._loading:

@@ -1,6 +1,7 @@
 """Read-only terminal document contracts, without importing Textual or Qt."""
 
 import hashlib
+import sys
 from concurrent.futures import CancelledError
 from dataclasses import replace
 
@@ -115,7 +116,8 @@ def test_projection_crosses_column_window_without_full_result(tmp_path, width, m
 
 
 def test_pattern_filename_and_header_only(tmp_path):
-    path = tmp_path / "literal[1]*?.csv"
+    name = "literal[1].csv" if sys.platform == "win32" else "literal[1]*?.csv"
+    path = tmp_path / name
     path.write_text("id,value\n")
     document, page = open_document(path, CsvFormat())
     assert document.path == path.resolve()

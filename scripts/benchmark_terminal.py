@@ -172,7 +172,11 @@ async def exercise(source, rows, wide):
             await app.open_file(source)
             await app.wait_idle()
             await pilot.pause()
+            preview_table = app.screen.query_one("#format-preview")
+            assert preview_table.row_count == min(10, len(app.preview.rows)) > 0
+            assert len(preview_table.columns) <= 64
             timings["format_preview_seconds"] = perf_counter() - start
+            timings["initial_format_preview_rendered"] = True
             preview_format = app.preview.fmt
             start = perf_counter()
             await app.confirm_format(preview_format)

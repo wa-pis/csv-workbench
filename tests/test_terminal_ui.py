@@ -393,6 +393,7 @@ def test_small_terminal_keeps_format_actions_visible(tmp_path):
             await app.wait_idle()
             await pilot.pause()
             button = app.screen.query_one("#confirm-format")
+            assert app.screen.query_one("#format-preview", DataTable).row_count == 1
             assert button.region.bottom <= 24
             assert await pilot.click("#confirm-format")
             await app.wait_idle()
@@ -462,5 +463,35 @@ def test_path_and_format_inputs_render_controls_without_changing_values():
             for index in range(len(field.value) + 1):
                 assert field._position_to_cell(index) == index
                 assert field._cell_offset_to_index(index) == index
+
+    asyncio.run(scenario())
+
+
+def test_ragged_format_preview_does_not_crash_or_replace_existing_document(tmp_path):
+    good = tmp_path / "good.csv"
+    good.write_text("id\n01\n02\n", encoding="utf-8")
+    ragged = tmp_path / "ragged.csv"
+    ragged.write_text("id\n1,extra\n2,other\n", encoding="utf-8")
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(80, 24)) as pilot:
+            await opened(app, good, pilot)
+            document, page = app.document, app.page
+            await app.open_file(ragged, fmt=CsvFormat())
+            await app.wait_idle()
+            await pilot.pause()
+            table = app.screen.query_one("#format-preview", DataTable)
+            assert table.row_count == 2 and len(table.columns) == 2
+            assert "inconsistent field counts" in str(
+                app.screen.query_one("#format-error").render()
+            )
+            assert str(table.get_cell_at((0, 1))) == "extra"
+            await pilot.click("#cancel-format")
+            await pilot.pause()
+            assert app.document is document and app.page is page
+            await pilot.press("down")
+            await pilot.pause()
+            assert app.cursor_row == 1
 
     asyncio.run(scenario())
