@@ -1,14 +1,22 @@
 # CSV Workbench — roadmap
 
-Локальное настольное Python-приложение для работы с CSV/TSV на macOS, Windows и Linux. Исходные файлы меняются только при явном сохранении. Базовый стек: Python 3.12+, uv, PySide6, DuckDB, Polars, pytest и Ruff.
+Настольный редактор и анализатор больших CSV/TSV для macOS, Windows и Linux. Стек: Python 3.12+, PySide6, DuckDB и Polars; разработка — uv, pytest, Ruff и OpenSpec.
 
 ## Текущий статус
 
-Текущий публичный релиз — **v0.2.1**. Развитие приложения продолжается в desktop-интерфейсе. По решению владельца терминальный клиент полностью удалён из проекта: исходники, команда запуска, зависимости, тесты, вспомогательные скрипты и отдельный CI. Прежние планы TUI сняты с roadmap; исторические отчёты остаются в архиве OpenSpec.
+Публичный релиз — **[v0.2.1](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.1)** с автономными сборками Windows x64, Linux x64, macOS Intel и Apple Silicon. Продукт развивается как настольное приложение.
 
-| Этап | Результат | Статус |
+Реализованы открытие и настройка формата CSV/TSV, ограниченное окно таблицы, фильтры и сортировка всего файла, unique с частотами, поиск, SQL, редактирование с дисковой историей Undo/Redo, Save / Save As, экспорт выборки, вкладки и сессии. Большие операции выполняются в фоне с отменой. Подробные сценарии описаны в [руководстве пользователя](docs/USAGE.md); инструкции разработки — в [DEVELOPMENT.md](docs/DEVELOPMENT.md), измерения и их ограничения — в [BENCHMARK.md](BENCHMARK.md).
+
+Продуктовые этапы опубликованных релизов завершены. История ниже связывает их с OpenSpec, измерениями и фактическими проверками; наличие плана не означает успешную приёмку.
+
+## Последние изменения main и проверки
+
+| Этап | Результат | Проверка |
 | --- | --- | --- |
-| [`remove-terminal-client`](openspec/changes/archive/2026-12-29-remove-terminal-client/proposal.md) | Полное удаление TUI с сохранением desktop-приложения и общего движка CSV. | Удалён; 1310 desktop/backend tests passed локально, wheel и окружение без TUI проверены. [CI Windows/Linux/Intel success](https://github.com/wa-pis/csv-workbench/actions/runs/52380416451/attempts/2); ARM ждёт runner после адресного повтора. Локальный native ARM smoke потерял фокус и не прошёл. Реализация архивирована, полный ARM CI остаётся неподтверждённым. [Отчёт](openspec/changes/archive/2026-12-29-remove-terminal-client/verification.md). |
+| [`remove-terminal-client`](openspec/changes/archive/2026-12-29-remove-terminal-client/proposal.md) | Терминальный клиент снят с поставки: удалены его код, команда, зависимости, тесты, helper scripts и отдельный workflow. Актуальная спецификация описывает desktop. | 1310 desktop/backend tests passed локально, wheel проверен. [CI точного `61b822c`](https://github.com/wa-pis/csv-workbench/actions/runs/52380416451/attempts/2): Windows/Linux/Intel success. Успешный ARM CI пока не подтверждён; локальный native ARM smoke потерял фокус и не прошёл. [Отчёт и снимок статуса](openspec/changes/archive/2026-12-29-remove-terminal-client/verification.md). |
+
+Незавершённая проверка — автономная сборка Apple Silicon после удаления терминального клиента. Актуальное состояние доступно в CI по ссылке выше; отчёт фиксирует наблюдённый результат. Пользовательские ограничения macOS и диагностика собраны в [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Исторические планы терминального направления сохранены в архиве OpenSpec.
 
 ## Завершённые desktop-релизы и этапы
 

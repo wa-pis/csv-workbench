@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "csv-workbench"
 version = "0.2.1"
-description = "Cross-platform desktop CSV explorer powered by DuckDB"
+description = "Desktop editor for large CSV/TSV files with SQL, filters, sorting, unique values and undo/redo"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -13,6 +13,12 @@ dependencies = [
     "duckdb>=1.2,<2",
     "polars>=1.42,<2",
 ]
+
+[project.urls]
+Repository = "https://github.com/wa-pis/csv-workbench"
+Documentation = "https://github.com/wa-pis/csv-workbench/blob/main/docs/USAGE.md"
+Issues = "https://github.com/wa-pis/csv-workbench/issues"
+Releases = "https://github.com/wa-pis/csv-workbench/releases"
 
 [project.optional-dependencies]
 desktop = [
