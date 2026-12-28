@@ -8,7 +8,7 @@ import pytest
 pytest.importorskip("textual", reason="Terminal UI tests require the tui extra")
 
 from rich.text import Text
-from textual.widgets import DataTable, Input
+from textual.widgets import DataTable, Input, Static
 
 from csv_workbench.core import CsvFormat
 from csv_workbench.terminal_ui import CsvTerminalApp, FormatDialog
@@ -152,7 +152,7 @@ def test_column_windows_and_go_to_record_keys(tmp_path):
     asyncio.run(scenario())
 
 
-def test_no_argument_form_detects_tsv_without_enter_and_preserves_source(tmp_path):
+def test_no_argument_form_detects_tsv_after_preview_and_preserves_source(tmp_path):
     source = tmp_path / "ёж.tsv"
     source.write_text('id\tvalue\n0001\t""\n0002\t\n0003\tNULL\n', encoding="utf-8")
     original = source.read_bytes()
@@ -163,7 +163,8 @@ def test_no_argument_form_detects_tsv_without_enter_and_preserves_source(tmp_pat
             await pilot.press("ctrl+o")
             await pilot.pause()
             app.screen.query_one("#file-path", Input).value = str(source)
-            await pilot.pause(0.4)
+            await pilot.pause()
+            assert await pilot.click("#preview-format")
             await app.wait_idle()
             await pilot.pause()
             assert app.preview.fmt.delimiter == "\t"
@@ -175,6 +176,269 @@ def test_no_argument_form_detects_tsv_without_enter_and_preserves_source(tmp_pat
             table = app.query_one("#csv-grid", DataTable)
             assert [str(table.get_cell_at((i, 1))) for i in range(3)] == ['""', "<NULL>", "NULL"]
             assert source.read_bytes() == original
+
+    asyncio.run(scenario())
+
+
+
+@pytest.mark.parametrize("initial_path", ["", "вфывф"])
+def test_open_dialog_mount_and_path_draft_do_not_read_files(monkeypatch, initial_path):
+    from csv_workbench import terminal_ui
+
+    calls = []
+
+    def unexpected_preview(path, cancel, fmt=None):
+        calls.append(path)
+        raise OSError("draft-path-was-read")
+
+    monkeypatch.setattr(terminal_ui, "inspect_format", unexpected_preview)
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(110, 40)) as pilot:
+            if initial_path:
+                await app.push_screen(FormatDialog(initial_path))
+            else:
+                await app.action_open()
+            await pilot.pause(0.35)
+            await app.wait_idle()
+            dialog = app.screen
+            assert isinstance(dialog, FormatDialog)
+            assert not calls and not app.busy
+            assert dialog.query_one("#file-path", Input).value == initial_path
+            assert "draft-path-was-read" not in str(dialog.query_one("#format-error", Static).render())
+            dialog.query_one("#file-path", Input).value = "another unfinished path"
+            dialog.query_one("#delimiter", Input).value = ";"
+            await pilot.pause(0.35)
+            await app.wait_idle()
+            assert not calls and not app.busy
+            assert dialog.query_one("#format-preview", DataTable).row_count == 0
+            assert "draft-path-was-read" not in str(dialog.query_one("#format-error", Static).render())
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("action", ["preview", "enter", "open"])
+def test_blank_open_dialog_actions_do_not_read_current_directory(monkeypatch, action):
+    from csv_workbench import terminal_ui
+
+    calls = []
+
+    def unexpected_preview(path, cancel, fmt=None):
+        calls.append(path)
+        raise OSError("empty-path-was-read")
+
+    monkeypatch.setattr(terminal_ui, "inspect_format", unexpected_preview)
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(110, 40)) as pilot:
+            await app.action_open()
+            await pilot.pause()
+            dialog = app.screen
+            assert dialog.query_one("#file-path", Input).value == ""
+            if action == "enter":
+                await pilot.press("enter")
+            else:
+                button = "preview-format" if action == "preview" else "confirm-format"
+                assert await pilot.click(f"#{button}")
+            await app.wait_idle()
+            await pilot.pause()
+            assert app.screen is dialog and isinstance(dialog, FormatDialog)
+            assert not calls and not app.busy and app.document is None
+            assert "empty-path-was-read" not in str(dialog.query_one("#format-error", Static).render())
+
+    asyncio.run(scenario())
+
+
+def test_explicit_preview_error_clears_when_path_is_edited(tmp_path, monkeypatch):
+    from csv_workbench import terminal_ui
+
+    calls = []
+
+    def invalid_preview(path, cancel, fmt=None):
+        calls.append(path)
+        raise OSError("explicit-preview-missing-file")
+
+    monkeypatch.setattr(terminal_ui, "inspect_format", invalid_preview)
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(110, 40)) as pilot:
+            await app.action_open()
+            await pilot.pause()
+            dialog = app.screen
+            field = dialog.query_one("#file-path", Input)
+            field.value = str(tmp_path / "missing.csv")
+            await pilot.pause(0.35)
+            await app.wait_idle()
+            assert not calls
+            assert await pilot.click("#preview-format")
+            await app.wait_idle()
+            await pilot.pause()
+            assert calls == [tmp_path / "missing.csv"]
+            assert "explicit-preview-missing-file" in str(dialog.query_one("#format-error", Static).render())
+            field.value = str(tmp_path / "still typing.csv")
+            await pilot.pause(0.35)
+            await app.wait_idle()
+            assert calls == [tmp_path / "missing.csv"]
+            assert "explicit-preview-missing-file" not in str(dialog.query_one("#format-error", Static).render())
+            assert dialog.query_one("#format-preview", DataTable).row_count == 0
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("replacement", ["edited-path", "new-dialog"])
+def test_late_preview_error_does_not_replace_new_path_or_dialog(tmp_path, monkeypatch, replacement):
+    from csv_workbench import terminal_ui
+
+    entered, release = Event(), Event()
+
+    def delayed_error(path, cancel, fmt=None):
+        entered.set()
+        assert release.wait(5)
+        # Simulate a backend that raises after cancellation or newer intent.
+        raise OSError("stale-preview-error")
+
+    monkeypatch.setattr(terminal_ui, "inspect_format", delayed_error)
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(110, 40)) as pilot:
+            await app.action_open()
+            await pilot.pause()
+            dialog = app.screen
+            dialog.query_one("#file-path", Input).value = str(tmp_path / "old.csv")
+            await pilot.pause()
+            await dialog.preview_pressed()
+            await until(entered.is_set)
+            if replacement == "edited-path":
+                dialog.query_one("#file-path", Input).value = str(tmp_path / "new.csv")
+            else:
+                await dialog.action_dismiss_format()
+                await app.action_open()
+            await pilot.pause()
+            current = app.screen
+            assert isinstance(current, FormatDialog)
+            release.set()
+            await app.wait_idle()
+            await pilot.pause()
+            assert app.screen is current
+            assert "stale-preview-error" not in str(current.query_one("#format-error", Static).render())
+            assert "stale-preview-error" not in app.message
+            expected_path = str(tmp_path / "new.csv") if replacement == "edited-path" else ""
+            assert current.query_one("#file-path", Input).value == expected_path
+            assert current.query_one("#format-preview", DataTable).row_count == 0
+            assert app.document is None and not app.busy
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        release.set()
+
+
+
+@pytest.mark.parametrize("outcome", ["success", "error"])
+def test_preview_checks_actual_path_before_changed_message(tmp_path, monkeypatch, outcome):
+    from csv_workbench import terminal_ui
+
+    source = tmp_path / "old.csv"
+    source.write_text("id,value\n01,old preview\n", encoding="utf-8")
+    preview = terminal_ui.inspect_format(source)
+    entered, release = Event(), Event()
+    calls = []
+
+    def delayed_preview(path, cancel, fmt=None):
+        calls.append(path)
+        entered.set()
+        assert release.wait(5)
+        if outcome == "error":
+            raise OSError("stale-preview-before-change-event")
+        return preview
+
+    monkeypatch.setattr(terminal_ui, "inspect_format", delayed_preview)
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(110, 40)) as pilot:
+            await app.action_open()
+            await pilot.pause()
+            dialog = app.screen
+            field = dialog.query_one("#file-path", Input)
+            field.value = str(source)
+            await pilot.pause()
+            await dialog.preview_pressed()
+            await until(entered.is_set)
+            serial = dialog._serial
+            # Model the worker completing after the Input value changes but
+            # before its queued Changed message reaches the dialog. Holding
+            # that message makes the ordering deterministic on every platform.
+            with field.prevent(Input.Changed):
+                field.value = str(tmp_path / "new path.csv")
+            assert dialog._serial == serial
+            release.set()
+            await app.wait_idle()
+            assert dialog._serial == serial
+            assert app.preview is None and dialog.preview is None
+            assert dialog.query_one("#format-preview", DataTable).row_count == 0
+            assert "stale-preview-before-change-event" not in str(
+                dialog.query_one("#format-error", Static).render()
+            )
+            assert "stale-preview-before-change-event" not in app.message
+            assert not app.busy and calls == [source]
+            # Deliver the held notification after checking stale completion.
+            field.post_message(Input.Changed(field, field.value))
+            await pilot.pause(0.35)
+            await app.wait_idle()
+            assert field.value == str(tmp_path / "new path.csv")
+            assert calls == [source] and dialog.preview is None
+            assert dialog._serial > serial
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        release.set()
+
+
+
+def test_pending_format_timer_does_not_read_path_before_changed_message(tmp_path, monkeypatch):
+    from csv_workbench import terminal_ui
+
+    source = tmp_path / "accepted.csv"
+    source.write_text("id,value\n01,accepted preview\n", encoding="utf-8")
+    actual = terminal_ui.inspect_format
+    calls = []
+
+    def observed_preview(path, cancel, fmt=None):
+        calls.append(path)
+        return actual(path, cancel, fmt)
+
+    async def scenario():
+        app = CsvTerminalApp()
+        async with app.run_test(size=(110, 40)) as pilot:
+            await app.open_file(source)
+            await app.wait_idle()
+            await pilot.pause()
+            dialog = app.screen
+            assert isinstance(dialog, FormatDialog) and dialog.preview is not None
+            monkeypatch.setattr(terminal_ui, "inspect_format", observed_preview)
+            dialog.query_one("#delimiter", Input).value = ";"
+            await until(lambda: dialog._timer is not None)
+            field = dialog.query_one("#file-path", Input)
+            serial = dialog._serial
+            # The format timer is already armed. A newer Input value must be
+            # noticed even before its Changed notification has been processed.
+            with field.prevent(Input.Changed):
+                field.value = str(tmp_path / "unfinished path.csv")
+            assert dialog._serial == serial
+            await pilot.pause(0.35)
+            await app.wait_idle()
+            assert not calls and not app.busy
+            field.post_message(Input.Changed(field, field.value))
+            await pilot.pause(0.35)
+            await app.wait_idle()
+            assert not calls and dialog.preview is None
+            assert dialog.query_one("#format-preview", DataTable).row_count == 0
 
     asyncio.run(scenario())
 

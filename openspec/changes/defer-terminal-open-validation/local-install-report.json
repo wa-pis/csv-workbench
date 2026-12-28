@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "helper_python": "<workspace>/build/terminal-tests/bin/python",
+  "wheel": "csv_workbench-0.2.1-py3-none-any.whl",
+  "isolated_cwd": "<isolated-cwd>",
+  "isolated_python": true,
+  "installation": {
+    "python": "<workspace>/build/terminal-open-validation/bin/python",
+    "prefix": "<workspace>/build/terminal-open-validation",
+    "package_path": "<workspace>/build/terminal-open-validation/lib/python3.12/site-packages/csv_workbench/__init__.py",
+    "version": "0.2.1",
+    "distributions": [
+      {
+        "name": "charset-normalizer",
+        "version": "3.5.3",
+        "editable": false
+      },
+      {
+        "name": "csv-workbench",
+        "version": "0.2.1",
+        "editable": false
+      },
+      {
+        "name": "duckdb",
+        "version": "1.5.6",
+        "editable": false
+      },
+      {
+        "name": "linkify-it-py",
+        "version": "2.2.3",
+        "editable": false
+      },
+      {
+        "name": "markdown-it-py",
+        "version": "4.4.0",
+        "editable": false
+      },
+      {
+        "name": "mdit-py-plugins",
+        "version": "0.8.0",
+        "editable": false
+      },
+      {
+        "name": "mdurl",
+        "version": "0.1.2",
+        "editable": false
+      },
+      {
+        "name": "platformdirs",
+        "version": "4.16.0",
+        "editable": false
+      },
+      {
+        "name": "polars",
+        "version": "1.44.2",
+        "editable": false
+      },
+      {
+        "name": "polars-runtime-32",
+        "version": "1.44.2",
+        "editable": false
+      },
+      {
+        "name": "Pygments",
+        "version": "2.21.1",
+        "editable": false
+      },
+      {
+        "name": "rich",
+        "version": "15.0.0",
+        "editable": false
+      },
+      {
+        "name": "textual",
+        "version": "8.2.8",
+        "editable": false
+      },
+      {
+        "name": "typing_extensions",
+        "version": "4.16.0",
+        "editable": false
+      }
+    ],
+    "qt_import_guard": true
+  },
+  "console": [
+    {
+      "arguments": [
+        "--help"
+      ],
+      "exit_code": 0,
+      "expected_text": "usage: csv-workbench-tui"
+    },
+    {
+      "arguments": [
+        "--version"
+      ],
+      "exit_code": 0,
+      "expected_text": "csv-workbench-tui 0.2.1"
+    },
+    {
+      "arguments": [],
+      "exit_code": 2,
+      "expected_text": "interactive terminal (TTY)"
+    }
+  ],
+  "desktop_without_qt": {
+    "entry_point": "<workspace>/build/terminal-open-validation/bin/csv-workbench",
+    "exit_code": 1,
+    "optional_desktop_instruction": true,
+    "traceback": false
+  },
+  "headless": [
+    {
+      "format": "csv",
+      "records": 405,
+      "selection_records": 203,
+      "preview": true,
+      "navigation": true,
+      "filter_sort": true,
+      "cell_range_edit": true,
+      "undo_redo": true,
+      "full_save": true,
+      "full_selection_export": true,
+      "unloaded_search": true,
+      "cancel_queued_load": true,
+      "shutdown_cleanup": true
+    },
+    {
+      "format": "tsv",
+      "records": 405,
+      "selection_records": 203,
+      "preview": true,
+      "navigation": true,
+      "filter_sort": true,
+      "cell_range_edit": true,
+      "undo_redo": true,
+      "full_save": true,
+      "full_selection_export": true,
+      "unloaded_search": true,
+      "cancel_queued_load": true,
+      "shutdown_cleanup": true
+    }
+  ],
+  "terminal": {
+    "backend": "posix-pty",
+    "installed_console_script": "<workspace>/build/terminal-open-validation/bin/csv-workbench-tui",
+    "native_handles": {
+      "stdin_isatty": true,
+      "stdout_isatty": true,
+      "terminal_module": "<workspace>/build/terminal-open-validation/lib/python3.12/site-packages/csv_workbench/terminal.py"
+    },
+    "format_preview": true,
+    "confirmed_open_by_keyboard": true,
+    "ctrl_end": true,
+    "ctrl_home": true,
+    "ctrl_q_exit_code": 0
+  }
+}

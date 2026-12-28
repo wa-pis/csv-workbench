@@ -201,10 +201,10 @@ class FormatDialog(ModalScreen):
         super().__init__()
         self.initial_path = str(path)
         self.preview = preview
-        self._loading = True
         self._timer = None
         self._serial = 0
         self._format_touched = preview is not None
+        self._observed_fields = None
 
     def compose(self) -> ComposeResult:
         fmt = self.preview.fmt if self.preview else CsvFormat()
@@ -237,9 +237,18 @@ class FormatDialog(ModalScreen):
                 yield Button("Cancel", id="cancel-format")
 
     def on_mount(self):
-        self._loading = False
+        self._observed_fields = self.field_values()
         self.show_preview(self.preview)
         self.query_one("#file-path", Input).focus()
+
+    def field_values(self):
+        return (
+            self.query_one("#file-path", Input).value,
+            self.query_one("#delimiter", Input).value,
+            self.query_one("#encoding", Select).value,
+            self.query_one("#quote", Input).value,
+            self.query_one("#header", Checkbox).value,
+        )
 
     def format_value(self):
         delimiter = self.query_one("#delimiter", Input).value
@@ -254,6 +263,7 @@ class FormatDialog(ModalScreen):
         if preview is None:
             return
         self.preview = preview
+        self._observed_fields = self.field_values()
         table = self.query_one("#format-preview", DataTable)
         table.clear(columns=True)
         width = min(64, max(len(preview.columns), max(map(len, preview.rows), default=0)))
@@ -275,40 +285,73 @@ class FormatDialog(ModalScreen):
         self.query_one("#format-error", Static).update(message)
 
     def _changed(self):
-        if self._loading:
-            return
         self._serial += 1
         if self._timer:
             self._timer.stop()
-        self._timer = self.set_timer(0.25, self.refresh_preview)
+            self._timer = None
+        # A partial path is not a request to read the filesystem. Only format
+        # changes to an accepted preview retain automatic refresh.
+        if self.preview is not None:
+            serial, fields = self._serial, self.field_values()
+
+            async def refresh_current():
+                if (
+                    self.is_mounted
+                    and self.app.screen is self
+                    and self._serial == serial
+                    and self.field_values() == fields
+                    and self.preview is not None
+                ):
+                    self._timer = None
+                    await self.refresh_preview()
+
+            self._timer = self.set_timer(0.25, refresh_current)
 
     @on(Input.Changed)
     @on(Select.Changed)
     @on(Checkbox.Changed)
     def field_changed(self, event):
-        if not self._loading:
-            self._format_touched = event.control.id != "file-path"
+        if self._observed_fields is None:
+            return
+        values = self.field_values()
+        previous, self._observed_fields = self._observed_fields, values
+        if previous == values:
+            return
+        if values[0] != previous[0]:
+            self._format_touched = values[1:] != previous[1:]
+            self.preview = None
+            self.query_one("#format-preview", DataTable).clear(columns=True)
+            self.query_one("#format-error", Static).update("")
+            self.app.message = "Choose a file and press Preview or Open"
+            self.app._render_status()
+        else:
+            self._format_touched = True
         self._changed()
 
+    def path_value(self):
+        value = self.query_one("#file-path", Input).value
+        if not value:
+            self.query_one("#format-error", Static).update("Enter a file path first")
+            return None
+        return Path(value)
+
     async def refresh_preview(self):
-        path = self.query_one("#file-path", Input).value
-        if not path:
+        if self._timer:
+            self._timer.stop()
+            self._timer = None
+        path = self.path_value()
+        if path is None:
             return
         try:
             fmt = self.format_value() if self._format_touched else None
         except (ValueError, KeyError) as error:
             self.query_one("#format-error", Static).update(safe_text(str(error), 1000))
             return
-        await self.app.open_file(Path(path), fmt=fmt, dialog=self, serial=self._serial)
+        await self.app.open_file(path, fmt=fmt, dialog=self, serial=self._serial)
 
     @on(Input.Submitted, "#file-path")
     async def path_submitted(self):
-        # A newly typed path starts with delimiter detection; other edits are explicit.
-        if self._timer:
-            self._timer.stop()
-        await self.app.open_file(
-            Path(self.query_one("#file-path", Input).value), dialog=self, serial=self._serial
-        )
+        await self.refresh_preview()
 
     @on(Button.Pressed, "#preview-format")
     async def preview_pressed(self):
@@ -318,12 +361,15 @@ class FormatDialog(ModalScreen):
     async def confirm_pressed(self):
         if self._timer:
             self._timer.stop()
+        path = self.path_value()
+        if path is None:
+            return
         try:
             fmt = self.format_value() if self._format_touched else None
         except ValueError as error:
             self.query_one("#format-error", Static).update(safe_text(str(error), 1000))
             return
-        await self.app.confirm_format(fmt, path=Path(self.query_one("#file-path", Input).value))
+        await self.app.confirm_format(fmt, path=path)
 
     @on(Button.Pressed, "#cancel-format")
     async def cancel_pressed(self):
@@ -1314,6 +1360,7 @@ class CsvTerminalApp(App):
         navigation=False,
         dispose=None,
         mutation=False,
+        accept=None,
     ):
         if self._terminal_closing:
             return
@@ -1329,13 +1376,18 @@ class CsvTerminalApp(App):
         self._jobs.append(job)
         self.message = label
         self._dialog_message(label)
-        job.task = asyncio.create_task(self._perform(job, work, success, current_source, dispose))
+        job.task = asyncio.create_task(
+            self._perform(job, work, success, current_source, dispose, accept)
+        )
         self._tasks.add(job.task)
         job.task.add_done_callback(self._tasks.discard)
         self._render_status()
         return job
 
-    async def _perform(self, job, work, success, current_source, dispose=None):
+    async def _perform(self, job, work, success, current_source, dispose=None, accept=None):
+        def accepted():
+            return accept is None or accept()
+
         def run():
             job.token.check()
             result = work(job.token)
@@ -1355,10 +1407,11 @@ class CsvTerminalApp(App):
         except (CancelledError, asyncio.CancelledError):
             if self.job is job:
                 self.job = None
-                self.message = "Operation cancelled"
-                self._dialog_message(self.message)
+                if accepted():
+                    self.message = "Operation cancelled"
+                    self._dialog_message(self.message)
         except Exception as error:  # noqa: BLE001 - report worker errors without killing the TUI
-            if self.job is job and job.generation == self._generation:
+            if self.job is job and job.generation == self._generation and accepted():
                 self.job = None
                 self.message = safe_text(str(error), 1000)
                 if current_source and isinstance(error, SourceChangedError):
@@ -1372,6 +1425,7 @@ class CsvTerminalApp(App):
                 self.job is job
                 and job.generation == self._generation
                 and not self._terminal_closing
+                and accepted()
             ):
                 self.job = None
                 outcome = success(result)
@@ -1384,7 +1438,7 @@ class CsvTerminalApp(App):
         finally:
             if self.job is job:
                 self.job = None
-                if job.token.cancelled:
+                if job.token.cancelled and accepted():
                     self.message = "Operation cancelled"
                     self._dialog_message(self.message)
             self._jobs.remove(job)
@@ -1442,6 +1496,7 @@ class CsvTerminalApp(App):
         if self.dirty and dialog is None and not _approved:
             await self._guard_unsaved(lambda: self.open_file(path, fmt, _approved=True))
             return
+        requested_fields = dialog.field_values() if dialog is not None else None
 
         async def ready(preview):
             if dialog is not None and (not dialog.is_mounted or dialog._serial != serial):
@@ -1451,18 +1506,25 @@ class CsvTerminalApp(App):
             if dialog is None:
                 await self.push_screen(FormatDialog(preview.path, preview))
             else:
-                # Detection may select a new delimiter; suppress its initial change events.
-                dialog._loading = True
+                # show_preview records the programmatic values before their
+                # queued Changed events arrive, without ignoring real new input.
                 dialog.query_one("#delimiter", Input).value = (
                     "\\t" if preview.fmt.delimiter == "\t" else preview.fmt.delimiter
                 )
-                dialog.call_after_refresh(setattr, dialog, "_loading", False)
                 dialog.show_preview(preview)
 
         self._start_operation(
             "Reading format preview…",
             lambda token: inspect_format(Path(path), token, fmt=fmt),
             ready,
+            accept=(
+                None
+                if dialog is None
+                else lambda: dialog.is_mounted
+                and self.screen is dialog
+                and dialog._serial == serial
+                and dialog.field_values() == requested_fields
+            ),
         )
 
     async def confirm_format(self, fmt, *, path=None):
