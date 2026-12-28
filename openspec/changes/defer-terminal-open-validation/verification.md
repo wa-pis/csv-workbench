@@ -19,4 +19,17 @@ Snapshot полей заменяет временное подавление `_l
 
 ## CI
 
-Результаты нового точного коммита будут зафиксированы после завершения terminal и desktop workflows четырёх платформ. Новый публичный релиз и ручная проверка в пользовательском терминале не объявляются выполненными.
+Проверяется точный коммит `86e65c0cf4e44a5ad2c4c9aead766f5b39e88dca`.
+
+Промежуточный результат на 2026-12-28 20:12 UTC:
+
+| Платформа | [Terminal CI](https://github.com/wa-pis/csv-workbench/actions/runs/52373928526) | [Desktop CI](https://github.com/wa-pis/csv-workbench/actions/runs/52373928647) |
+| --- | --- | --- |
+| Linux x64 | success; 267 passed, 97.08 с | success; 1311 passed, 1 skipped, 119.92 с |
+| Windows x64 | success; 265 passed, 2 POSIX skipped, 113.93 с | success; 1310 passed, 2 skipped, 199.23 с |
+| macOS Intel | success; 267 passed, 279.62 с | queued, runner не назначен |
+| macOS Apple Silicon | queued, runner не назначен | queued, runner не назначен |
+
+Проверены отчёты установленных терминальных пакетов [Linux](https://github.com/wa-pis/csv-workbench/actions/runs/52373928526/artifacts/18082158303), [Windows](https://github.com/wa-pis/csv-workbench/actions/runs/52373928526/artifacts/18081678467) и [Intel Mac](https://github.com/wa-pis/csv-workbench/actions/runs/52373928526/artifacts/18084295226): по 14 runtime-пакетов без Qt/pywinpty, headless CSV/TSV passed, настоящий POSIX PTY либо Windows ConPTY с `stdin/stdout.isatty=true`, Open и навигация в начало/конец и выход passed.
+
+Три оставшихся задания macOS стоят в очереди GitHub без runner и шагов. Полный CI пока не подтверждён: задача 2.4 и этап остаются открытыми. Новый публичный релиз и ручная проверка в пользовательском терминале не объявляются выполненными.

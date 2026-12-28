@@ -24,7 +24,7 @@
 
 | Этап | Результат | Статус |
 | --- | --- | --- |
-| [`defer-terminal-open-validation`](openspec/changes/defer-terminal-open-validation/proposal.md) | Нейтральный новый диалог и ввод пути; явная проверка Preview/Enter/Open, защита пустых действий и запоздавших ошибок, автоматический preview настроек после успешного чтения. | В работе по результату ручной проверки; добавлены регрессии. |
+| [`defer-terminal-open-validation`](openspec/changes/defer-terminal-open-validation/proposal.md) | Нейтральный новый диалог и ввод пути; явная проверка Preview/Enter/Open, защита пустых действий и запоздавших ошибок, автоматический preview настроек после успешного чтения. | Исправление `86e65c0` в main; 267 локальных тестов прошли. Terminal CI Linux/Windows/Intel и Desktop CI Linux/Windows success; оставшиеся macOS-задания ждут runner. [Промежуточная проверка](openspec/changes/defer-terminal-open-validation/verification.md); этап остаётся открытым до полного CI. |
 
 ## Завершённые desktop-релизы и этапы
 
