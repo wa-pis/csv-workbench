@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "csv-workbench"
 version = "0.2.1"
-description = "Cross-platform desktop and terminal CSV explorer powered by DuckDB"
+description = "Cross-platform desktop CSV explorer powered by DuckDB"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -23,18 +23,13 @@ desktop = [
 dev = [
     "pytest>=8",
     "ruff>=0.7",
-    "pywinpty>=3,<4; sys_platform == 'win32'",
 ]
 build = [
     "pyinstaller>=6,<7",
 ]
-tui = [
-    "textual>=8.2.8,<9",
-]
 
 [project.scripts]
 csv-workbench = "csv_workbench.main:main"
-csv-workbench-tui = "csv_workbench.terminal:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/csv_workbench"]

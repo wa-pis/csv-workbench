@@ -1,30 +1,14 @@
 # CSV Workbench — roadmap
 
-Локальное Python-приложение с desktop-интерфейсом и терминальным просмотром CSV/TSV на macOS, Windows и Linux. Исходные файлы меняются только при явном сохранении. Базовый стек: Python 3.12+, uv, PySide6, Textual, DuckDB, Polars, pytest и Ruff.
+Локальное настольное Python-приложение для работы с CSV/TSV на macOS, Windows и Linux. Исходные файлы меняются только при явном сохранении. Базовый стек: Python 3.12+, uv, PySide6, DuckDB, Polars, pytest и Ruff.
 
 ## Текущий статус
 
-Текущий публичный desktop-релиз — **v0.2.1**. В `main` через OpenSpec реализованы терминальные сценарии CSV/TSV: просмотр, фильтры AND/OR, составная сортировка, выбор столбцов, поиск, unique с частотами, экспорт выборки, правки ячеек/диапазонов, Undo/Redo и Save / Save As всего CSV. Все пять утверждённых терминальных этапов закрыты: добавлена независимая установка TUI без Qt через wheel/uv tool; чистая установка и настоящий PTY/ConPTY-запуск подтверждены на четырёх платформах. Терминальный клиент остаётся в main и CI-пакетах, отдельный публичный релиз пока не выпущен. Ниже сохранены план и история завершённых этапов с результатами проверок и их ограничениями.
-
-## Терминальный клиент CSV/TSV — план и результаты
-
-Цель направления — таблица и команды прямо в терминале, в том числе для работы через SSH. Установленный клиент проверен headless и через POSIX PTY / Windows ConPTY на четырёх платформах; реальный SSH-сеанс пока не проверен. Клиент использует существующий движок DuckDB/Polars и общие правила формата, выборки и правок. Запуск существующего desktop-приложения из командной строки не является терминальным клиентом.
-
-| Порядок | Этап | Результат | Статус |
-| --- | --- | --- | --- |
-| 1 | [`open-csv-in-terminal`](openspec/changes/archive/2026-12-27-open-csv-in-terminal/proposal.md) | Отдельная команда запуска TUI, открытие CSV/TSV с настройкой формата, ограниченный буфер строк и столбцов, навигация по всему файлу, статистика, фоновое чтение и отмена. Юнит-тесты и проверки терминального интерфейса без GUI. | Закрыт; 49 terminal tests, CI четырёх платформ. [Замеры](openspec/changes/archive/2026-12-27-open-csv-in-terminal/benchmarks.md) · [Проверка](openspec/changes/archive/2026-12-27-open-csv-in-terminal/verification.md) |
-| 2 | [`filter-sort-csv-in-terminal`](openspec/changes/archive/2026-12-27-filter-sort-csv-in-terminal/proposal.md) | AND/OR-фильтры и составная строковая сортировка всей выборки, включая неподгруженные строки и столбцы; дисковый результат, ограниченное окно, статистика, фон и отмена. | Закрыт; 97 terminal tests на каждой платформе, 1298 shared/desktop локально, [CI четырёх платформ](https://github.com/wa-pis/csv-workbench/actions/runs/52119317720). Сквозной сценарий 1 млн строк с активной отменой. [Проверка](openspec/changes/archive/2026-12-27-filter-sort-csv-in-terminal/verification.md) |
-| 3 | [`query-csv-in-terminal`](openspec/changes/archive/2026-12-27-query-csv-in-terminal/proposal.md) | Выбор столбцов, поиск, unique с частотами и экспорт всей текущей выборки, включая неподгруженные строки; фон и отмена. | Закрыт; 154 terminal tests на каждой платформе, сквозной сценарий 1 млн строк. [CI точного `376ad9b`](https://github.com/wa-pis/csv-workbench/actions/runs/52142502378/attempts/2) прошёл на Windows, Linux, macOS Intel и Apple Silicon; один адресный повтор ARM после инфраструктурной отмены. Все четыре артефакта доступны. [Проверка и ограничения](openspec/changes/archive/2026-12-27-query-csv-in-terminal/verification.md) |
-| 4 | [`edit-csv-in-terminal`](openspec/changes/archive/2026-12-27-edit-csv-in-terminal/proposal.md) | Редактирование ячеек и диапазонов через общий слой правок, Undo/Redo, Save / Save As всего CSV, отдельный экспорт выборки и защита при внешнем изменении источника. | Закрыт; 213 terminal tests на каждой платформе, сквозной сценарий 1 млн строк. [CI точного `93debb3`](https://github.com/wa-pis/csv-workbench/actions/runs/52150370396) прошёл на Windows, Linux, macOS Intel и Apple Silicon, все четыре desktop-артефакта доступны. [Проверка и ограничения](openspec/changes/archive/2026-12-27-edit-csv-in-terminal/verification.md) |
-| 5 | [`package-terminal-client`](openspec/changes/archive/2026-12-27-package-terminal-client/proposal.md) | Установка терминального клиента без Qt, проверка запуска в терминалах Windows/Linux/macOS Intel и Apple Silicon, инструкция для SSH и решение об автономных console-сборках. | Закрыт; [Terminal CI](https://github.com/wa-pis/csv-workbench/actions/runs/52157292859) точного `4fe8b33` прошёл на четырёх платформах: 256 tests (Windows 254 + 2 POSIX skipped), чистый wheel без Qt, настоящий PTY/ConPTY. [Desktop CI](https://github.com/wa-pis/csv-workbench/actions/runs/52157292775) тоже success на всех четырёх ОС/архитектурах. Исправлена гонка завершённых задач, добавлены 43 regression cases. [Проверка и пакеты](openspec/changes/archive/2026-12-27-package-terminal-client/verification.md) |
-
-Исходный CSV меняется только при явном Save / Save As. Интерфейс хранит ограниченное окно, тяжёлые операции выполняются в фоне с отменой и покрыты тестами. Для изменений обработки больших файлов требуются замеры времени, RSS и временного диска на 5 и 20 млн строк; пакетирование не меняет алгоритмы и не требовало повторных замеров. Общий backend сохраняет одинаковую обработку формата, Unicode, NULL и пустой строки в обоих клиентах.
-
-## Полировка терминального открытия
+Текущий публичный релиз — **v0.2.1**. Развитие приложения продолжается в desktop-интерфейсе. По решению владельца терминальный клиент полностью удаляется из проекта: исходники, команда запуска, зависимости, тесты, вспомогательные скрипты и отдельный CI. Прежние планы TUI сняты с roadmap; исторические отчёты остаются в архиве OpenSpec.
 
 | Этап | Результат | Статус |
 | --- | --- | --- |
-| [`defer-terminal-open-validation`](openspec/changes/defer-terminal-open-validation/proposal.md) | Нейтральный новый диалог и ввод пути; явная проверка Preview/Enter/Open, защита пустых действий и запоздавших ошибок, автоматический preview настроек после успешного чтения. | Исправление `86e65c0` в main; 267 локальных тестов прошли. Terminal CI Linux/Windows/Intel и Desktop CI Linux/Windows success; оставшиеся macOS-задания ждут runner. [Промежуточная проверка](openspec/changes/defer-terminal-open-validation/verification.md); этап остаётся открытым до полного CI. |
+| [`remove-terminal-client`](openspec/changes/remove-terminal-client/proposal.md) | Полное удаление TUI с сохранением desktop-приложения и общего движка CSV. | Реализация готова; выполняются проверки desktop, упаковки и CI. |
 
 ## Завершённые desktop-релизы и этапы
 

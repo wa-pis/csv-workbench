@@ -1,8 +1,8 @@
 schema: spec-driven
 
 context: |
-  CSV Workbench — локальное Python-приложение для macOS, Windows и Linux с desktop и терминальным клиентами.
-  Базовый стек: Python 3.12+, uv, PySide6 (desktop), Textual (TUI), DuckDB, Polars, pytest, Ruff.
+  CSV Workbench — локальное Python-приложение для macOS, Windows и Linux с настольным интерфейсом.
+  Базовый стек: Python 3.12+, uv, PySide6, DuckDB, Polars, pytest, Ruff.
   Исходные CSV меняются только при явном сохранении. Интерфейс получает ограниченные порции строк.
   Порядок этапов и критерии готовности описаны в ROADMAP.md.
   Артефакты пишутся на русском; структурные заголовки OpenSpec и SHALL/MUST остаются на английском.

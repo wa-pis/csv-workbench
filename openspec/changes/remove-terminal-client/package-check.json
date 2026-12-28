@@ -1,0 +1,11 @@
+{
+  "wheel": "build/remove-terminal-package/csv_workbench-0.2.1-py3-none-any.whl",
+  "terminal_modules": false,
+  "terminal_extra": false,
+  "terminal_dependencies": false,
+  "entrypoints": {
+    "csv-workbench": "csv_workbench.main:main"
+  },
+  "project_environment_has_tui": false,
+  "status": "passed"
+}

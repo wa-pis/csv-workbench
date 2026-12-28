@@ -18,8 +18,7 @@ def main() -> int:
             "The desktop client requires the optional 'desktop' dependencies. "
             "Install the same project or wheel with the 'desktop' extra. "
             "In a checkout run: uv run --extra desktop csv-workbench; "
-            "or python -m pip install '.[desktop]'. "
-            "For the terminal client use csv-workbench-tui.",
+            "or python -m pip install '.[desktop]'.",
             file=sys.stderr,
         )
         return 1

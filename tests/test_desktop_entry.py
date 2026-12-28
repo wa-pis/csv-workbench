@@ -1,4 +1,4 @@
-"""Dependency and launcher checks that also run in a Qt-free installation."""
+"""Desktop dependency and launcher diagnostics checks."""
 
 import subprocess
 import sys
@@ -11,11 +11,23 @@ from packaging.requirements import Requirement
 from csv_workbench import main
 
 ROOT = Path(__file__).resolve().parents[1]
-QT_PACKAGES = {"pyside6", "pyside6-essentials", "pyside6-addons", "shiboken6"}
+
+
+def test_distribution_exposes_only_the_desktop_client():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    assert project["scripts"] == {"csv-workbench": "csv_workbench.main:main"}
+    extras = project["optional-dependencies"]
+    assert "tui" not in extras
+    packages = {
+        Requirement(value).name.lower()
+        for requirements in [project["dependencies"], *extras.values()]
+        for value in requirements
+    }
+    assert not packages & {"textual", "pywinpty"}
 
 
 @pytest.mark.parametrize("platform", ["win32", "linux", "darwin"])
-def test_optional_runtime_dependencies_keep_terminal_install_free_from_qt(platform):
+def test_desktop_extra_keeps_platform_qt_requirements(platform):
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     environment = {"sys_platform": platform}
 
@@ -27,13 +39,7 @@ def test_optional_runtime_dependencies_keep_terminal_install_free_from_qt(platfo
             or requirement.marker.evaluate(environment)
         }
 
-    base = active_names(project["dependencies"])
-    tui = active_names(project["optional-dependencies"]["tui"])
     desktop = active_names(project["optional-dependencies"]["desktop"])
-    assert base == {"charset-normalizer", "duckdb", "polars"}
-    assert tui == {"textual"}
-    assert not (base | tui) & QT_PACKAGES
-    assert desktop & QT_PACKAGES
     assert "pyside6-essentials" in desktop
     if platform == "darwin":
         requirements = [Requirement(value) for value in project["optional-dependencies"]["desktop"]]
@@ -42,32 +48,6 @@ def test_optional_runtime_dependencies_keep_terminal_install_free_from_qt(platfo
             for requirement in requirements
             if requirement.marker.evaluate(environment)
         } == {("pyside6-essentials", "==6.12.1"), ("shiboken6", "==6.12.1")}
-
-
-@pytest.mark.parametrize("platform", ["win32", "linux", "darwin"])
-def test_locked_terminal_dependency_closure_excludes_qt_and_test_only_pty(platform):
-    packages = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
-    project = next(package for package in packages if package["name"] == "csv-workbench")
-    seeds = project["dependencies"] + project["optional-dependencies"]["tui"]
-    dependencies = {}
-    for package in packages:
-        dependencies.setdefault(package["name"], []).extend(package.get("dependencies", []))
-    pending = list(seeds)
-    installed = set()
-    while pending:
-        dependency = pending.pop()
-        marker = dependency.get("marker")
-        if marker and not Requirement(f"placeholder; {marker}").marker.evaluate(
-            {"sys_platform": platform}
-        ):
-            continue
-        name = dependency["name"]
-        if name not in installed:
-            installed.add(name)
-            pending.extend(dependencies[name])
-    assert {"textual", "duckdb", "polars"} <= installed
-    assert not installed & (QT_PACKAGES | {"pywinpty"})
-    assert project["optional-dependencies"]["desktop"]
 
 
 @pytest.mark.parametrize("missing", ["none", "exception"])
@@ -89,7 +69,6 @@ def test_missing_desktop_extra_returns_instruction_before_diagnostics(monkeypatc
     assert "same project or wheel" in output.err
     assert "python -m pip install '.[desktop]'" in output.err
     assert "uv run --extra desktop csv-workbench" in output.err
-    assert "csv-workbench-tui" in output.err
     assert "Traceback" not in output.err
 
 
