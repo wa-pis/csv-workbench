@@ -1,159 +1,203 @@
-# Руководство пользователя
+<a id="руководство-пользователя"></a>
 
-[CSV Workbench](../README.md) — локальное настольное приложение для CSV и TSV. Готовые пакеты и запуск из исходников описаны в [README](../README.md); помощь с запуском и журналы — в [устранении проблем](TROUBLESHOOTING.md).
+# User guide
 
-- [Открытие и формат](#открытие-файла-и-формат)
-- [Вкладки и сессии](#вкладки-и-сессии)
-- [Навигация](#навигация-и-представление-таблицы), [выделение](#выделение-и-контекстное-меню) и [фильтры](#фильтры-и-сортировка-всего-csv)
-- [Редактирование и Undo/Redo](#редактирование-и-undoredo), [поиск и замена](#поиск-и-замена)
-- [Типы и NULL](#типы-столбцов-null-и-проверка-значений), [агрегаты](#агрегаты-выделения)
-- [Сохранение и экспорт](#save-save-as-и-экспорт-выборки), [SQL](#sql-и-повторное-применение-запросов) и [сравнение файлов](#сравнение-сохранённых-csv)
-- [Внешние изменения](#изменение-файла-другой-программой) и [восстановление](#восстановление-после-сбоя)
-- [Большие файлы и временный диск](#большие-файлы-фоновые-операции-и-временный-диск)
+[CSV Workbench](../README.md) is a local desktop application for CSV and TSV files. See the [README](../README.md) for standalone packages and running from source, and [troubleshooting](TROUBLESHOOTING.md) for launch help and logs.
 
-## Открытие файла и формат
+- [Opening files and formats](#opening-files-and-formats)
+- [Tabs and sessions](#tabs-and-sessions)
+- [Navigation](#navigation-and-table-layout), [selection](#selection-and-context-menu), and [filters](#filter-and-sort-the-whole-csv)
+- [Editing and Undo/Redo](#editing-and-undoredo), [find and replace](#find-and-replace)
+- [Types and NULL](#column-types-null-and-validation), [aggregates](#selection-aggregates)
+- [Save and export](#save-save-as-and-view-export), [SQL](#sql-and-reusable-queries), and [file comparison](#compare-saved-csv-files)
+- [External changes](#changes-made-by-another-program) and [recovery](#crash-recovery)
+- [Large files and temporary disk](#large-files-background-operations-and-temporary-disk)
 
-Нажмите **Open CSV** и выберите CSV или TSV либо перетащите один файл в окно приложения. Диалог предложит разделитель (запятая, точка с запятой или табуляция) и покажет до 10 строк. Разделитель можно изменить вручную: выберите **Custom…** и введите один печатный ASCII-символ, например `|` или `:`. В **Quote character** можно заменить двойную кавычку другим печатным ASCII-символом, например апострофом. В **Encoding** можно выбрать кодировку вручную. Предпросмотр обновляется при изменении настроек. Если первая строка содержит данные, снимите флажок **First record contains column names**. Кодировка определяется автоматически: UTF-8, UTF-16/32 с BOM или вероятная Windows-1251, Windows-1252, KOI8-R либо CP866.
+<a id="открытие-файла-и-формат"></a>
 
-**File → Open Recent** показывает закреплённые файлы сверху и до 10 остальных недавних файлов. В **Manage Recent Files…** можно закрепить или открепить файл, удалить отдельную запись или очистить незакреплённую историю. Эти действия меняют только список. Выбор файла сразу открывает его с последним использованным разделителем, кодировкой, символом кавычек и настройкой заголовка. Чтобы выбрать другой формат, откройте файл через **Open CSV**.
+## Opening files and formats
 
-### Пресеты открытия и экспорта
+Click **Open CSV** and choose a CSV or TSV file, or drag one file into the application window. The dialog suggests a delimiter (comma, semicolon, or tab) and previews up to 10 rows. To change the delimiter manually, choose **Custom…** and enter one printable ASCII character, such as `|` or `:`. Under **Quote character**, you can replace the double quote with another printable ASCII character, such as an apostrophe. **Encoding** lets you select an encoding manually. The preview updates when settings change. If the first record contains data, clear **First record contains column names**. Encoding is detected automatically: UTF-8, UTF-16/32 with a BOM, or a likely Windows-1251, Windows-1252, KOI8-R, or CP866 encoding.
 
-Чтобы повторно использовать формат, нажмите **Save Preset…**, задайте имя и в следующий раз выберите его в списке **Preset**. Приложение хранит отдельные списки для открытия и экспорта между запусками. Выбор пресета при открытии сразу обновляет предпросмотр. В меню **Manage…** можно переименовать или удалить выбранный пресет, назначить его по умолчанию или сбросить назначение. Пресет по умолчанию применяется при каждом открытии соответствующего диалога.
+**File → Open Recent** lists pinned files first, followed by up to 10 other recent files. In **Manage Recent Files…**, you can pin or unpin a file, remove one entry, or clear unpinned history. These actions change only the list. Choosing a file opens it immediately with its last delimiter, encoding, quote character, and header setting. To choose another format, open the file through **Open CSV**.
 
-Для переноса на другой компьютер выберите **Manage… → Export Presets to JSON…**. Файл содержит оба списка и оба назначения по умолчанию. **Import Presets from JSON…** объединяет списки и берёт назначения из файла. Пресеты, которых нет в файле, остаются в списках. Если имена совпадут, приложение покажет их и предложит подтвердить замену; отказ отменяет весь импорт.
+<a id="пресеты-открытия-и-экспорта"></a>
 
-## Вкладки и сессии
+### Open and export presets
 
-Каждый новый файл открывается в отдельной вкладке. При переключении сохраняются фильтры, сортировка и несохранённые правки. Звёздочка в названии вкладки отмечает правки; перед закрытием приложение спросит, можно ли их отбросить. Повторное открытие уже открытого файла переключает на его вкладку. Если нужно изменить формат этого файла, закройте вкладку и откройте файл заново.
+To reuse a format, click **Save Preset…**, enter a name, and choose it from the **Preset** list next time. The application keeps separate open and export lists between launches. Choosing an open preset updates the preview immediately. Under **Manage…**, you can rename or delete the selected preset, make it the default, or clear that default. The default preset is applied whenever the corresponding dialog opens.
 
-В меню **Session** можно сохранить или открыть файл `.csvsession`. Он хранит абсолютный путь к CSV, формат открытия и настройки визуальной выборки. Если CSV переместить, сессия не откроется по старому пути.
+To transfer presets to another computer, choose **Manage… → Export Presets to JSON…**. The file contains both lists and both default assignments. **Import Presets from JSON…** merges the lists and uses the defaults from the file. Presets absent from the file stay in the lists. If names conflict, the application lists them and asks for confirmation before replacing them; declining cancels the entire import.
 
-**Session → Save workspace…** сохраняет все открытые вкладки в один `.csvsession`: их порядок, активную вкладку, формат файлов и визуальную выборку каждой таблицы. Вкладки можно перетаскивать, чтобы изменить их порядок. **Restore workspace…** заменяет текущее окно после успешного открытия всех файлов. При отмене или ошибке текущие вкладки остаются открытыми. Несохранённые правки ячеек в файл сессии не входят — для них используйте **Save** или **Save As…**.
+<a id="вкладки-и-сессии"></a>
 
-## Навигация и представление таблицы
+## Tabs and sessions
 
-При прокрутке вниз новые строки подгружаются автоматически. Внизу видны размер файла, общее число записей и число уже загруженных строк.
+Each new file opens in a separate tab. Switching tabs preserves filters, sorting, and unsaved edits. An asterisk in the tab title marks edits; before closing it, the application asks whether they may be discarded. Opening an already-open file switches to its tab. To change that file's format, close the tab and open the file again.
 
-Стрелки, Tab/Shift+Tab и Page Up/Down переходят через границы буфера с подгрузкой строк. Home/End переходят в начало/конец текущей выборки.
+The **Session** menu lets you save or open a `.csvsession` file. It stores the absolute CSV path, open format, and view settings. If the CSV is moved, the session cannot open it at the old path.
 
-**Edit → Go to Row…** (`⌘G` на macOS, `Ctrl+G` на Windows и Linux) выделяет строку по номеру в текущей выборке. Нумерация начинается с 1 и учитывает фильтры и сортировку. Можно указать `столбец:строка`, например `2:1000`; номер столбца соответствует его текущему положению в таблице.
+**Session → Save workspace…** stores all open tabs in one `.csvsession`: their order, active tab, file formats, and each table's view settings. Drag tabs to reorder them. **Restore workspace…** replaces the current window after all files have opened successfully. Cancellation or an error leaves the current tabs open. Unsaved cell edits are not included in the session file; use **Save** or **Save As…** for them.
 
-В контекстном меню заголовка **Pin Column Left** закрепляет столбец слева при горизонтальной прокрутке; **Unpin Column** открепляет его. Закрепление сохраняется в сессии и не влияет на порядок экспорта. **Hide Column** скрывает столбец, а **Manage Columns…** позволяет найти и снова показать его. Перетащите заголовок, чтобы поменять порядок столбцов. Раскладка сохраняется в сессии и учитывается при экспорте; Save сохраняет исходный порядок столбцов файла.
+<a id="навигация-и-представление-таблицы"></a>
 
-### Текст, транспонирование и карточка строки
+## Navigation and table layout
 
-Переключатель **Table / Text** показывает таблицу или исходный текст сохранённого файла. Text доступен только для чтения и ограничен первыми 128 Ки символов; кодировка берётся из настроек открытия. Фильтры и несохранённые правки в текст не входят. Повторное переключение на Text обновляет предпросмотр с диска.
+New rows load automatically as you scroll down. The bottom of the window shows file size, total record count, and the number of rows already loaded.
 
-**Edit → Transpose Selection…** открывает выделенный прямоугольный диапазон в транспонированном виде: поля по вертикали, записи по горизонтали. Просмотр доступен для уже загруженных строк и ограничен 10 000 ячеек; правки учитываются, исходная таблица не меняется.
+Arrow keys, Tab/Shift+Tab, and Page Up/Down navigate across buffer boundaries by loading rows. Home/End move to the beginning/end of the current result.
 
-**Edit → Record View…** открывает боковую панель текущей строки с поиском по именам полей и значениям. Значения можно редактировать с общим Undo/Redo; **Set NULL / Set Empty** различают отсутствующий и пустой текст. **Previous / Next** переходят между строками текущей выборки, включая неподгруженные; фильтр и сортировка сохраняются. Панель следует текущей записи и показывает только видимые столбцы в порядке таблицы, включая закреплённые. Широкая строка отображается виртуальной таблицей, без отдельного виджета на каждое поле. Во время загрузки и в unique панель доступна только для чтения.
+**Edit → Go to Row…** (`⌘G` on macOS, `Ctrl+G` on Windows and Linux) selects a row by number in the current result. Numbering starts at 1 and follows filters and sorting. You can enter `column:row`, such as `2:1000`; the column number is its current position in the table.
 
-## Фильтры и сортировка всего CSV
+In the header context menu, **Pin Column Left** keeps a column at the left during horizontal scrolling; **Unpin Column** releases it. Pinning is saved in the session and does not affect export order. **Hide Column** hides a column, and **Manage Columns…** lets you find and show it again. Drag a header to reorder columns. The layout is saved in the session and used for export; Save keeps the file's original column order.
 
-Стрелка в заголовке переключает сортировку: по возрастанию, по убыванию, без сортировки. Удерживайте Alt (Option на macOS), чтобы сохранить другие ключи; номер у стрелки показывает приоритет. Кнопка **F** открывает фильтр столбца, а точка отмечает активный фильтр. В **Selection…** можно добавить несколько условий по подстроке, выбрать **All conditions (AND)** или **Any condition (OR)**, задать сортировку и видимые столбцы. Фильтры учитываются также в **Unique values…** и экспорте.
+<a id="текст-транспонирование-и-карточка-строки"></a>
 
-**Apply** применяет выборку ко всему файлу, **Reset** возвращает исходный вид.
+### Text, transpose, and the record panel
 
-Правый клик по ячейке → **Filter by** добавляет точное условие **Equals this value** или **Does not equal this value**. Оно действует по всей выборке, в том числе при подсчёте частот и экспорте. Отдельное условие можно удалить в **Selection…**. Пустые значения отличаются от текста `NULL`.
+The **Table / Text** switch shows the table or the saved file's original text. Text is read-only and limited to the first 128 Ki characters; it uses the encoding selected when opening the file. Filters and unsaved edits are not included in the text. Switching to Text again refreshes the preview from disk.
 
-### Выбор точных значений
+**Edit → Transpose Selection…** opens the selected rectangular range transposed: fields vertically and records horizontally. This view is available for rows already loaded and is limited to 10,000 cells; it includes edits and does not change the source table.
 
-В меню **F → Choose values…** можно отметить несколько точных значений столбца. Список с частотами строится в фоне по всей выборке с правками; **Search** ищет по всем вариантам, а страницы содержат до 200 значений. Отметки сохраняются при поиске и смене страниц. NULL, пустая строка `""` и текст `"NULL"` показаны отдельно. **Apply** оставляет отмеченные значения; пустой набор даёт ноль строк. **Clear value filter** снимает только этот список, сохраняя остальные условия. Внутри списка действует OR, между списками и остальными условиями — AND. При расчёте вариантов игнорируется только собственный список этого столбца. **Cancel search** останавливает расчёт, закрытие окна без Apply сохраняет прежний фильтр. Выбор сохраняется в сессии и восстановлении после сбоя.
+**Edit → Record View…** opens a side panel for the current row, with search by field names and values. Values can be edited with shared Undo/Redo; **Set NULL / Set Empty** distinguish missing and empty text. **Previous / Next** move between rows in the current result, including unloaded rows, while preserving filters and sorting. The panel follows the current record and shows only visible columns in table order, including pinned columns. A wide row uses a virtual table rather than one widget per field. The panel is read-only during loading and in the unique-values view.
 
-### Уникальные значения и частоты
+<a id="фильтры-и-сортировка-всего-csv"></a>
 
-**Unique values…** показывает различные значения и их частоты по всей текущей выборке. **Only values occurring once** оставляет значения с частотой 1. При прокрутке таблица хранит до 600 строк, а отсортированные результаты и частоты временно хранятся на диске. Миллионы вариантов считаются частями, чтобы снизить пик RAM; дополнительные проходы могут увеличить время и временный диск. Список значений фильтра использует тот же подсчёт и читает готовые страницы без новой сортировки всей выборки. [Замеры на 5/20 млн строк](../openspec/changes/archive/2026-12-08-bound-csv-distinct-memory/benchmarks.md) показывают этот компромисс; бюджет движка не является пределом RAM всего процесса.
+## Filter and sort the whole CSV
 
-## Выделение и контекстное меню
+The header arrow cycles through ascending, descending, and no sorting. Hold Alt (Option on macOS) to keep other sort keys; the number beside the arrow indicates priority. The **F** button opens a column filter, and a dot marks an active filter. In **Selection…**, you can add several substring conditions, choose **All conditions (AND)** or **Any condition (OR)**, and set sorting and visible columns. Filters also apply to **Unique values…** and export.
 
-В **Edit** доступны выбор строки, столбца, загруженной таблицы и Extend/Shrink Selection. Расширение проходит ступени «столбец → строка → таблица»; сужение возвращает исходное выделение. Клавиши: Option+↑/↓ на macOS, Ctrl+Alt+↑/↓ на Windows/Linux. Обычное выделение этими командами ограничено буфером (до 600 строк); его размер показан внизу окна. Shift со стрелками не переносит выделение за границу буфера. Для диапазона всей выборки используйте **Select Range in All Rows…**, **Select Column in All Rows** или `Ctrl/⌘+A`.
+**Apply** applies the view to the whole file; **Reset** restores the original view.
 
-**Edit → Select Range in All Rows…**, **Select Column in All Rows** и `Ctrl/⌘+A` выделяют диапазон всей текущей выборки независимо от буфера. Внизу показаны полные размеры выделения; подгруженные выбранные ячейки подсвечены. **Aggregate Selection**, **Export Selected Range…**, **Fill Selected Range…**, **Set NULL / Set Empty String** обрабатывают также неподгруженные строки с учётом фильтров, сортировки и правок. Расчёт, экспорт и массовую правку можно отменить; fill/clear добавляют один шаг Undo. Прокрутка сохраняет диапазон, смена выборки или правки сбрасывают его. Для полного выделения используйте экспорт; копирование в буфер, вставка, удаление и дублирование строк остаются операциями обычного выделения загруженных ячеек. **Reset Full Selection** возвращает обычное выделение.
+Right-click a cell → **Filter by** to add an exact **Equals this value** or **Does not equal this value** condition. It applies to the whole result, including frequency counts and export. You can remove individual conditions in **Selection…**. Empty values are distinct from the text `NULL`.
 
-Контекстное меню ячейки содержит редактирование, копирование/вставку, очистку, операции со строками, выделение, фильтр и Undo/Redo. ПКМ внутри диапазона сохраняет выделение, снаружи выбирает ячейку под указателем. Меню можно вызвать клавишей Menu или Shift+F10, в том числе из встроенного редактора ячейки: текущий ввод подтверждается перед показом меню и отменяется одним Undo. Поля поиска и другие поля окна не вызывают меню таблицы. Недоступные действия отключены, в том числе при просмотре unique.
+<a id="выбор-точных-значений"></a>
 
-Дополнительные [решения по навигации и ограничениям](../GRID_POLISH.md) описаны отдельно.
+### Choose exact values
 
-## Редактирование и Undo/Redo
+Under **F → Choose values…**, you can select several exact values in a column. The list and frequencies are calculated in the background across the whole result with edits; **Search** searches all distinct values, and pages contain up to 200 values. Selections persist across searches and pages. NULL, the empty string `""`, and the text `"NULL"` appear separately. **Apply** keeps the selected values; an empty set produces zero rows. **Clear value filter** removes only this list and preserves other conditions. Values within a list use OR; separate lists and other conditions use AND. When calculating choices, only that column's own value list is ignored. **Cancel search** stops calculation; closing without Apply keeps the previous filter. Selections are included in sessions and crash recovery.
 
-Нажмите Enter/F2 или дважды щёлкните по ячейке, чтобы начать редактирование. Enter подтверждает правку одной операцией Undo, Escape отменяет её.
+<a id="уникальные-значения-и-частоты"></a>
 
-Фильтр и сортировка пересчитываются в фоне; правки остаются при смене выборки.
+### Unique values and frequencies
 
-В меню **Edit** можно копировать и вставлять диапазоны через буфер обмена (TSV), очищать выделенные ячейки, добавлять, дублировать и удалять строки. Вставка начинается с текущей ячейки и должна помещаться в загруженную область. Добавленные и дублированные строки идут в конец исходного порядка; в режиме фильтрации они видны только при совпадении с фильтром. Для дублирования покажите все столбцы. Каждая операция отменяется целиком одним **Undo**.
+**Unique values…** shows distinct values and their frequencies across the whole current result. **Only values occurring once** keeps values with a frequency of 1. While scrolling, the table holds up to 600 rows; sorted results and frequencies are stored temporarily on disk. Millions of distinct values are counted in partitions to reduce peak RAM; additional passes can increase elapsed time and temporary disk usage. The value-filter list uses the same calculation and reads prepared pages without sorting the whole result again. [Benchmarks on 5/20 million rows](../openspec/changes/archive/2026-12-08-bound-csv-distinct-memory/benchmarks.md) show this tradeoff; the engine budget is not a limit on the whole process's RAM.
 
-### Копирование в других форматах
+<a id="выделение-и-контекстное-меню"></a>
 
-**Edit → Copy As** копирует выделение как TSV, CSV, JSON или Markdown в текущем порядке столбцов и с правками. JSON и Markdown содержат имена полей; Ctrl/⌘+C по-прежнему копирует TSV без заголовка. Лимит — 10 000 ячеек и 4 МиБ UTF-8; при превышении буфер обмена не меняется.
+## Selection and context menu
 
-### Редактор Text, JSON и XML
+The **Edit** menu provides selection of a row, column, or loaded table, plus Extend/Shrink Selection. Expansion follows “column → row → table”; shrinking restores the original selection. Shortcuts are Option+↑/↓ on macOS and Ctrl+Alt+↑/↓ on Windows/Linux. Ordinary selection through these commands is limited to the buffer (up to 600 rows); its size appears at the bottom of the window. Shift+arrow keys do not extend selection beyond the buffer. For a range across the whole result, use **Select Range in All Rows…**, **Select Column in All Rows**, or `Ctrl/⌘+A`.
 
-Для длинного текста или переносов строк нажмите `Shift+Enter` (либо **Edit → Open in Value Editor…**). В редакторе доступны режимы Text/JSON/XML с подсветкой, **Validate** и **Format**. Проверка и форматирование выполняются явно; исходные JSON-токены и XML-текст не преобразуются автоматически. Нетронутый текст сохраняется точно, включая CRLF; переключатель NULL отличает отсутствующее значение от пустой строки. Некорректный JSON/XML можно оставить обычным CSV-текстом. Для проверки и форматирования действует предел 1 000 000 символов; это не ограничение хранения ячейки. Подтверждение меняет ячейку одной операцией Undo; Escape закрывает диалог без правки.
+**Edit → Select Range in All Rows…**, **Select Column in All Rows**, and `Ctrl/⌘+A` select a range across the whole current result regardless of the buffer. The bottom of the window shows the full selection dimensions; loaded selected cells are highlighted. **Aggregate Selection**, **Export Selected Range…**, **Fill Selected Range…**, and **Set NULL / Set Empty String** also process unloaded rows with filters, sorting, and edits. Calculation, export, and bulk edits can be cancelled; fill/clear add one Undo step. Scrolling preserves the range; changing the view or editing resets it. Use export for a full selection; clipboard copy, paste, row deletion, and row duplication remain operations on ordinary selections of loaded cells. **Reset Full Selection** returns to ordinary selection.
 
-### Автодополнение значения ячейки
+The cell context menu contains editing, copy/paste, clearing, row operations, selection, filtering, and Undo/Redo. Right-clicking inside a range preserves the selection; outside it, the cell under the pointer is selected. Open the menu with the Menu key or Shift+F10, including from the inline cell editor: current input is committed before the menu opens and can be reverted with one Undo. Search fields and other input fields do not open the table menu. Unavailable actions are disabled, including in the unique-values view.
 
-В редакторе ячейки **Edit → Complete Value** или **Ctrl+Space** показывает до 100 уникальных значений того же столбца по текущему префиксу. Поиск идёт в фоне по всей текущей выборке с несохранёнными правками, включая неподгруженные строки. Префикс буквальный и регистрозависимый; пустой префикс показывает первые значения в порядке Unicode. Если Ctrl+Space перехватывает ОС (например, переключение раскладки macOS), используйте меню. После вызова изменение текста перезапускает поиск. Стрелками выберите подсказку и нажмите Enter, чтобы вставить её в редактор; ещё один Enter подтверждает ячейку и создаёт один шаг Undo. Escape закрывает подсказки/отменяет запрос, повторный Escape отменяет редактирование; общая кнопка **Cancel** также останавливает поиск. При большом числе значений строка состояния показывает ограничение в 100 подсказок. Подсказки работают и в закреплённом столбце.
+Further [navigation decisions and limitations](../GRID_POLISH.md) are documented separately.
 
-### Обзор несохранённых правок
+<a id="редактирование-и-undoredo"></a>
 
-**Edit → Review Unsaved Changes…** показывает постранично изменения относительно последнего Save: прежнее и новое значение, добавленные и удалённые строки. NULL и пустая строка различаются. **Revert Selected / Revert All** возвращают выбранные изменения одним шагом Undo, сохраняя остальные правки. **Go to Cell** находит исходную строку в текущем порядке; скрытый столбец открывается, а строка вне фильтра не меняет фильтр молча. Обзор и возврат готовятся в фоне с отменой и хранятся на временном диске. Сохранённая база остаётся доступной после Undo с новой веткой истории и аварийного восстановления; для старого checkpoint без сохранённой базы и с отброшенной веткой сначала нужен Save.
+## Editing and Undo/Redo
 
-## Поиск и замена
+Press Enter/F2 or double-click a cell to edit it. Enter commits the edit as one Undo operation; Escape cancels it.
 
-**Edit → Find…** (`⌘F` или `Ctrl+F`) подсвечивает текст в видимых столбцах без учёта регистра. **Next** (или Enter) и **Previous** ищут по всей текущей выборке, включая неподгруженные строки и несохранённые правки. **Stop** отменяет поиск, **Close** или Escape убирает панель.
+Filters and sorting are recalculated in the background; edits persist when the view changes.
 
-**Edit → Find and Replace…** готовит замену буквального текста без учёта регистра по всем строкам текущей выборки, включая неподгруженные строки и правки. Обрабатываются только видимые столбцы. Выберите первое совпадение от начала выборки или все совпадения, затем **Preview**: диалог показывает первые 100 изменений и общее количество. **Replace One / Replace All** применяет подготовленные изменения одним шагом Undo/Redo; **Stop** отменяет подготовку. Пустая замена удаляет найденный текст. Фильтры и сортировка пересчитываются после замены; исходный CSV меняется только после Save.
+The **Edit** menu lets you copy and paste ranges through the clipboard (TSV), clear selected cells, and add, duplicate, or delete rows. Paste starts at the current cell and must fit within the loaded area. Added and duplicated rows go at the end of the original order; while filtering, they are visible only if they match the filter. Show all columns before duplicating rows. Each operation is reverted in full by one **Undo**.
 
-## Типы столбцов, NULL и проверка значений
+<a id="копирование-в-других-форматах"></a>
 
-В **Edit → Column Types / Validation…** задайте для столбцов `text`, `integer`, `number`, `date` или `boolean` и допустимость NULL. Правила сохраняются для каждой вкладки в сессии. Ошибки подсвечиваются в таблице; объяснение доступно в подсказке ячейки. Значения не преобразуются, редактирование и сохранение остаются доступны. Дата — `YYYY-MM-DD`, boolean — `true`/`false`, число — конечная десятичная запись с необязательной экспонентой без пробелов.
+### Copy in other formats
 
-**Edit → Validate Current Selection** проверяет в фоне всю отфильтрованную выборку с несохранёнными правками, включая неподгруженные строки и настроенные скрытые столбцы. Внизу показываются число ошибок и проверенных строк, в подсказке — счётчики по столбцам. **Cancel** останавливает проверку; изменение данных, выборки или правил сбрасывает старый результат.
+**Edit → Copy As** copies the selection as TSV, CSV, JSON, or Markdown in the current column order, including edits. JSON and Markdown include field names; Ctrl/⌘+C still copies TSV without a header. The limit is 10,000 cells and 4 MiB of UTF-8; exceeding it leaves the clipboard unchanged.
 
-`NULL` (отсутствующее значение) и `""` (пустая строка) отображаются отдельно в таблице и предпросмотре формата открытия. **Set NULL / Clear cells** записывает NULL, **Set Empty String** или подтверждение пустого текста в редакторе — пустую строку; операции поддерживают Undo/Redo. В CSV пустое поле без кавычек означает NULL, пустое поле в кавычках — пустую строку. Save и Export сохраняют это различие.
+<a id="редактор-text-json-и-xml"></a>
 
-## Агрегаты выделения
+### Text, JSON, and XML editor
 
-Выделите ячейки и выберите **Edit → Aggregate Selection** или ту же команду в меню ячейки. Нижняя панель покажет Count всех выбранных ячеек, количество NULL, пустых строк, числовых и пропущенных текстовых значений, а также числовые Sum, Average, Min и Max. Учитываются несохранённые правки, включая закреплённые столбцы отфильтрованной/отсортированной таблицы.
+For long text or line breaks, press `Shift+Enter` (or **Edit → Open in Value Editor…**). The editor provides Text/JSON/XML modes with highlighting, **Validate**, and **Format**. Validation and formatting run explicitly; original JSON tokens and XML text are not converted automatically. Untouched text is preserved exactly, including CRLF; the NULL switch distinguishes a missing value from an empty string. Invalid JSON/XML can remain ordinary CSV text. Validation and formatting have a 1,000,000-character limit; this does not limit cell storage. Confirming changes the cell in one Undo operation; Escape closes the dialog without an edit.
 
-Обычное выделение обрабатывает ячейки загруженного буфера. **Select Range in All Rows…**, **Select Column in All Rows** и `Ctrl/⌘+A` создают виртуальный диапазон: агрегаты считают все его строки, включая неподгруженные. Прокрутка сохраняет этот диапазон; нижняя строка различает **Buffered selection** и **Full selection**.
+<a id="автодополнение-значения-ячейки"></a>
 
-Числа — строгая десятичная запись с необязательной экспонентой без пробелов, конечная в double; sum/average вычисляются с 38 значащими десятичными цифрами. Текст, NaN и бесконечности пропускаются. Если чисел нет, числовые агрегаты показывают `—`, а не ноль.
+### Cell value completion
 
-Расчёт выполняется в фоне, **Cancel** отменяет его. После изменения выделения или данных запустите расчёт снова. Агрегирование не меняет документ и Undo.
+In the cell editor, **Edit → Complete Value** or **Ctrl+Space** shows up to 100 unique values from the same column matching the current prefix. Search runs in the background across the whole current result with unsaved edits, including unloaded rows. The prefix is literal and case-sensitive; an empty prefix shows the first values in Unicode order. If the OS intercepts Ctrl+Space (for example, for macOS keyboard layout switching), use the menu. After invocation, changing the text restarts search. Use the arrow keys to choose a suggestion and Enter to insert it into the editor; another Enter commits the cell and creates one Undo step. Escape closes suggestions/cancels the query; a second Escape cancels editing. The main **Cancel** button also stops search. With many values, the status bar reports the 100-suggestion limit. Completion also works in pinned columns.
 
-## Save, Save As и экспорт выборки
+<a id="обзор-несохранённых-правок"></a>
 
-| Действие | Какие данные записываются |
+### Review unsaved changes
+
+**Edit → Review Unsaved Changes…** pages through changes since the last Save: previous and new values, added rows, and deleted rows. NULL and empty strings remain distinct. **Revert Selected / Revert All** revert the chosen changes in one Undo step while preserving other edits. **Go to Cell** finds the source row in the current order; a hidden column is shown, and a row outside the filter does not silently change the filter. Review and reversion are prepared in the background, can be cancelled, and are stored on temporary disk. The saved baseline remains available after Undo with a new history branch and crash recovery; an older checkpoint without a saved baseline and with a discarded branch requires Save first.
+
+<a id="поиск-и-замена"></a>
+
+## Find and replace
+
+**Edit → Find…** (`⌘F` or `Ctrl+F`) highlights text case-insensitively in visible columns. **Next** (or Enter) and **Previous** search the whole current result, including unloaded rows and unsaved edits. **Stop** cancels search; **Close** or Escape hides the panel.
+
+**Edit → Find and Replace…** prepares case-insensitive replacement of literal text across all rows in the current result, including unloaded rows and edits. Only visible columns are processed. Choose the first match from the beginning of the result or all matches, then **Preview**: the dialog shows the first 100 changes and the total count. **Replace One / Replace All** apply the prepared changes as one Undo/Redo step; **Stop** cancels preparation. An empty replacement removes the matched text. Filters and sorting are recalculated after replacement; the source CSV changes only after Save.
+
+<a id="типы-столбцов-null-и-проверка-значений"></a>
+
+## Column types, NULL, and validation
+
+Under **Edit → Column Types / Validation…**, assign `text`, `integer`, `number`, `date`, or `boolean` and whether NULL is allowed for each column. Rules are stored per tab in the session. Errors are highlighted in the table, with an explanation in the cell tooltip. Values are not converted; editing and saving remain available. Dates use `YYYY-MM-DD`, booleans use `true`/`false`, and numbers use finite decimal notation with an optional exponent and no whitespace.
+
+**Edit → Validate Current Selection** checks the whole filtered result in the background with unsaved edits, including unloaded rows and configured hidden columns. The bottom of the window shows error and checked-row counts; the tooltip shows per-column counts. **Cancel** stops validation; changes to data, the view, or rules invalidate the old result.
+
+`NULL` (a missing value) and `""` (an empty string) are displayed separately in the table and open-format preview. **Set NULL / Clear cells** writes NULL; **Set Empty String** or committing empty text in the editor writes an empty string. These operations support Undo/Redo. In CSV, an unquoted empty field means NULL, and a quoted empty field means an empty string. Save and Export preserve this distinction.
+
+<a id="агрегаты-выделения"></a>
+
+## Selection aggregates
+
+Select cells and choose **Edit → Aggregate Selection** or the same command in the cell menu. The lower panel shows Count for all selected cells; counts of NULL, empty strings, numeric values, and skipped text values; and numeric Sum, Average, Min, and Max. Unsaved edits are included, also in pinned columns of a filtered/sorted table.
+
+Ordinary selection processes cells in the loaded buffer. **Select Range in All Rows…**, **Select Column in All Rows**, and `Ctrl/⌘+A` create a virtual range: aggregates include all its rows, including unloaded ones. Scrolling preserves this range; the bottom status line distinguishes **Buffered selection** and **Full selection**.
+
+Numbers must use strict decimal notation with an optional exponent, no whitespace, and a finite double value; sum/average use 38 significant decimal digits. Text, NaN, and infinities are skipped. When there are no numbers, numeric aggregates show `—` rather than zero.
+
+Calculation runs in the background; **Cancel** stops it. Run it again after changing the selection or data. Aggregation does not change the document or Undo history.
+
+<a id="save-save-as-и-экспорт-выборки"></a>
+
+## Save, Save As, and view export
+
+| Action | Data written |
 | --- | --- |
-| **Save / Save As…** | Весь CSV с правками, все строки и столбцы в исходном порядке, независимо от фильтра и скрытых столбцов. |
-| **Export CSV… / Export JSON… / Export Markdown…** | Вся текущая выборка с фильтрами, сортировкой, выбранными столбцами и правками, включая неподгруженные строки. |
-| **Export Selected Range…** | Выделенный диапазон, в том числе виртуальное выделение всей выборки. |
+| **Save / Save As…** | The entire CSV with edits, all rows and columns in original order, regardless of filters or hidden columns. |
+| **Export CSV… / Export JSON… / Export Markdown…** | The whole current result with filters, sorting, selected columns, and edits, including unloaded rows. |
+| **Export Selected Range…** | The selected range, including a virtual selection across the whole result. |
 
-**Export CSV…** сохраняет текущую выборку с правками в отдельный файл. В меню **File → Save** сохраняет текущий файл, а **Save As…** записывает его по новому пути и переключает документ на этот путь. Обе команды сохраняют все строки и столбцы в исходном порядке, включая скрытые фильтром. Сохраняются разделитель, символ кавычек и наличие заголовка. Если кодировка выбрана вручную, сохраняется и она; в режиме **Auto** файл записывается в UTF-8. **Edit → Undo / Redo** отменяет и повторяет правки, в том числе после сохранения.
+**Export CSV…** writes the current result with edits to a separate file. Under **File**, **Save** saves the current file, while **Save As…** writes to a new path and switches the document to that path. Both commands save all rows and columns in their original order, including those hidden by a filter. The delimiter, quote character, and header setting are preserved. A manually selected encoding is preserved too; in **Auto** mode, the file is written as UTF-8. **Edit → Undo / Redo** reverts and reapplies edits, including after saving.
 
-**Export CSV…** сохраняет всю текущую выборку в отдельный CSV или TSV, включая строки, которые ещё не подгрузились в таблицу. Перед сохранением можно выбрать разделитель (в том числе свой), кодировку, символ кавычек и наличие заголовка. По умолчанию экспорт использует UTF-8 без BOM, запятую, двойные кавычки и заголовок.
+**Export CSV…** writes the whole current result to a separate CSV or TSV, including rows not yet loaded into the table. Before writing, you can choose a delimiter (including a custom one), encoding, quote character, and whether to include a header. By default, export uses UTF-8 without a BOM, a comma, double quotes, and a header.
 
-**File → Export JSON… / Export Markdown…** выгружает всю текущую выборку с фильтрами, сортировкой, выбранными столбцами и правками, включая неподгруженные строки. Вывод UTF-8 идёт в фоне порциями; **Cancel** отменяет операцию, сохраняя прежний выходной файл.
+**File → Export JSON… / Export Markdown…** exports the whole current result with filters, sorting, selected columns, and edits, including unloaded rows. UTF-8 output is written in batches in the background; **Cancel** stops the operation and preserves the previous output file.
 
-## SQL и повторное применение запросов
+<a id="sql-и-повторное-применение-запросов"></a>
 
-SQL работает с последней сохранённой версией CSV.
+## SQL and reusable queries
 
-**Preview SQL…** показывает запрос DuckDB для всей текущей выборки и параметры в порядке подстановки. Первый параметр — путь к CSV в UTF-8. Окно не выполняет запрос.
+SQL works with the last saved version of the CSV.
 
-**SQL editor…** выполняет один `SELECT` по всему открытому файлу через таблицу `csv_data`. Столбцы имеют тип text; для вычислений используйте явное преобразование типов. Результат открывается в отдельной вкладке и хранится на временном диске: таблица плавно подгружает все строки, удерживая не более 600 строк в памяти. **Go to Row…** и **Find…** (`Ctrl/⌘+F`) работают по всему результату. **Export SQL Result…** выгружает весь результат в CSV, JSON или Markdown, включая ещё не загруженные строки. **Cancel** прерывает запрос, поиск, подгрузку или экспорт; исходный CSV не изменяется. Результат неизменяемый и доступен до закрытия вкладки; CSV-сессии сохраняют только файловые вкладки. JSON требует уникальных имён столбцов, даты записывает в ISO, Decimal — точной строкой.
+**Preview SQL…** shows the DuckDB query for the whole current result and its parameters in substitution order. The first parameter is the UTF-8 CSV path. The dialog does not execute the query.
 
-### Автодополнение и запуск
+**SQL editor…** executes one `SELECT` against the whole open file through the `csv_data` table. Columns are text; use explicit casts for calculations. The result opens in a separate tab and is stored on temporary disk: the table loads all rows as you scroll while keeping at most 600 rows in memory. **Go to Row…** and **Find…** (`Ctrl/⌘+F`) work across the whole result. **Export SQL Result…** exports the complete result to CSV, JSON, or Markdown, including rows that have not been loaded yet. **Cancel** interrupts a query, search, page load, or export; the source CSV is unchanged. The result is immutable and available until its tab closes; CSV sessions store only file tabs. JSON requires unique column names, writes dates in ISO format, and writes Decimal values as exact strings.
 
-В **SQL editor…** нажмите **Complete SQL** или `Ctrl+Space`, чтобы дополнить ключевое слово, `csv_data` или имя исходного столбца. Доступно до 100 подсказок; имена с пробелами, Unicode и кавычками экранируются. Enter/Tab принимает вариант, Escape закрывает список, Undo отменяет вставку. Подсказки используют только известные заголовки и не читают CSV. Если сочетание перехватывает ОС, используйте кнопку **Complete SQL**. `Ctrl/⌘+Enter` запускает запрос.
+<a id="автодополнение-и-запуск"></a>
 
-### История и файлы запросов
+### Completion and execution
 
-**Recent runs → Load query** подставляет точный текст прежней попытки запуска без выполнения; затем нажмите **Run**. **Remove** удаляет запись, **Clear history** очищает локальную историю. Она общая для вкладок и сохраняется между перезапусками: до 50 разных запросов, каждый до 65 536 символов, общий JSON до 1 048 576 символов. Повторный запуск перемещает тот же текст наверх; ошибки и отменённые попытки тоже сохраняются. Более длинные запросы можно выполнять и сохранять через Save SQL, но они не входят в историю.
+In **SQL editor…**, click **Complete SQL** or press `Ctrl+Space` to complete a keyword, `csv_data`, or a source column name. Up to 100 suggestions are available; names containing spaces, Unicode, or quotes are escaped. Enter/Tab accepts a suggestion, Escape closes the list, and Undo reverts the insertion. Suggestions use only known headers and do not read the CSV. If the OS intercepts the shortcut, use **Complete SQL**. `Ctrl/⌘+Enter` runs the query.
 
-Для повторного применения преобразований сохраните запрос через **Save SQL…**. Откройте другой CSV с такими же столбцами, выберите **Open SQL…** в редакторе и нажмите **Run**. Каждый блок `WITH` может использовать результат предыдущего:
+<a id="история-и-файлы-запросов"></a>
+
+### History and query files
+
+**Recent runs → Load query** inserts the exact text of an earlier run attempt without executing it; then click **Run**. **Remove** deletes an entry; **Clear history** clears the local history. History is shared across tabs and persists between launches: up to 50 distinct queries, each up to 65,536 characters, with a total JSON limit of 1,048,576 characters. Running the same text again moves it to the top; failed and cancelled attempts are also stored. Longer queries can be run and saved with Save SQL but are not included in history.
+
+To reuse transformations, save a query with **Save SQL…**. Open another CSV with the same columns, choose **Open SQL…** in the editor, and click **Run**. Each `WITH` block can use the previous block's result:
 
 ```sql
 WITH cleaned AS (
@@ -164,35 +208,45 @@ WITH cleaned AS (
 SELECT category, count(*) AS frequency FROM populated GROUP BY category;
 ```
 
-## Сравнение сохранённых CSV
+<a id="сравнение-сохранённых-csv"></a>
 
-**File → Compare Saved CSV…** сравнивает текущий сохранённый файл со вторым CSV/TSV по выбранному ключу. Формат второго файла настраивается отдельно. Сравниваются все сохранённые строки без фильтров и несохранённых правок. Нужны одинаковые имена столбцов и уникальный непустой ключ; порядок столбцов может отличаться. Окно показывает количество добавленных, удалённых и изменённых записей и значения до/после. Результат хранится на диске и читается страницами; **Cancel** отменяет подготовку.
+## Compare saved CSV files
 
-## Изменение файла другой программой
+**File → Compare Saved CSV…** compares the current saved file with a second CSV/TSV using a selected key. The second file's format is configured separately. All saved rows are compared, without filters or unsaved edits. The files need the same column names and a unique, nonempty key; column order may differ. The window shows added, deleted, and changed record counts and before/after values. The result is stored on disk and read in pages; **Cancel** stops preparation.
 
-Если CSV изменился в другой программе или исчез, вкладка показывает уведомление. **File → Reload from Disk** или кнопка в уведомлении перечитывает файл в фоне с прежним форматом, фильтрами, сортировкой и настройками столбцов. При несохранённых правках по умолчанию выбран **Cancel**; **Discard** удаляет правки и историю Undo только после успешного чтения. Ошибка, отмена и повторное изменение файла сохраняют прежний документ. Несовместимые столбцы вызывают понятную ошибку вместо сброса настроек. Правки автоматически на новую версию не переносятся; сохранение в изменённый источник блокируется. Уже открытый редактор можно завершить — его текст останется правкой старой версии; перед Reload завершите или отмените редактирование. Из Unique перезагрузка возвращает основную CSV-выборку; отдельные SQL-результаты сохраняются.
+<a id="изменение-файла-другой-программой"></a>
 
-## Восстановление после сбоя
+## Changes made by another program
 
-После сбоя приложение предлагает восстановить несохранённые правки отдельно для каждого файла: **Yes** восстанавливает, **No** удаляет контрольную точку, **Cancel** оставляет её на следующий запуск. Восстанавливаются правки ячеек и строк, Undo/Redo, формат и настройки выборки. Исходный CSV не меняется до явного **Save**. Если исходный файл изменился или отсутствует, контрольная точка сохраняется, но автоматически не применяется.
+If another program changes the CSV or the file disappears, the tab shows a notification. **File → Reload from Disk** or the notification button rereads it in the background with the previous format, filters, sorting, and column settings. With unsaved edits, **Cancel** is selected by default; **Discard** removes edits and Undo history only after a successful read. Errors, cancellation, and another file change preserve the previous document. Incompatible columns produce a clear error instead of resetting settings. Edits are not automatically transferred to the new version; saving to a changed source is blocked. An already-open editor can be committed, keeping its text as an edit to the old version; finish or cancel editing before Reload. Reloading from Unique returns to the main CSV view; separate SQL results are preserved.
 
-Журнал находится в подкаталоге `recovery` системного каталога локальных данных приложения. Запись идёт в фоне после подтверждённых правок; сбой до её завершения может потерять последние изменения. Обычные правки не копируют CSV. Для структурной истории после Save может сохраняться дополнительная копия базы. Успешное Save, Undo до чистого состояния или закрытие с подтверждённым отказом от правок удаляет контрольную точку. Ошибка записи журнала показывается явно; текущие правки остаются в памяти.
+<a id="восстановление-после-сбоя"></a>
 
-## Большие файлы, фоновые операции и временный диск
+## Crash recovery
 
-Тяжёлые операции вкладок выполняются по очереди. Нижняя строка показывает ожидание, а **Cancel** отменяет активные и ожидающие операции текущей вкладки. Переключаться между вкладками и читать уже подготовленные страницы можно во время обработки.
+After a crash, the application offers to recover unsaved edits separately for each file: **Yes** restores them, **No** deletes the checkpoint, and **Cancel** keeps it for the next launch. Recovery includes cell and row edits, Undo/Redo, format, and view settings. The source CSV stays unchanged until an explicit **Save**. If the source file changed or is missing, the checkpoint is retained but not applied automatically.
 
-Замеры больших файлов: [отчёт](../BENCHMARK.md).
+The journal is in the `recovery` subdirectory of the application's system local-data directory. It is written in the background after committed edits; a crash before writing finishes may lose the latest changes. Ordinary edits do not copy the CSV. Structural history after Save may retain an additional baseline copy. A successful Save, Undo to a clean state, or closing with confirmed discard removes the checkpoint. Journal-write errors are shown explicitly; current edits remain in memory.
 
-Правки и значения истории Undo/Redo хранятся в SQLite на временном диске; замена читается порциями, а Undo/Redo переключает снимки. Для запросов используется ограниченный кэш Parquet и лимит DuckDB 512 МиБ (это не лимит всей RAM процесса). Временный диск растёт с историей и освобождается после закрытия документа и завершения его фоновых задач. Первое Save сохраняет отдельную копию исходного CSV для Undo после сохранения.
+<a id="большие-файлы-фоновые-операции-и-временный-диск"></a>
 
-Для CSV со смешанными CR/LF/CRLF первая операция создаёт проверенную временную копию; переносы внутри полей и различие NULL/пустой строки сохраняются. Следующие операции в том же процессе используют её повторно, пока исходник и формат не изменились. Кеш сохраняет до восьми копий суммарным размером 4 ГиБ и очищается при выходе. Копии активных операций могут дополнительно занимать временный диск. Первую подготовку и ожидание можно отменить; исходный CSV не меняется.
+## Large files, background operations, and temporary disk
 
-Таблица подгружает ограниченный буфер строк. Полная сортировка, unique, SQL, массовые правки и история могут использовать временный диск и дополнительную память. Лимит движка и число строк буфера не ограничивают RAM всего процесса: расход зависит от ширины строк, типов операций и количества открытых документов. Оставляйте свободное место для результатов и истории; сравнивайте свою задачу с [опубликованными замерами](../BENCHMARK.md).
+Heavy operations from different tabs run one at a time. The bottom status line shows queued work, and **Cancel** stops active and queued operations for the current tab. You can switch tabs and read prepared pages during processing.
 
-## Дополнительная документация
+Large-file measurements: [benchmark report](../BENCHMARK.md).
 
-- [Установка и скачивание](../README.md)
-- [Устранение проблем и macOS-диагностика](TROUBLESHOOTING.md)
-- [Разработка, тесты и сборка](DEVELOPMENT.md)
+Edits and Undo/Redo history values are stored in SQLite on temporary disk; replacement is read in batches, and Undo/Redo switch snapshots. Queries use a bounded Parquet cache and a 512 MiB DuckDB budget (this is not a limit on the process's total RAM). Temporary disk usage grows with history and is released after the document is closed and its background tasks finish. The first Save keeps a separate copy of the original CSV for Undo after saving.
+
+For CSV files with mixed CR/LF/CRLF, the first operation creates a validated temporary copy; line breaks within fields and the NULL/empty-string distinction are preserved. Later operations in the same process reuse it until the source or format changes. The cache keeps up to eight copies totaling 4 GiB and is cleared on exit. Copies used by active operations may consume additional temporary disk space. Initial preparation and waiting can be cancelled; the source CSV is unchanged.
+
+The table loads a bounded row buffer. Full sorting, unique-value queries, SQL, bulk edits, and history may use temporary disk and extra memory. Neither the engine budget nor the buffer row count caps the whole process's RAM: usage depends on row width, operation types, and the number of open documents. Leave free space for results and history, and compare your workload with the [published benchmarks](../BENCHMARK.md).
+
+<a id="дополнительная-документация"></a>
+
+## Further documentation
+
+- [Installation and downloads](../README.md)
+- [Troubleshooting and macOS diagnostics](TROUBLESHOOTING.md)
+- [Development, testing, and builds](DEVELOPMENT.md)
 - [Roadmap](../ROADMAP.md)

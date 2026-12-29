@@ -1,63 +1,75 @@
 # CSV Workbench
 
-Настольный редактор CSV и TSV для больших файлов: откройте данные как таблицу, найдите нужные строки, исправьте значения и сохраните результат. Данные обрабатываются локально на Windows, Linux и macOS.
+A desktop CSV and TSV editor for large files: open data as a table, find the rows you need, edit values, and save the result. Data is processed locally on Windows, Linux, and macOS.
 
-## Возможности
+<a id="возможности"></a>
 
-- **Открытие CSV/TSV.** Определение разделителя и кодировки, предпросмотр формата, собственный разделитель, выбор кавычек, файлы без заголовка и пресеты.
-- **Анализ всего файла.** Фильтры с AND/OR и списками значений, сортировка по нескольким столбцам, уникальные значения с частотами и поиск по всей выборке, включая неподгруженные строки.
-- **Редактирование.** Ячейки, диапазоны и строки, поиск и замена, автодополнение, редактор JSON/XML, Undo/Redo и обзор несохранённых правок. NULL и пустая строка различаются.
-- **SQL.** Один `SELECT` по всему сохранённому CSV, отдельные вкладки результатов, автодополнение, история запросов и экспорт полного результата.
-- **Удобная таблица.** Закрепление и скрытие столбцов, навигация с клавиатуры, карточка строки, проверка типов и агрегаты выделения.
-- **Работа с несколькими файлами.** Вкладки, сохранение раскладки и настроек сессией, сравнение сохранённых CSV, защита правок при внешнем изменении файла и восстановление после сбоя.
+## Features
 
-Таблица подгружает строки по мере прокрутки. Тяжёлые операции выполняются в фоне; их можно отменить, продолжая переключаться между вкладками.
+- **Open CSV/TSV.** Delimiter and encoding detection, format preview, custom delimiters, quote characters, headerless files, and format presets.
+- **Analyze the whole file.** AND/OR filters and value lists, multi-column sorting, unique values with frequencies, and search across the current result, including rows that have not been loaded yet.
+- **Edit data.** Cells, ranges, and rows; find and replace; value completion; a JSON/XML editor; Undo/Redo; and a review of unsaved changes. NULL and empty strings remain distinct.
+- **SQL.** Run one `SELECT` against the entire saved CSV, open results in separate tabs, use completion and query history, and export the complete result.
+- **Work with the table.** Pin and hide columns, navigate with the keyboard, use a record panel, validate column types, and calculate selection aggregates.
+- **Work with several files.** Tabs, saved workspace layouts and settings, comparison of saved CSV files, protection for edits when a file changes externally, and crash recovery.
 
-## Скачать v0.2.1
+The table loads rows as you scroll. Heavy operations run in the background and can be cancelled while you continue switching between tabs.
 
-**Текущий публичный релиз — v0.2.1, выпущен 15 декабря 2026 года.** Для готовых сборок Python устанавливать не нужно.
+<a id="скачать-v021"></a>
 
-[GitHub Release v0.2.1](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.1) · [Что изменилось](docs/releases/v0.2.1.md) · [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/SHA256SUMS)
+## Download v0.2.1
 
-| Платформа | Скачать | Запуск |
+**The current public release is v0.2.1, published on December 15, 2026.** The standalone packages do not require a separate Python installation.
+
+[GitHub Release v0.2.1](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.1) · [Release notes](docs/releases/v0.2.1.md) · [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/SHA256SUMS)
+
+| Platform | Download | Launch |
 | --- | --- | --- |
-| Windows x64 | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-windows-x64.zip) | Распакуйте архив целиком и запустите `csv-workbench.exe`. |
-| Linux x64 | [TAR.GZ](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-linux-x64.tar.gz) | Распакуйте архив и запустите `./csv-workbench` из полученной папки. |
-| macOS Intel | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-macos-x64.zip) | Распакуйте ZIP и откройте `csv-workbench.app`. |
-| macOS Apple Silicon | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-macos-arm64.zip) | Распакуйте ZIP и откройте `csv-workbench.app`. |
+| Windows x64 | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-windows-x64.zip) | Extract the entire archive and run `csv-workbench.exe`. |
+| Linux x64 | [TAR.GZ](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-linux-x64.tar.gz) | Extract the archive and run `./csv-workbench` from the extracted directory. |
+| macOS Intel | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-macos-x64.zip) | Extract the ZIP and open `csv-workbench.app`. |
+| macOS Apple Silicon | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-macos-arm64.zip) | Extract the ZIP and open `csv-workbench.app`. |
 
-После скачивания сверьте SHA-256 архива с опубликованным `SHA256SUMS`. Требования к системе и помощь с запуском: [устранение проблем](docs/TROUBLESHOOTING.md).
+After downloading, compare the archive's SHA-256 with the published `SHA256SUMS`. See [troubleshooting](docs/TROUBLESHOOTING.md) for system requirements and launch help.
 
-## Быстрый старт из исходников
+<a id="быстрый-старт-из-исходников"></a>
 
-Нужны Python 3.12+ и uv. Из корня проекта:
+## Quick start from source
+
+You need Python 3.12+ and uv. From the project root:
 
 ```sh
 uv sync --locked --python 3.12 --extra desktop
 uv run --locked --extra desktop csv-workbench
 ```
 
-Нажмите **Open CSV** или перетащите CSV/TSV в окно, проверьте формат в предпросмотре и откройте файл. Фильтры и сортировка доступны в заголовках столбцов, статистика — внизу окна. Подробные сценарии и горячие клавиши описаны в [руководстве пользователя](docs/USAGE.md).
+Click **Open CSV** or drag a CSV/TSV file into the window, check the format preview, and open the file. Column headers provide filters and sorting; statistics appear at the bottom of the window. See the [user guide](docs/USAGE.md) for workflows and keyboard shortcuts.
 
-## Сохранение и экспорт
+<a id="сохранение-и-экспорт"></a>
 
-| Команда | Результат |
+## Save and export
+
+| Command | Result |
 | --- | --- |
-| **Save / Save As…** | Сохраняет весь CSV с правками: все строки и столбцы в исходном порядке, независимо от фильтра и скрытых столбцов. |
-| **Export CSV… / Export JSON… / Export Markdown…** | Выгружает всю текущую выборку с фильтрами, сортировкой, выбранными столбцами и правками, включая ещё не загруженные строки. |
+| **Save / Save As…** | Saves the entire CSV with edits: all rows and columns in their original order, regardless of filters or hidden columns. |
+| **Export CSV… / Export JSON… / Export Markdown…** | Exports the whole current result with filters, sorting, selected columns, and edits, including rows that have not been loaded yet. |
 
-Файл сессии хранит вкладки и настройки представления; несохранённые правки в него не входят. Для записи данных используйте **Save / Save As…**.
+A session file stores tabs and view settings; it does not contain unsaved edits. Use **Save / Save As…** to write the data.
 
-## Большие файлы
+<a id="большие-файлы"></a>
 
-Для CSV на миллионы строк приложение использует ограниченный буфер таблицы и временные данные на диске. Полная сортировка, unique, SQL и история массовых правок требуют дополнительного времени и места. Пик памяти зависит от ширины строк, операции и числа открытых файлов; лимит движка не является жёстким лимитом RAM всего приложения.
+## Large files
 
-[Замеры на 5 и 20 млн строк и широких CSV](BENCHMARK.md) содержат время, RAM, временный диск и условия проверки. Практические ограничения описаны в [руководстве](docs/USAGE.md#большие-файлы-фоновые-операции-и-временный-диск).
+For CSV files with millions of rows, the application uses a bounded table buffer and temporary data on disk. Full sorting, unique-value queries, SQL, and bulk-edit history require additional time and space. Peak memory depends on row width, the operation, and the number of open files; an engine memory budget is not a hard limit on the whole application's RAM.
 
-## Документация
+[Benchmarks for 5 and 20 million rows and wide CSV files](BENCHMARK.md) include elapsed time, RAM, temporary disk usage, and test conditions. See the [user guide](docs/USAGE.md#large-files-background-operations-and-temporary-disk) for practical limits.
 
-- [Руководство пользователя](docs/USAGE.md): открытие, фильтры, SQL, правки, сессии и экспорт.
-- [Устранение проблем](docs/TROUBLESHOOTING.md): запуск, Qt, журналы и ограничения macOS Accessibility.
-- [Разработка, тесты и автономная сборка](docs/DEVELOPMENT.md).
-- [Roadmap](ROADMAP.md) и [спецификации OpenSpec](openspec/).
-- [Изменения v0.2.1](docs/releases/v0.2.1.md) и [проверка опубликованных пакетов](docs/releases/v0.2.1-verification.md).
+<a id="документация"></a>
+
+## Documentation
+
+- [User guide](docs/USAGE.md): opening files, filters, SQL, edits, sessions, and export.
+- [Troubleshooting](docs/TROUBLESHOOTING.md): launch issues, Qt, logs, and macOS Accessibility limitations.
+- [Development, testing, and standalone builds](docs/DEVELOPMENT.md).
+- [Roadmap](ROADMAP.md) and [OpenSpec specifications](openspec/).
+- [v0.2.1 release notes](docs/releases/v0.2.1.md) and [published package verification](docs/releases/v0.2.1-verification.md).

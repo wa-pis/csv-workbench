@@ -1,56 +1,70 @@
-# Устранение проблем
+<a id="устранение-проблем"></a>
 
-[CSV Workbench](../README.md) · [Руководство пользователя](USAGE.md) · [Разработка и сборка](DEVELOPMENT.md)
+# Troubleshooting
 
-## Проверка скачанного пакета
+[CSV Workbench](../README.md) · [User guide](USAGE.md) · [Development and builds](DEVELOPMENT.md)
 
-Скачайте архив для своей ОС и архитектуры из [публичного релиза v0.2.1](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.1). Сверьте SHA-256 с [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/SHA256SUMS), затем распакуйте архив целиком. Готовые пакеты содержат Python и нужные зависимости; отдельно устанавливать Python не требуется.
+<a id="проверка-скачанного-пакета"></a>
 
-На macOS нужна версия 14 или новее. Приложение не имеет нотариального заверения Apple. Для Linux нужна настольная среда с системными библиотеками Qt; пакеты, используемые на Ubuntu, перечислены в [desktop workflow](../.github/workflows/desktop.yml).
+## Verify a downloaded package
 
-## Запуск из исходников и Qt
+Download the archive for your OS and architecture from the [public v0.2.1 release](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.1). Compare its SHA-256 with [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/SHA256SUMS), then extract the entire archive. The standalone packages include Python and the required dependencies; you do not need to install Python separately.
 
-Запускайте приложение из корня проекта с Python 3.12+ и desktop-зависимостями:
+macOS 14 or later is required. The application is not notarized by Apple. Linux requires a desktop environment and Qt system libraries; the packages used on Ubuntu are listed in the [desktop workflow](../.github/workflows/desktop.yml).
+
+<a id="запуск-из-исходников-и-qt"></a>
+
+## Run from source and install Qt
+
+Run the application from the project root with Python 3.12+ and the desktop dependencies:
 
 ```sh
 uv sync --locked --python 3.12 --extra desktop
 uv run --locked --extra desktop csv-workbench
 ```
 
-На macOS закреплены стабильные PySide6-Essentials и shiboken6 **6.12.1** из PyPI с исправлением [ошибки владения Accessibility-интерфейсами таблиц](https://qt-project.atlassian.net/browse/QTBUG-149612). Временный snapshot больше не используется. Применяйте `uv sync --locked --extra desktop`, чтобы получить закреплённые версии; CI выполняет обязательные нативные регрессионные проверки source и автономной сборки на обеих архитектурах macOS.
+On macOS, stable PySide6-Essentials and shiboken6 **6.12.1** from PyPI are pinned with the fix for the [table Accessibility interface ownership bug](https://qt-project.atlassian.net/browse/QTBUG-149612). The temporary snapshot is no longer used. Run `uv sync --locked --extra desktop` to install the pinned versions; CI runs required native regressions against both source and standalone builds on both macOS architectures.
 
-## Accessibility и VoiceOver на macOS
+<a id="accessibility-и-voiceover-на-macos"></a>
 
-Для широких CSV на macOS Accessibility предоставляет группу видимых ячеек (до 512 на представление), чтобы обход таблицы не блокировал интерфейс. Ячейки сообщают строку, столбец, значение и выделение; редактор доступен отдельно. Для перехода используйте стрелки и Enter для редактирования. Табличная навигация VoiceOver может отличаться от стандартной AXTable; полный сценарий VoiceOver пока не проверен.
+## Accessibility and VoiceOver on macOS
 
-Нативные регрессионные проверки Accessibility проверяют отдельные сценарии и не заменяют работу с экранным диктором.
+For wide CSV files on macOS, Accessibility exposes a group of visible cells (up to 512 per view) so traversing the table does not block the interface. Cells report their row, column, value, and selection; the editor is exposed separately. Navigate with the arrow keys and press Enter to edit. VoiceOver table navigation may differ from a standard AXTable; the full VoiceOver workflow has not yet been verified.
 
-## Журналы запуска, завершения и сбоев macOS
+Native Accessibility regression checks cover specific scenarios and do not replace testing with a screen reader.
 
-[Журнал жизненного цикла macOS](../openspec/changes/archive/2026-12-09-diagnose-macos-app-lifecycle/proposal.md) включён в публичные пакеты начиная с v0.2.1; пакеты v0.2.0 его не содержат. На macOS каждый запуск создаёт `~/Library/Logs/CSV Workbench/run-<pid>-<random>/` с `events.jsonl` для этапов запуска/завершения и Python exceptions, а также `native-fault.log` для доступных faulthandler свидетельств native-сбоя. Чтобы найти журнал, в Finder выберите **Переход → Переход к папке…** и введите `~/Library/Logs/CSV Workbench/`; для разбора нужны оба файла соответствующего запуска.
+<a id="журналы-запуска-завершения-и-сбоев-macos"></a>
 
-В журнал входят время, PID, версия/архитектура и пути Python/entrypoint; исключения содержат тип и позиции стека без сообщений, строк исходного кода или locals. Аргументы запуска, CSV-пути, SQL и значения ячеек не записываются. Хранятся десять старых неактивных запусков и все активные; недоступный каталог журналов не должен мешать работе приложения.
+## macOS startup, shutdown, and crash logs
 
-Если faulthandler уже включён раньше, его обработчик и вывод сохраняются без перенаправления или выключения; startup содержит `native_fault_capture=False`, `faulthandler_preexisting=True`, и native output не приписывается новому файлу.
+[macOS lifecycle logging](../openspec/changes/archive/2026-12-09-diagnose-macos-app-lifecycle/proposal.md) is included in public packages starting with v0.2.1; v0.2.0 packages do not contain it. On macOS, each launch creates `~/Library/Logs/CSV Workbench/run-<pid>-<random>/` with `events.jsonl` for startup/shutdown stages and Python exceptions, plus `native-fault.log` for native-fault evidence available through faulthandler. To find the logs, choose **Go → Go to Folder…** in Finder and enter `~/Library/Logs/CSV Workbench/`; both files from the relevant run are needed for investigation.
 
-Возврат из главной функции отмечается отдельно: фоновые workers ещё могут удерживать процесс. `process_exit` с `phase=atexit` означает лишь достижение atexit, а не уже завершившийся процесс ОС. Отсутствие `process_exit` само по себе не доказывает crash — запись также может отсутствовать после SIGKILL, потери питания или сбоя до запуска Python. Журнал помогает собрать факты при следующем сообщении macOS; причина прежнего системного сообщения пока не установлена.
+The log records timestamps, PID, version/architecture, and Python/entrypoint paths; exceptions contain their type and stack locations without messages, source lines, or locals. Launch arguments, CSV paths, SQL, and cell values are not recorded. Ten old inactive runs and all active runs are retained; an inaccessible log directory must not prevent the application from working.
 
-## Диагностика клавиатуры на macOS
+If faulthandler was already enabled, its handler and output are preserved without redirection or disabling; startup records `native_fault_capture=False`, `faulthandler_preexisting=True`, and native output is not attributed to the new file.
 
-Перед запуском задайте `CSV_WORKBENCH_KEY_LOG` — путь к JSONL-журналу. По умолчанию диагностика выключена. Например, для распакованной сборки в текущем каталоге:
+Returning from the main function is recorded separately: background workers may still keep the process alive. `process_exit` with `phase=atexit` only means atexit was reached, not that the OS process has already ended. A missing `process_exit` alone does not prove a crash: the record may also be absent after SIGKILL, power loss, or a failure before Python starts. The log helps gather facts if the macOS message appears again; the cause of the earlier system message remains unknown.
+
+<a id="диагностика-клавиатуры-на-macos"></a>
+
+## Keyboard diagnostics on macOS
+
+Before launching, set `CSV_WORKBENCH_KEY_LOG` to a JSONL log path. Diagnostics are disabled by default. For example, with an extracted build in the current directory:
 
 ```sh
 CSV_WORKBENCH_KEY_LOG=/tmp/csv-keyboard.jsonl ./csv-workbench.app/Contents/MacOS/csv-workbench
 ```
 
-Откройте CSV, выберите ячейку и нажмите Shift+F10; повторите во встроенном редакторе. Журнал содержит коды Qt/native, модификаторы, классы фокуса/получателя, неоднозначность shortcut и этапы `cell_menu_requested`, `cell_menu_target`, `cell_menu_opening`, `cell_menu_closed`. Текст событий, пути CSV и значения ячеек не записываются. Коды обычных клавиш тоже являются диагностическими данными: включайте запись только на время проверки. Размер — до 1 МиБ плюс одна резервная копия `.1`; директория должна существовать. Ошибка открытия журнала выводится в stderr и не мешает запуску.
+Open a CSV, select a cell, and press Shift+F10; repeat in the inline cell editor. The log contains Qt/native codes, modifiers, focus/receiver classes, shortcut ambiguity, and the stages `cell_menu_requested`, `cell_menu_target`, `cell_menu_opening`, and `cell_menu_closed`. Event text, CSV paths, and cell values are not recorded. Ordinary key codes are diagnostic data too: enable recording only for the check. The size limit is 1 MiB plus one `.1` backup; the directory must exist. A log-open error is written to stderr and does not prevent startup.
 
-Для сравнения доставки нажмите также стрелку вниз. Отсутствие F10 при наличии других событий указывает на проблему до Qt shortcut. `Shortcut` с `ambiguous=true` означает конфликт сочетаний; `cell_menu_target` с `valid=false` — отсутствие целевой ячейки. `cell_menu_opening` и события с получателем `QMenu` подтверждают работу popup даже когда снимок/accessibility главного окна его не показывает.
+To compare event delivery, also press the down arrow. If F10 is absent while other events arrive, the problem occurs before Qt shortcut handling. `Shortcut` with `ambiguous=true` indicates a shortcut conflict; `cell_menu_target` with `valid=false` means there is no target cell. `cell_menu_opening` and events received by `QMenu` confirm the popup is working even when a main-window screenshot or Accessibility snapshot does not show it.
 
-## Данные и длительные операции
+<a id="данные-и-длительные-операции"></a>
 
-При неверном отображении столбцов или текста повторно откройте файл через **Open CSV** и проверьте разделитель, кодировку, кавычки и наличие заголовка в предпросмотре. **Open Recent** повторяет последние настройки формата, поэтому для их изменения используйте обычное открытие.
+## Data and long-running operations
 
-Для долгой операции используйте **Cancel**. Тяжёлые задачи вкладок выполняются по очереди; ожидание также видно в строке состояния. Память и временный диск зависят от файла и задачи — см. [ограничения и работу с большими файлами](USAGE.md#большие-файлы-фоновые-операции-и-временный-диск) и [замеры](../BENCHMARK.md).
+If columns or text look wrong, reopen the file through **Open CSV** and check the delimiter, encoding, quote character, and header setting in the preview. **Open Recent** reuses the last format settings, so use the regular open dialog to change them.
 
-Если файл изменился снаружи, используйте **Reload from Disk**. Сначала завершите либо отмените активное редактирование ячейки; описание защиты правок приведено в [руководстве](USAGE.md#изменение-файла-другой-программой).
+Use **Cancel** for a long-running operation. Heavy tasks from different tabs run one at a time; the status bar also shows queued work. Memory and temporary disk usage depend on the file and operation: see [large-file behavior and limits](USAGE.md#large-files-background-operations-and-temporary-disk) and [benchmarks](../BENCHMARK.md).
+
+If the file changed externally, use **Reload from Disk**. Finish or cancel an active cell edit first; the [user guide](USAGE.md#changes-made-by-another-program) describes how unsaved edits are protected.

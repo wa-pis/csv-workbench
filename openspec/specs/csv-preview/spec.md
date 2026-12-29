@@ -1,458 +1,680 @@
 # csv-preview Specification
 
 ## Purpose
-Открывать локальные CSV и просматривать их с подгрузкой при прокрутке без изменения исходных файлов.
+Open local CSV files and browse them with loading on scroll, without changing the source files.
 
 ## Requirements
 
-### Requirement: Открытие локального CSV
-Приложение SHALL открывать выбранный пользователем локальный CSV с автоматически определяемой кодировкой, с разделителем и режимом заголовка, выбранными при открытии, без записи в исходный файл.
-
-#### Scenario: Открытие корректного файла
-- **WHEN** пользователь выбирает CSV с заголовками, экранированной запятой внутри поля и значением `00123`
-- **THEN** приложение показывает заголовки и первую порцию, сохраняя запятую внутри поля и начальные нули
-
-#### Scenario: CSV только с заголовком
-- **WHEN** файл содержит строку заголовка без записей
-- **THEN** таблица показывает столбцы без строк и дополнительные строки не подгружаются
-
-#### Scenario: CSV в другой кодировке
-- **WHEN** пользователь открывает CSV в UTF-16 с BOM или в распознаваемой однобайтовой кодировке
-- **THEN** просмотр, сортировка, частоты и экспорт используют декодированный текст, а исходник остаётся неизменным
-
-#### Scenario: Настройка формата
-- **WHEN** пользователь выбирает файл с запятыми, точкой с запятой или табуляцией
-- **THEN** приложение предлагает разделитель по образцу и показывает предпросмотр
-- **AND** пользователь может изменить разделитель и отключить заголовок перед открытием
-
-#### Scenario: Файл без заголовка
-- **WHEN** пользователь отключает заголовок
-- **THEN** первая запись остаётся данными, а столбцы получают стабильные имена
-- **AND** Save сохраняет разделитель и отсутствие заголовка, а сессия запоминает настройки
-
-#### Scenario: Свой разделитель
-- **WHEN** пользователь вводит один печатный ASCII-символ, отличный от двойной кавычки, в режиме Custom
-- **THEN** предпросмотр и операции над файлом используют этот разделитель
-- **AND** Save и Save As сохраняют разделитель, а сессия запоминает его
-
-#### Scenario: Недопустимый разделитель
-- **WHEN** свой разделитель пустой или не поддерживается
-- **THEN** диалог показывает ошибку и блокирует открытие до исправления
-
-#### Scenario: Ручная кодировка и кавычки
-- **WHEN** пользователь выбирает кодировку или меняет символ кавычек
-- **THEN** приложение сразу обновляет предпросмотр и применяет настройки при чтении всего файла
-- **AND** в случае ошибки декодирования или недопустимой кавычки диалог показывает ошибку и позволяет изменить настройки
-
-#### Scenario: Сохранение ручного формата
-- **WHEN** пользователь сохраняет CSV через Save или Save As
-- **THEN** приложение записывает файл с выбранной кавычкой и ручной кодировкой, а при автоматической кодировке пишет UTF-8
-- **AND** если правку нельзя закодировать, исходный файл и существующий файл назначения остаются неизменными
-
-#### Scenario: Повторное открытие сессии
-- **WHEN** пользователь открывает сохранённую сессию с ручным форматом
-- **THEN** приложение восстанавливает кодировку и символ кавычек, а у старых сессий без этих настроек использует Auto и двойную кавычку
-
-#### Scenario: Открытие перетаскиванием
-- **WHEN** пользователь перетаскивает один локальный файл CSV или TSV в окно приложения
-- **THEN** приложение показывает тот же диалог формата с предпросмотром, что и при выборе файла через Open CSV
-- **AND** отмена диалога оставляет текущую таблицу без изменений
-
-#### Scenario: Неподдерживаемое перетаскивание
-- **WHEN** пользователь перетаскивает несколько файлов, каталог, удалённый URL или файл другого типа
-- **THEN** приложение игнорирует сброс
+<a id="requirement-открытие-локального-csv"></a>
 
-### Requirement: Видимые ошибки чтения
-Приложение SHALL сообщать об ошибке открытия или догрузки строк и сохранять последнюю успешно показанную таблицу и позицию.
-
-#### Scenario: Неудачная замена открытого файла
-- **WHEN** пользователь выбирает недоступный файл при уже открытой таблице
-- **THEN** приложение показывает ошибку, а текущая таблица и позиция прокрутки остаются на месте
+### Requirement: Open a local CSV
+The application SHALL open a user-selected local CSV with automatically detected encoding and the delimiter and header mode selected when opening, without writing to the source file.
 
-### Requirement: Выборка по всему CSV
-Приложение SHALL применять несколько текстовых условий по выбранным столбцам, текстовую сортировку по одному столбцу и выбор видимых столбцов до разбиения результата на страницы. Фильтр по подстроке не учитывает регистр; настройки фильтра и сортировки можно сбросить.
-
-#### Scenario: Строки за пределами первой страницы
-- **WHEN** пользователь применяет фильтр и сортировку, а совпадения находятся в том числе после исходной строки 200
-- **THEN** результат начинается с первой страницы отфильтрованных и отсортированных строк, включая совпадения за пределами исходной страницы
-
-#### Scenario: Видимые столбцы
-- **WHEN** пользователь оставляет хотя бы один столбец и скрывает остальные
-- **THEN** таблица отображает только выбранные столбцы в исходном порядке; фильтр и сортировка продолжают работать по столбцам источника
-
-#### Scenario: Фильтр без совпадений
-- **WHEN** фильтр не находит ни одной строки
-- **THEN** таблица показывает выбранные заголовки без строк; дополнительные строки не подгружаются
-
-#### Scenario: Несколько условий
-- **WHEN** пользователь задаёт несколько буквальных подстрок и выбирает AND или OR
-- **THEN** строка включается при совпадении всех или хотя бы одного условия соответственно; одинаковая выборка используется для просмотра, сортировки, unique и экспорта независимо от загруженных строк
-
-#### Scenario: Условия удалены
-- **WHEN** пользователь удаляет все условия или оставляет подстроки пустыми
-- **THEN** фильтрация не исключает строки
-
-### Requirement: Подгрузка при прокрутке
-Приложение SHALL показывать первую порцию строк и добавлять последующие порции в конец таблицы при прокрутке к нижней границе без замены уже загруженных строк.
-
-#### Scenario: Последняя запись
-- **WHEN** пользователь прокручивает таблицу с 201 записью к концу первых 200 строк
-- **THEN** строка 201 добавляется в конец, а строки 1–200 остаются доступны прокруткой
-
-### Requirement: Статистика файла
-Приложение SHALL показывать размер исходного файла, число исходных записей и число строк, уже загруженных в текущую таблицу.
+<a id="scenario-открытие-корректного-файла"></a>
 
-#### Scenario: Подсчёт и догрузка
-- **WHEN** открыт CSV из 201 записи и подгружена последняя строка
-- **THEN** после завершения подсчёта статистика показывает 201 исходную и 201 загруженную строку
+#### Scenario: Open a valid file
+- **WHEN** the user selects a CSV with headers, an escaped comma inside a field and the value `00123`
+- **THEN** the application displays the headers and first batch, preserving the comma inside the field and the leading zeros
 
-### Requirement: Экспорт текущей выборки в CSV
-Приложение SHALL экспортировать все строки текущей выборки с учётом фильтра, сортировки и видимых столбцов в отдельный CSV или TSV. До выбора пути приложение SHALL позволять указать разделитель, кодировку, символ кавычек и наличие заголовка независимо от формата открытого файла. По умолчанию используются UTF-8 без BOM, запятая, двойные кавычки и заголовок.
+<a id="scenario-csv-только-с-заголовком"></a>
 
-#### Scenario: Часть строк ещё не подгружена
-- **WHEN** пользователь экспортирует выборку, содержащую больше строк, чем загружено в таблицу
-- **THEN** CSV содержит все совпадения в порядке выборки и только видимые столбцы
+#### Scenario: Header-only CSV
+- **WHEN** a file contains a header row without records
+- **THEN** the table displays columns without rows and loads no additional rows
 
-#### Scenario: Нет совпадений
-- **WHEN** выборка пуста
-- **THEN** CSV содержит только заголовки видимых столбцов, если они включены, иначе файл пуст
+<a id="scenario-csv-в-другой-кодировке"></a>
 
-#### Scenario: Защита исходника и назначения
-- **WHEN** выбран исходный файл или его псевдоним либо запись завершается ошибкой
-- **THEN** приложение сообщает об ошибке, не меняя исходник и существующее назначение
+#### Scenario: CSV in another encoding
+- **WHEN** the user opens a UTF-16 CSV with a BOM or a recognizable single-byte encoding
+- **THEN** browsing, sorting, frequencies and export use decoded text, while the source remains unchanged
 
-#### Scenario: Свой формат экспорта
-- **WHEN** пользователь выбирает табуляцию или свой разделитель, кодировку и кавычки, а также отключает заголовок
-- **THEN** экспорт использует эти настройки для всех записей текущей выборки, включая несохранённые правки
-- **AND** при табуляции приложение предлагает имя файла с расширением .tsv
+<a id="scenario-настройка-формата"></a>
 
-#### Scenario: Символ недоступен в кодировке
-- **WHEN** выбранная кодировка не может представить выгружаемый текст
-- **THEN** приложение сообщает об ошибке и оставляет прежний файл назначения без изменений
+#### Scenario: Configure the format
+- **WHEN** the user selects a file with commas, semicolons or tabs
+- **THEN** the application suggests a delimiter from a sample and displays a preview
+- **AND** the user can change the delimiter and disable the header before opening
 
-### Requirement: Фоновые операции и отмена
-Приложение SHALL выполнять открытие CSV, смену выборки, догрузку, подсчёт и экспорт вне потока интерфейса и предоставлять отмену активных операций.
+<a id="scenario-файл-без-заголовка"></a>
 
-#### Scenario: Отмена смены выборки
-- **WHEN** пользователь отменяет выполняющуюся выборку
-- **THEN** предыдущая таблица и её настройки остаются доступны, а отменённый результат не применяется
+#### Scenario: File without a header
+- **WHEN** the user disables the header
+- **THEN** the first record remains data and the columns receive stable names
+- **AND** Save preserves the delimiter and absence of a header, and the session remembers these settings
 
-#### Scenario: Отмена экспорта
-- **WHEN** пользователь отменяет экспорт до атомарной публикации результата
-- **THEN** исходник и существующее назначение остаются неизменными
+<a id="scenario-свой-разделитель"></a>
 
-#### Scenario: Тяжёлые операции в нескольких вкладках
-- **WHEN** вкладки запрашивают одновременно операции над исходными файлами
-- **THEN** окно выполняет не более одной тяжёлой операции одновременно и показывает ожидающие задачи
-- **AND** вкладки остаются доступны для переключения и чтения страниц готовых результатов
+#### Scenario: Custom delimiter
+- **WHEN** the user enters one printable ASCII character other than a double quote in Custom mode
+- **THEN** the preview and file operations use that delimiter
+- **AND** Save and Save As preserve the delimiter, and the session remembers it
 
-#### Scenario: Отмена активной или ожидающей операции
-- **WHEN** пользователь нажимает Cancel в выбранной вкладке
-- **THEN** её ожидающие операции отменяются, а выполняющиеся получают сигнал отмены и освобождают созданные ими временные файлы
-- **AND** операции и результаты других вкладок не отменяются
+<a id="scenario-недопустимый-разделитель"></a>
 
-### Requirement: Ограниченная память просмотра
-Таблица SHALL хранить ограниченное число строк в памяти независимо от глубины прокрутки и позволять вернуться к ранее просмотренным строкам.
+#### Scenario: Invalid delimiter
+- **WHEN** the custom delimiter is empty or unsupported
+- **THEN** the dialog displays an error and blocks opening until it is corrected
 
-#### Scenario: Длительная прокрутка
-- **WHEN** пользователь прокручивает дальше размера буфера и возвращается назад
-- **THEN** приложение снова показывает соответствующие строки, а размер буфера остаётся ограниченным
+<a id="scenario-ручная-кодировка-и-кавычки"></a>
 
-### Requirement: Уникальные значения столбца
-Приложение SHALL показывать различные значения выбранного столбца и их частоту по всей текущей выборке. Пользователь может оставить только значения с частотой один.
+#### Scenario: Manual encoding and quote character
+- **WHEN** the user selects an encoding or changes the quote character
+- **THEN** the application immediately refreshes the preview and applies the settings when reading the entire file
+- **AND** a decoding error or invalid quote character produces an error in the dialog and allows the settings to be changed
 
-#### Scenario: Повторы за пределами видимой таблицы
-- **WHEN** одно значение встречается как в загруженных, так и в ещё не загруженных строках выборки
-- **THEN** список показывает значение один раз с полной частотой, а режим одиночных значений его исключает
+<a id="scenario-сохранение-ручного-формата"></a>
 
-### Requirement: Предпросмотр SQL выборки
-Приложение SHALL показывать доступный для копирования SQL текущей визуальной выборки и порядок его параметров без выполнения запроса или повторного чтения файла.
+#### Scenario: Save a manual format
+- **WHEN** the user saves a CSV through Save or Save As
+- **THEN** the application writes the file with the selected quote character and manual encoding, or UTF-8 when encoding is automatic
+- **AND** if an edit cannot be encoded, the source file and any existing destination file remain unchanged
 
-#### Scenario: Активные фильтры, сортировка и видимые столбцы
-- **WHEN** пользователь открывает предпросмотр SQL для текущей выборки
-- **THEN** SQL описывает выбранные столбцы, условия AND/OR и сортировку по всему CSV без ограничений буфера
-- **AND** параметры показаны отдельно от текста SQL, включая обозначение входного CSV в UTF-8
+<a id="scenario-повторное-открытие-сессии"></a>
 
-### Requirement: Редактор SQL для открытого CSV
-Приложение SHALL выполнять один запрос SELECT к таблице csv_data со всеми строками открытого CSV в фоновом режиме с возможностью отмены. Пользовательский запрос не должен получать доступ к внешним файлам.
+#### Scenario: Reopen a session
+- **WHEN** the user opens a saved session with a manual format
+- **THEN** the application restores the encoding and quote character, using Auto and a double quote for older sessions without these settings
 
-#### Scenario: Фоновая агрегация
-- **WHEN** пользователь запускает запрос с группировкой
-- **THEN** приложение показывает первые 200 строк результата и отмечает наличие дополнительных строк
-- **AND** текущая визуальная выборка остаётся неизменной
+<a id="scenario-открытие-перетаскиванием"></a>
 
-#### Scenario: Доступ за пределами открытого CSV
-- **WHEN** запрос пытается прочитать другой файл или содержит несколько инструкций
-- **THEN** приложение сообщает об ошибке и не выполняет запрещённое действие
+#### Scenario: Open by dragging and dropping
+- **WHEN** the user drags one local CSV or TSV file into the application window
+- **THEN** the application displays the same format dialog with a preview as Open CSV
+- **AND** cancelling the dialog leaves the current table unchanged
 
-### Requirement: Сохранение визуальной сессии
-Приложение SHALL сохранять ссылку на исходный CSV и настройки визуальной выборки в отдельном файле и восстанавливать выборку при его открытии.
+<a id="scenario-неподдерживаемое-перетаскивание"></a>
 
-#### Scenario: Восстановление выборки
-- **WHEN** пользователь открывает сохранённую сессию
-- **THEN** CSV открывается с сохранёнными фильтрами AND/OR, сортировкой и видимыми столбцами
+#### Scenario: Unsupported drop
+- **WHEN** the user drags multiple files, a directory, a remote URL or another file type
+- **THEN** the application ignores the drop
 
-#### Scenario: Ошибка открытия
-- **WHEN** файл сессии повреждён или исходный CSV недоступен
-- **THEN** приложение сообщает об ошибке и сохраняет текущее представление
+<a id="requirement-видимые-ошибки-чтения"></a>
 
-### Requirement: Повторно используемые цепочки преобразований
-Редактор SHALL сохранять и открывать UTF-8 файлы SQL с цепочкой преобразований для таблицы csv_data.
+### Requirement: Visible read errors
+The application SHALL report errors when opening a file or loading more rows and preserve the last successfully displayed table and position.
 
-#### Scenario: Повторное применение
-- **WHEN** пользователь открывает сохранённую цепочку с несколькими этапами WITH
-- **THEN** текст загружается без выполнения
-- **AND** при нажатии Run этапы применяются к текущему CSV
+<a id="scenario-неудачная-замена-открытого-файла"></a>
 
-### Requirement: Компактное представление таблицы
-Приложение SHALL размещать команды в компактной верхней панели, таблицу в свободной области окна и статистику файла внизу.
+#### Scenario: Failure to replace an open file
+- **WHEN** the user selects an unavailable file while a table is already open
+- **THEN** the application displays an error and preserves the current table and scroll position
 
-#### Scenario: Действия со столбцом
-- **WHEN** пользователь нажимает кнопку сортировки или фильтра в заголовке столбца CSV
-- **THEN** соответствующее действие применяется ко всему файлу
-- **AND** заголовки показывают активный фильтр и направление сортировки
+<a id="requirement-выборка-по-всему-csv"></a>
 
-### Requirement: Редактирование ячеек исходного CSV
-Приложение SHALL позволять редактировать значения в исходном представлении и экспортировать исправленную копию без изменения оригинала.
+### Requirement: Query the entire CSV
+The application SHALL apply multiple text conditions to selected columns, text sorting by one column and visible-column selection before dividing the result into pages. Substring filters are case-insensitive; filter and sort settings can be reset.
 
-#### Scenario: Экспорт после прокрутки
-- **WHEN** пользователь редактирует ячейку, прокручивает таблицу и экспортирует CSV
-- **THEN** копия включает изменённое значение и все строки, включая ещё не загруженные в таблицу
+<a id="scenario-строки-за-пределами-первой-страницы"></a>
 
-### Requirement: Редактирование текущей выборки CSV
-Приложение SHALL позволять редактировать ячейки отфильтрованной и отсортированной таблицы и применять правки до фильтрации, сортировки и экспорта, сохраняя привязку к исходной записи.
+#### Scenario: Rows beyond the first page
+- **WHEN** the user applies a filter and sorting, with matches also occurring after source row 200
+- **THEN** the result starts at the first page of filtered, sorted rows, including matches beyond the original page
 
-#### Scenario: Изменение ключа сортировки или фильтра
-- **WHEN** пользователь меняет значение в текущей выборке
-- **THEN** строка занимает новое место либо исчезает согласно текущим условиям
-- **AND** при изменении условий предыдущие правки остаются доступны без повторного открытия файла
-
-### Requirement: Сохранение всего CSV и история правок
-Приложение SHALL сохранять все строки и столбцы в исходном порядке через Save и Save As, независимо от активной выборки. Экспорт SHALL использовать текущую выборку и оставаться отдельной операцией.
+<a id="scenario-видимые-столбцы"></a>
 
-#### Scenario: Сохранение при активном фильтре
-- **WHEN** пользователь сохраняет исправленный CSV при активном фильтре и сортировке
-- **THEN** файл содержит все строки и столбцы с правками в исходном порядке
+#### Scenario: Visible columns
+- **WHEN** the user keeps at least one column and hides the others
+- **THEN** the table displays only the selected columns in source order; filtering and sorting continue to operate on source columns
 
-#### Scenario: Отмена и повтор
-- **WHEN** пользователь отменяет или повторяет правку ячейки
-- **THEN** значение соответствующей исходной записи и текущая выборка обновляются
-- **AND** история доступна после сохранения
+<a id="scenario-фильтр-без-совпадений"></a>
 
-### Requirement: Операции с диапазонами и строками
-Таблица SHALL поддерживать копирование и вставку диапазонов, очистку выделенных ячеек, добавление, дублирование и удаление строк.
+#### Scenario: Filter without matches
+- **WHEN** the filter matches no rows
+- **THEN** the table displays the selected headers without rows and loads no additional rows
 
-#### Scenario: Пакетная правка
-- **WHEN** пользователь вставляет блок либо меняет выделенные ячейки или строки
-- **THEN** текущая выборка пересчитывается и вся операция отменяется или повторяется одним шагом
-- **AND** Save сохраняет весь изменённый CSV, а экспорт ограничен выборкой
+<a id="scenario-несколько-условий"></a>
 
-### Requirement: Отдельные действия сортировки и фильтра в заголовке
-Приложение SHALL показывать отдельные элементы сортировки и фильтра для каждого столбца CSV.
+#### Scenario: Multiple conditions
+- **WHEN** the user specifies multiple literal substrings and selects AND or OR
+- **THEN** a row is included when all or at least one of the conditions match, respectively; browsing, sorting, unique values and export use the same selection regardless of loaded rows
 
-#### Scenario: Цикл сортировки
-- **WHEN** пользователь нажимает стрелку сортировки
-- **THEN** состояние циклически меняется от возрастания к убыванию и отсутствию сортировки
-- **AND** обычный клик убирает остальные ключи, а Alt сохраняет их и добавляет или обновляет ключ нажатого столбца
-
-#### Scenario: Кнопка фильтра
-- **WHEN** пользователь нажимает кнопку фильтра
-- **THEN** открываются условия столбца без изменения ключей сортировки
+<a id="scenario-условия-удалены"></a>
 
-### Requirement: Пресеты формата CSV и TSV
-Приложение SHALL сохранять именованные наборы из разделителя, кодировки, символа кавычек и наличия заголовка. Списки открытия и экспорта SHALL храниться отдельно и быть доступны после перезапуска.
+#### Scenario: Conditions removed
+- **WHEN** the user removes all conditions or leaves the substrings empty
+- **THEN** filtering excludes no rows
 
-#### Scenario: Повторное открытие с пресетом
-- **WHEN** пользователь выбирает сохранённый пресет в диалоге открытия
-- **THEN** приложение восстанавливает все четыре поля и сразу обновляет предпросмотр с выбранным форматом
+<a id="requirement-подгрузка-при-прокрутке"></a>
 
-#### Scenario: Повторный экспорт с пресетом
-- **WHEN** пользователь выбирает сохранённый пресет в диалоге экспорта
-- **THEN** приложение восстанавливает все четыре поля и использует их при экспорте текущей выборки
+### Requirement: Load on scroll
+The application SHALL display the first batch of rows and append subsequent batches at the bottom of the table when scrolling to the lower boundary, without replacing previously loaded rows.
 
-#### Scenario: Повторное имя
-- **WHEN** пользователь сохраняет пресет под именем, которое уже есть в текущем списке
-- **THEN** приложение заменяет пресет только после подтверждения
+<a id="scenario-последняя-запись"></a>
 
-#### Scenario: Переименование
-- **WHEN** пользователь задаёт новое свободное имя для пресета
-- **THEN** приложение сохраняет его формат под новым именем, сохраняя назначение по умолчанию, если оно было
-- **AND** имя другого пресета не перезаписывается
-
-#### Scenario: Удаление
-- **WHEN** пользователь подтверждает удаление пресета
-- **THEN** приложение удаляет пресет и сбрасывает назначение по умолчанию, если оно указывало на этот пресет
-
-#### Scenario: Отдельные значения по умолчанию
-- **WHEN** пользователь назначает пресет по умолчанию для открытия или экспорта
-- **THEN** при следующем показе соответствующего диалога он применяется автоматически, при открытии обновляя предпросмотр
-- **AND** назначение другого диалога не изменяется
-
-#### Scenario: Сброс назначения
-- **WHEN** пользователь очищает назначение по умолчанию
-- **THEN** при следующем показе диалог использует обычный стартовый формат, а пресет остаётся в списке
-
-#### Scenario: Перенос между компьютерами
-- **WHEN** пользователь экспортирует пресеты и импортирует файл на другом компьютере
-- **THEN** JSON переносит оба списка и оба назначения по умолчанию, включая отсутствие назначения
-- **AND** локальные пресеты без совпадений остаются в списках
-
-#### Scenario: Совпадение при импорте
-- **WHEN** в JSON и локальных настройках есть одноимённый пресет в одном списке
-- **THEN** приложение показывает конфликты и заменяет записи только после подтверждения
-- **AND** отказ оставляет оба списка и назначения без изменений
+#### Scenario: Last record
+- **WHEN** the user scrolls a table of 201 records to the end of the first 200 rows
+- **THEN** row 201 is appended, while rows 1–200 remain accessible by scrolling
 
-#### Scenario: Ошибка в JSON
-- **WHEN** JSON не читается, содержит неподдерживаемую версию, некорректный пресет или назначение на отсутствующий пресет
-- **THEN** приложение сообщает об ошибке и не изменяет ни один список
+<a id="requirement-статистика-файла"></a>
 
-### Requirement: Недавние файлы CSV и TSV
-Приложение SHALL хранить до десяти незакреплённых недавних CSV/TSV, все закреплённые записи и форматы их открытия локально между запусками.
-
-#### Scenario: Повторное открытие
-- **WHEN** пользователь выбирает файл из File → Open Recent
-- **THEN** файл открывается с последним разделителем, кодировкой, символом кавычек и настройкой заголовка
-- **AND** успешное открытие перемещает незакреплённую запись в начало обычной истории без дублирования, а у закреплённой сохраняет позицию
+### Requirement: File statistics
+The application SHALL display the source file size, the source record count and the number of rows already loaded into the current table.
 
-#### Scenario: Сохранение под новым именем
-- **WHEN** Save As успешно сохраняет документ по новому пути
-- **THEN** новый путь появляется в обычной истории с форматом сохранённого файла или обновляет уже существующую запись
+<a id="scenario-подсчёт-и-догрузка"></a>
 
-#### Scenario: Ошибка повторного открытия
-- **WHEN** недавний файл удалён, перемещён или не читается
-- **THEN** приложение сообщает об ошибке, сохраняет текущую таблицу и не обновляет порядок истории
+#### Scenario: Counting and loading more rows
+- **WHEN** a CSV of 201 records is open and the last row has loaded
+- **THEN** once counting finishes, the statistics display 201 source rows and 201 loaded rows
 
-#### Scenario: Закрепление и открепление
-- **WHEN** пользователь закрепляет недавний файл
-- **THEN** запись появляется над обычной историей, сохраняется между запусками и не вытесняется новыми файлами
-- **AND** открепление возвращает запись в начало обычной истории
-
-#### Scenario: Удаление отдельной записи
-- **WHEN** пользователь удаляет закреплённую или обычную запись
-- **THEN** запись исчезает из истории, а исходный файл остаётся на диске
-
-#### Scenario: Очистка истории
-- **WHEN** пользователь очищает незакреплённую историю
-- **THEN** приложение удаляет только незакреплённые записи и сохраняет закреплённые вместе с их форматом
-
-### Requirement: Вкладки CSV и TSV
-Приложение SHALL поддерживать несколько CSV/TSV в одном окне с независимыми настройками формата, выборкой и несохранёнными правками.
+<a id="requirement-экспорт-текущей-выборки-в-csv"></a>
 
-#### Scenario: Открытие и переключение
-- **WHEN** пользователь открывает ещё один файл через диалог, историю, сессию или перетаскивание и возвращается на прежнюю вкладку
-- **THEN** обе таблицы остаются открытыми, а фильтры, сортировка, несохранённые правки и история отмены сохраняются отдельно
+### Requirement: Export the current selection to CSV
+The application SHALL export all rows of the current selection, respecting filters, sorting and visible columns, to a separate CSV or TSV. Before selecting a path, the application SHALL allow a delimiter, encoding, quote character and header setting to be specified independently of the open file's format. Defaults are UTF-8 without a BOM, a comma, double quotes and a header.
 
-#### Scenario: Повторное открытие
-- **WHEN** пользователь открывает уже открытый документ
-- **THEN** приложение выбирает его вкладку и сохраняет её состояние
+<a id="scenario-часть-строк-ещё-не-подгружена"></a>
 
-#### Scenario: Закрытие с правками
-- **WHEN** пользователь закрывает изменённую вкладку или окно с изменёнными документами
-- **THEN** приложение требует подтверждения перед отбрасыванием правок
-- **AND** отказ сохраняет вкладки и их правки
-
-#### Scenario: Путь назначения открыт
-- **WHEN** пользователь пытается сохранить или экспортировать данные в файл, открытый или записываемый в другой вкладке
-- **THEN** приложение сообщает об этом и оставляет файл без изменений
-
-### Requirement: Сессия вкладок окна
-Приложение SHALL сохранять в одном файле сессии порядок открытых вкладок, активную вкладку, путь, формат, фильтры, сортировку и видимые столбцы каждого файла. Сессия SHALL ссылаться на исходные файлы и не записывать несохранённые правки ячеек.
-
-#### Scenario: Восстановление окна
-- **WHEN** пользователь восстанавливает сохранённую сессию
-- **THEN** файлы открываются в сохранённом порядке, с их форматами и выборками
-- **AND** приложение выбирает сохранённую активную вкладку
-
-#### Scenario: Защита старого окна
-- **WHEN** восстановление отменено, любой файл сессии не открывается или пользователь отказывается отбросить несохранённые правки
-- **THEN** текущие вкладки и их правки остаются на месте
-
-#### Scenario: Одиночная сессия
-- **WHEN** пользователь восстанавливает одиночную сессию предыдущего формата
-- **THEN** приложение восстанавливает её как окно с одной вкладкой
-
-### Requirement: Навигация по CSV и вкладкам с клавиатуры
-Приложение SHALL поддерживать стандартные сочетания открытия файла, управления вкладками и перехода к краям текущей выборки.
-
-#### Scenario: Постраничная прокрутка с подгрузкой
-- **WHEN** пользователь нажимает Page Down и таблица подгружает строки или удаляет строки из начала буфера
-- **THEN** видимая позиция и текущая ячейка сохраняются, пока соответствующая строка остаётся в буфере
-- **AND** следующее нажатие продолжает прокрутку вниз
-
-#### Scenario: Переход к краям выборки
-- **WHEN** в таблице нажимают Home или End либо платформенное сочетание перехода к началу или концу
-- **THEN** приложение переходит к первой или последней строке всей текущей выборки, при необходимости подгружая её в фоне
-- **AND** число строк в буфере остаётся ограниченным
-
-#### Scenario: Управление вкладками
-- **WHEN** пользователь вызывает стандартную команду открытия, создания, закрытия или переключения вкладки
-- **THEN** открывается диалог выбора CSV/TSV либо выполняется соответствующее действие с вкладкой
-- **AND** закрытие учитывает несохранённые правки и оставляет фокус в текущей вкладке
-
-### Requirement: Выравнивание вкладок CSV и TSV
-Приложение SHALL располагать вкладки CSV и TSV у левого края окна.
-
-#### Scenario: Открытие второй вкладки
-- **WHEN** пользователь открывает второй файл CSV или TSV в том же окне
-- **THEN** вторая вкладка появляется справа от первой
-- **AND** левая граница первой вкладки остаётся на месте
-
-### Requirement: Переход к строке CSV по номеру
-Приложение SHALL позволять перейти к строке по номеру начиная с 1 в текущей выборке активной вкладки.
-
-#### Scenario: Строка вне буфера
-- **WHEN** пользователь вводит существующий номер строки, которая ещё не подгружена
-- **THEN** приложение подгружает нужную страницу отменяемой фоновой операцией и выделяет строку
-- **AND** нумерация учитывает порядок фильтрации и сортировки, а буфер остаётся ограниченным
-
-#### Scenario: Неверный номер
-- **WHEN** пользователь вводит неверный номер или номер за пределами выборки
-- **THEN** приложение сообщает об ошибке и сохраняет текущую таблицу и выделение
-
-### Requirement: Поиск по текущей выборке CSV
-Приложение SHALL открывать панель Find по платформенному сочетанию Ctrl/⌘+F, искать текст без учёта регистра в видимых столбцах и подсвечивать совпадающие ячейки.
-
-#### Scenario: Совпадение вне буфера
-- **WHEN** пользователь ищет следующее или предыдущее совпадение
-- **THEN** приложение находит ячейку во всей текущей выборке с учётом фильтров, сортировки и несохранённых правок
-- **AND** при необходимости подгружает строку и выделяет ячейку, сохраняя ограниченный буфер
-
-#### Scenario: Отмена и смена данных
-- **WHEN** пользователь отменяет поиск, меняет текст, правит данные или меняет выборку во время поиска
-- **THEN** устаревший результат не меняет выделение или таблицу
-
-### Requirement: Многострочный редактор ячейки CSV
-Приложение SHALL открывать отдельный многострочный редактор текущей редактируемой ячейки по Shift+Enter.
-
-#### Scenario: Подтверждение значения
-- **WHEN** пользователь подтверждает текст с переносом строки
-- **THEN** приложение меняет только выбранную ячейку одной операцией Undo
-- **AND** Save и Export сохраняют перенос внутри поля CSV
-
-#### Scenario: Отмена диалога
-- **WHEN** пользователь нажимает Escape или Cancel
-- **THEN** значение и история правок не меняются
-
-### Requirement: Управление столбцами CSV
-Приложение SHALL позволять скрывать столбцы из заголовка, находить столбцы по имени и возвращать их в представление. В представлении SHALL оставаться хотя бы один видимый столбец.
-
-#### Scenario: Изменение и восстановление раскладки
-- **WHEN** пользователь перетаскивает столбец и затем сохраняет и открывает сессию
-- **THEN** выборка сохраняет видимость и порядок столбцов
-- **AND** экспорт следует этому порядку, а Save сохраняет исходный порядок файла и применяет правки к нужным ячейкам
-
-### Requirement: Быстрый фильтр из ячейки CSV
-Приложение SHALL предлагать в контекстном меню ячейки точный фильтр «равно» или «не равно» её текущему значению с учётом несохранённых правок.
-
-#### Scenario: Единая выборка
-- **WHEN** пользователь применяет быстрый фильтр
-- **THEN** условие применяется ко всему CSV и учитывается при unique и экспорте
-- **AND** условие показывается отдельно в Selection, откуда его можно удалить, и сохраняется в сессии
-
-#### Scenario: Пустое значение
-- **WHEN** пользователь фильтрует по пустой ячейке
-- **THEN** сравнение отличает пустые ячейки от буквального текста NULL
-- **AND** «не равно» возвращает строки, для которых точное сравнение «равно» не выполняется
+#### Scenario: Some rows have not loaded yet
+- **WHEN** the user exports a selection with more rows than are loaded into the table
+- **THEN** the CSV contains all matches in selection order and only the visible columns
+
+<a id="scenario-нет-совпадений"></a>
+
+#### Scenario: No matches
+- **WHEN** the selection is empty
+- **THEN** the CSV contains only visible-column headers if enabled; otherwise the file is empty
+
+<a id="scenario-защита-исходника-и-назначения"></a>
+
+#### Scenario: Protect the source and destination
+- **WHEN** the source file or an alias of it is selected, or writing fails
+- **THEN** the application reports an error without changing the source or any existing destination
+
+<a id="scenario-свой-формат-экспорта"></a>
+
+#### Scenario: Custom export format
+- **WHEN** the user selects a tab or custom delimiter, an encoding and a quote character, and disables the header
+- **THEN** export uses these settings for every record in the current selection, including unsaved edits
+- **AND** for a tab delimiter the application suggests a filename with the .tsv extension
+
+<a id="scenario-символ-недоступен-в-кодировке"></a>
+
+#### Scenario: Character unavailable in the encoding
+- **WHEN** the selected encoding cannot represent the exported text
+- **THEN** the application reports an error and leaves the existing destination file unchanged
+
+<a id="requirement-фоновые-операции-и-отмена"></a>
+
+### Requirement: Background operations and cancellation
+The application SHALL open CSV files, change selections, load more rows, count and export outside the UI thread, and provide cancellation of active operations.
+
+<a id="scenario-отмена-смены-выборки"></a>
+
+#### Scenario: Cancel a selection change
+- **WHEN** the user cancels a selection that is being computed
+- **THEN** the previous table and its settings remain available and the cancelled result is not applied
+
+<a id="scenario-отмена-экспорта"></a>
+
+#### Scenario: Cancel export
+- **WHEN** the user cancels export before atomic publication of the result
+- **THEN** the source and any existing destination remain unchanged
+
+<a id="scenario-тяжёлые-операции-в-нескольких-вкладках"></a>
+
+#### Scenario: Heavy operations in multiple tabs
+- **WHEN** tabs request operations on source files simultaneously
+- **THEN** the window runs at most one heavy operation at a time and displays queued tasks
+- **AND** tabs remain available for switching and reading pages of completed results
+
+<a id="scenario-отмена-активной-или-ожидающей-операции"></a>
+
+#### Scenario: Cancel an active or queued operation
+- **WHEN** the user presses Cancel in the selected tab
+- **THEN** that tab's queued operations are cancelled, while running operations receive a cancellation signal and release temporary files they created
+- **AND** operations and results in other tabs are not cancelled
+
+<a id="requirement-ограниченная-память-просмотра"></a>
+
+### Requirement: Bounded browsing memory
+The table SHALL keep a bounded number of rows in memory regardless of scroll depth and allow returning to previously viewed rows.
+
+<a id="scenario-длительная-прокрутка"></a>
+
+#### Scenario: Extended scrolling
+- **WHEN** the user scrolls beyond the buffer size and returns
+- **THEN** the application displays the relevant rows again while the buffer size remains bounded
+
+<a id="requirement-уникальные-значения-столбца"></a>
+
+### Requirement: Unique column values
+The application SHALL display distinct values in a selected column and their frequencies across the entire current selection. The user can restrict the list to values with a frequency of one.
+
+<a id="scenario-повторы-за-пределами-видимой-таблицы"></a>
+
+#### Scenario: Repeats beyond the visible table
+- **WHEN** a value occurs in both loaded and not-yet-loaded rows of the selection
+- **THEN** the list displays it once with its full frequency, and the singleton mode excludes it
+
+<a id="requirement-предпросмотр-sql-выборки"></a>
+
+### Requirement: SQL preview of the selection
+The application SHALL display copyable SQL for the current visual selection and the order of its parameters without executing the query or rereading the file.
+
+<a id="scenario-активные-фильтры-сортировка-и-видимые-столбцы"></a>
+
+#### Scenario: Active filters, sorting and visible columns
+- **WHEN** the user opens the SQL preview for the current selection
+- **THEN** the SQL describes selected columns, AND/OR conditions and sorting across the entire CSV without buffer limits
+- **AND** parameters are displayed separately from SQL text, including the designation of the UTF-8 input CSV
+
+<a id="requirement-редактор-sql-для-открытого-csv"></a>
+
+### Requirement: SQL editor for the open CSV
+The application SHALL execute one SELECT query against the csv_data table containing every row of the open CSV in the background, with cancellation available. User queries must not access external files.
+
+<a id="scenario-фоновая-агрегация"></a>
+
+#### Scenario: Background aggregation
+- **WHEN** the user runs a grouping query
+- **THEN** the application displays the first 200 result rows and indicates additional rows
+- **AND** the current visual selection remains unchanged
+
+<a id="scenario-доступ-за-пределами-открытого-csv"></a>
+
+#### Scenario: Access outside the open CSV
+- **WHEN** a query tries to read another file or contains multiple statements
+- **THEN** the application reports an error and does not perform the prohibited action
+
+<a id="requirement-сохранение-визуальной-сессии"></a>
+
+### Requirement: Save the visual session
+The application SHALL save a reference to the source CSV and visual-selection settings in a separate file and restore the selection when that file is opened.
+
+<a id="scenario-восстановление-выборки"></a>
+
+#### Scenario: Restore the selection
+- **WHEN** the user opens a saved session
+- **THEN** the CSV opens with the saved AND/OR filters, sorting and visible columns
+
+<a id="scenario-ошибка-открытия"></a>
+
+#### Scenario: Opening fails
+- **WHEN** the session file is corrupt or the source CSV is unavailable
+- **THEN** the application reports an error and preserves the current view
+
+<a id="requirement-повторно-используемые-цепочки-преобразований"></a>
+
+### Requirement: Reusable transformation pipelines
+The editor SHALL save and open UTF-8 SQL files containing a transformation pipeline for the csv_data table.
+
+<a id="scenario-повторное-применение"></a>
+
+#### Scenario: Reapply a pipeline
+- **WHEN** the user opens a saved pipeline with multiple WITH stages
+- **THEN** its text loads without execution
+- **AND** pressing Run applies the stages to the current CSV
+
+<a id="requirement-компактное-представление-таблицы"></a>
+
+### Requirement: Compact table layout
+The application SHALL place commands in a compact top toolbar, the table in the remaining window area and file statistics at the bottom.
+
+<a id="scenario-действия-со-столбцом"></a>
+
+#### Scenario: Column actions
+- **WHEN** the user presses the sort or filter button in a CSV column header
+- **THEN** the relevant action applies to the entire file
+- **AND** headers display active filters and sort direction
+
+<a id="requirement-редактирование-ячеек-исходного-csv"></a>
+
+### Requirement: Edit source CSV cells
+The application SHALL allow editing values in the source view and exporting a corrected copy without changing the original.
+
+<a id="scenario-экспорт-после-прокрутки"></a>
+
+#### Scenario: Export after scrolling
+- **WHEN** the user edits a cell, scrolls the table and exports CSV
+- **THEN** the copy includes the changed value and every row, including rows not yet loaded into the table
+
+<a id="requirement-редактирование-текущей-выборки-csv"></a>
+
+### Requirement: Edit the current CSV selection
+The application SHALL allow editing cells in a filtered, sorted table and apply edits before filtering, sorting and export, retaining their association with the source record.
+
+<a id="scenario-изменение-ключа-сортировки-или-фильтра"></a>
+
+#### Scenario: Change a sort or filter key
+- **WHEN** the user changes a value in the current selection
+- **THEN** the row moves to its new position or disappears according to the current conditions
+- **AND** changing conditions keeps previous edits available without reopening the file
+
+<a id="requirement-сохранение-всего-csv-и-история-правок"></a>
+
+### Requirement: Save the entire CSV and edit history
+The application SHALL save all rows and columns in source order through Save and Save As, regardless of the active selection. Export SHALL use the current selection and remain a separate operation.
+
+<a id="scenario-сохранение-при-активном-фильтре"></a>
+
+#### Scenario: Save with an active filter
+- **WHEN** the user saves an edited CSV with an active filter and sorting
+- **THEN** the file contains all rows and columns with edits in source order
+
+<a id="scenario-отмена-и-повтор"></a>
+
+#### Scenario: Undo and redo
+- **WHEN** the user undoes or redoes a cell edit
+- **THEN** the relevant source-record value and current selection update
+- **AND** history remains available after saving
+
+<a id="requirement-операции-с-диапазонами-и-строками"></a>
+
+### Requirement: Range and row operations
+The table SHALL support copying and pasting ranges, clearing selected cells, and adding, duplicating and deleting rows.
+
+<a id="scenario-пакетная-правка"></a>
+
+#### Scenario: Batch edit
+- **WHEN** the user pastes a block or changes selected cells or rows
+- **THEN** the current selection is recomputed and the entire operation can be undone or redone in one step
+- **AND** Save saves the entire changed CSV, while export is limited to the selection
+
+<a id="requirement-отдельные-действия-сортировки-и-фильтра-в-заголовке"></a>
+
+### Requirement: Separate sort and filter actions in headers
+The application SHALL display separate sort and filter controls for each CSV column.
+
+<a id="scenario-цикл-сортировки"></a>
+
+#### Scenario: Sort cycle
+- **WHEN** the user presses the sort arrow
+- **THEN** its state cycles through ascending, descending and unsorted
+- **AND** a normal click removes other keys, while Alt preserves them and adds or updates the clicked column's key
+
+<a id="scenario-кнопка-фильтра"></a>
+
+#### Scenario: Filter button
+- **WHEN** the user presses the filter button
+- **THEN** the column conditions open without changing sort keys
+
+<a id="requirement-пресеты-формата-csv-и-tsv"></a>
+
+### Requirement: CSV and TSV format presets
+The application SHALL save named sets of delimiter, encoding, quote character and header setting. Opening and export lists SHALL be stored separately and remain available after restarting.
+
+<a id="scenario-повторное-открытие-с-пресетом"></a>
+
+#### Scenario: Reopen with a preset
+- **WHEN** the user selects a saved preset in the opening dialog
+- **THEN** the application restores all four fields and immediately refreshes the preview with the selected format
+
+<a id="scenario-повторный-экспорт-с-пресетом"></a>
+
+#### Scenario: Export again with a preset
+- **WHEN** the user selects a saved preset in the export dialog
+- **THEN** the application restores all four fields and uses them to export the current selection
+
+<a id="scenario-повторное-имя"></a>
+
+#### Scenario: Duplicate name
+- **WHEN** the user saves a preset under a name already in the current list
+- **THEN** the application replaces the preset only after confirmation
+
+<a id="scenario-переименование"></a>
+
+#### Scenario: Rename
+- **WHEN** the user gives a preset a new, unused name
+- **THEN** the application saves its format under the new name and retains its default assignment if present
+- **AND** another preset's name is not overwritten
+
+<a id="scenario-удаление"></a>
+
+#### Scenario: Delete
+- **WHEN** the user confirms preset deletion
+- **THEN** the application removes the preset and clears its default assignment if it pointed to that preset
+
+<a id="scenario-отдельные-значения-по-умолчанию"></a>
+
+#### Scenario: Separate defaults
+- **WHEN** the user assigns a default preset for opening or export
+- **THEN** it applies automatically the next time the relevant dialog opens, refreshing the opening preview
+- **AND** the other dialog's assignment does not change
+
+<a id="scenario-сброс-назначения"></a>
+
+#### Scenario: Clear an assignment
+- **WHEN** the user clears the default assignment
+- **THEN** the dialog uses its normal initial format the next time it opens and the preset stays in the list
+
+<a id="scenario-перенос-между-компьютерами"></a>
+
+#### Scenario: Transfer between computers
+- **WHEN** the user exports presets and imports the file on another computer
+- **THEN** the JSON transfers both lists and both default assignments, including an unassigned default
+- **AND** local presets without name matches stay in the lists
+
+<a id="scenario-совпадение-при-импорте"></a>
+
+#### Scenario: Import conflict
+- **WHEN** the JSON and local settings contain a same-name preset in one list
+- **THEN** the application displays conflicts and replaces entries only after confirmation
+- **AND** declining leaves both lists and assignments unchanged
+
+<a id="scenario-ошибка-в-json"></a>
+
+#### Scenario: Invalid JSON
+- **WHEN** the JSON cannot be read or contains an unsupported version, an invalid preset or an assignment to a missing preset
+- **THEN** the application reports an error and changes neither list
+
+<a id="requirement-недавние-файлы-csv-и-tsv"></a>
+
+### Requirement: Recent CSV and TSV files
+The application SHALL store up to ten unpinned recent CSV/TSV files, all pinned entries and their opening formats locally between runs.
+
+<a id="scenario-повторное-открытие"></a>
+
+#### Scenario: Reopen
+- **WHEN** the user selects a file from File → Open Recent
+- **THEN** the file opens with its last delimiter, encoding, quote character and header setting
+- **AND** successful opening moves an unpinned entry to the top of ordinary history without duplication, while a pinned entry retains its position
+
+<a id="scenario-сохранение-под-новым-именем"></a>
+
+#### Scenario: Save under a new name
+- **WHEN** Save As successfully saves a document to a new path
+- **THEN** the new path appears in ordinary history with the saved file's format, or updates an existing entry
+
+<a id="scenario-ошибка-повторного-открытия"></a>
+
+#### Scenario: Reopening fails
+- **WHEN** a recent file is deleted, moved or unreadable
+- **THEN** the application reports an error, preserves the current table and does not reorder history
+
+<a id="scenario-закрепление-и-открепление"></a>
+
+#### Scenario: Pin and unpin
+- **WHEN** the user pins a recent file
+- **THEN** the entry appears above ordinary history, persists between runs and is not displaced by new files
+- **AND** unpinning returns it to the top of ordinary history
+
+<a id="scenario-удаление-отдельной-записи"></a>
+
+#### Scenario: Remove one entry
+- **WHEN** the user removes a pinned or ordinary entry
+- **THEN** the entry disappears from history while the source file remains on disk
+
+<a id="scenario-очистка-истории"></a>
+
+#### Scenario: Clear history
+- **WHEN** the user clears unpinned history
+- **THEN** the application removes only unpinned entries and preserves pinned entries with their formats
+
+<a id="requirement-вкладки-csv-и-tsv"></a>
+
+### Requirement: CSV and TSV tabs
+The application SHALL support multiple CSV/TSV files in one window with independent format settings, selections and unsaved edits.
+
+<a id="scenario-открытие-и-переключение"></a>
+
+#### Scenario: Open and switch
+- **WHEN** the user opens another file through the dialog, history, a session or drag and drop, then returns to the previous tab
+- **THEN** both tables remain open and retain their filters, sorting, unsaved edits and undo history separately
+
+<a id="scenario-повторное-открытие-1"></a>
+
+#### Scenario: Open again
+- **WHEN** the user opens an already-open document
+- **THEN** the application selects its tab and preserves its state
+
+<a id="scenario-закрытие-с-правками"></a>
+
+#### Scenario: Close with edits
+- **WHEN** the user closes a changed tab or a window with changed documents
+- **THEN** the application requires confirmation before discarding edits
+- **AND** declining preserves the tabs and their edits
+
+<a id="scenario-путь-назначения-открыт"></a>
+
+#### Scenario: Destination path is open
+- **WHEN** the user tries to save or export data to a file open or being written in another tab
+- **THEN** the application reports this and leaves the file unchanged
+
+<a id="requirement-сессия-вкладок-окна"></a>
+
+### Requirement: Window tab session
+The application SHALL save the order of open tabs, active tab, path, format, filters, sorting and visible columns of each file in one session file. The session SHALL reference source files and not write unsaved cell edits.
+
+<a id="scenario-восстановление-окна"></a>
+
+#### Scenario: Restore the window
+- **WHEN** the user restores a saved session
+- **THEN** files open in their saved order with their formats and selections
+- **AND** the application selects the saved active tab
+
+<a id="scenario-защита-старого-окна"></a>
+
+#### Scenario: Protect the old window
+- **WHEN** restoration is cancelled, any session file cannot be opened, or the user declines to discard unsaved edits
+- **THEN** current tabs and their edits remain in place
+
+<a id="scenario-одиночная-сессия"></a>
+
+#### Scenario: Single-file session
+- **WHEN** the user restores a single-file session in the previous format
+- **THEN** the application restores it as a window with one tab
+
+<a id="requirement-навигация-по-csv-и-вкладкам-с-клавиатуры"></a>
+
+### Requirement: Keyboard navigation of CSV and tabs
+The application SHALL support standard shortcuts for opening files, managing tabs and navigating to the edges of the current selection.
+
+<a id="scenario-постраничная-прокрутка-с-подгрузкой"></a>
+
+#### Scenario: Page scrolling with loading
+- **WHEN** the user presses Page Down and the table loads rows or removes rows from the beginning of the buffer
+- **THEN** the visible position and current cell are preserved while the relevant row remains in the buffer
+- **AND** the next press continues scrolling down
+
+<a id="scenario-переход-к-краям-выборки"></a>
+
+#### Scenario: Navigate to selection edges
+- **WHEN** Home or End, or the platform shortcut for beginning or end, is pressed in the table
+- **THEN** the application navigates to the first or last row of the entire current selection, loading it in the background if necessary
+- **AND** the number of buffered rows remains bounded
+
+<a id="scenario-управление-вкладками"></a>
+
+#### Scenario: Manage tabs
+- **WHEN** the user invokes a standard open, new, close or switch-tab command
+- **THEN** a CSV/TSV file dialog opens or the relevant tab action runs
+- **AND** closing accounts for unsaved edits and leaves focus in the current tab
+
+<a id="requirement-выравнивание-вкладок-csv-и-tsv"></a>
+
+### Requirement: CSV and TSV tab alignment
+The application SHALL place CSV and TSV tabs against the window's left edge.
+
+<a id="scenario-открытие-второй-вкладки"></a>
+
+#### Scenario: Open a second tab
+- **WHEN** the user opens a second CSV or TSV file in the same window
+- **THEN** the second tab appears to the right of the first
+- **AND** the left edge of the first tab stays in place
+
+<a id="requirement-переход-к-строке-csv-по-номеру"></a>
+
+### Requirement: Go to a CSV row by number
+The application SHALL allow navigating to a 1-based row number in the current selection of the active tab.
+
+<a id="scenario-строка-вне-буфера"></a>
+
+#### Scenario: Row outside the buffer
+- **WHEN** the user enters an existing row number that has not loaded yet
+- **THEN** the application loads the required page through a cancellable background operation and selects the row
+- **AND** numbering follows the filter and sort order while the buffer remains bounded
+
+<a id="scenario-неверный-номер"></a>
+
+#### Scenario: Invalid number
+- **WHEN** the user enters an invalid number or a number outside the selection
+- **THEN** the application reports an error and preserves the current table and selection
+
+<a id="requirement-поиск-по-текущей-выборке-csv"></a>
+
+### Requirement: Search the current CSV selection
+The application SHALL open the Find bar with the platform shortcut Ctrl/⌘+F, search visible columns for text without case sensitivity and highlight matching cells.
+
+<a id="scenario-совпадение-вне-буфера"></a>
+
+#### Scenario: Match outside the buffer
+- **WHEN** the user searches for the next or previous match
+- **THEN** the application finds the cell across the entire current selection, respecting filters, sorting and unsaved edits
+- **AND** loads the row if necessary and selects the cell while maintaining a bounded buffer
+
+<a id="scenario-отмена-и-смена-данных"></a>
+
+#### Scenario: Cancellation and data changes
+- **WHEN** the user cancels search, changes the text, edits data or changes the selection during search
+- **THEN** a stale result does not change the selected cell or table
+
+<a id="requirement-многострочный-редактор-ячейки-csv"></a>
+
+### Requirement: Multiline CSV cell editor
+The application SHALL open a separate multiline editor for the current editable cell with Shift+Enter.
+
+<a id="scenario-подтверждение-значения"></a>
+
+#### Scenario: Confirm a value
+- **WHEN** the user confirms text containing a newline
+- **THEN** the application changes only the selected cell in one Undo operation
+- **AND** Save and Export preserve the newline inside the CSV field
+
+<a id="scenario-отмена-диалога"></a>
+
+#### Scenario: Cancel the dialog
+- **WHEN** the user presses Escape or Cancel
+- **THEN** the value and edit history remain unchanged
+
+<a id="requirement-управление-столбцами-csv"></a>
+
+### Requirement: Manage CSV columns
+The application SHALL allow hiding columns from the header, finding columns by name and returning them to the view. At least one visible column SHALL remain in the view.
+
+<a id="scenario-изменение-и-восстановление-раскладки"></a>
+
+#### Scenario: Change and restore a layout
+- **WHEN** the user drags a column, then saves and opens a session
+- **THEN** the selection preserves column visibility and order
+- **AND** export follows that order, while Save preserves the file's source order and applies edits to the correct cells
+
+<a id="requirement-быстрый-фильтр-из-ячейки-csv"></a>
+
+### Requirement: Quick filter from a CSV cell
+The application SHALL offer an exact "equals" or "does not equal" filter for a cell's current value in its context menu, including unsaved edits.
+
+<a id="scenario-единая-выборка"></a>
+
+#### Scenario: Consistent selection
+- **WHEN** the user applies a quick filter
+- **THEN** the condition applies to the entire CSV and is included in unique values and export
+- **AND** the condition appears separately in Selection, where it can be removed, and is saved in the session
+
+<a id="scenario-пустое-значение"></a>
+
+#### Scenario: Empty value
+- **WHEN** the user filters by an empty cell
+- **THEN** comparison distinguishes empty cells from the literal text NULL
+- **AND** "does not equal" returns rows for which the exact "equals" comparison is false
 
 ### Requirement: Pin CSV columns
 
@@ -756,87 +978,87 @@ Accepting a suggestion SHALL only replace editor text. Confirming the cell SHALL
 
 ### Requirement: Native macOS table accessibility remains valid
 
-Приложение SHALL сохранять валидный accessibility-интерфейс обычной и закреплённой таблицы при чтении выбранных ячеек и смене столбцов. Accessibility MUST оставаться включённой.
+The application SHALL retain a valid accessibility interface for ordinary and pinned tables when reading selected cells and changing columns. Accessibility MUST remain enabled.
 
 #### Scenario: Native client reads selected cells after model changes
 
-- **WHEN** нативный клиент читает строки, выделяет строки и запрашивает выбранные ячейки при смене числа столбцов
-- **THEN** интерфейс таблицы остаётся валидным, выбранные ячейки доступны, процесс не завершается
+- **WHEN** a native client reads rows, selects rows and requests selected cells while the column count changes
+- **THEN** the table interface remains valid, selected cells remain accessible and the process does not terminate
 
 #### Scenario: Standalone macOS build is verified
 
-- **WHEN** собирается автономное приложение macOS
-- **THEN** нативная регрессионная проверка выполняется на упакованном Qt, а ошибка блокирует сборку
+- **WHEN** the standalone macOS application is built
+- **THEN** the native regression check runs against the packaged Qt, and failure blocks the build
 
 ### Requirement: Column validation rules
 
-Приложение SHALL позволять задать text/integer/number/date/boolean и допустимость NULL для каждого столбца без преобразования значений. Настройки SHALL сохраняться отдельно для каждой вкладки в сессии.
+The application SHALL allow text/integer/number/date/boolean and NULL allowance to be specified for each column without converting values. Settings SHALL be saved separately for each tab in the session.
 
 #### Scenario: Invalid buffered value
 
-- **WHEN** значение ячейки не соответствует правилу
-- **THEN** таблица подсвечивает её и показывает объяснение ошибки, сохраняя возможность редактировать и сохранять CSV
+- **WHEN** a cell value violates a rule
+- **THEN** the table highlights it and explains the error, while still allowing CSV editing and saving
 
 #### Scenario: Session round trip
 
-- **WHEN** сессия сохранена и восстановлена
-- **THEN** правила и допустимость NULL восстановлены для каждой вкладки, а старые сессии открываются без правил
+- **WHEN** a session is saved and restored
+- **THEN** rules and NULL allowance are restored for each tab, while older sessions open without rules
 
 ### Requirement: Full selection validation is cancellable
 
-Приложение SHALL проверять все строки текущей выборки в фоне с учётом правок, добавлений, удалений и настроенных скрытых столбцов; отмена SHALL сохранять таблицу и правки.
+The application SHALL validate all rows of the current selection in the background, including edits, additions, deletions and configured hidden columns; cancellation SHALL preserve the table and edits.
 
 #### Scenario: Invalid unloaded edited row
 
-- **WHEN** некорректное значение находится за пределами буфера или внесено правкой
-- **THEN** общий счётчик ошибок включает его без загрузки всей выборки в память UI
+- **WHEN** an invalid value is outside the buffer or introduced by an edit
+- **THEN** the total error count includes it without loading the entire selection into UI memory
 
 #### Scenario: Cancel or change during validation
 
-- **WHEN** пользователь отменяет проверку либо меняет выборку, правила или правки
-- **THEN** запрос останавливается и его запоздалый результат не отображается как актуальный
+- **WHEN** the user cancels validation or changes the selection, rules or edits
+- **THEN** the request stops and its late result is not displayed as current
 
 ### Requirement: NULL differs from empty text
 
-Приложение SHALL различать NULL и пустую строку при чтении, отображении, правках, Undo/Redo, Save и Export.
+The application SHALL distinguish NULL from an empty string when reading, displaying, editing, using Undo/Redo, saving and exporting.
 
 #### Scenario: Empty value round trip
 
-- **WHEN** NULL и пустая строка сохранены и открыты повторно
-- **THEN** пустое поле без кавычек читается как NULL, а заключённое в кавычки пустое поле — как пустая строка, включая CSV с единственным столбцом
+- **WHEN** NULL and an empty string are saved and reopened
+- **THEN** an unquoted empty field reads as NULL and a quoted empty field as an empty string, including a single-column CSV
 
 ### Requirement: Format preview preserves missing and empty values
 
-Предпросмотр формата SHALL показывать незаключённое пустое поле как NULL, а заключённое пустое поле как `""`, используя выбранные разделитель, кодировку, кавычки и наличие заголовка. Переключение настроек SHALL обновлять различие без изменения исходного файла.
+The format preview SHALL display an unquoted empty field as NULL and a quoted empty field as `""`, using the selected delimiter, encoding, quote character and header setting. Changing settings SHALL update this distinction without changing the source file.
 
 #### Scenario: Missing and empty fields
 
-- **WHEN** пользователь открывает образец с пустым полем и заключённым пустым полем
-- **THEN** предпросмотр отображает NULL и `""` отдельно, включая одноколоночный файл
+- **WHEN** the user opens a sample with an empty field and a quoted empty field
+- **THEN** the preview displays NULL and `""` separately, including a single-column file
 
 #### Scenario: Quoted multiline and truncated input
 
-- **WHEN** поля содержат разделители, удвоенные кавычки, переносы либо последняя запись образца обрезана
-- **THEN** полные записи разбираются без потери семантики NULL/empty, а неполная последняя запись не показывается
+- **WHEN** fields contain delimiters, doubled quotes or newlines, or the sample's last record is truncated
+- **THEN** complete records are parsed without losing NULL/empty semantics, and the incomplete last record is not displayed
 
 ### Requirement: Cancellable buffered selection aggregates
 
-Приложение SHALL рассчитывать count всех выбранных ячеек, NULL, пустых строк, чисел и пропущенных прочих значений, а также числовые sum, average и min/max для выделения текущего буфера с учётом правок. Числовая арифметика SHALL использовать 38 значащих десятичных цифр; отсутствие чисел SHALL отличаться от числового нуля.
+The application SHALL calculate counts of all selected cells, NULLs, empty strings, numbers and skipped other values, along with numeric sum, average and min/max for the current buffer selection, including edits. Numeric arithmetic SHALL use 38 significant decimal digits; an absence of numbers SHALL differ from numeric zero.
 
 #### Scenario: Mixed edited cells
 
-- **WHEN** выделение содержит числа, текст, NULL, пустые строки и несохранённые правки
-- **THEN** каждая выбранная ячейка учитывается один раз, категории считаются отдельно, числовые агрегаты учитывают только числа и правки, источник и Undo не меняются
+- **WHEN** the selection contains numbers, text, NULL, empty strings and unsaved edits
+- **THEN** each selected cell is counted once, categories are counted separately, numeric aggregates include only numbers and edits, and the source and Undo remain unchanged
 
 #### Scenario: Cancel or supersede calculation
 
-- **WHEN** пользователь отменяет фоновый расчёт либо меняет выделение, данные или выборку
-- **THEN** старый запрос отменяется и его запоздалый результат не отображается как актуальный
+- **WHEN** the user cancels background calculation or changes the cell selection, data or view selection
+- **THEN** the old request is cancelled and its late result is not displayed as current
 
 #### Scenario: Shared pinned selection
 
-- **WHEN** пользователь выделяет обычные и закреплённые столбцы отфильтрованной и отсортированной таблицы
-- **THEN** агрегаты используют реальные выбранные значения и текущие правки, независимо от позиции исходных строк и столбцов
+- **WHEN** the user selects ordinary and pinned columns in a filtered, sorted table
+- **THEN** aggregates use the actual selected values and current edits, regardless of source row and column positions
 
 ### Requirement: Bounded macOS accessible CSV viewport
 
@@ -850,197 +1072,277 @@ On macOS the application SHALL expose visible CSV cells, their values, coordinat
 - **WHEN** the user scrolls, changes columns, resets the model or edits a pinned cell
 - **THEN** accessible cells represent valid current indices and values, native editors remain reachable and stale cells do not accumulate
 
-### Requirement: Потоковый предпросмотр широкого CSV
+<a id="requirement-потоковый-предпросмотр-широкого-csv"></a>
 
-Приложение SHALL открывать и постранично читать CSV шире 2048 столбцов при исходной `Selection()` через стандартный парсер CSV и существующие блоки целевого размера 8 MiB, используя каноническую схему DuckDB `LIMIT 0` и сохраняя бюджет DuckDB 512 MiB. Приложение SHALL закрывать соединение обнаружения схемы перед накоплением страницы. Страница SHALL сохранять порядок строк и столбцов, формат, Unicode и различие NULL/пустой строки без обязательной подготовки полного Parquet и без введения стандартного порога поля 131 072 символа. Этот путь не распространяется на сортировку, фильтрацию, запросы с правками, Save, экспорт, SQL и подготовленные результаты; их широкие варианты не считаются исправленными этим требованием.
+### Requirement: Streaming wide CSV preview
 
-#### Scenario: Открытие и страницы широкого источника
-- **WHEN** пользователь открывает контрольный CSV из 600 строк и 4000 столбцов размером 242 422 890 байт без преобразований выборки
-- **THEN** приложение показывает канонические заголовки и первую страницу без широкой выборки строк DuckDB и без повышения его бюджета
-- **AND** последующие страницы и последняя страница сохраняют порядок, данные и корректный признак продолжения
+The application SHALL open and read pages of CSV files wider than 2048 columns for the original `Selection()` through the standard CSV parser and existing blocks targeting 8 MiB, using the canonical DuckDB `LIMIT 0` schema and retaining the 512 MiB DuckDB budget. The application SHALL close the schema-discovery connection before accumulating a page. Pages SHALL preserve row and column order, format, Unicode and the NULL/empty-string distinction without requiring a complete Parquet preparation or introducing the standard 131 072-character field limit. This path does not apply to sorting, filtering, queries with edits, Save, export, SQL or prepared results; their wide variants are not considered fixed by this requirement.
 
-#### Scenario: Формат и значения на границах блоков
-- **WHEN** широкий CSV использует выбранные разделитель, кавычки, кодировку или режим без заголовка и содержит Unicode, NULL, пустые строки и многострочные поля
-- **THEN** потоковый предпросмотр сохраняет те же имена столбцов и значения при переходах между блоками и страницами
+<a id="scenario-открытие-и-страницы-широкого-источника"></a>
 
-#### Scenario: Отмена потокового предпросмотра
-- **WHEN** пользователь отменяет чтение широкой страницы
-- **THEN** приложение прекращает обработку с проверкой отмены на границах блоков, не выдаёт частичную страницу и освобождает ресурсы чтения и временного декодирования
-- **AND** исходный CSV остаётся неизменным
+#### Scenario: Open and page through a wide source
+- **WHEN** the user opens the reference CSV of 600 rows and 4000 columns, sized 242 422 890 bytes, without selection transformations
+- **THEN** the application displays canonical headers and the first page without a wide DuckDB row query or raising its budget
+- **AND** subsequent pages and the last page preserve order, data and a correct continuation flag
 
-#### Scenario: Граница применения
-- **WHEN** источник имеет не более 2048 столбцов либо запрос использует преобразованную `Selection()` или отдельный путь правок
-- **THEN** применяется существующий путь выполнения без повышения бюджета DuckDB
-- **AND** успешное открытие широкого исходника не заявляется гарантией выполнения его сортировки, правок или Save
+<a id="scenario-формат-и-значения-на-границах-блоков"></a>
 
-### Requirement: Операции всей широкой выборки через дисковое хранение
+#### Scenario: Format and values across block boundaries
+- **WHEN** a wide CSV uses the selected delimiter, quote character, encoding or headerless mode and contains Unicode, NULL, empty strings and multiline fields
+- **THEN** streaming preview preserves the same column names and values across block and page boundaries
 
-Приложение SHALL выполнять фильтрацию, сортировку и постраничное чтение источников шире 2048 столбцов без полной широкой проекции DuckDB, сохраняя производственный бюджет DuckDB 512 MiB. Полные строки SHALL храниться на диске, а сортировка SHALL использовать необходимые ключи и стабильный идентификатор строки. Результат SHALL учитывать все строки, включая неподгруженные, правки и структурные изменения, сохраняя существующие AND/OR, точные условия фильтра, несколько ключей, NULL last и обработку Unicode.
+<a id="scenario-отмена-потокового-предпросмотра"></a>
 
-#### Scenario: Сортировка полного результата и равные ключи
-- **WHEN** пользователь сортирует широкий CSV по нескольким столбцам
-- **THEN** страницы показывают полные значения строк в порядке ключей по всему CSV
-- **AND** NULL располагается последним, а равные ключи сохраняют исходный порядок строк
+#### Scenario: Cancel streaming preview
+- **WHEN** the user cancels a wide page read
+- **THEN** the application stops processing, checking cancellation at block boundaries, returns no partial page and releases reading and temporary-decoding resources
+- **AND** the source CSV remains unchanged
 
-#### Scenario: Правка неподгруженной строки меняет выборку
-- **WHEN** снимок правок изменяет значение фильтра или сортировки в строке за пределами загруженного буфера
-- **THEN** запрос учитывает эффективное значение и возвращает стабильный идентификатор исходной строки
-- **AND** добавленные строки участвуют в результате, удалённые исключаются, Undo/Redo восстанавливает соответствующую версию
+<a id="scenario-граница-применения"></a>
 
-### Requirement: Сохранение и экспорт широкого документа
+#### Scenario: Scope boundary
+- **WHEN** a source has at most 2048 columns or a query uses a transformed `Selection()` or a separate edit path
+- **THEN** the existing execution path applies without raising the DuckDB budget
+- **AND** successfully opening a wide source is not presented as a guarantee that its sorting, editing or Save will succeed
 
-Приложение SHALL сохранять все эффективные строки и исходные столбцы широкого CSV независимо от текущего фильтра, сортировки и видимых столбцов. Экспорт SHALL применять текущую выборку и выбранный порядок столбцов ко всем подходящим строкам. Оба пути SHALL сохранять настройки формата, Unicode и различие NULL/пустой строки; отмена, изменение ревизии или ошибка записи SHALL сохранять прежний файл назначения и освобождать ресурсы операции. Save SHALL сохранять существующие права назначения.
+<a id="requirement-операции-всей-широкой-выборки-через-дисковое-хранение"></a>
 
-#### Scenario: Save при активном фильтре
-- **WHEN** пользователь сохраняет широкий документ с правками, скрытыми текущим фильтром или выбором столбцов
-- **THEN** сохранённый CSV содержит все эффективные строки и исходные столбцы в исходном порядке
-- **AND** отдельный экспорт содержит только текущую выборку с её сортировкой и выбранными столбцами
+### Requirement: Disk-backed operations on the entire wide selection
 
-#### Scenario: Отмена или изменение источника перед публикацией
-- **WHEN** запись широкого CSV отменена либо ревизия источника изменилась до заключительной проверки
-- **THEN** приложение не заменяет существующий файл назначения
-- **AND** незавершённые временные данные освобождаются
+The application SHALL filter, sort and read pages of sources wider than 2048 columns without a full wide DuckDB projection, retaining the production DuckDB budget of 512 MiB. Complete rows SHALL be stored on disk, while sorting SHALL use the necessary keys and a stable row identifier. The result SHALL account for all rows, including unloaded rows, edits and structural changes, preserving existing AND/OR logic, exact filter conditions, multiple keys, NULL last and Unicode handling.
 
-### Requirement: Потребители эффективной широкой выборки
+<a id="scenario-сортировка-полного-результата-и-равные-ключи"></a>
 
-Unique, поиск, автодополнение, замена и проверка значений SHALL использовать эффективную широкую выборку с правками и фильтрами без скрытой полной проекции DuckDB. Unique SHALL вычислять частоты по всей выборке и сохранять различие NULL/пустой строки. Эти операции SHALL сохранять существующие ограничения выдачи, фонового выполнения и отмены. Независимые backend сравнения файлов и редактора SQL не входят в это требование.
+#### Scenario: Sort the full result with equal keys
+- **WHEN** the user sorts a wide CSV by multiple columns
+- **THEN** pages display complete row values in key order across the entire CSV
+- **AND** NULL comes last and equal keys retain source row order
 
-#### Scenario: Unique и поиск после правок
-- **WHEN** пользователь запускает unique или поиск по широкому документу с фильтрами и несохранёнными правками
-- **THEN** операция учитывает неподгруженные, добавленные и изменённые строки и исключает удалённые
-- **AND** частоты и найденные позиции соответствуют текущей выборке
+<a id="scenario-правка-неподгруженной-строки-меняет-выборку"></a>
 
-#### Scenario: Отмена тяжёлой операции
-- **WHEN** пользователь отменяет операцию широкой выборки
-- **THEN** операция прекращается по существующему токену отмены и не публикует частичный результат
-- **AND** исходный CSV остаётся неизменным
+#### Scenario: Editing an unloaded row changes the selection
+- **WHEN** an edit snapshot changes a filter or sort value in a row outside the loaded buffer
+- **THEN** the query uses the effective value and returns the stable source row identifier
+- **AND** added rows participate, deleted rows are excluded, and Undo/Redo restores the relevant version
 
-### Requirement: Изоляция отображения производных результатов от правок CSV
+<a id="requirement-сохранение-и-экспорт-широкого-документа"></a>
 
-Приложение SHALL показывать производные результаты unique, SQL и сравнения файлов без повторного наложения правок исходного CSV по координатам результата. Исходная таблица SHALL сохранять правильное отображение своих правок при временной блокировке редактирования. Переключение представления SHALL сохранять историю документа и Undo/Redo.
+### Requirement: Save and export a wide document
 
-#### Scenario: Unique после правки и сохранения
-- **WHEN** пользователь изменил ячейку, сохранил документ через Save As и открыл unique
-- **THEN** каждая ячейка unique показывает значение результата группировки
-- **AND** совпадение номера строки или столбца с прежней правкой не меняет результат
+The application SHALL save all effective rows and source columns of a wide CSV regardless of the current filter, sorting and visible columns. Export SHALL apply the current selection and chosen column order to every matching row. Both paths SHALL preserve format settings, Unicode and the NULL/empty-string distinction; cancellation, a revision change or a write error SHALL preserve the previous destination file and release operation resources. Save SHALL preserve existing destination permissions.
 
-#### Scenario: Возврат к исходной таблице
-- **WHEN** пользователь возвращается из производного результата к CSV
-- **THEN** исходная таблица показывает эффективные значения по стабильным адресам исходных ячеек
-- **AND** история правок, Undo/Redo и состояние сохранения не теряются
+<a id="scenario-save-при-активном-фильтре"></a>
 
-#### Scenario: Фоновая операция временно запрещает редактирование
-- **WHEN** исходная таблица временно блокирует редактирование во время фоновой операции
-- **THEN** её видимые ячейки продолжают учитывать правки документа
+#### Scenario: Save with an active filter
+- **WHEN** the user saves a wide document with edits hidden by the current filter or column selection
+- **THEN** the saved CSV contains all effective rows and source columns in source order
+- **AND** a separate export contains only the current selection with its sorting and selected columns
 
-### Requirement: Ограниченная подготовка схемы широкого CSV
+<a id="scenario-отмена-или-изменение-источника-перед-публикацией"></a>
 
-Получение схемы и статистики широкого CSV SHALL сохранять ограниченный объём памяти до выбора потокового backend. Увеличение числа строк SHALL NOT приводить к полной широкой материализации только ради заголовков. Канонические имена столбцов, выбранный формат, отмена и неизменность исходного файла SHALL сохраняться.
+#### Scenario: Cancellation or source change before publication
+- **WHEN** a wide CSV write is cancelled or the source revision changes before the final check
+- **THEN** the application does not replace the existing destination file
+- **AND** incomplete temporary data is released
 
-#### Scenario: Открытие более длинного широкого файла
-- **WHEN** пользователь открывает контрольный CSV 6000 × 4000 размером 2 469 773 890 байт
-- **THEN** получение схемы, отображение страниц и подсчёт 6000 строк завершаются при бюджете DuckDB 512 MiB
-- **AND** приложение использует потоковый широкий backend и не изменяет исходный файл
+<a id="requirement-потребители-эффективной-широкой-выборки"></a>
 
-#### Scenario: Отмена подготовки
-- **WHEN** пользователь отменяет получение метаданных или подсчёт строк
-- **THEN** операция прекращается по существующему токену отмены
-- **AND** незавершённые данные не публикуются и ресурсы освобождаются
+### Requirement: Consumers of the effective wide selection
 
-### Requirement: Отзывчивость Accessibility при фоновом разборе широкого CSV
+Unique values, search, completion, replacement and value validation SHALL use the effective wide selection with edits and filters without a hidden full DuckDB projection. Unique SHALL calculate frequencies across the entire selection and preserve the NULL/empty-string distinction. These operations SHALL retain existing output limits, background execution and cancellation. The independent file-comparison and SQL-editor backends are outside this requirement.
 
-Приложение SHALL позволять Cocoa Accessibility читать видимую таблицу и фокус во время фоновых потоковых операций над широким CSV. Фоновый разбор SHALL NOT удерживать доступ к Python callbacks интерфейса до завершения всего файла. Активная отмена SHALL сохранять прежнее представление и исключать публикацию позднего результата.
+<a id="scenario-unique-и-поиск-после-правок"></a>
 
-#### Scenario: Native AX во время обработки
-- **WHEN** выполняется реальный worker над широким CSV и Cocoa читает иерархию, фокус и значения видимых ячеек
-- **THEN** запрос завершается, пока операция ещё выполняется
-- **AND** размер доступной иерархии остаётся ограниченным viewport
+#### Scenario: Unique values and search after edits
+- **WHEN** the user runs unique values or search on a wide document with filters and unsaved edits
+- **THEN** the operation includes unloaded, added and changed rows and excludes deleted rows
+- **AND** frequencies and match positions correspond to the current selection
 
-#### Scenario: Отмена и продолжение работы
-- **WHEN** пользователь отменяет наблюдаемую активную тяжёлую операцию
-- **THEN** кнопка отмены возвращается в неактивное состояние, прежняя таблица сохраняется
-- **AND** последующая навигация работает без позднего применения отменённого результата
+<a id="scenario-отмена-тяжёлой-операции"></a>
 
-#### Scenario: Локальный поиск фокуса
-- **WHEN** текущая видимая ячейка, её редактор или scrollbar владеет фокусом
-- **THEN** Accessibility возвращает этот элемент без чтения состояния посторонних ячеек
-- **AND** закреплённый pane использует общий клавиатурный фокус, а уход фокуса из таблицы не возвращает старую ячейку
+#### Scenario: Cancel a heavy operation
+- **WHEN** the user cancels a wide-selection operation
+- **THEN** the operation stops through the existing cancellation token and publishes no partial result
+- **AND** the source CSV remains unchanged
 
-### Requirement: Диагностируемая нативная проверка macOS Intel
+<a id="requirement-изоляция-отображения-производных-результатов-от-правок-csv"></a>
 
-Нативная Accessibility-проверка SHALL сообщать начинающиеся и завершённые фазы с немедленным сбросом вывода, чтобы внешний таймаут source- или frozen-процесса указывал последнюю достигнутую фазу. Исправление таймаута macOS Intel SHALL устранять подтверждённую причину, сохраняя реальный Cocoa, проверки QTBUG-149612, ограниченную viewport иерархию, фокус и редактор обычной/закреплённой ячейки, активный настоящий CSV worker и его отмену. Пропуск проверки, offscreen, retry или одно лишь увеличение таймаута SHALL NOT считаться исправлением.
+### Requirement: Isolate derived-result display from CSV edits
 
-#### Scenario: Подпроцесс прерван внешним таймаутом
-- **WHEN** source- или frozen-процесс не завершает очередную фазу нативной проверки до внешнего таймаута
-- **THEN** журнал содержит сброшенное сообщение о начале этой фазы и ранее завершённых фазах
-- **AND** таймаут остаётся ошибкой проверки, а не успешным результатом
+The application SHALL display derived unique, SQL and file-comparison results without reapplying source CSV edits using result coordinates. The source table SHALL continue to display its edits correctly while editing is temporarily blocked. Switching views SHALL preserve document history and Undo/Redo.
 
-#### Scenario: Source и автономная сборка Intel проверены
-- **WHEN** принимается исправление таймаута macOS Intel
-- **THEN** source-проверка и запуск `--accessibility-smoke-test` упакованного executable проходят с сохранёнными нативными проверками
-- **AND** автономные сборки того же итогового коммита проходят на Windows, Linux, macOS Intel и Apple Silicon
-- **AND** обе macOS выполняют frozen Cocoa smoke, ошибка которого блокирует сборку
+<a id="scenario-unique-после-правки-и-сохранения"></a>
 
-### Requirement: Ограниченная обработка смены выделения macOS
+#### Scenario: Unique values after editing and saving
+- **WHEN** the user has edited a cell, saved the document through Save As and opened unique values
+- **THEN** each unique-result cell displays the grouping result value
+- **AND** matching a previous edit's row or column number does not change the result
 
-Основная и закреплённая CSV-таблицы на macOS SHALL обрабатывать смену диапазонного выделения без разворачивания всех выбранных или снятых ячеек только ради первого индекса. Базовая перерисовка, фактическое выделение, фокус и ограниченные Accessibility-уведомления SHALL сохраняться. Другие ОС SHALL сохранять обычный обработчик Qt.
+<a id="scenario-возврат-к-исходной-таблице"></a>
 
-#### Scenario: Полное выделение заменяется одной ячейкой
-- **WHEN** пользователь выделяет буфер 200 × 2000 целиком, затем оставляет одну ячейку при общей selection model основной и закреплённой таблиц
-- **THEN** переход не вызывает `flags` для всех 400 000 ячеек через разворачивание диапазонов Qt
-- **AND** выделение и его отображение соответствуют новой ячейке, а native Accessibility остаётся работоспособной
+#### Scenario: Return to the source table
+- **WHEN** the user returns from a derived result to CSV
+- **THEN** the source table displays effective values using stable source cell addresses
+- **AND** edit history, Undo/Redo and saved state are retained
 
-### Requirement: Операции SQL и сравнения широких сохранённых CSV
+<a id="scenario-фоновая-операция-временно-запрещает-редактирование"></a>
 
-SQL и сравнение SHALL обрабатывать контрольные CSV шириной 4000 столбцов без полной материализации широкого файла в памяти Python или повышения бюджета DuckDB 512 MiB. SQL SHALL сохранять один SELECT диалекта DuckDB по всему сохранённому источнику, повторное чтение csv_data и запрет произвольного внешнего доступа. Сравнение SHALL сохранять уникальные непустые ключи, точные NULL-safe значения, сортировку по ключу, категории отличий и ограниченные страницы результата.
+#### Scenario: Background operation temporarily disables editing
+- **WHEN** the source table temporarily blocks editing during a background operation
+- **THEN** its visible cells continue to include document edits
 
-#### Scenario: SQL обрабатывает строки за пределами предпросмотра
-- **WHEN** пользователь выполняет контрольную агрегацию, сортировку узкой проекции, CTE или SELECT * по широкому сохранённому CSV
-- **THEN** запрос учитывает весь файл, а показываются не более 200 строк с признаком продолжения
-- **AND** канонические столбцы, текстовые значения, Unicode, NULL и пустые строки сохраняются
-- **AND** чтение файлов вне точного списка подготовленных внутренних порций и изменяющие запросы остаются запрещёнными
+<a id="requirement-ограниченная-подготовка-схемы-широкого-csv"></a>
 
-#### Scenario: Сортировка тысяч выходных столбцов
-- **WHEN** пользователь выполняет SELECT * с ORDER BY ключевого столбца на контрольных источниках 600 × 4000 и 6000 × 4000
-- **THEN** предпросмотр содержит первые 200 строк отсортированного полного источника при бюджете DuckDB 512 MiB
-- **AND** данные за пределами предпросмотра влияют на результат, а признак продолжения вычисляется по 201-й строке
-- **AND** время, пик RSS всего процесса и наблюдаемый временный диск измеряются отдельно
+### Requirement: Bounded wide CSV schema preparation
 
-#### Scenario: Ограничение предпросмотра сохраняет семантику SQL
-- **WHEN** запрос содержит CTE, выражения или несколько ключей ORDER BY, NULLS FIRST/LAST, собственные LIMIT и OFFSET
-- **THEN** предпросмотр совпадает с первыми 200 строками результата полного пользовательского запроса
-- **AND** лимит предпросмотра не заменяет пользовательский LIMIT, не теряет OFFSET и сохраняет типы и порядок выходных столбцов
+Schema and statistics discovery for wide CSV files SHALL retain bounded memory before choosing the streaming backend. Increasing the row count SHALL NOT cause full wide materialization just to obtain headers. Canonical column names, selected format, cancellation and source-file immutability SHALL be preserved.
 
-#### Scenario: Ленивый источник сохраняет границы SQL sandbox
-- **WHEN** csv_data представлен внутренними Parquet-порциями текущего CSV
-- **THEN** разрешены только их точные абсолютные пути при отключённом внешнем доступе и заблокированной конфигурации
-- **AND** исходный CSV, посторонний Parquet и glob не могут читаться пользовательским SQL
-- **AND** представление остаётся ленивым и не материализует весь источник при создании
+<a id="scenario-открытие-более-длинного-широкого-файла"></a>
 
-#### Scenario: Произвольный SQL достигает лимита ресурсов
-- **WHEN** промежуточные данные произвольного SELECT превышают бюджет движка
-- **THEN** операция может завершиться ошибкой ресурсов без публикации частичного результата
-- **AND** временные файлы удаляются, а исходный CSV остаётся неизменным
+#### Scenario: Open a longer wide file
+- **WHEN** the user opens the reference 6000 × 4000 CSV sized 2 469 773 890 bytes
+- **THEN** schema discovery, page display and counting 6000 rows finish with a 512 MiB DuckDB budget
+- **AND** the application uses the streaming wide backend and does not change the source file
 
-#### Scenario: Широкое сравнение и повторное чтение результата
-- **WHEN** сравниваются два широких CSV с одинаковыми именами столбцов и уникальным непустым ключом
-- **THEN** Added, Removed и Changed вычисляются точно независимо от порядка столбцов и строк
-- **AND** результат сортируется по ключу и читается страницами, включая неподгруженные строки
-- **AND** ширина результата учитывается при выборе безопасного backend
+<a id="scenario-отмена-подготовки"></a>
 
-### Requirement: Отмена и ресурсы широких SQL и сравнения
+#### Scenario: Cancel preparation
+- **WHEN** the user cancels metadata discovery or row counting
+- **THEN** the operation stops through the existing cancellation token
+- **AND** incomplete data is not published and resources are released
 
-Операции SHALL оставаться отменяемыми во время чтения и исполнения, освобождать временные ресурсы при отмене/ошибке и сохранять исходные CSV. Диалоги результатов SHALL использовать ограниченную видимой областью Accessibility-иерархию. Приёмка SHALL содержать воспроизводимые время, пик RSS и наблюдавшийся временный диск на двух размерах широкого CSV.
+<a id="requirement-отзывчивость-accessibility-при-фоновом-разборе-широкого-csv"></a>
 
-#### Scenario: Отмена начавшейся операции
-- **WHEN** отмена запрошена после фактического начала чтения или запроса/слияния
-- **THEN** операция завершается CancelledError без частичного результата и оставшихся временных payload
-- **AND** исходники остаются неизменными, а поздний результат не подменяет текущую таблицу
+### Requirement: Responsive Accessibility during background wide CSV parsing
 
-#### Scenario: Широкий результат доступен без полной AX-таблицы
-- **WHEN** открывается диалог SQL или сравнения с тысячами столбцов
-- **THEN** Accessibility использует существующую ограниченную иерархию видимых ячеек
-- **AND** результат остаётся read-only, а страницы сравнения сохраняют своё поведение
+The application SHALL allow Cocoa Accessibility to read the visible table and focus during background streaming operations on wide CSV files. Background parsing SHALL NOT prevent access to Python UI callbacks until the entire file is finished. Active cancellation SHALL preserve the previous view and exclude publication of a late result.
+
+<a id="scenario-native-ax-во-время-обработки"></a>
+
+#### Scenario: Native AX during processing
+- **WHEN** a real worker is processing a wide CSV and Cocoa reads the hierarchy, focus and visible-cell values
+- **THEN** the request finishes while the operation is still running
+- **AND** the accessible hierarchy remains bounded by the viewport
+
+<a id="scenario-отмена-и-продолжение-работы"></a>
+
+#### Scenario: Cancel and continue working
+- **WHEN** the user cancels an observed active heavy operation
+- **THEN** the cancel button returns to its inactive state and the previous table remains
+- **AND** subsequent navigation works without late application of the cancelled result
+
+<a id="scenario-локальный-поиск-фокуса"></a>
+
+#### Scenario: Local focus lookup
+- **WHEN** the current visible cell, its editor or a scrollbar has focus
+- **THEN** Accessibility returns that element without reading unrelated cell states
+- **AND** the pinned pane uses shared keyboard focus, while focus leaving the table does not return the old cell
+
+<a id="requirement-диагностируемая-нативная-проверка-macos-intel"></a>
+
+### Requirement: Diagnosable native macOS Intel check
+
+The native Accessibility check SHALL report starting and completed phases with immediately flushed output, so an external timeout of the source or frozen process identifies the last phase reached. A macOS Intel timeout fix SHALL address the confirmed cause while retaining real Cocoa, QTBUG-149612 checks, the bounded viewport hierarchy, focus and the ordinary/pinned cell editor, a real active CSV worker and its cancellation. Skipping the check, using offscreen, retrying or merely increasing the timeout SHALL NOT count as a fix.
+
+<a id="scenario-подпроцесс-прерван-внешним-таймаутом"></a>
+
+#### Scenario: Subprocess interrupted by an external timeout
+- **WHEN** a source or frozen process does not complete the next native-check phase before an external timeout
+- **THEN** the log contains flushed messages for the start of that phase and earlier completed phases
+- **AND** the timeout remains a check failure rather than a successful result
+
+<a id="scenario-source-и-автономная-сборка-intel-проверены"></a>
+
+#### Scenario: Source and standalone Intel build verified
+- **WHEN** a macOS Intel timeout fix is accepted
+- **THEN** the source check and `--accessibility-smoke-test` invocation of the packaged executable pass with the native checks retained
+- **AND** standalone builds of the same final commit pass on Windows, Linux, macOS Intel and Apple Silicon
+- **AND** both macOS architectures run frozen Cocoa smoke, whose failure blocks the build
+
+<a id="requirement-ограниченная-обработка-смены-выделения-macos"></a>
+
+### Requirement: Bounded macOS selection-change handling
+
+On macOS, the main and pinned CSV tables SHALL handle range-selection changes without expanding all selected or deselected cells just to obtain the first index. Base repainting, actual selection, focus and bounded Accessibility notifications SHALL be preserved. Other operating systems SHALL retain the normal Qt handler.
+
+<a id="scenario-полное-выделение-заменяется-одной-ячейкой"></a>
+
+#### Scenario: Full selection replaced by one cell
+- **WHEN** the user selects the entire 200 × 2000 buffer, then leaves one cell selected with a shared selection model for the main and pinned tables
+- **THEN** the transition does not call `flags` for all 400 000 cells by expanding Qt ranges
+- **AND** the selection and its display match the new cell, and native Accessibility remains functional
+
+<a id="requirement-операции-sql-и-сравнения-широких-сохранённых-csv"></a>
+
+### Requirement: SQL and comparison operations on wide saved CSV files
+
+SQL and comparison SHALL process reference CSV files 4000 columns wide without fully materializing the wide file in Python memory or increasing the 512 MiB DuckDB budget. SQL SHALL retain one DuckDB-dialect SELECT over the entire saved source, repeated reads of csv_data and the prohibition on arbitrary external access. Comparison SHALL retain unique nonempty keys, exact NULL-safe values, key sorting, difference categories and bounded result pages.
+
+<a id="scenario-sql-обрабатывает-строки-за-пределами-предпросмотра"></a>
+
+#### Scenario: SQL processes rows beyond the preview
+- **WHEN** the user runs a reference aggregation, narrow-projection sort, CTE or SELECT * on a wide saved CSV
+- **THEN** the query includes the entire file and displays at most 200 rows with a continuation flag
+- **AND** canonical columns, text values, Unicode, NULL and empty strings are preserved
+- **AND** reads outside the exact list of prepared internal chunks and modifying queries remain prohibited
+
+<a id="scenario-сортировка-тысяч-выходных-столбцов"></a>
+
+#### Scenario: Sort thousands of output columns
+- **WHEN** the user runs SELECT * with ORDER BY on a key column against the reference 600 × 4000 and 6000 × 4000 sources
+- **THEN** the preview contains the first 200 rows of the complete sorted source with a 512 MiB DuckDB budget
+- **AND** data beyond the preview affects the result, while the continuation flag is determined from row 201
+- **AND** time, whole-process peak RSS and observed temporary disk are measured separately
+
+<a id="scenario-ограничение-предпросмотра-сохраняет-семантику-sql"></a>
+
+#### Scenario: Preview limit preserves SQL semantics
+- **WHEN** a query contains CTEs, expressions or multiple ORDER BY keys, NULLS FIRST/LAST, and its own LIMIT and OFFSET
+- **THEN** the preview matches the first 200 rows of the complete user-query result
+- **AND** the preview limit does not replace the user's LIMIT or lose OFFSET, and preserves output column types and order
+
+<a id="scenario-ленивый-источник-сохраняет-границы-sql-sandbox"></a>
+
+#### Scenario: Lazy source preserves SQL sandbox boundaries
+- **WHEN** csv_data is represented by internal Parquet chunks of the current CSV
+- **THEN** only their exact absolute paths are allowed, with external access disabled and configuration locked
+- **AND** user SQL cannot read the source CSV, unrelated Parquet files or globs
+- **AND** the view remains lazy and does not materialize the entire source on creation
+
+<a id="scenario-произвольный-sql-достигает-лимита-ресурсов"></a>
+
+#### Scenario: Arbitrary SQL reaches a resource limit
+- **WHEN** intermediate data of an arbitrary SELECT exceeds the engine budget
+- **THEN** the operation may fail with a resource error without publishing a partial result
+- **AND** temporary files are removed and the source CSV remains unchanged
+
+<a id="scenario-широкое-сравнение-и-повторное-чтение-результата"></a>
+
+#### Scenario: Wide comparison and rereading the result
+- **WHEN** two wide CSV files with matching column names and a unique nonempty key are compared
+- **THEN** Added, Removed and Changed are computed exactly regardless of column and row order
+- **AND** the result is sorted by key and read in pages, including unloaded rows
+- **AND** result width is considered when selecting a safe backend
+
+<a id="requirement-отмена-и-ресурсы-широких-sql-и-сравнения"></a>
+
+### Requirement: Cancellation and resources for wide SQL and comparison
+
+Operations SHALL remain cancellable during reading and execution, release temporary resources on cancellation/error and preserve source CSV files. Result dialogs SHALL use a viewport-bounded Accessibility hierarchy. Acceptance SHALL include reproducible time, peak RSS and observed temporary disk on two wide CSV sizes.
+
+<a id="scenario-отмена-начавшейся-операции"></a>
+
+#### Scenario: Cancel an operation that has started
+- **WHEN** cancellation is requested after reading or querying/merging has actually started
+- **THEN** the operation ends with CancelledError without a partial result or remaining temporary payloads
+- **AND** sources remain unchanged and a late result does not replace the current table
+
+<a id="scenario-широкий-результат-доступен-без-полной-ax-таблицы"></a>
+
+#### Scenario: Wide result accessible without a complete AX table
+- **WHEN** an SQL or comparison dialog with thousands of columns opens
+- **THEN** Accessibility uses the existing bounded visible-cell hierarchy
+- **AND** the result remains read-only and comparison pages retain their behavior
 
 ### Requirement: Browse immutable full SQL results
 
@@ -1060,497 +1362,621 @@ The application SHALL provide cancellable background literal case-insensitive se
 - **WHEN** the user cancels an active search or full-result export
 - **THEN** the tab remains usable, no stale match is applied and an existing destination is unchanged
 
-### Requirement: Виртуальный диапазон всей текущей выборки
+<a id="requirement-виртуальный-диапазон-всей-текущей-выборки"></a>
 
-Приложение SHALL представлять выбранный диапазон глобальными позициями текущей эффективной выборки и именами видимых столбцов, сохраняя его при смене буфера. Подсчёт, агрегаты, экспорт и массовые fill/clear SHALL учитывать все строки диапазона, включая неподгруженные и несохранённые правки, без хранения всех выбранных ячеек в RAM.
+### Requirement: Virtual range across the entire current selection
 
-#### Scenario: Диапазон за пределами буфера
-- **WHEN** пользователь выделяет диапазон, пересекающий несколько порций текущей выборки, и прокручивает таблицу
-- **THEN** глобальные границы и выбранные поля сохраняются независимо от вытеснения строк буфера
-- **AND** агрегаты и экспорт используют весь диапазон в текущем порядке выборки
+The application SHALL represent a selected range using global positions in the current effective selection and visible column names, preserving it when the buffer changes. Counting, aggregates, export and bulk fill/clear SHALL include every row in the range, including unloaded rows and unsaved edits, without storing all selected cells in RAM.
 
-#### Scenario: Вся выборка с правками
-- **WHEN** пользователь выбирает все строки либо весь видимый столбец отфильтрованного CSV
-- **THEN** число строк определяется всей эффективной выборкой с правками, вставленными и удалёнными строками
-- **AND** выбранный диапазон не ограничивается числом подгруженных строк или размером исходного CSV до фильтра
+<a id="scenario-диапазон-за-пределами-буфера"></a>
 
-#### Scenario: Точные значения и формат экспорта
-- **WHEN** диапазон содержит NULL, пустой текст, Unicode или значения с разделителями и кавычками
-- **THEN** агрегаты различают NULL/empty и используют общую числовую семантику
-- **AND** экспорт сохраняет выбранный порядок столбцов и настройки формата с точными значениями
+#### Scenario: Range beyond the buffer
+- **WHEN** the user selects a range spanning multiple batches of the current selection and scrolls the table
+- **THEN** global boundaries and selected fields are preserved regardless of buffered-row eviction
+- **AND** aggregates and export use the entire range in current selection order
 
-#### Scenario: Одна массовая правка
-- **WHEN** пользователь заполняет или очищает диапазон после фильтрации и сортировки
-- **THEN** приложение изменяет соответствующие исходные ячейки по стабильным идентификаторам строк
-- **AND** весь подтверждённый пакет образует одну операцию Undo/Redo и хранится на диске
-- **AND** очистка до NULL отличается от заполнения пустой строкой
+<a id="scenario-вся-выборка-с-правками"></a>
 
-#### Scenario: Отмена и ошибка
-- **WHEN** пользователь отменяет операцию во время чтения или записи либо происходит ошибка
-- **THEN** неподтверждённый пакет не применяется, транзакция правок откатывается, а временные читатели и собственные результаты освобождаются
-- **AND** отменённый или ошибочный экспорт не заменяет прежний файл назначения и не меняет исходный CSV
+#### Scenario: Entire selection with edits
+- **WHEN** the user selects all rows or an entire visible column of a filtered CSV
+- **THEN** the row count is determined by the entire effective selection with edits, inserted rows and deleted rows
+- **AND** the selected range is not limited by the loaded row count or the source CSV size before filtering
 
-#### Scenario: Устаревший диапазон или результат
-- **WHEN** меняются источник, фильтр, сортировка, раскладка, история правок или документ во время работы
-- **THEN** приложение инвалидирует прежний диапазон и не публикует результат в новый контекст
-- **AND** выход границ за текущую выборку отклоняется целиком
+<a id="scenario-точные-значения-и-формат-экспорта"></a>
+
+#### Scenario: Exact values and export format
+- **WHEN** a range contains NULL, empty text, Unicode or values with delimiters and quotes
+- **THEN** aggregates distinguish NULL/empty and use shared numeric semantics
+- **AND** export preserves the selected column order and format settings with exact values
+
+<a id="scenario-одна-массовая-правка"></a>
+
+#### Scenario: One bulk edit
+- **WHEN** the user fills or clears a range after filtering and sorting
+- **THEN** the application changes the corresponding source cells using stable row identifiers
+- **AND** the entire confirmed batch forms one Undo/Redo operation and is stored on disk
+- **AND** clearing to NULL differs from filling with an empty string
+
+<a id="scenario-отмена-и-ошибка"></a>
+
+#### Scenario: Cancellation and error
+- **WHEN** the user cancels an operation during reading or writing, or an error occurs
+- **THEN** the unconfirmed batch is not applied, the edit transaction rolls back, and temporary readers and owned results are released
+- **AND** cancelled or failed export does not replace the previous destination file or change the source CSV
+
+<a id="scenario-устаревший-диапазон-или-результат"></a>
+
+#### Scenario: Stale range or result
+- **WHEN** the source, filter, sorting, layout, edit history or document changes during work
+- **THEN** the application invalidates the previous range and does not publish its result into the new context
+- **AND** boundaries outside the current selection are rejected as a whole
 
 ### Requirement: Review unsaved CSV changes against the saved document
-Приложение SHALL показывать изменения всего документа относительно последнего сохранённого состояния, включая неподгруженные строки и правки вне текущего фильтра. Сохранённый снимок MUST оставаться доступным после Undo и новой ветки истории и восстанавливаться вместе с несохранёнными правками после сбоя.
+The application SHALL display changes throughout the document relative to the last saved state, including unloaded rows and edits outside the current filter. The saved snapshot MUST remain available after Undo and a new history branch, and be restored with unsaved edits after a crash.
 
 #### Scenario: Effective values and row presence
-- **WHEN** пользователь открывает обзор изменённого документа
-- **THEN** обзор показывает значения изменённых ячеек до и после, различает NULL и пустую строку и показывает добавленные и удалённые строки
-- **AND** правка, совпавшая с сохранённым эффективным значением, не создаёт запись
-- **AND** две отсутствующие строки не создают записи скрытых изменений ячеек
+- **WHEN** the user opens a review of a changed document
+- **THEN** the review shows changed cells' before and after values, distinguishes NULL from an empty string and displays added and deleted rows
+- **AND** an edit equal to the saved effective value creates no entry
+- **AND** two absent rows create no hidden cell-change entries
 
 #### Scenario: Bounded cancellable review
-- **WHEN** документ содержит массовые несохранённые правки
-- **THEN** подготовка выполняется в фоне с отменой, полный обзор хранится на диске, а диалог показывает не более 100 записей и 1000 символов каждого значения
-- **AND** отмена и ошибки закрывают потоки и удаляют временное хранилище без изменения документа
+- **WHEN** a document contains bulk unsaved edits
+- **THEN** preparation runs in the background with cancellation, the full review is stored on disk, and the dialog shows at most 100 records and 1000 characters of each value
+- **AND** cancellation and errors close streams and remove temporary storage without changing the document
 
 ### Requirement: Revert reviewed CSV changes as one Undo operation
-Приложение SHALL позволять вернуть выбранные записи обзора или все записи одной операцией Undo. Возврат MUST сохранять все посторонние правки и полные значения, даже если их представление было обрезано.
+The application SHALL allow reverting selected review entries or all entries in one Undo operation. Reverting MUST preserve all unrelated edits and full values, even if their display was truncated.
 
 #### Scenario: Selective cell and row revert
-- **WHEN** пользователь возвращает выбранные ячейки
-- **THEN** только эти ячейки получают сохранённые значения, а остальные правки остаются
-- **WHEN** пользователь возвращает удаление строки
-- **THEN** строка восстанавливается с сохранением существующих правок её ячеек
-- **WHEN** пользователь возвращает добавление новой строки
-- **THEN** новая строка исчезает без изменения других строк
+- **WHEN** the user reverts selected cells
+- **THEN** only those cells receive their saved values and other edits remain
+- **WHEN** the user reverts a row deletion
+- **THEN** the row is restored while preserving existing edits to its cells
+- **WHEN** the user reverts the addition of a new row
+- **THEN** the new row disappears without changing other rows
 
 #### Scenario: Stale or cancelled revert
-- **WHEN** после подготовки изменились текущие правки или ревизия исходного CSV либо пользователь отменил операцию
-- **THEN** приложение не публикует устаревший результат и не добавляет частичную операцию Undo
+- **WHEN** current edits or the source CSV revision change after preparation, or the user cancels the operation
+- **THEN** the application publishes no stale result and adds no partial Undo operation
 
 #### Scenario: Go to the original cell
-- **WHEN** пользователь выбирает переход к изменённой ячейке либо добавленной строке
-- **THEN** приложение использует стабильный идентификатор исходной строки и исходный столбец для поиска позиции в текущей выборке
-- **AND** для удалённой строки переход недоступен
+- **WHEN** the user chooses to navigate to a changed cell or an added row
+- **THEN** the application uses the stable source row identifier and source column to find its position in the current selection
+- **AND** navigation is unavailable for a deleted row
 
-### Requirement: Редактируемая панель текущей записи
+<a id="requirement-редактируемая-панель-текущей-записи"></a>
 
-Приложение SHALL показывать текущую запись в немодальной панели с поиском по полям и значениям, виртуальным отображением широких строк и ограниченной по видимой области Accessibility-иерархией на macOS. Панель SHALL использовать текущие значения документа, различать NULL и пустую строку и передавать правки через общий путь редактирования ячеек и Undo/Redo.
+### Requirement: Editable current-record panel
 
-#### Scenario: Просмотр и поиск поля широкой записи
-- **WHEN** пользователь открывает панель текущей записи CSV с 4000 столбцами и вводит часть имени поля или значения
-- **THEN** панель показывает совпавшие поля текущей записи, сохраняя точные значения и соответствие исходным столбцам
-- **AND** панель хранит только текущую запись и не создаёт отдельный QWidget-редактор для каждого поля
-- **AND** основная таблица остаётся доступной
+The application SHALL display the current record in a nonmodal panel with field and value search, virtual display of wide rows and a viewport-bounded Accessibility hierarchy on macOS. The panel SHALL use current document values, distinguish NULL from an empty string and submit edits through the shared cell-editing and Undo/Redo path.
 
-#### Scenario: Правка после фильтра и сортировки
-- **WHEN** пользователь изменяет значение поля текущей отфильтрованной и отсортированной записи
-- **THEN** приложение изменяет соответствующую исходную ячейку через обычный механизм документа
-- **AND** таблица и панель показывают принятое значение, а общий Undo/Redo отменяет и повторяет правку
-- **AND** ошибка применения правки не оставляет в панели неподтверждённого значения
+<a id="scenario-просмотр-и-поиск-поля-широкой-записи"></a>
 
-#### Scenario: NULL и пустая строка
-- **WHEN** поле содержит NULL или пустую строку либо пользователь выбирает Set NULL / Set Empty
-- **THEN** панель различает отсутствующее значение и пустой текст и передаёт None или пустую строку без смешения
+#### Scenario: Browse and search a wide record's fields
+- **WHEN** the user opens the current-record panel for a 4000-column CSV and enters part of a field name or value
+- **THEN** the panel displays matching fields in the current record, preserving exact values and correspondence to source columns
+- **AND** the panel stores only the current record and does not create a separate QWidget editor for each field
+- **AND** the main table remains available
 
-#### Scenario: Переход между записями
-- **WHEN** пользователь выбирает Previous или Next
-- **THEN** приложение переходит к соседней строке текущей выборки, при необходимости подгружая её вне текущего буфера
-- **AND** панель обновляется текущими значениями модели и не меняет фильтры или сортировку
+<a id="scenario-правка-после-фильтра-и-сортировки"></a>
 
-#### Scenario: Старый редактор при смене контекста
-- **WHEN** запись, страница, вкладка или модель меняется при незавершённом редактировании поля
-- **THEN** старый редактор закрывается без применения текста к новому контексту
-- **AND** запоздалый commit прежнего редактора не изменяет другую запись
+#### Scenario: Edit after filtering and sorting
+- **WHEN** the user changes a field value in the current filtered, sorted record
+- **THEN** the application changes the corresponding source cell through the normal document mechanism
+- **AND** the table and panel display the accepted value, and shared Undo/Redo undoes and redoes the edit
+- **AND** an edit-application error leaves no unconfirmed value in the panel
 
-#### Scenario: Результат только для чтения
-- **WHEN** панель показывает unique или временно недоступный для редактирования документ
-- **THEN** значения доступны для просмотра и поиска, а редактирование и действия изменения NULL/empty заблокированы
+<a id="scenario-null-и-пустая-строка"></a>
+
+#### Scenario: NULL and empty string
+- **WHEN** a field contains NULL or an empty string, or the user chooses Set NULL / Set Empty
+- **THEN** the panel distinguishes a missing value from empty text and submits None or an empty string without conflating them
+
+<a id="scenario-переход-между-записями"></a>
+
+#### Scenario: Navigate between records
+- **WHEN** the user chooses Previous or Next
+- **THEN** the application navigates to the adjacent row of the current selection, loading it outside the current buffer if necessary
+- **AND** the panel updates with current model values without changing filters or sorting
+
+<a id="scenario-старый-редактор-при-смене-контекста"></a>
+
+#### Scenario: Old editor during a context change
+- **WHEN** the record, page, tab or model changes during an unfinished field edit
+- **THEN** the old editor closes without applying text to the new context
+- **AND** a late commit from the old editor does not change another record
+
+<a id="scenario-результат-только-для-чтения"></a>
+
+#### Scenario: Read-only result
+- **WHEN** the panel displays unique values or a document temporarily unavailable for editing
+- **THEN** values are available for browsing and search, while editing and NULL/empty modification actions are disabled
 
 ### Requirement: Structured CSV cell value editor
-Редактор значения по Shift+Enter SHALL предлагать режимы Text, JSON и XML с подсветкой синтаксиса и явными командами проверки и форматирования. Выбор режима, открытие, Save и Export MUST NOT автоматически форматировать текст или запрещать обычное значение из-за синтаксической ошибки JSON/XML.
+The Shift+Enter value editor SHALL offer Text, JSON and XML modes with syntax highlighting and explicit validation and formatting commands. Choosing a mode, opening, Save and Export MUST NOT automatically format text or reject an ordinary value because of a JSON/XML syntax error.
 
 #### Scenario: Explicit validation and formatting
-- **WHEN** пользователь проверяет некорректный JSON или XML
-- **THEN** редактор показывает ошибку с позицией, не меняет текст и разрешает сохранить его как обычное значение
-- **WHEN** пользователь явно форматирует корректное значение
-- **THEN** JSON сохраняет числа, повторяющиеся ключи и строковые токены, а XML сохраняет текстовые пробелы, атрибуты, комментарии, CDATA и `xml:space`
+- **WHEN** the user validates invalid JSON or XML
+- **THEN** the editor displays an error with its position, leaves the text unchanged and allows it to be saved as an ordinary value
+- **WHEN** the user explicitly formats a valid value
+- **THEN** JSON preserves numbers, duplicate keys and string tokens, while XML preserves textual whitespace, attributes, comments, CDATA and `xml:space`
 
 #### Scenario: Confirming or cancelling a structured edit
-- **WHEN** пользователь подтверждает изменённое значение доступной для редактирования ячейки
-- **THEN** приложение применяет одну правку через существующий Undo/Redo
-- **WHEN** пользователь нажимает Escape или Cancel либо исходная ячейка устарела
-- **THEN** модель и история правок не меняются
+- **WHEN** the user confirms a changed value in an editable cell
+- **THEN** the application applies one edit through existing Undo/Redo
+- **WHEN** the user presses Escape or Cancel, or the source cell has become stale
+- **THEN** the model and edit history remain unchanged
 
 #### Scenario: NULL and empty text
-- **WHEN** исходная ячейка содержит NULL или пустую строку
-- **THEN** редактор различает эти состояния и сохраняет их при подтверждении без изменений
-- **AND** переключатель NULL позволяет явно выбрать отсутствие значения или обычный текст
+- **WHEN** the source cell contains NULL or an empty string
+- **THEN** the editor distinguishes those states and preserves them when confirmed unchanged
+- **AND** the NULL toggle allows explicitly choosing a missing value or ordinary text
 
 #### Scenario: Bounded local XML processing
-- **WHEN** пользователь проверяет или форматирует XML с DTD, внешними либо объявленными сущностями
-- **THEN** редактор отклоняет структурную обработку без чтения файлов или сети
-- **WHEN** значение превышает ограничение размера или глубины
-- **THEN** редактор сообщает ограничение и сохраняет возможность редактировать исходный текст без структурной обработки
+- **WHEN** the user validates or formats XML with a DTD, external entities or declared entities
+- **THEN** the editor rejects structured processing without reading files or the network
+- **WHEN** a value exceeds the size or depth limit
+- **THEN** the editor explains the limit and preserves the ability to edit the source text without structured processing
 
 ### Requirement: Close disk result statements before releasing storage
 
-Приложение SHALL явно закрывать незавершённые SQLite cursors и вложенные генераторы при нормальном завершении, досрочном закрытии, отмене или ошибке чтения дискового результата. Закрытие statement SHALL предшествовать закрытию connection, освобождению reader lease и удалению собственного временного результата, даже если исключение и его traceback продолжают существовать. Ошибки удаления SHALL NOT подавляться вместо корректного закрытия ресурсов.
+The application SHALL explicitly close unfinished SQLite cursors and nested generators on normal completion, early closure, cancellation or disk-result read errors. Statement closure SHALL precede connection closure, reader-lease release and deletion of an owned temporary result, even if the exception and its traceback remain alive. Deletion errors SHALL NOT be suppressed instead of properly closing resources.
 
 #### Scenario: Cancel a wide selection operation with retained traceback
 
-- **WHEN** агрегаты, fill или export виртуального выделения отменяются после начала реального чтения широкого SQLite-результата
-- **AND** future или диагностический код удерживают исключение, traceback и cursor
-- **THEN** cursor закрывается до удаления собственного результата
-- **AND** отмена возвращается как отмена без ошибки открытого файла на Windows
-- **AND** исходный CSV, активные правки и прежний файл экспорта остаются неизменными
+- **WHEN** aggregates, fill or export of a virtual selection are cancelled after actual reading of a wide SQLite result starts
+- **AND** a future or diagnostic code retains the exception, traceback and cursor
+- **THEN** the cursor closes before its owned result is removed
+- **AND** cancellation returns as cancellation without a Windows open-file error
+- **AND** the source CSV, active edits and previous export file remain unchanged
 
 #### Scenario: Cancel a direct wide reader
 
-- **WHEN** чтение страницы, потока строк или значений WideResult прерывается отменой либо закрытием генератора
-- **THEN** его SQLite cursor закрывается независимо от времени жизни Python frame
-- **AND** владельцу разрешено очистить временный результат после завершения читателя
+- **WHEN** reading a page, row stream or values from WideResult is interrupted by cancellation or generator closure
+- **THEN** its SQLite cursor closes regardless of the Python frame's lifetime
+- **AND** the owner can clean up the temporary result after the reader finishes
 
 #### Scenario: Release a cancelled SQL snapshot reader
 
-- **WHEN** отменённый либо досрочно закрытый читатель полного SQL-результата завершает свой reader lease
-- **THEN** SQLite cursor уже закрыт
-- **AND** запрошенное закрытие snapshot удаляет scratch после последнего активного читателя без удержанного файлового дескриптора
+- **WHEN** a cancelled or early-closed full-SQL-result reader finishes its reader lease
+- **THEN** the SQLite cursor is already closed
+- **AND** requested snapshot closure removes scratch after the last active reader without a retained file descriptor
 
 #### Scenario: Cancel preparing a selected revert
 
-- **WHEN** подготовка выборочного Revert отменяется после начала чтения дискового плана изменений
-- **THEN** cursor плана и генератор изменений закрываются до возврата исключения
-- **AND** транзакция новых правок откатывается, активный snapshot не меняется и план можно закрыть без ошибки открытого файла
+- **WHEN** selected-Revert preparation is cancelled after reading the disk change plan starts
+- **THEN** the plan cursor and change generator close before the exception returns
+- **AND** the new-edit transaction rolls back, the active snapshot remains unchanged and the plan can close without an open-file error
 
 ### Requirement: Reveal the SQL navigation target
 
-После Go to Row или успешного поиска приложение SHALL показывать выбранную ячейку SQL-результата внутри видимой области таблицы, включая переходы в неподгруженные страницы и из конца результата в начало. Обновление scrollbar SHALL сохранять внутреннюю синхронизацию прокрутки Qt и SHALL NOT запускать рекурсивную подгрузку страниц во время применения страницы.
+After Go to Row or a successful search, the application SHALL display the selected SQL-result cell within the table viewport, including navigation into unloaded pages and from the result's end to its beginning. Scrollbar updates SHALL preserve Qt's internal scroll synchronization and SHALL NOT trigger recursive page loading while applying a page.
 
 #### Scenario: Navigate to the last row in an unloaded page
 
-- **WHEN** пользователь переходит к последней строке SQL-результата за пределами текущего буфера
-- **THEN** нужная страница загружается с прежним ограничением буфера
-- **AND** выбранная ячейка видна без дополнительной стрелки или прокрутки
+- **WHEN** the user navigates to the last SQL-result row outside the current buffer
+- **THEN** the required page loads with the existing buffer limit
+- **AND** the selected cell is visible without an extra arrow press or scroll
 
 #### Scenario: Find a match in the first page from the last page
 
-- **WHEN** поиск из последнего буфера находит ячейку первой страницы результата
-- **THEN** приложение показывает найденную ячейку внутри viewport
-- **AND** сообщение Match found соответствует видимой выбранной ячейке
+- **WHEN** search from the last buffer finds a cell on the first result page
+- **THEN** the application displays the matched cell within the viewport
+- **AND** Match found corresponds to the visible selected cell
 
 ### Requirement: Read CSV records with mixed line endings consistently
 
-Приложение SHALL открывать корректные CSV с CR, LF и CRLF в качестве окончаний записей, включая их сочетание в одном файле и режим без заголовка. Предпросмотр, схема, постраничное чтение, подсчёт и операции всей выборки SHALL согласованно определять записи и столбцы. Переводы строк внутри заключённых в кавычки полей SHALL сохраняться как содержимое значения. Чтение SHALL сохранять Unicode, различие NULL и пустой строки, пользовательские разделитель и кавычки, ограниченную память и отмену, не изменяя исходный файл.
+The application SHALL open valid CSV files with CR, LF and CRLF record endings, including combinations in one file and headerless mode. Preview, schema, page reading, counting and whole-selection operations SHALL determine records and columns consistently. Newlines inside quoted fields SHALL remain part of the value. Reading SHALL preserve Unicode, the NULL/empty-string distinction, custom delimiter and quote character, bounded memory and cancellation without changing the source file.
 
 #### Scenario: Open a headerless CSV containing different record terminators
 
-- **WHEN** CSV без заголовка содержит записи с CR, LF и CRLF и заключённые в кавычки поля с переносами строк
-- **THEN** предпросмотр и основная таблица показывают одинаковые записи без потери первой строки
-- **AND** схема, подсчёт и выборка используют те же значения и канонические имена столбцов
+- **WHEN** a headerless CSV contains records ending in CR, LF and CRLF and quoted fields with newlines
+- **THEN** the preview and main table display the same records without losing the first row
+- **AND** schema, counting and selection use the same values and canonical column names
 
 #### Scenario: Preserve custom format and nullable values
 
-- **WHEN** смешанные окончания строк встречаются в CSV с пользовательскими разделителем и кавычками, Unicode, NULL и пустым текстом
-- **THEN** все пути чтения сохраняют эти значения и переводы строк внутри полей
-- **AND** исходный файл не изменяется
+- **WHEN** mixed line endings occur in a CSV with a custom delimiter and quote character, Unicode, NULL and empty text
+- **THEN** all reading paths preserve those values and newlines inside fields
+- **AND** the source file is not changed
 
 #### Scenario: Mixed record endings appear beyond schema sampling
 
-- **WHEN** смешанные окончания появляются после ограниченного образца схемы
-- **THEN** полное чтение, сортировка и unique сохраняют все записи и их значения
-- **AND** обычные UTF-8-файлы не требуют полного предварительного сканирования ради первой страницы
+- **WHEN** mixed endings appear after the bounded schema sample
+- **THEN** complete reading, sorting and unique values preserve all records and their values
+- **AND** ordinary UTF-8 files do not require a full preliminary scan for the first page
 
 #### Scenario: Keep strict validation and cancellation
 
-- **WHEN** корректное смешанное окончание требует временной нормализации или встречается повреждённая запись
-- **THEN** приложение сохраняет строгую проверку кавычек и ширины записи
-- **AND** отмена и ошибки удаляют временные файлы и сохраняют прежний файл назначения
+- **WHEN** a valid mixed ending requires temporary normalization or a malformed record occurs
+- **THEN** the application retains strict quote and record-width validation
+- **AND** cancellation and errors remove temporary files and preserve the previous destination file
 
 ### Requirement: Show complete SQL result row numbers
 
-Приложение SHALL выделять вертикальному заголовку SQL-результата ширину полного максимального номера строки с учётом текущего стандартного шрифта и отступов Qt. Длинные номера SHALL оставаться полностью видимыми при дальней навигации и смене ограниченного буфера. Вычисление ширины SHALL NOT требовать чтения или материализации всех строк SQL-результата.
+The application SHALL allocate enough width to the SQL-result vertical header for the complete maximum row number, accounting for the current standard font and Qt padding. Long numbers SHALL remain fully visible during distant navigation and bounded-buffer changes. Calculating width SHALL NOT require reading or materializing every SQL-result row.
 
 #### Scenario: Show the last row number in a large SQL result
 
-- **WHEN** пользователь переходит к последней строке результата на 5 или 20 млн строк
-- **THEN** заголовок показывает полный номер целевой строки
-- **AND** выбранная ячейка остаётся видимой при прежнем ограничении буфера
+- **WHEN** the user navigates to the last row of a result with 5 or 20 million rows
+- **THEN** the header displays the complete target row number
+- **AND** the selected cell remains visible with the existing buffer limit
 
 #### Scenario: Keep sufficient width while replacing the buffer
 
-- **WHEN** пользователь возвращается из конца SQL-результата в начало или пересекает границу загруженной страницы
-- **THEN** ширина заголовка остаётся достаточной для максимального номера результата
-- **AND** приложение не читает весь результат ради размера заголовка
+- **WHEN** the user returns from the SQL result's end to its beginning or crosses a loaded-page boundary
+- **THEN** header width remains sufficient for the maximum result row number
+- **AND** the application does not read the entire result to size the header
 
 ### Requirement: Preserve cancellation across DuckDB query startup
 
-Приложение SHALL сохранять отмену тяжёлой операции, если она пришла после последней проверки токена и до фактического старта DuckDB-запроса. Отменённая операция SHALL завершаться как отменённая, не публикуя поздний результат или частичный файл. Вспомогательный механизм SHALL существовать только для отменённого активного соединения и завершаться до его закрытия без ожидания worker в UI.
+The application SHALL retain cancellation of a heavy operation received after the last token check and before the DuckDB query actually starts. A cancelled operation SHALL finish as cancelled, publishing no late result or partial file. The supporting mechanism SHALL exist only for a cancelled active connection and finish before it closes, without waiting for the worker in the UI.
 
 #### Scenario: Cancel between the last check and native execute
 
-- **WHEN** токен отменяется после успешного check, пока следующий native-запрос ещё не начал выполняться
-- **THEN** отмена не теряется при старте запроса
-- **AND** worker завершает операцию как отменённую
+- **WHEN** the token is cancelled after a successful check while the next native query has not started yet
+- **THEN** cancellation is not lost when the query starts
+- **AND** the worker finishes the operation as cancelled
 
 #### Scenario: Finish cancellation before closing the connection
 
-- **WHEN** отменённый контекст завершён или cancel вызван несколько раз
-- **THEN** вспомогательный notifier не дублируется и завершается до закрытия соединения
-- **AND** interrupt не вызывается на уже закрытом соединении
+- **WHEN** the cancelled context finishes or cancel is called multiple times
+- **THEN** the supporting notifier is not duplicated and finishes before the connection closes
+- **AND** interrupt is not called on an already-closed connection
 
 #### Scenario: Keep ordinary operations unchanged
 
-- **WHEN** операция не отменена или токен отменён до открытия соединения
-- **THEN** для неё не создаётся поток повторного прерывания
-- **AND** прежние бюджеты движка и атомарная публикация сохраняются
+- **WHEN** an operation is not cancelled or its token is cancelled before opening the connection
+- **THEN** no repeated-interrupt thread is created for it
+- **AND** existing engine budgets and atomic publication are retained
 
-### Requirement: Фильтр столбца по нескольким точным значениям
+<a id="requirement-фильтр-столбца-по-нескольким-точным-значениям"></a>
 
-Приложение SHALL хранить не более одной группы выбранных точных значений для каждого столбца. Значения внутри группы SHALL объединяться через OR с NULL-safe сравнением, группы разных столбцов SHALL объединяться через AND с прежней группой текстовых и точных условий. Режим `match_any` SHALL действовать только внутри прежней группы.
+### Requirement: Filter a column by multiple exact values
 
-#### Scenario: Несколько значений и независимые условия
+The application SHALL store at most one group of selected exact values per column. Values within a group SHALL combine through OR with NULL-safe comparison; groups of different columns SHALL combine through AND with the existing group of text and exact conditions. The `match_any` mode SHALL act only within the existing group.
 
-- **WHEN** пользователь отмечает значения `new` и `ready` в столбце status и сохраняет действующий фильтр другого столбца
-- **THEN** выборка содержит только строки с одним из этих двух точных значений, удовлетворяющие другому фильтру
-- **AND** legacy-условия с режимом OR остаются одной группой внутри общего AND
-- **AND** таблица, unique и экспорт применяют одинаковый предикат ко всем строкам, включая неподгруженные и несохранённые правки
+<a id="scenario-несколько-значений-и-независимые-условия"></a>
 
-#### Scenario: NULL, пустая строка и пустой набор
+#### Scenario: Multiple values and independent conditions
 
-- **WHEN** пользователь выбирает NULL, пустую строку или буквальный текст `NULL`
-- **THEN** эти значения SHALL оставаться различимыми при расчёте и применении фильтра
-- **AND** применение пустого набора выбранных значений даёт ноль строк
-- **AND** отсутствие группы этого столбца не накладывает такого ограничения
+- **WHEN** the user checks `new` and `ready` in the status column and keeps an active filter on another column
+- **THEN** the selection contains only rows with one of those two exact values that also satisfy the other filter
+- **AND** legacy OR conditions remain one group within the overall AND
+- **AND** the table, unique values and export apply the same predicate to every row, including unloaded rows and unsaved edits
 
-### Requirement: Полный список значений столбца с частотами
+<a id="scenario-null-пустая-строка-и-пустой-набор"></a>
 
-Приложение SHALL получать значения и их частоты по всем действующим строкам текущей выборки с правками. Для этого расчёта SHALL исключаться только собственная группа `value_filters` выбранного столбца; остальные условия SHALL сохраняться. Результат SHALL читаться детерминированными страницами размером не более 200 значений с ограниченным буфером интерфейса.
+#### Scenario: NULL, empty string and empty set
 
-#### Scenario: Действующий фильтр того же столбца
+- **WHEN** the user selects NULL, an empty string or the literal text `NULL`
+- **THEN** those values SHALL remain distinguishable when calculating and applying the filter
+- **AND** applying an empty set of selected values yields zero rows
+- **AND** absence of that column's group imposes no such restriction
 
-- **WHEN** пользователь открывает список значений столбца с собственной группой выбранных значений и текстовым либо быстрым точным условием по тому же столбцу
-- **THEN** собственная группа временно не ограничивает список вариантов
-- **AND** текстовое либо быстрое точное условие и фильтры остальных столбцов продолжают ограничивать строки расчёта
-- **AND** частоты учитывают изменения и добавления строк, исключая удалённые строки
+<a id="requirement-полный-список-значений-столбца-с-частотами"></a>
 
-#### Scenario: Поиск и страницы
+### Requirement: Complete column value list with frequencies
 
-- **WHEN** пользователь ищет значения или переходит на другую страницу списка
-- **THEN** поиск ограничивает варианты списка, сохраняя их частоты по полной выборке расчёта
-- **AND** ранее выбранные значения остаются выбранными независимо от видимой страницы и поискового текста
-- **AND** NULL и пустая строка имеют различные подписи и различные исходные значения
+The application SHALL obtain values and their frequencies across all effective rows of the current selection with edits. This calculation SHALL exclude only the selected column's own `value_filters` group; all other conditions SHALL remain. The result SHALL be read in deterministic pages of at most 200 values with a bounded UI buffer.
 
-### Requirement: Отменяемый popup фильтра значений
+<a id="scenario-действующий-фильтр-того-же-столбца"></a>
 
-Приложение SHALL рассчитывать варианты в фоне с отменой и отклонением устаревших ответов. Popup SHALL предлагать отдельные действия Apply и Clear. Закрытие без применения SHALL сохранять прежнюю выборку.
+#### Scenario: Active filter on the same column
 
-#### Scenario: Применение и очистка
+- **WHEN** the user opens a column's value list with its own selected-value group and a text or quick exact condition on that same column
+- **THEN** its own group temporarily does not restrict the available choices
+- **AND** the text or quick exact condition and filters on other columns continue to restrict calculation rows
+- **AND** frequencies include row changes and additions and exclude deleted rows
 
-- **WHEN** пользователь нажимает Apply
-- **THEN** группа текущего столбца заменяется всеми отмеченными значениями, включая значения вне текущей страницы
-- **WHEN** пользователь нажимает Clear
-- **THEN** удаляется только группа `value_filters` этого столбца, сохраняя остальные условия
+<a id="scenario-поиск-и-страницы"></a>
 
-#### Scenario: Отмена и устаревший результат
+#### Scenario: Search and pages
 
-- **WHEN** во время расчёта пользователь отменяет запрос, закрывает popup либо меняется документ, выборка или снимок правок
-- **THEN** интерфейс остаётся отзывчивым и прежний ответ не заменяет актуальные варианты
-- **AND** временные ресурсы отменённого, ошибочного или заменённого результата освобождаются
-- **AND** отмена расчёта не изменяет текущую выборку и исходный CSV
+- **WHEN** the user searches values or navigates to another list page
+- **THEN** search restricts list choices while retaining their frequencies across the complete calculation selection
+- **AND** previously selected values stay selected regardless of the visible page and search text
+- **AND** NULL and an empty string have different labels and different underlying values
 
-### Requirement: Сохранение групп значений
+<a id="requirement-отменяемый-popup-фильтра-значений"></a>
 
-Приложение SHALL сохранять группы значений отдельно для каждой вкладки в сессиях и журнале восстановления. Загрузка SHALL проверять форму и типы, отклонять повторяющиеся группы столбцов и значения и сохранять различие NULL и пустой строки.
+### Requirement: Cancellable value-filter popup
 
-#### Scenario: Совместимость и восстановление
+The application SHALL calculate choices in the background with cancellation and rejection of stale responses. The popup SHALL offer separate Apply and Clear actions. Closing without applying SHALL preserve the previous selection.
 
-- **WHEN** загружается single-file session v1, workspace session v2 или recovery v1/v2 с группами значений
-- **THEN** группы, порядок значений и пустой выбранный набор восстанавливаются без потери
-- **AND** отсутствие поля в старом файле означает отсутствие ограничений значений
-- **AND** неверная форма, bool или числа вместо строк, повторяющиеся группы либо значения отклоняются без изменения источника или повреждённого checkpoint
+<a id="scenario-применение-и-очистка"></a>
 
-### Requirement: Автодополнение текста SQL по схеме CSV
+#### Scenario: Apply and clear
 
-SQL-редактор SHALL предлагать не более 100 вариантов по явному вызову Ctrl+Space либо Complete SQL, используя только текст SQL и известные имена столбцов. Подсказки SHALL включать `csv_data`, ключевые слова и безопасно экранированные имена столбцов, учитывать префикс и диапазон токена и не читать строки CSV или выполнять запрос.
+- **WHEN** the user presses Apply
+- **THEN** the current column's group is replaced by all checked values, including values outside the current page
+- **WHEN** the user presses Clear
+- **THEN** only that column's `value_filters` group is removed, preserving other conditions
 
-#### Scenario: Принятие подсказки и Undo
+<a id="scenario-отмена-и-устаревший-результат"></a>
 
-- **WHEN** пользователь вызывает дополнение у имени столбца, в том числе с квалификатором, пробелом, кавычкой или символом вне BMP
-- **THEN** принятие заменяет только нужный токен, сохраняет квалификатор и экранирует имя столбца
-- **AND** Enter/Tab принимает вариант, Escape закрывает список без вставки
-- **AND** одно Undo редактора отменяет вставку без изменения CSV и истории его правок
+#### Scenario: Cancellation and stale result
 
-#### Scenario: Комментарий или литерал
+- **WHEN** the user cancels the request or closes the popup during calculation, or the document, selection or edit snapshot changes
+- **THEN** the UI remains responsive and the previous response does not replace current choices
+- **AND** temporary resources of cancelled, failed or superseded results are released
+- **AND** cancelling calculation does not change the current selection or source CSV
 
-- **WHEN** курсор находится внутри строкового литерала либо SQL-комментария
-- **THEN** дополнение не вставляет текст и не предлагает имена столбцов
-- **AND** подсказки вне литерала/комментария используют буквальный префикс без учёта регистра
+<a id="requirement-сохранение-групп-значений"></a>
 
-### Requirement: Ограниченная локальная история SQL
+### Requirement: Persist value groups
 
-Приложение SHALL сохранять точный текст попыток Run локально между запусками и совместно для вкладок. История SHALL содержать не более 50 различных запросов, каждый до 65 536 символов, и не более 1 048 576 символов JSON; повторный запуск того же текста SHALL перемещать его наверх. SQL сверх лимита истории SHALL оставаться доступным для выполнения.
+The application SHALL save value groups separately for each tab in sessions and recovery storage. Loading SHALL validate shape and types, reject duplicate column groups and values, and preserve the NULL/empty-string distinction.
 
-#### Scenario: Повторное использование и управление
+<a id="scenario-совместимость-и-восстановление"></a>
 
-- **WHEN** пользователь загружает запись истории в SQL-редактор
-- **THEN** текст восстанавливается точно, включая Unicode, кавычки и переносы строк, без автоматического выполнения
-- **AND** Remove и Clear History меняют только локальную историю
-- **AND** повреждённые настройки не препятствуют открытию редактора, а ошибка записи истории не препятствует Run
+#### Scenario: Compatibility and restoration
 
-#### Scenario: Прежние ограничения выполнения
+- **WHEN** a single-file session v1, workspace session v2 or recovery v1/v2 with value groups is loaded
+- **THEN** groups, value order and an empty selected set are restored without loss
+- **AND** an absent field in an older file means no value restrictions
+- **AND** invalid shapes, bool or numeric values instead of strings, duplicate groups or duplicate values are rejected without changing the source or corrupt checkpoint
 
-- **WHEN** пользователь запускает новый либо загруженный запрос
-- **THEN** используется прежний фоновый отменяемый SQL backend над `csv_data`
-- **AND** сохраняются ограничение одного SELECT и запрет прямого доступа к посторонним файлам
-- **AND** попытки с последующей ошибкой или отменой доступны в истории при соблюдении её лимитов
+<a id="requirement-автодополнение-текста-sql-по-схеме-csv"></a>
 
-### Requirement: Ограниченный кеш нормализации CSV
+### Requirement: Complete SQL text from the CSV schema
 
-Приложение SHALL переиспользовать завершённую строгую нормализацию смешанных CR/LF/CRLF в рамках процесса по пути, ревизии и CsvFormat. Кеш SHALL сохранять не более восьми копий суммарным размером 4 ГиБ, исключать неполные результаты и не удалять копию во время активного чтения. Oversized копии SHALL освобождаться по завершении операции, а кеш SHALL очищаться при завершении процесса.
+The SQL editor SHALL offer at most 100 choices on explicit Ctrl+Space or Complete SQL invocation, using only SQL text and known column names. Suggestions SHALL include `csv_data`, keywords and safely escaped column names, account for the prefix and token range, and neither read CSV rows nor execute a query.
 
-#### Scenario: Повторные операции и изменение источника
+<a id="scenario-принятие-подсказки-и-undo"></a>
 
-- **WHEN** страница, count, sort, unique либо другая вкладка читает тот же неизменённый CSV в том же формате
-- **THEN** используется одна завершённая нормализованная копия без нового полного прохода
-- **AND** изменение формата или ревизии исключает повторное использование старой копии
-- **AND** изменение ревизии во время операции вызывает ошибку вместо публикации устаревшего результата
+#### Scenario: Accept a suggestion and Undo
 
-#### Scenario: Параллельное чтение и отмена
+- **WHEN** the user invokes completion at a column name, including a qualifier, space, quote or non-BMP character
+- **THEN** accepting replaces only the relevant token, preserves the qualifier and escapes the column name
+- **AND** Enter/Tab accepts a choice, while Escape closes the list without insertion
+- **AND** one editor Undo reverses the insertion without changing the CSV or its edit history
 
-- **WHEN** несколько операций запрашивают одну отсутствующую копию
-- **THEN** нормализация выполняется одним builder, а ожидание можно отменить независимо
-- **AND** отмена/ошибка builder не оставляет частичный reusable результат и не блокирует следующий запрос
-- **AND** LRU и очистка не удаляют файл до освобождения последнего активного lease
+<a id="scenario-комментарий-или-литерал"></a>
 
-### Requirement: Нормализация без изменения токенов CSV
+#### Scenario: Comment or literal
 
-Нормализатор SHALL строго проверять грамматику и ширину CSV и изменять только окончания записей. Quoted/unquoted empty, Unicode, escape-кавычки и все CR/LF/CRLF внутри поля SHALL сохранять исходные значения; исходный CSV SHALL оставаться неизменным.
+- **WHEN** the cursor is inside a string literal or SQL comment
+- **THEN** completion inserts no text and offers no column names
+- **AND** suggestions outside a literal/comment use a case-insensitive literal prefix
 
-#### Scenario: Смешанные окончания и поля
+<a id="requirement-ограниченная-локальная-история-sql"></a>
 
-- **WHEN** CSV содержит разные окончания записей и переносы внутри кавычек
-- **THEN** все backend пути возвращают одинаковые точные значения, включая NULL и пустую строку
-- **AND** malformed grammar/width и отмена не публикуют частичный кеш или экспорт
+### Requirement: Bounded local SQL history
 
-### Requirement: Дисковые фазы unique с ограниченным бюджетом
+The application SHALL save the exact text of Run attempts locally between runs and across tabs. History SHALL contain at most 50 distinct queries, each up to 65 536 characters, and at most 1 048 576 JSON characters; rerunning the same text SHALL move it to the top. SQL beyond the history limit SHALL remain executable.
 
-Приложение SHALL считать точные distinct/частоты текущей выборки через узкий дисковый staging и отдельные hash partitions, не пересчитывая исходный CSV с правками для каждой части. Group и final sort SHALL использовать отдельные соединения с бюджетом DuckDB 128 МиБ, сохраняя Unicode, NULL/empty, singletons и детерминированный Value NULLS LAST. Общий RSS SHALL измеряться отдельно от бюджета движка.
+<a id="scenario-повторное-использование-и-управление"></a>
 
-#### Scenario: Общая семантика разных backend путей
+#### Scenario: Reuse and management
 
-- **WHEN** запускается unique либо список значений фильтра для обычной, изменённой или широкой таблицы
-- **THEN** применяются все действующие условия и правки до подсчёта, а в списке фильтра исключается только собственная группа значений
-- **AND** равные значения объединяются целиком в одной части, без слияния разных Unicode-строк или NULL с пустой строкой
-- **AND** страницы готового результата не выполняют повторную полную сортировку
+- **WHEN** the user loads a history entry into the SQL editor
+- **THEN** text is restored exactly, including Unicode, quotes and newlines, without automatic execution
+- **AND** Remove and Clear History change only local history
+- **AND** corrupt settings do not prevent the editor from opening and history-write errors do not prevent Run
 
-#### Scenario: Отмена и ошибка диска
+<a id="scenario-прежние-ограничения-выполнения"></a>
 
-- **WHEN** ingestion, group либо final sort отменены или завершились ошибкой
-- **THEN** неполный результат не публикуется, прежний output сохраняется и частичный staging удаляется после закрытия соединений
-- **AND** следующий запрос может выполняться без зависания или оставшихся файлов/потоков
+#### Scenario: Existing execution restrictions
 
-### Requirement: SQL доступен при несохранённых правках CSV
+- **WHEN** the user runs a new or loaded query
+- **THEN** the existing background cancellable SQL backend over `csv_data` is used
+- **AND** the single-SELECT restriction and prohibition on direct access to unrelated files remain
+- **AND** attempts followed by errors or cancellation are available in history within its limits
 
-Приложение SHALL позволять открыть SQL editor при несохранённых правках таблицы. Запрос SHALL читать сохранённый исходный CSV без визуальных фильтров и несохранённых правок, сохраняя текущую выборку и историю Undo/Redo таблицы. Во время подготовки таблицы, сохранения файла или уже запущенного SQL кнопка SHALL оставаться недоступной.
+<a id="requirement-ограниченный-кеш-нормализации-csv"></a>
 
-#### Scenario: SQL из изменённой отфильтрованной таблицы
+### Requirement: Bounded CSV normalization cache
 
-- **WHEN** пользователь изменил ячейку отфильтрованной таблицы и запускает SELECT через SQL editor
-- **THEN** запрос видит все подходящие строки сохранённого CSV и исходные значения ячеек
-- **AND** текущие фильтры, несохранённые правки и история Undo/Redo таблицы сохраняются
-- **AND** исходный CSV не изменяется
+The application SHALL reuse completed strict normalization of mixed CR/LF/CRLF within the process, keyed by path, revision and CsvFormat. The cache SHALL retain at most eight copies with a total size of 4 GiB, exclude incomplete results and not delete a copy during active reading. Oversized copies SHALL be released when the operation finishes, and the cache SHALL be cleared when the process exits.
 
-#### Scenario: Активная операция сохраняет блокировку запуска
+<a id="scenario-повторные-операции-и-изменение-источника"></a>
 
-- **WHEN** идёт подготовка таблицы, сохранение CSV или выполнение SQL
-- **THEN** кнопка SQL editor остаётся отключённой до завершения соответствующей операции
+#### Scenario: Repeated operations and source changes
 
-### Requirement: Порядок фокуса и редактора в Cocoa smoke
+- **WHEN** page reading, count, sort, unique or another tab reads the same unchanged CSV in the same format
+- **THEN** one completed normalized copy is used without another full pass
+- **AND** changing the format or revision prevents reuse of an old copy
+- **AND** a revision change during the operation causes an error rather than publication of a stale result
 
-Изолированная нативная проверка SHALL пассивно журналировать порядок активации собственного окна, смены фокуса и безопасного обнаружения, закрытия и уничтожения стандартного редактора обычной и закреплённой ячейки. Наблюдение SHALL NOT потреблять события, записывать данные ячеек, пути, заголовки окон или свойства посторонних приложений. Фазы до и после edit/dispatch и собственного cleanup SHALL отличать отсутствие редактора после edit от раннего закрытия обнаруженного редактора при первом dispatch. Запись обнаружения SHALL NOT выдаваться за точное время конструктора. Все assertions, настоящий Cocoa, нативные обходы, активный CSV worker, отмена и внешний лимит 60 секунд SHALL сохраняться.
+<a id="scenario-параллельное-чтение-и-отмена"></a>
 
-#### Scenario: Редактор закрылся при доставке событий
-- **WHEN** стандартный редактор обнаружен сразу после edit, но закрыт до завершения первого dispatch
-- **THEN** журнал упорядоченно показывает обнаружение и закрытие, а проверка отсутствующего видимого редактора остаётся ошибкой
-- **AND** собственное закрытие при cleanup имеет отдельную отметку
+#### Scenario: Concurrent reading and cancellation
 
-#### Scenario: Редактор не создан
-- **WHEN** edit не создаёт редактор
-- **THEN** журнал показывает состояние до/после edit и dispatch без ложного события создания
-- **AND** исходный assertion не превращается в успех или retry
+- **WHEN** multiple operations request the same missing copy
+- **THEN** one builder performs normalization and waiting can be cancelled independently
+- **AND** cancellation/error of the builder leaves no partial reusable result and does not block the next request
+- **AND** LRU and cleanup do not delete the file until its last active lease is released
 
-#### Scenario: Исключение и позднее уничтожение
-- **WHEN** активация либо проверка редактора завершается исключением
-- **THEN** observer и сигналы отключаются, а позднее уничтожение не обращается к удалённому Qt объекту и не пишет в закрытый журнал наблюдения
+<a id="requirement-нормализация-без-изменения-токенов-csv"></a>
 
-#### Scenario: Историческая причина не воспроизведена
-- **WHEN** управляемые регрессии и source/frozen Cocoa проходят без воспроизведения исходной ошибки
-- **THEN** отчёт фиксирует результат и ограничения диагностики без заявления об исправлении неизвестной причины
+### Requirement: Normalize without changing CSV tokens
 
-### Requirement: Обнаружение внешнего изменения источника
-Приложение SHALL обнаруживать изменение, замену или исчезновение источника открытой CSV/TSV-вкладки и показывать это состояние без автоматического отбрасывания правок, перезагрузки или записи в файл.
+The normalizer SHALL strictly validate CSV grammar and width and change only record endings. Quoted/unquoted empty fields, Unicode, escaped quotes and all CR/LF/CRLF inside fields SHALL preserve their original values; the source CSV SHALL remain unchanged.
 
-#### Scenario: Источник изменён внешним редактором
-- **WHEN** метаинформация ревизии открытого источника отличается от принятой ревизии документа
-- **THEN** приложение показывает состояние внешнего изменения и предоставляет явную перезагрузку
-- **AND** текущая таблица, фильтры, сортировка, несохранённые правки и история Undo/Redo остаются на месте
+<a id="scenario-смешанные-окончания-и-поля"></a>
 
-#### Scenario: Атомарная замена или удаление
-- **WHEN** внешний процесс заменяет файл по прежнему пути или удаляет его
-- **THEN** приложение обнаруживает смену или отсутствие источника, не закрывая вкладку
-- **AND** недоступность файла не приводит к потере текущих правок
+#### Scenario: Mixed endings and fields
 
-#### Scenario: Собственное сохранение
-- **WHEN** приложение успешно сохраняет документ и принимает ревизию записанного источника
-- **THEN** его собственная принятая ревизия не остаётся отмеченной как внешнее изменение
+- **WHEN** a CSV contains different record endings and newlines inside quotes
+- **THEN** all backend paths return identical exact values, including NULL and an empty string
+- **AND** malformed grammar/width and cancellation publish no partial cache or export
 
-### Requirement: Явная безопасная перезагрузка CSV
-Приложение SHALL перезагружать источник явной отменяемой фоновой операцией, сохраняющей прежний формат, фильтры, сортировку и совместимые настройки представления. Новый результат MUST заменять документ только после успешной подготовки и проверки неизменности ревизии.
+<a id="requirement-дисковые-фазы-unique-с-ограниченным-бюджетом"></a>
 
-#### Scenario: Перезагрузка выборки за пределами буфера
-- **WHEN** пользователь перезагружает изменённый CSV, где подходящие строки находятся в том числе за первой порцией
-- **THEN** приложение применяет прежние фильтры и все ключи сортировки ко всему новому файлу и показывает первую ограниченную порцию результата
-- **AND** прежний формат, видимые столбцы, порядок и закрепление совместимых столбцов сохраняются
-- **AND** источник остаётся неизменным, а другие вкладки сохраняют своё состояние
+### Requirement: Disk-backed unique phases with a bounded budget
 
-#### Scenario: Незавершённое редактирование ячейки
-- **WHEN** пользователь вызывает Reload при открытом редакторе ячейки
-- **THEN** приложение предлагает сначала завершить или отменить редактирование
-- **AND** не отбрасывает текст редактора и не начинает перезагрузку
+The application SHALL calculate exact distinct values/frequencies of the current selection through narrow disk staging and separate hash partitions, without recomputing the source CSV with edits for every partition. Group and final sort SHALL use separate connections with a 128 MiB DuckDB budget, preserving Unicode, NULL/empty, singletons and deterministic Value NULLS LAST. Overall RSS SHALL be measured separately from the engine budget.
 
-#### Scenario: Внешнее изменение во время редактирования
-- **WHEN** источник изменился при уже открытом редакторе ячейки и пользователь принимает введённый текст
-- **THEN** приложение сохраняет его как локальную правку прежней ревизии с Undo и recovery без повторного чтения источника и переноса на новые строки
-- **AND** новые действия редактирования остаются недоступными до принятия новой ревизии
+<a id="scenario-общая-семантика-разных-backend-путей"></a>
 
-#### Scenario: Конфликтующая фоновая операция
-- **WHEN** выполняется запись, SQL-запрос, обзор правок или другая операция, требующая прежний документ
-- **THEN** команда Reload недоступна до завершения или отмены этой операции
-- **AND** конфликтующая перезагрузка не начинается
+#### Scenario: Shared semantics across backend paths
 
-#### Scenario: Перезагрузка из Unique
-- **WHEN** пользователь успешно перезагружает источник из режима Unique
-- **THEN** приложение показывает основную CSV-выборку с прежними фильтрами и сортировкой
-- **AND** отдельные SQL-результаты остаются без изменений
+- **WHEN** unique values or a filter-value list is requested for an ordinary, edited or wide table
+- **THEN** all effective conditions and edits apply before counting, while a filter list excludes only its own value group
+- **AND** equal values are grouped entirely in one partition without merging different Unicode strings or NULL with an empty string
+- **AND** completed-result pages do not repeat a full sort
 
-#### Scenario: Отказ от потери несохранённых правок
-- **WHEN** пользователь вызывает Reload при несохранённых правках и не подтверждает их отбрасывание
-- **THEN** приложение оставляет прежние данные, правки и историю Undo/Redo без изменений
-- **AND** не перезаписывает внешний источник
+<a id="scenario-отмена-и-ошибка-диска"></a>
 
-#### Scenario: Подтверждённое отбрасывание после успеха
-- **WHEN** пользователь явно подтверждает отбрасывание несохранённых правок и новая ревизия успешно подготовлена
-- **THEN** приложение принимает новые данные и ревизию, сохраняет настройки выборки и начинает чистую историю документа
-- **AND** Undo не переносит правки прежнего источника на новые строки
+#### Scenario: Cancellation and disk error
 
-#### Scenario: Ошибка или отмена подготовки
-- **WHEN** перезагрузка отменена либо чтение завершается ошибкой, включая отсутствие файла
-- **THEN** прежняя таблица, несохранённые правки и история Undo/Redo сохраняются даже после подтверждения отбрасывания
-- **AND** подготовленные временные данные освобождаются и поздний ответ отменённой операции не применяется
+- **WHEN** ingestion, grouping or final sorting is cancelled or fails
+- **THEN** no incomplete result is published, the previous output is preserved and partial staging is removed after connections close
+- **AND** the next request can run without hanging or leftover files/threads
 
-#### Scenario: Источник меняется во время перезагрузки
-- **WHEN** ревизия источника после подготовки отличается от ревизии перед чтением
-- **THEN** приложение сообщает о повторном изменении и не принимает результат из меняющегося источника
-- **AND** прежний документ и его правки сохраняются
+<a id="requirement-sql-доступен-при-несохранённых-правках-csv"></a>
 
-#### Scenario: Несовместимая схема
-- **WHEN** сохранённые условия фильтра, включая пустые, сортировки, типов или представления, включая закрепление, ссылаются на отсутствующие столбцы новой ревизии
-- **THEN** приложение сообщает о несовместимости, сохраняя прежние данные и настройки
-- **AND** не сбрасывает условия выборки молча
+### Requirement: SQL available with unsaved CSV edits
+
+The application SHALL allow the SQL editor to open with unsaved table edits. A query SHALL read the saved source CSV without visual filters or unsaved edits, preserving the table's current selection and Undo/Redo history. During table preparation, file saving or an already-running SQL query, the button SHALL remain unavailable.
+
+<a id="scenario-sql-из-изменённой-отфильтрованной-таблицы"></a>
+
+#### Scenario: SQL from an edited filtered table
+
+- **WHEN** the user has edited a cell in a filtered table and runs SELECT through the SQL editor
+- **THEN** the query sees all matching rows of the saved CSV and original cell values
+- **AND** current table filters, unsaved edits and Undo/Redo history are preserved
+- **AND** the source CSV does not change
+
+<a id="scenario-активная-операция-сохраняет-блокировку-запуска"></a>
+
+#### Scenario: Active operation retains the launch lock
+
+- **WHEN** table preparation, CSV saving or SQL execution is in progress
+- **THEN** the SQL editor button remains disabled until the relevant operation finishes
+
+<a id="requirement-порядок-фокуса-и-редактора-в-cocoa-smoke"></a>
+
+### Requirement: Focus and editor ordering in Cocoa smoke
+
+The isolated native check SHALL passively log its own window activation, focus changes and safe discovery, closure and destruction of the standard ordinary and pinned cell editor. Observation SHALL NOT consume events or record cell data, paths, window titles or properties of other applications. Phases before and after edit/dispatch and its own cleanup SHALL distinguish an editor absent after edit from early closure of a discovered editor during the first dispatch. Discovery records SHALL NOT be presented as precise constructor timestamps. All assertions, real Cocoa, native traversals, an active CSV worker, cancellation and the external 60-second limit SHALL remain.
+
+<a id="scenario-редактор-закрылся-при-доставке-событий"></a>
+
+#### Scenario: Editor closed during event delivery
+- **WHEN** the standard editor is discovered immediately after edit but closes before the first dispatch finishes
+- **THEN** the log shows discovery and closure in order and the missing-visible-editor check remains a failure
+- **AND** closure during its own cleanup has a separate marker
+
+<a id="scenario-редактор-не-создан"></a>
+
+#### Scenario: Editor not created
+- **WHEN** edit does not create an editor
+- **THEN** the log shows state before/after edit and dispatch without a false creation event
+- **AND** the original assertion does not become a success or retry
+
+<a id="scenario-исключение-и-позднее-уничтожение"></a>
+
+#### Scenario: Exception and late destruction
+- **WHEN** activation or the editor check raises an exception
+- **THEN** the observer and signals are disconnected, and late destruction neither accesses a deleted Qt object nor writes to a closed observation log
+
+<a id="scenario-историческая-причина-не-воспроизведена"></a>
+
+#### Scenario: Historical cause not reproduced
+- **WHEN** controlled regressions and source/frozen Cocoa pass without reproducing the original error
+- **THEN** the report records the result and diagnostic limits without claiming to have fixed the unknown cause
+
+<a id="requirement-обнаружение-внешнего-изменения-источника"></a>
+
+### Requirement: Detect external source changes
+The application SHALL detect modification, replacement or disappearance of an open CSV/TSV tab's source and display that state without automatically discarding edits, reloading or writing to the file.
+
+<a id="scenario-источник-изменён-внешним-редактором"></a>
+
+#### Scenario: Source changed by an external editor
+- **WHEN** the revision metadata of an open source differs from the document's accepted revision
+- **THEN** the application displays the external-change state and provides explicit reload
+- **AND** the current table, filters, sorting, unsaved edits and Undo/Redo history remain in place
+
+<a id="scenario-атомарная-замена-или-удаление"></a>
+
+#### Scenario: Atomic replacement or deletion
+- **WHEN** an external process replaces the file at the same path or deletes it
+- **THEN** the application detects the changed or missing source without closing the tab
+- **AND** an unavailable file does not cause loss of current edits
+
+<a id="scenario-собственное-сохранение"></a>
+
+#### Scenario: Own save
+- **WHEN** the application successfully saves the document and accepts the written source's revision
+- **THEN** its own accepted revision does not remain marked as an external change
+
+<a id="requirement-явная-безопасная-перезагрузка-csv"></a>
+
+### Requirement: Explicit safe CSV reload
+The application SHALL reload the source through an explicit cancellable background operation that preserves the previous format, filters, sorting and compatible view settings. The new result MUST replace the document only after successful preparation and verification of revision stability.
+
+<a id="scenario-перезагрузка-выборки-за-пределами-буфера"></a>
+
+#### Scenario: Reload a selection beyond the buffer
+- **WHEN** the user reloads a changed CSV whose matching rows also occur beyond the first batch
+- **THEN** the application applies the previous filters and all sort keys to the entire new file and displays the first bounded batch of the result
+- **AND** the previous format, visible columns, order and pinning of compatible columns are preserved
+- **AND** the source remains unchanged and other tabs retain their state
+
+<a id="scenario-незавершённое-редактирование-ячейки"></a>
+
+#### Scenario: Unfinished cell edit
+- **WHEN** the user invokes Reload with a cell editor open
+- **THEN** the application asks the user to finish or cancel editing first
+- **AND** does not discard editor text or start reloading
+
+<a id="scenario-внешнее-изменение-во-время-редактирования"></a>
+
+#### Scenario: External change during editing
+- **WHEN** the source changes while a cell editor is already open and the user accepts the entered text
+- **THEN** the application retains it as a local edit to the previous revision with Undo and recovery, without rereading the source or transferring it to new rows
+- **AND** new editing actions remain unavailable until a new revision is accepted
+
+<a id="scenario-конфликтующая-фоновая-операция"></a>
+
+#### Scenario: Conflicting background operation
+- **WHEN** a write, SQL query, change review or another operation requiring the old document is running
+- **THEN** Reload is unavailable until that operation finishes or is cancelled
+- **AND** no conflicting reload starts
+
+<a id="scenario-перезагрузка-из-unique"></a>
+
+#### Scenario: Reload from Unique
+- **WHEN** the user successfully reloads the source from Unique mode
+- **THEN** the application displays the main CSV selection with the previous filters and sorting
+- **AND** separate SQL results remain unchanged
+
+<a id="scenario-отказ-от-потери-несохранённых-правок"></a>
+
+#### Scenario: Decline loss of unsaved edits
+- **WHEN** the user invokes Reload with unsaved edits and does not confirm discarding them
+- **THEN** the application leaves the previous data, edits and Undo/Redo history unchanged
+- **AND** does not overwrite the external source
+
+<a id="scenario-подтверждённое-отбрасывание-после-успеха"></a>
+
+#### Scenario: Confirmed discard after success
+- **WHEN** the user explicitly confirms discarding unsaved edits and the new revision is successfully prepared
+- **THEN** the application accepts the new data and revision, retains selection settings and starts a clean document history
+- **AND** Undo does not transfer edits from the previous source to new rows
+
+<a id="scenario-ошибка-или-отмена-подготовки"></a>
+
+#### Scenario: Preparation error or cancellation
+- **WHEN** reload is cancelled or reading fails, including a missing file
+- **THEN** the previous table, unsaved edits and Undo/Redo history remain even after discard was confirmed
+- **AND** prepared temporary data is released and a late response from the cancelled operation is not applied
+
+<a id="scenario-источник-меняется-во-время-перезагрузки"></a>
+
+#### Scenario: Source changes during reload
+- **WHEN** the source revision after preparation differs from its revision before reading
+- **THEN** the application reports another change and does not accept a result from the changing source
+- **AND** the previous document and its edits are preserved
+
+<a id="scenario-несовместимая-схема"></a>
+
+#### Scenario: Incompatible schema
+- **WHEN** saved filter conditions, including empty ones, sorting, types or view settings, including pinning, refer to columns missing in the new revision
+- **THEN** the application reports incompatibility while preserving previous data and settings
+- **AND** does not silently reset selection conditions

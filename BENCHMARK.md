@@ -1,96 +1,110 @@
-# CSV Workbench: замеры больших CSV
+<a id="csv-workbench-замеры-больших-csv"></a>
 
-Здесь собраны исторические профили развития desktop-приложения. Каждый раздел описывает свою версию кода, данные и метод измерения; это не единый прогон текущего релиза. Сравнивать числа между разными профилями напрямую нельзя. RSS всего процесса, бюджет движка и наблюдаемый временный диск обозначены отдельно и не являются гарантией для произвольного CSV.
+# CSV Workbench: large CSV benchmarks
 
-## Навигация по замерам
+This document collects historical performance profiles of the desktop application. Each section describes its own code version, data and measurement method; these are not a single run of the current release. Results from different profiles cannot be compared directly. Whole-process RSS, engine budgets and observed temporary disk use are reported separately and do not guarantee resource use for arbitrary CSV files.
 
-| Профиль | Отчёт | Что проверялось |
+<a id="навигация-по-замерам"></a>
+
+## Benchmark index
+
+| Profile | Report | Coverage |
 | --- | --- | --- |
-| Сортировка и unique после внедрения Polars | [Раздел ниже](#повтор-после-внедрения-polars) | Широкие CSV на 5/20 млн строк, высокая и низкая кардинальность. |
-| Две вкладки | [Раздел ниже](#v02-сортировка-и-unique-в-двух-вкладках) | Совместная сортировка и unique, память и интервалы таймера Qt. |
-| SQL-сортировка широкого CSV | [Архив 2026-11-30](openspec/changes/archive/2026-11-30-bound-wide-csv-sql-sort/benchmarks.md) | 4000 выходных столбцов, результат, бюджет DuckDB и активная отмена. |
-| Массовые правки на диске | [Архив 2026-11-20](openspec/changes/archive/2026-11-20-disk-backed-csv-edits/benchmarks.md) | Замена, дисковая история, переключение снимков Undo/Redo и восстановление. |
-| Виртуальное выделение | [Архив 2026-12-05](openspec/changes/archive/2026-12-05-virtual-csv-selection/benchmarks.md) | Агрегаты, полный экспорт и заполнение диапазонов неподгруженных строк. |
-| Фильтр точных значений столбца | [Архив 2026-12-08](openspec/changes/archive/2026-12-08-filter-csv-column-values/benchmarks.md) | Частоты и страницы вариантов с фильтром и несохранёнными правками. |
-| Снижение памяти unique и вариантов фильтра | [Архив 2026-12-08](openspec/changes/archive/2026-12-08-bound-csv-distinct-memory/benchmarks.md) | Разбиение distinct, последняя страница, высокая кардинальность и отмена фаз. |
+| Sorting and unique values after adopting Polars | [Section below](#rerun-after-adopting-polars) | Wide CSV files with 5/20 million rows, high and low cardinality. |
+| Two tabs | [Section below](#v02-sorting-and-unique-values-in-two-tabs) | Concurrent sorting and unique values, memory and Qt timer intervals. |
+| SQL sorting of wide CSV files | [2026-11-30 archive](openspec/changes/archive/2026-11-30-bound-wide-csv-sql-sort/benchmarks.md) | 4000 output columns, result correctness, DuckDB budget and active cancellation. |
+| Disk-backed bulk edits | [2026-11-20 archive](openspec/changes/archive/2026-11-20-disk-backed-csv-edits/benchmarks.md) | Replacement, disk-backed history, switching Undo/Redo snapshots and recovery. |
+| Virtual selection | [2026-12-05 archive](openspec/changes/archive/2026-12-05-virtual-csv-selection/benchmarks.md) | Aggregates, complete export and filling ranges of unloaded rows. |
+| Exact-value column filter | [2026-12-08 archive](openspec/changes/archive/2026-12-08-filter-csv-column-values/benchmarks.md) | Frequencies and paged choices with filters and unsaved edits. |
+| Lower memory use for unique values and filter choices | [2026-12-08 archive](openspec/changes/archive/2026-12-08-bound-csv-distinct-memory/benchmarks.md) | Partitioned distinct calculation, last page, high cardinality and cancellation during each phase. |
 
-Архивные отчёты содержат собственные исходные данные, ограничения и команды воспроизведения. Текущее поведение интерфейса описано в [руководстве](docs/USAGE.md), статус этапов — в [roadmap](ROADMAP.md). Новых замеров при обновлении этой навигации не выполнялось.
+Archived reports retain their original language and include their own input data, limitations and reproduction commands. Current UI behavior is described in the [user guide](docs/USAGE.md), and stage status is in the [roadmap](ROADMAP.md). No new benchmarks were run when updating this index.
 
-## Ранний профиль: открытие, выборка и экспорт
+<a id="ранний-профиль-открытие-выборка-и-экспорт"></a>
 
-Один прогон на macOS 26.6.2, Apple Silicon, Python 3.12 и DuckDB 1.5.6. Каждый запрос выполнен в отдельном процессе с настройками приложения: два потока DuckDB и `memory_limit=512MiB` на подключение.
+## Early profile: opening, selection and export
 
-Малый CSV: 1 040 017 байт, 1 000 записей. Большой CSV: 2 184 000 017 байт (2,03 ГиБ), 2 100 000 записей. Поля: восьмизначный текстовый ID, метка `match` у каждой десятой записи и текст из 1 024 символов. Выборка фильтрует по `match`, сортирует ID по убыванию и оставляет ID и текст. Экспорт большого файла содержит 210 000 записей.
+One run on macOS 26.6.2, Apple Silicon, Python 3.12 and DuckDB 1.5.6. Each query ran in a separate process with the application's settings: two DuckDB threads and `memory_limit=512MiB` per connection.
 
-| Операция | Малый: время | Малый: пик RSS | Малый: временный диск | Большой: время | Большой: пик RSS | Большой: временный диск |
+Small CSV: 1 040 017 bytes, 1 000 records. Large CSV: 2 184 000 017 bytes (2.03 GiB), 2 100 000 records. Fields: an eight-digit text ID, the label `match` on every tenth record and a 1 024-character payload. The selection filters on `match`, sorts ID in descending order and keeps ID and payload. The large-file export contains 210 000 records.
+
+| Operation | Small: time | Small: peak RSS | Small: temporary disk | Large: time | Large: peak RSS | Large: temporary disk |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Открытие, первые 200 строк | 0,010 с | 51,2 МиБ | 0,0 МиБ | 0,015 с | 80,9 МиБ | 0,0 МиБ |
-| Подсчёт записей | 0,010 с | 50,9 МиБ | 0,0 МиБ | 0,862 с | 111,5 МиБ | 0,0 МиБ |
-| Фильтр и сортировка, первые 200 строк | 0,013 с | 54,1 МиБ | 0,0 МиБ | 3,522 с | 3 272,0 МиБ | 0,0 МиБ |
-| Экспорт всей выборки | 0,015 с | 54,5 МиБ | 0,0 МиБ | 3,737 с | 3 276,6 МиБ | 121,2 МиБ |
+| Open, first 200 rows | 0.010 s | 51.2 MiB | 0.0 MiB | 0.015 s | 80.9 MiB | 0.0 MiB |
+| Count records | 0.010 s | 50.9 MiB | 0.0 MiB | 0.862 s | 111.5 MiB | 0.0 MiB |
+| Filter and sort, first 200 rows | 0.013 s | 54.1 MiB | 0.0 MiB | 3.522 s | 3 272.0 MiB | 0.0 MiB |
+| Export the entire selection | 0.015 s | 54.5 MiB | 0.0 MiB | 3.737 s | 3 276.6 MiB | 121.2 MiB |
 
-Повтор: `uv run python scripts/benchmark_csv.py path/to/small.csv path/to/large.csv`. Время измеряется внутри дочернего процесса, без запуска Python. RSS — пик процесса. Диск — максимальная наблюдаемая сумма размеров временных файлов с интервалом 20 мс; финальный файл исключён, но его временная копия учитывается. Короткие пики могут быть пропущены. Замер выполняет операции последовательно, без Qt и без очистки файлового кэша.
+Reproduce: `uv run python scripts/benchmark_csv.py path/to/small.csv path/to/large.csv`. Time is measured inside the child process, excluding Python startup. RSS is the process peak. Disk use is the maximum observed sum of temporary file sizes, sampled every 20 ms; the final output file is excluded, but its temporary copy is included. Brief peaks may be missed. Operations run sequentially, without Qt or clearing the filesystem cache.
 
-Лимит DuckDB не является пределом RSS. Эти данные не гарантируют работу сортировки на машинах с малым объёмом RAM. Догрузка через OFFSET может повторять часть работы, а ранее загруженные строки остаются в модели.
+The DuckDB limit is not a cap on RSS. These results do not guarantee that sorting will work on machines with little RAM. Loading through OFFSET may repeat some work, and previously loaded rows remain in the model.
 
-## 5 и 20 млн записей: сортировка и unique
+<a id="5-и-20-млн-записей-сортировка-и-unique"></a>
 
-Один прогон на macOS Apple Silicon, Python 3.12 и DuckDB 1.5.6. Вход: восемь цифр ID в порядке убывания, метка `match` у каждой десятой строки, иначе `other`, и повторяющийся текст из 8 или 256 символов. Сортировка и unique работают по 10% записей; ключ ID имеет 500 тыс. или 2 млн различных значений. Сортировка сохраняет ID и текст. Измерения операций раздельные, без Qt.
+## 5 and 20 million records: sorting and unique values
 
-В таблице каждая ячейка — **секунды / пик RSS, МиБ / наблюдаемый временный диск, МиБ**. Сортировка с кэшем и unique включают запись Parquet и чтение двух порций. Базовая сортировка — прежний путь запроса, возвращающий только первую порцию без сохранения результата. Нули по диску означают, что выборка с интервалом 20 мс не зарегистрировала файлы.
+One run on macOS Apple Silicon, Python 3.12 and DuckDB 1.5.6. Input: eight-digit IDs in descending order, `match` on every tenth row and `other` on the rest, and a repeated payload of 8 or 256 characters. Sorting and unique values operate on 10% of records; the ID key has 500 thousand or 2 million distinct values. Sorting keeps ID and payload. Operations were measured separately, without Qt.
 
-| Профиль (байт) | Первые 200 строк | Базовая сортировка | Сортировка с кэшем | Unique с частотами |
+Each cell below is **seconds / peak RSS in MiB / observed temporary disk in MiB**. Cached sorting and unique values include writing Parquet and reading two batches. Baseline sorting is the previous query path, which returns only the first batch without saving the result. Zero disk use means that 20 ms sampling detected no files.
+
+| Profile (bytes) | First 200 rows | Baseline sorting | Cached sorting | Unique values with frequencies |
 | --- | ---: | ---: | ---: | ---: |
-| 5 млн, узкий (120 000 017) | 0,018 / 80,5 / 0 | 0,801 / 346,4 / 0 | 0,828 / 403,1 / 2,0 | 0,633 / 388,2 / 2,0 |
-| 20 млн, узкий (480 000 017) | 0,013 / 80,5 / 0 | 3,034 / 1 109,8 / 0 | 3,334 / 1 110,3 / 7,0 | 2,403 / 1 110,4 / 6,0 |
-| 5 млн, широкий (1 360 000 017) | 0,011 / 80,4 / 0 | 2,738 / 2 165,7 / 0 | 2,780 / 2 169,0 / 1,5 | 2,107 / 2 168,1 / 0 |
-| 20 млн, широкий (5 440 000 017) | 0,012 / 81,0 / 0 | 10,852 / 8 358,6 / 0 | 11,379 / 8 359,9 / 152,3 | 8,466 / 8 360,3 / 8,1 |
+| 5 million, narrow (120 000 017) | 0.018 / 80.5 / 0 | 0.801 / 346.4 / 0 | 0.828 / 403.1 / 2.0 | 0.633 / 388.2 / 2.0 |
+| 20 million, narrow (480 000 017) | 0.013 / 80.5 / 0 | 3.034 / 1 109.8 / 0 | 3.334 / 1 110.3 / 7.0 | 2.403 / 1 110.4 / 6.0 |
+| 5 million, wide (1 360 000 017) | 0.011 / 80.4 / 0 | 2.738 / 2 165.7 / 0 | 2.780 / 2 169.0 / 1.5 | 2.107 / 2 168.1 / 0 |
+| 20 million, wide (5 440 000 017) | 0.012 / 81.0 / 0 | 10.852 / 8 358.6 / 0 | 11.379 / 8 359.9 / 152.3 | 8.466 / 8 360.3 / 8.1 |
 
-Повтор: `uv run python scripts/benchmark_csv.py narrow-5000000.csv narrow-20000000.csv wide-5000000.csv wide-20000000.csv`. В каждом файле заголовок `id,label,payload`, для строки с индексом `i` от 0 до `N-1`: ID `f"{N-i:08}"`, метка `match` при `i % 10 == 0`, иначе `other`, текст `x` длиной 8 или 256, разделитель запятая, окончания LF.
+Reproduce: `uv run python scripts/benchmark_csv.py narrow-5000000.csv narrow-20000000.csv wide-5000000.csv wide-20000000.csv`. Each file has the header `id,label,payload`. For a row at index `i` from 0 to `N-1`: ID is `f"{N-i:08}"`, label is `match` when `i % 10 == 0` and `other` otherwise, and payload is `x` repeated 8 or 256 times. The delimiter is a comma and line endings are LF.
 
-Буфер Qt ограничен 600 строками. Дисковый кэш устраняет повторную сортировку при прокрутке, но не снижает начальный пик RSS. На широком CSV из 20 млн строк обе тяжёлые операции использовали около 8,17 ГиБ. Бюджет RAM для тяжёлых операций пока не подтверждён; профиль unique с низкой кардинальностью и параллельные операции не замерялись.
+The Qt buffer is limited to 600 rows. The disk cache avoids repeated sorting during scrolling, but does not reduce initial peak RSS. On the wide CSV with 20 million rows, both heavy operations used about 8.17 GiB. At this stage, a RAM budget for heavy operations had not been confirmed; low-cardinality unique values and concurrent operations had not been measured.
 
-## Повтор после внедрения Polars
+<a id="повтор-после-внедрения-polars"></a>
 
-Тот же широкий профиль (256 символов полезной нагрузки, 1,36 и 5,44 ГБ). Polars 1.44.2 читает CSV блоками по 8 МиБ и записывает нужные данные в Parquet; DuckDB сортирует или считает частоты по этим блокам. Сортировка и unique по ID используют тот же фильтр на 10% строк. Unique по метке считает обе категории по **всем** строкам (5 или 20 млн). Время включает подготовку и чтение двух порций результата; RSS и временный диск измерены как выше. Единственный прогон на macOS, операции измерялись по отдельности.
+## Rerun after adopting Polars
 
-| Операция | 5 млн: с / RSS МиБ / диск МиБ | 20 млн: с / RSS МиБ / диск МиБ |
+The same wide profile (256-character payloads, 1.36 and 5.44 GB). Polars 1.44.2 reads CSV in 8 MiB blocks and writes the required data to Parquet; DuckDB sorts or counts frequencies over those blocks. Sorting and unique IDs use the same filter selecting 10% of rows. Unique labels count both categories over **all** rows (5 or 20 million). Time includes preparation and reading two result batches; RSS and temporary disk are measured as above. One run on macOS, with operations measured separately.
+
+| Operation | 5 million: s / RSS MiB / disk MiB | 20 million: s / RSS MiB / disk MiB |
 | --- | ---: | ---: |
-| Первые 200 строк | 0,011 / 80,4 / 0 | 0,011 / 80,7 / 0 |
-| Сортировка с кэшем | 0,841 / 550,4 / 2,5 | 3,361 / 941,2 / 145,4 |
-| Unique: ID | 0,782 / 267,6 / 1,4 | 3,014 / 402,0 / 8,7 |
-| Unique: метка (2 значения) | 0,739 / 218,5 / 0,1 | 2,879 / 231,8 / 0,3 |
+| First 200 rows | 0.011 / 80.4 / 0 | 0.011 / 80.7 / 0 |
+| Cached sorting | 0.841 / 550.4 / 2.5 | 3.361 / 941.2 / 145.4 |
+| Unique IDs | 0.782 / 267.6 / 1.4 | 3.014 / 402.0 / 8.7 |
+| Unique labels (2 values) | 0.739 / 218.5 / 0.1 | 2.879 / 231.8 / 0.3 |
 
-На 20 млн пик RSS относительно предыдущего прогона уменьшился на 89% при сортировке и на 95% при unique по ID. Это измеренный профиль, а не жёсткий предел RAM: более широкая выборка, высокая доля совпадений, менее сжимаемые данные и параллельные операции меняют результат. Замер двух значений не имеет исходного результата для прямого сравнения.
+At 20 million rows, peak RSS fell by 89% for sorting and 95% for unique IDs compared with the previous run. This is a measured profile, not a hard RAM cap: wider selections, a higher match rate, less compressible data and concurrent operations change the result. The two-value benchmark has no baseline for direct comparison.
 
-## AND/OR: фильтрация перед накоплением Parquet
+<a id="andor-фильтрация-перед-накоплением-parquet"></a>
 
-Тот же широкий CSV: 20 млн строк, 5 440 000 017 байт. Условия: `label` содержит `MATCH`, `id` содержит `0000`. AND оставляет 3 260 строк, OR — 2 013 140. Сортировка по ID по убыванию выводит ID и payload. Unique по ID имеет высокую кардинальность; unique по label — одно значение для AND и два для OR. Один прогон каждого варианта на macOS; результаты не являются средними. Повтор: `uv run python scripts/benchmark_csv.py --and-or wide-20000000.csv`.
+## AND/OR: filtering before accumulating Parquet
 
-До изменения Polars записывал нужные столбцы всех строк, затем DuckDB фильтровал накопленные файлы. После изменения DuckDB применяет тот же предикат к одному временному блоку, сохраняя только совпадения и нужные столбцы. Пик диска измеряется выборкой каждые 20 мс и включает промежуточные файлы, результат и spill DuckDB. Размер накопленного Parquet измеряется после подготовки, перед сортировкой или агрегацией.
+The same wide CSV: 20 million rows, 5 440 000 017 bytes. Conditions: `label` contains `MATCH`, `id` contains `0000`. AND retains 3 260 rows; OR retains 2 013 140. Sorting by descending ID outputs ID and payload. Unique IDs have high cardinality; unique labels yield one value for AND and two for OR. Each variant ran once on macOS; results are not averages. Reproduce: `uv run python scripts/benchmark_csv.py --and-or wide-20000000.csv`.
 
-| Операция | Время, с до → после | Пик RSS, МиБ до → после | Пик диска, МиБ до → после | Накопленный Parquet, МиБ до → после |
+Before the change, Polars wrote the required columns of all rows, then DuckDB filtered the accumulated files. After the change, DuckDB applies the same predicate to one temporary block, retaining only matches and required columns. Peak disk use is sampled every 20 ms and includes intermediate files, results and DuckDB spill. Accumulated Parquet size is measured after preparation, before sorting or aggregation.
+
+| Operation | Time, s before → after | Peak RSS, MiB before → after | Peak disk, MiB before → after | Accumulated Parquet, MiB before → after |
 | --- | ---: | ---: | ---: | ---: |
-| AND, сортировка | 3,960 → 5,051 | 266,5 → 279,6 | 8,2 → 0,9 | 8,2 → 0,9 |
-| AND, unique ID | 3,382 → 4,398 | 248,9 → 234,3 | 7,7 → 0,2 | 7,7 → 0,2 |
-| AND, unique label | 3,448 → 4,469 | 247,3 → 237,6 | 7,7 → 0,1 | 7,7 → 0,1 |
-| OR, сортировка | 5,016 → 5,995 | 817,5 → 922,4 | 131,2 → 170,8 | 8,2 → 9,0 |
-| OR, unique ID | 3,967 → 4,883 | 429,4 → 457,5 | 15,7 → 15,3 | 7,7 → 8,3 |
-| OR, unique label | 3,847 → 4,736 | 250,4 → 240,2 | 7,7 → 0,2 | 7,7 → 0,2 |
+| AND, sorting | 3.960 → 5.051 | 266.5 → 279.6 | 8.2 → 0.9 | 8.2 → 0.9 |
+| AND, unique IDs | 3.382 → 4.398 | 248.9 → 234.3 | 7.7 → 0.2 | 7.7 → 0.2 |
+| AND, unique labels | 3.448 → 4.469 | 247.3 → 237.6 | 7.7 → 0.1 | 7.7 → 0.1 |
+| OR, sorting | 5.016 → 5.995 | 817.5 → 922.4 | 131.2 → 170.8 | 8.2 → 9.0 |
+| OR, unique IDs | 3.967 → 4.883 | 429.4 → 457.5 | 15.7 → 15.3 | 7.7 → 8.3 |
+| OR, unique labels | 3.847 → 4.736 | 250.4 → 240.2 | 7.7 → 0.2 | 7.7 → 0.2 |
 
-Фильтрация блоков уменьшает диск при избирательных условиях и при unique по метке. Для этого OR пиковый диск сортировки вырос, а дополнительное чтение и запись блока добавили около секунды. Payload в наборе повторяется и хорошо сжимается; для реальных строк выигрыш может отличаться.
+Block filtering reduces disk use for selective conditions and unique labels. For this OR case, sorting used more peak disk, while the extra block read/write added about a second. The dataset's payload repeats and compresses well; the benefit may differ for real data.
 
-## v0.2: сортировка и unique в двух вкладках
+<a id="v02-сортировка-и-unique-в-двух-вкладках"></a>
 
-Один прогон каждой комбинации на macOS 26.6.2 ARM64. База — код релиза v0.1.0 (`6eeee00`); результат — очередь вкладок и чтение схемы через `LIMIT 0`. Две вкладки открывают один синтетический набор через разные пути. После начальной загрузки и подсчёта строк почти одновременно запрашиваются сортировка по ID по убыванию с выводом ID и полезной нагрузки и unique по ID. Обе выборки фильтруют `label` по `match` (10% строк).
+## v0.2: sorting and unique values in two tabs
 
-| Строк | Версия | Время двух операций, с | Пик RSS, МиБ | Пик временного диска, МиБ | Максимальный интервал таймера Qt, мс |
+One run of each combination on macOS 26.6.2 ARM64. The baseline is release v0.1.0 code (`6eeee00`); the updated version uses a tab queue and schema reads through `LIMIT 0`. Two tabs open the same synthetic dataset through different paths. After initial loading and row counting, descending ID sorting with ID and payload output and unique IDs are requested almost simultaneously. Both selections filter `label` on `match` (10% of rows).
+
+| Rows | Version | Time for both operations, s | Peak RSS, MiB | Peak temporary disk, MiB | Maximum Qt timer interval, ms |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 5 млн | v0.1.0 | 2,74 | 2 259 | 6,1 | 1 383 |
-| 5 млн | v0.2 | 2,40 | 812 | 6,2 | 14,9 |
-| 20 млн | v0.1.0 | 11,71 | 8 452 | 148,1 | 5 942 |
-| 20 млн | v0.2 | 9,35 | 1 139 | 150,4 | 15,5 |
+| 5 million | v0.1.0 | 2.74 | 2 259 | 6.1 | 1 383 |
+| 5 million | v0.2 | 2.40 | 812 | 6.2 | 14.9 |
+| 20 million | v0.1.0 | 11.71 | 8 452 | 148.1 | 5 942 |
+| 20 million | v0.2 | 9.35 | 1 139 | 150.4 | 15.5 |
 
-Время — от отправки двух запросов до отображения первых страниц. Пик RSS включает весь процесс приложения, в том числе исходную загрузку; временный диск замеряется каждые 20 мс и включает оба дисковых результата. Таймер с интервалом 10 мс измеряет паузы обработки событий Qt в режиме offscreen. Это замер одного сценария, а не гарантия пиковой памяти или времени отклика на любых данных. Сама очередь ограничивает число одновременных сканирований; основной выигрыш в RAM и задержке дала замена материализации CSV при определении схемы.
+Time runs from submitting both requests until their first pages are displayed. Peak RSS includes the entire application process, including initial loading; temporary disk is sampled every 20 ms and includes both disk-backed results. A 10 ms timer measures Qt event-loop pauses in offscreen mode. This measures one scenario, not a guarantee of peak memory or response time for arbitrary data. The queue itself limits concurrent scans; most of the RAM and latency improvement came from replacing CSV materialization during schema detection.
 
-Повтор: `uv run --locked python scripts/benchmark_multitab.py wide-5000000.csv wide-20000000.csv`. Для базы укажите через `PYTHONPATH` каталог `src` отдельной копии v0.1.0, используя этот же скрипт. Файлы: заголовок `id,label,payload`, ID с восемью цифрами от 0, метка `match` для каждого десятого ID и `other` для остальных. Полезная нагрузка — четыре цифры (`id % 10000`) и 252 символа `x`; окончание строк LF. Размеры — 1 360 000 017 и 5 440 000 017 байт. Скрипт создаёт дополнительную жёсткую ссылку рядом с каждым входным файлом и удаляет её после замера.
+Reproduce: `uv run --locked python scripts/benchmark_multitab.py wide-5000000.csv wide-20000000.csv`. For the baseline, set `PYTHONPATH` to the `src` directory of a separate v0.1.0 checkout and use the same script. Files: header `id,label,payload`, eight-digit IDs starting at 0, label `match` for every tenth ID and `other` for the rest. The payload is four digits (`id % 10000`) followed by 252 `x` characters; line endings are LF. Sizes are 1 360 000 017 and 5 440 000 017 bytes. The script creates an additional hard link beside each input file and removes it after measurement.

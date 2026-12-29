@@ -1,9 +1,9 @@
 schema: spec-driven
 
 context: |
-  CSV Workbench — настольный редактор и анализатор больших CSV/TSV для macOS, Windows и Linux.
-  Базовый стек: Python 3.12+, uv, PySide6, DuckDB, Polars, pytest, Ruff.
-  Возможности: фильтры и сортировка всего файла, unique с частотами, SQL, правки с Undo/Redo, вкладки и сессии.
-  Исходные CSV меняются только при явном сохранении. Интерфейс получает ограниченные порции строк.
-  Порядок этапов и критерии готовности описаны в ROADMAP.md.
-  Артефакты пишутся на русском; структурные заголовки OpenSpec и SHALL/MUST остаются на английском.
+  CSV Workbench is a desktop editor and analyzer for large CSV/TSV files on macOS, Windows and Linux.
+  Core stack: Python 3.12+, uv, PySide6, DuckDB, Polars, pytest, Ruff.
+  Features: whole-file filtering and sorting, unique values with frequencies, SQL, editing with Undo/Redo, tabs and sessions.
+  Source CSV files change only on explicit save. The interface receives bounded batches of rows.
+  Stage order and completion criteria are described in ROADMAP.md.
+  Write artifacts in English, retaining standard OpenSpec headings and SHALL/MUST requirements.

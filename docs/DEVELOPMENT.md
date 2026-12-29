@@ -1,39 +1,47 @@
-# Разработка CSV Workbench
+<a id="разработка-csv-workbench"></a>
 
-[README](../README.md) · [Руководство пользователя](USAGE.md) · [Roadmap](../ROADMAP.md)
+# Developing CSV Workbench
 
-## Окружение
+[README](../README.md) · [User guide](USAGE.md) · [Roadmap](../ROADMAP.md)
 
-Нужны Python 3.12+ и uv. Из корня проекта установите зависимости приложения, тестов и упаковки:
+<a id="окружение"></a>
+
+## Environment
+
+You need Python 3.12+ and uv. From the project root, install the application, test, and packaging dependencies:
 
 ```sh
 uv sync --locked --python 3.12 --extra desktop --extra dev --extra build
 uv run --locked --extra desktop csv-workbench
 ```
 
-Набор `desktop` устанавливает PySide6 для графического интерфейса; `dev` — pytest и Ruff; `build` — PyInstaller. Общий движок использует DuckDB, Polars и charset-normalizer. На macOS версии PySide6-Essentials и shiboken6 закреплены совместно в `pyproject.toml` и `uv.lock`.
+The `desktop` extra installs PySide6 for the graphical interface; `dev` installs pytest and Ruff; `build` installs PyInstaller. The shared engine uses DuckDB, Polars, and charset-normalizer. On macOS, PySide6-Essentials and shiboken6 versions are pinned together in `pyproject.toml` and `uv.lock`.
 
-На Ubuntu 24.04 CI устанавливает системные библиотеки Qt следующими командами:
+On Ubuntu 24.04, CI installs the Qt system libraries with:
 
 ```sh
 sudo apt-get update
 sudo apt-get install -y libegl1 libxcb-cursor0 libxkbcommon-x11-0
 ```
 
-## Устройство проекта
+<a id="устройство-проекта"></a>
 
-| Область | Основные файлы |
+## Project structure
+
+| Area | Main files |
 | --- | --- |
-| Запуск и диагностика | [`main.py`](../src/csv_workbench/main.py), [`app_diagnostics.py`](../src/csv_workbench/app_diagnostics.py) |
-| Окно, таблица и фоновые операции | [`ui.py`](../src/csv_workbench/ui.py), [`accessibility.py`](../src/csv_workbench/accessibility.py) |
-| Формат CSV, выборки и дисковые результаты | [`core.py`](../src/csv_workbench/core.py), [`wide.py`](../src/csv_workbench/wide.py), [`csv_cache.py`](../src/csv_workbench/csv_cache.py) |
-| Правки, история и восстановление | [`edits.py`](../src/csv_workbench/edits.py), [`recovery.py`](../src/csv_workbench/recovery.py), [`reload.py`](../src/csv_workbench/reload.py) |
+| Startup and diagnostics | [`main.py`](../src/csv_workbench/main.py), [`app_diagnostics.py`](../src/csv_workbench/app_diagnostics.py) |
+| Window, table, and background operations | [`ui.py`](../src/csv_workbench/ui.py), [`accessibility.py`](../src/csv_workbench/accessibility.py) |
+| CSV formats, queries, and results on disk | [`core.py`](../src/csv_workbench/core.py), [`wide.py`](../src/csv_workbench/wide.py), [`csv_cache.py`](../src/csv_workbench/csv_cache.py) |
+| Edits, history, and recovery | [`edits.py`](../src/csv_workbench/edits.py), [`recovery.py`](../src/csv_workbench/recovery.py), [`reload.py`](../src/csv_workbench/reload.py) |
 | SQL | [`sql_source.py`](../src/csv_workbench/sql_source.py), [`sql_results.py`](../src/csv_workbench/sql_results.py), [`sql_sort.py`](../src/csv_workbench/sql_sort.py), [`sql_completion.py`](../src/csv_workbench/sql_completion.py) |
-| Сессии и настройки | [`session.py`](../src/csv_workbench/session.py), [`presets.py`](../src/csv_workbench/presets.py), [`recent.py`](../src/csv_workbench/recent.py) |
+| Sessions and settings | [`session.py`](../src/csv_workbench/session.py), [`presets.py`](../src/csv_workbench/presets.py), [`recent.py`](../src/csv_workbench/recent.py) |
 
-Таблица читает ограниченное окно данных. Фильтры, сортировка, unique, поиск и экспорт обрабатывают всю текущую выборку. Тяжёлые задачи выполняются в фоне; их отмена и устаревшие результаты проверяются отдельно. Правки и история хранятся на временном диске. Save сохраняет весь документ, экспорт — выбранное представление.
+The table reads a bounded window of data. Filters, sorting, unique-value queries, search, and export process the whole current result. Heavy tasks run in the background; cancellation and stale results are tested separately. Edits and history are stored on temporary disk. Save writes the whole document; export writes the selected view.
 
-## Тесты и проверки
+<a id="тесты-и-проверки"></a>
+
+## Tests and checks
 
 ```sh
 uv run --locked --extra desktop --extra dev --extra build pytest
@@ -41,59 +49,65 @@ uv run --locked --extra desktop --extra dev --extra build ruff check src tests s
 uv lock --check
 ```
 
-Если меняются спецификации, выполните установленным OpenSpec CLI:
+When specifications change, run the installed OpenSpec CLI:
 
 ```sh
 openspec validate --all --strict
 ```
 
-Быстрый smoke запускает реальный путь открытия и экспорта на контрольных данных:
+The quick smoke test exercises the real open and export path with reference data:
 
 ```sh
 uv run --locked --extra desktop csv-workbench --smoke-test
 ```
 
-На macOS отдельно доступна нативная проверка Cocoa/Accessibility:
+A native Cocoa/Accessibility check is also available on macOS:
 
 ```sh
 uv run --locked --extra desktop csv-workbench --accessibility-smoke-test
 ```
 
-Нативный тест открывает окно и проверяет настоящий редактор, фокус, обход Accessibility, активную отмену и очистку таблиц. Окно должно сохранять активность во время проверки: потеря фокуса может закрыть редактор и завершить тест ошибкой. Такой результат фиксируется как ошибка проверки; успешные unit-тесты его не заменяют. Полный ручной сценарий VoiceOver учитывается отдельно.
+The native test opens a window and checks the actual editor, focus, Accessibility traversal, active cancellation, and table cleanup. The window must remain active during the check: losing focus may close the editor and fail the test. Record that result as a failed check; passing unit tests do not replace it. The full manual VoiceOver workflow is tracked separately.
 
-## Автономная сборка
+<a id="автономная-сборка"></a>
 
-На целевой ОС и архитектуре:
+## Standalone build
+
+On the target OS and architecture:
 
 ```sh
 uv run --locked --extra desktop --extra build python scripts/build_desktop.py
 ```
 
-Скрипт собирает приложение, проверяет его запуск и создаёт архив в `dist/`. На macOS дополнительно проверяются версия bundle, подпись и нативный frozen Cocoa smoke. Ошибка обязательной проверки останавливает упаковку.
+The script builds the application, checks that it launches, and creates an archive in `dist/`. On macOS, it also verifies the bundle version, signature, and native Cocoa smoke test in the frozen application. Failure of a required check stops packaging.
 
-| Платформа | Исполняемый файл |
+| Platform | Executable |
 | --- | --- |
 | Windows | `dist/csv-workbench/csv-workbench.exe` |
 | Linux | `dist/csv-workbench/csv-workbench` |
 | macOS | `dist/csv-workbench.app/Contents/MacOS/csv-workbench` |
 
-[`Desktop builds`](../.github/workflows/desktop.yml) выполняет весь pytest и сборку отдельно на Windows x64, Linux x64, macOS Intel и Apple Silicon. Linux-задание устанавливает нужные системные библиотеки Qt. Сборка одной архитектуры не подтверждает другую; результаты CI относятся к точному commit SHA. Текущий статус проверок хранится в [roadmap](../ROADMAP.md) и отчётах OpenSpec.
+[`Desktop builds`](../.github/workflows/desktop.yml) runs the full pytest suite and builds separately on Windows x64, Linux x64, macOS Intel, and Apple Silicon. The Linux job installs the required Qt system libraries. A build for one architecture does not verify another; CI results apply to the exact commit SHA. Current verification status is recorded in the [roadmap](../ROADMAP.md) and OpenSpec reports.
 
-## Большие файлы и замеры
+<a id="большие-файлы-и-замеры"></a>
 
-Методика, схемы входных данных, результаты и ограничения собраны в [BENCHMARK.md](../BENCHMARK.md). Для повторения используйте соответствующий скрипт и данные того же профиля, например:
+## Large files and benchmarks
+
+[BENCHMARK.md](../BENCHMARK.md) contains the methodology, input schemas, results, and limitations. To repeat a measurement, use the relevant script and data with the same profile, for example:
 
 ```sh
 uv run --locked --extra desktop python scripts/benchmark_csv.py path/to/small.csv path/to/large.csv
 uv run --locked --extra desktop python scripts/benchmark_multitab.py wide-5000000.csv wide-20000000.csv
 ```
 
-Скрипты с `resource` рассчитаны на macOS/Linux. Сверяйте схему CSV с разделом отчёта. Изменения обработки больших данных сопровождаются замерами времени, пика RSS и временного диска на 5 и 20 млн строк. Указывайте долю выбранных строк, ширину данных, число уникальных значений, версии движков и включён ли Qt в замер. Лимит памяти DuckDB не равен пределу RSS всего приложения.
+Scripts that use `resource` target macOS/Linux. Check the CSV schema against the relevant report section. Changes to large-data processing should include measurements of elapsed time, peak RSS, and temporary disk usage on 5 and 20 million rows. State the proportion of rows selected, data width, number of unique values, engine versions, and whether Qt is included in the measurement. DuckDB's memory budget is not a limit on the whole application's RSS.
 
-## Изменения через OpenSpec
+<a id="изменения-через-openspec"></a>
 
-Для функционального этапа создаются proposal, design, tasks и дельты требований в `openspec/changes/`. Реализация сопровождается содержательными регрессионными тестами; результаты и ограничения записываются в отчёт, а статус — в roadmap. После выполнения этап архивируется с обновлением активных спецификаций.
+## Changes through OpenSpec
 
-Актуальные контракты: [CSV и таблица](../openspec/specs/csv-preview/spec.md), [поставка desktop-приложения](../openspec/specs/desktop-distribution/spec.md). Исторические планы и результаты находятся в `openspec/changes/archive/`; они описывают состояние соответствующих коммитов.
+A functional stage has a proposal, design, tasks, and requirement deltas in `openspec/changes/`. Implementation includes meaningful regression tests; results and limitations go in a report, and status goes in the roadmap. Once the stage is complete, it is archived and the active specifications are updated.
 
-Изменения README и описаний пакета не требуют повторных замеров CSV. Перед публикацией новой версии проверяются точный релизный коммит, четыре автономных пакета и их контрольные суммы; инструкции и отчёты прежних релизов находятся в [`docs/releases/`](releases/).
+Current contracts: [CSV and table](../openspec/specs/csv-preview/spec.md), [desktop application distribution](../openspec/specs/desktop-distribution/spec.md). Current guides and active specifications are maintained in English. Historical manual-check reports and plans in `openspec/changes/archive/` retain their original language and describe the state of their respective commits.
+
+README and package-description changes do not require new CSV benchmarks. Before publishing a new version, verify the exact release commit, four standalone packages, and their checksums. Instructions and reports for previous releases are in [`docs/releases/`](releases/).
