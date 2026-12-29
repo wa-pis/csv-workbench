@@ -10,7 +10,7 @@ This document collects historical performance profiles of the desktop applicatio
 
 | Profile | Report | Coverage |
 | --- | --- | --- |
-| Typed sorting with edits | [2026-12-29 report](openspec/changes/sort-csv-by-value-type/benchmarks.md) | 5/20 million rows, integer/number/date and multiple keys, complete independent oracles and active cancellation. |
+| Typed sorting with edits | [2026-12-29 report](openspec/changes/archive/2026-12-29-sort-csv-by-value-type/benchmarks.md) | 5/20 million rows, integer/number/date and multiple keys, complete independent oracles and active cancellation. |
 | Sorting and unique values after adopting Polars | [Section below](#rerun-after-adopting-polars) | Wide CSV files with 5/20 million rows, high and low cardinality. |
 | Two tabs | [Section below](#v02-sorting-and-unique-values-in-two-tabs) | Concurrent sorting and unique values, memory and Qt timer intervals. |
 | SQL sorting of wide CSV files | [2026-11-30 archive](openspec/changes/archive/2026-11-30-bound-wide-csv-sql-sort/benchmarks.md) | 4000 output columns, result correctness, DuckDB budget and active cancellation. |

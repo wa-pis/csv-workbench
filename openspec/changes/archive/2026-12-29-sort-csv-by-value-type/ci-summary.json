@@ -1,10 +1,10 @@
 {
-  "observed_at": "2026-12-29T19:11:23.013796+00:00",
+  "observed_at": "2026-12-29T19:52:50.073543+00:00",
   "source_sha": "deb43bc81b991a3970af1731dd2ab88bdb1723d1",
   "run_id": 52580972596,
   "run_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596",
-  "attempt": 3,
-  "status": "pending Apple Silicon",
+  "attempt": 4,
+  "status": "success",
   "platforms": [
     {
       "platform": "Linux x64",
@@ -22,8 +22,11 @@
         "name": "csv-workbench-Linux-X64",
         "size_in_bytes": 133837716,
         "digest": "sha256:10e263b8c387536bf9c279bb8a41623e40c1f07ba23986ee042dcfa48452d34e",
-        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596/artifacts/18169408340"
-      }
+        "expired": false,
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596/artifacts/18169408340",
+        "source_sha": "deb43bc81b991a3970af1731dd2ab88bdb1723d1"
+      },
+      "inherited_job_id_attempt_4": 162754023961
     },
     {
       "platform": "Windows x64",
@@ -41,8 +44,11 @@
         "name": "csv-workbench-Windows-X64",
         "size_in_bytes": 109290699,
         "digest": "sha256:59611a3217dfc267b8dc882a74d1901bf0c72977aab4abc2a0d9d4c8e67db867",
-        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596/artifacts/18171245507"
-      }
+        "expired": false,
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596/artifacts/18171245507",
+        "source_sha": "deb43bc81b991a3970af1731dd2ab88bdb1723d1"
+      },
+      "inherited_job_id_attempt_4": 162754022660
     },
     {
       "platform": "macOS Intel",
@@ -60,14 +66,44 @@
         "name": "csv-workbench-macOS-X64",
         "size_in_bytes": 101962065,
         "digest": "sha256:5e2417233e917cc4fb2f34c76c45026f2f8dd6d39294c71f407c6715b28fe2d4",
-        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596/artifacts/18172275293"
-      }
+        "expired": false,
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596/artifacts/18172275293",
+        "source_sha": "deb43bc81b991a3970af1731dd2ab88bdb1723d1"
+      },
+      "inherited_job_id_attempt_4": 162754087232,
+      "architecture": "x86_64",
+      "bundle_version": "0.2.1",
+      "codesign": "verified"
     },
     {
       "platform": "macOS Apple Silicon",
-      "job_id": 162739756506,
-      "conclusion": "pending",
-      "artifact": null
+      "conclusion": "success",
+      "artifact": {
+        "id": 18177867102,
+        "name": "csv-workbench-macOS-ARM64",
+        "size_in_bytes": 89358866,
+        "digest": "sha256:5e40aac4561f93142c3fc960c54e03e6c805a5ed9aacd102130f3742460557c5",
+        "expired": false,
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596/artifacts/18177867102",
+        "source_sha": "deb43bc81b991a3970af1731dd2ab88bdb1723d1"
+      },
+      "source_job_id": 162754020861,
+      "tests": {
+        "passed": 1372,
+        "skipped": 0,
+        "seconds": 160.34
+      },
+      "standalone_build_and_upload": "success",
+      "native_source_and_frozen_cocoa": "passed",
+      "architecture": "arm64",
+      "bundle_version": "0.2.1",
+      "codesign": "verified",
+      "runner": {
+        "id": 1000068198,
+        "name": "GitHub Actions 1000068198",
+        "started_at": "2026-12-29T19:42:33Z",
+        "completed_at": "2026-12-29T19:46:46Z"
+      }
     }
   ],
   "runner_capacity_history": [
@@ -88,6 +124,17 @@
       "steps": [],
       "conclusion": "cancelled",
       "reason": "Hosted ARM runner not acquired; GitHub capacity constraints."
+    },
+    {
+      "attempt": 3,
+      "job_id": 162739756506,
+      "started_at": "2026-12-29T19:09:12Z",
+      "completed_at": "2026-12-29T19:24:13Z",
+      "runner_id": 0,
+      "steps": [],
+      "conclusion": "cancelled",
+      "reason": "Hosted ARM runner not acquired; GitHub capacity constraints."
     }
-  ]
+  ],
+  "verification_scope": "GitHub job logs and artifact metadata; no fresh artifact download or manual GUI acceptance."
 }
