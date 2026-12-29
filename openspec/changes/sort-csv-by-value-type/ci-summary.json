@@ -1,0 +1,93 @@
+{
+  "observed_at": "2026-12-29T19:11:23.013796+00:00",
+  "source_sha": "deb43bc81b991a3970af1731dd2ab88bdb1723d1",
+  "run_id": 52580972596,
+  "run_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596",
+  "attempt": 3,
+  "status": "pending Apple Silicon",
+  "platforms": [
+    {
+      "platform": "Linux x64",
+      "source_job_id": 162697486438,
+      "conclusion": "success",
+      "tests": {
+        "passed": 1371,
+        "skipped": 1,
+        "seconds": 129.26
+      },
+      "standalone_build_and_upload": "success",
+      "native_source_and_frozen_cocoa": "not applicable",
+      "artifact": {
+        "id": 18169408340,
+        "name": "csv-workbench-Linux-X64",
+        "size_in_bytes": 133837716,
+        "digest": "sha256:10e263b8c387536bf9c279bb8a41623e40c1f07ba23986ee042dcfa48452d34e",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596/artifacts/18169408340"
+      }
+    },
+    {
+      "platform": "Windows x64",
+      "source_job_id": 162697486751,
+      "conclusion": "success",
+      "tests": {
+        "passed": 1370,
+        "skipped": 2,
+        "seconds": 184.79
+      },
+      "standalone_build_and_upload": "success",
+      "native_source_and_frozen_cocoa": "not applicable",
+      "artifact": {
+        "id": 18171245507,
+        "name": "csv-workbench-Windows-X64",
+        "size_in_bytes": 109290699,
+        "digest": "sha256:59611a3217dfc267b8dc882a74d1901bf0c72977aab4abc2a0d9d4c8e67db867",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596/artifacts/18171245507"
+      }
+    },
+    {
+      "platform": "macOS Intel",
+      "source_job_id": 162697486931,
+      "conclusion": "success",
+      "tests": {
+        "passed": 1372,
+        "skipped": 0,
+        "seconds": 332.3
+      },
+      "standalone_build_and_upload": "success",
+      "native_source_and_frozen_cocoa": "passed",
+      "artifact": {
+        "id": 18172275293,
+        "name": "csv-workbench-macOS-X64",
+        "size_in_bytes": 101962065,
+        "digest": "sha256:5e2417233e917cc4fb2f34c76c45026f2f8dd6d39294c71f407c6715b28fe2d4",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52580972596/artifacts/18172275293"
+      }
+    },
+    {
+      "platform": "macOS Apple Silicon",
+      "job_id": 162739756506,
+      "conclusion": "pending",
+      "artifact": null
+    }
+  ],
+  "runner_capacity_history": [
+    {
+      "attempt": 1,
+      "job_id": 162697486989,
+      "completed_at": "2026-12-29T18:19:48Z",
+      "runner_id": 0,
+      "steps": [],
+      "conclusion": "cancelled",
+      "reason": "Hosted ARM runner not acquired; GitHub capacity constraints."
+    },
+    {
+      "attempt": 2,
+      "job_id": 162719765561,
+      "completed_at": "2026-12-29T18:51:43Z",
+      "runner_id": 0,
+      "steps": [],
+      "conclusion": "cancelled",
+      "reason": "Hosted ARM runner not acquired; GitHub capacity constraints."
+    }
+  ]
+}

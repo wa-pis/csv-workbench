@@ -19,5 +19,5 @@
 ## 4. Verification and delivery
 
 - [x] 4.1 Run focused tests, the full test suite, Ruff and strict OpenSpec validation; record the local native Cocoa environment failure and require native CI acceptance.
-- [ ] 4.2 Commit and push implementation and evidence to main.
+- [x] 4.2 Commit and push implementation and evidence to main.
 - [ ] 4.3 Confirm standalone CI for the exact implementation SHA on Windows, Linux, macOS Intel and Apple Silicon; record results, apply the specification delta, archive the completed change and push closure documentation.

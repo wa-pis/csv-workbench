@@ -73,6 +73,8 @@ Right-click a cell → **Filter by** to add an exact **Equals this value** or **
 
 ### Sort numbers, dates and booleans
 
+Available in main / v0.3 development builds; the published v0.2.1 packages retain text sorting.
+
 Right-click a column header → **Sort Values As** → **Text**, **Integer**, **Number**, **Date** or **Boolean**. Then click the sort arrow. Choosing a type for an unsorted column remembers the preference; changing the type of an active key recalculates the whole view in the background. **Selection… → Sort values as** changes the primary key's type. Alt/Option still adds other sort keys, each with its own type.
 
 Text is the default. Integer compares signed whole numbers exactly, including integers beyond floating-point precision. Number accepts decimal/exponent notation and compares exact decimal values, so `2`, `10`, `100` sort by value. Date accepts real calendar dates in `YYYY-MM-DD` form (years 0001–9999). Boolean accepts `true` and `false` in any letter case. Spaces are not stripped automatically; non-finite numbers are invalid.

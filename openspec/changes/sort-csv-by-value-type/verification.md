@@ -20,6 +20,23 @@ See [benchmarks.md](benchmarks.md) and [benchmark script](../../../scripts/bench
 
 ## Delivery
 
-The full local run finished with **1371 passed, 1 failed in 51.28 s**. The sole failure was the unchanged native Cocoa Accessibility subprocess: the host returned `Cannot create window: no screens available`, with pasteboard/XPC errors, before a window could be created. This is an environment-blocked local native check, not a passing full run. [Full output](local-pytest.txt) retains the failure. CI must still run the full native and frozen checks on both macOS architectures; no test is removed or weakened.
+The full local run finished with **1371 passed, 1 failed in 51.28 s**. The sole failure was the unchanged native Cocoa Accessibility subprocess: the host returned `Cannot create window: no screens available`, with pasteboard/XPC errors, before a window could be created. This is an environment-blocked local native check, not a passing full run. [Full output](local-pytest.txt) retains the failure. Full native and frozen checks remain mandatory on both macOS architectures; Intel passed and ARM is pending. No test is removed or weakened.
 
-All twelve large sorts and both active cancellations passed; all input hashes were unchanged. Strict OpenSpec, Ruff, lock consistency and whitespace checks passed. Commit/push and exact-SHA four-platform CI are pending.
+All twelve large sorts and both active cancellations passed; all input hashes were unchanged. Strict OpenSpec, Ruff, lock consistency and whitespace checks passed. Implementation commit [`deb43bc81b991a3970af1731dd2ab88bdb1723d1`](https://github.com/wa-pis/csv-workbench/commit/deb43bc81b991a3970af1731dd2ab88bdb1723d1) is pushed to main. [Desktop CI run 52580972596](https://github.com/wa-pis/csv-workbench/actions/runs/52580972596), attempt 3, checks that exact SHA. Windows, Linux and Intel passed; Apple Silicon is pending. The stage remains active until all four platforms pass.
+
+## CI progress and runner capacity
+
+| Platform | Full tests | Standalone result |
+| --- | --- | --- |
+| Linux x64 | 1371 passed, 1 skipped; 129.26 s | Build, frozen smoke and artifact upload passed. |
+| Windows x64 | 1370 passed, 2 skipped; 184.79 s | Build, frozen smoke and artifact upload passed. |
+| macOS Intel | 1372 passed; 332.30 s | Source Cocoa, x86_64 bundle, frozen smoke/Cocoa, version 0.2.1, signature and artifact upload passed. |
+| macOS Apple Silicon | Pending | Awaiting hosted runner in attempt 3. |
+
+Attempt 1 ARM job `162697486989` was cancelled at 18:19:48 UTC with runner ID 0, no runner name and no steps. GitHub annotations reported failure to acquire a hosted runner and macOS arm64 capacity constraints. No application code ran in that job. Only the unsuccessful ARM job was rerun; successful platform results were inherited into attempt 2. Attempt 2 used ARM job `162719765561`. This runner-capacity cancellation is separate from the local no-screen environment failure recorded above.
+
+Attempt 2 ARM job `162719765561` was also cancelled for hosted runner capacity at 18:51:43 UTC after 15 minutes without a runner or steps. Annotations repeat the same acquisition/capacity notices. Only ARM was rerun again in attempt 3; application checks are not waived.
+
+Attempt 3 ARM job: `162739756506`. [Machine-readable current evidence](ci-summary.json). A five-minute heartbeat in this chat is active to finish the exact-SHA CI check, archive this change, update the roadmap, commit/push closure and pause itself. It is scoped to this stage only.
+
+Artifact IDs, wrapper sizes/digests and links are recorded from CI metadata. This does not claim a fresh package download or manual GUI acceptance. The documentation follow-up does not change runtime code, tests, dependencies or workflows from the implementation SHA.
