@@ -22,4 +22,8 @@ All eight measured operations and both active-spill cancellations passed, with c
 
 ## Remaining delivery gates
 
-Exact implementation-SHA four-platform standalone CI will be recorded here before closure. Offscreen Qt tests do not claim manual native macOS or VoiceOver acceptance. The milestone remains in progress until its actual delivery gates pass.
+Implementation [`02695c409e31e30fe1b6d7adf3f2b30935f60f6c`](https://github.com/wa-pis/csv-workbench/commit/02695c409e31e30fe1b6d7adf3f2b30935f60f6c) is pushed to main. Its exact-SHA [Desktop CI run 52615796883](https://github.com/wa-pis/csv-workbench/actions/runs/52615796883) tracks Windows, Linux, Intel Mac and Apple Silicon. CI acceptance is still open; all four jobs and both source/frozen Cocoa checks must pass before applying/archiving the delta. Documentation-only checkpoints use `[skip ci]` and do not change the runtime being verified.
+
+The five-minute release automation continues this finite v0.3 cycle, starting with this outstanding CI gate. If a job fails to acquire a hosted runner without executing steps, retry only failed jobs after the run completes; do not change runner labels or weaken required checks. After acceptance, record jobs/artifacts and archive this change before starting the next stage.
+
+Offscreen Qt tests do not claim manual native macOS or VoiceOver acceptance. The milestone remains in progress until its actual delivery gates pass.
