@@ -1,6 +1,6 @@
 {
   "head_sha": "61b822c1c008523efae2064b5b898052dd278a7d",
-  "run_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52380416451/attempts/2",
+  "run_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52380416451/attempts/5",
   "platforms": {
     "Linux-X64": {
       "job_id": 162019199025,
@@ -12,7 +12,9 @@
       },
       "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52380416451/artifacts/18086511190",
       "artifact_size_bytes": 133831048,
-      "artifact_digest": "sha256:58b10341eff22b307ce1279b3671b60d0486f7bede10b9d20bdd696fa6e43009"
+      "artifact_digest": "sha256:58b10341eff22b307ce1279b3671b60d0486f7bede10b9d20bdd696fa6e43009",
+      "artifact_id": 18086511190,
+      "artifact_expired": false
     },
     "Windows-X64": {
       "job_id": 162019199491,
@@ -24,7 +26,9 @@
       },
       "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52380416451/artifacts/18086057685",
       "artifact_size_bytes": 109285190,
-      "artifact_digest": "sha256:9e065b2bf7b2d6c5c9c28201e773ed490ca8b4fae757a2a4d7488a79ee476aed"
+      "artifact_digest": "sha256:9e065b2bf7b2d6c5c9c28201e773ed490ca8b4fae757a2a4d7488a79ee476aed",
+      "artifact_id": 18086057685,
+      "artifact_expired": false
     },
     "macOS-X64": {
       "job_id": 162019199556,
@@ -36,19 +40,121 @@
       },
       "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52380416451/artifacts/18084404500",
       "artifact_size_bytes": 101956314,
-      "artifact_digest": "sha256:76000b2305614fbbacaefb3f15bb5c41fa94b25aa92f2a1656c1052dd27208cb"
+      "artifact_digest": "sha256:76000b2305614fbbacaefb3f15bb5c41fa94b25aa92f2a1656c1052dd27208cb",
+      "artifact_id": 18084404500,
+      "artifact_expired": false
     },
     "macOS-ARM64": {
-      "job_id": 162031082506,
-      "status": "queued",
-      "runner_assigned": false,
-      "steps_started": false
+      "job_id": 162329809405,
+      "status": "success",
+      "runner_assigned": true,
+      "steps_started": true,
+      "runner_name": "GitHub Actions 1000067111",
+      "created_at": "2026-12-29T07:29:59Z",
+      "started_at": "2026-12-29T07:42:05Z",
+      "completed_at": "2026-12-29T07:45:37Z",
+      "tests": {
+        "passed": 1310,
+        "skipped": 0,
+        "seconds": 131.92
+      },
+      "source_cocoa": "passed",
+      "frozen_smoke": "passed",
+      "frozen_cocoa": "passed",
+      "bundle_version": "0.2.1",
+      "signature": "verified",
+      "target_arch": "arm64",
+      "native_checks": {
+        "native_walks": 16,
+        "editor_attempts": 9,
+        "focus_records": 303,
+        "active_worker_cancelled": true,
+        "fixture_cleanup": "passed",
+        "table_cleanup": "passed",
+        "observer_stop": "passed"
+      },
+      "build": "success",
+      "upload": "success",
+      "artifact_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52380416451/artifacts/18125017442",
+      "artifact_id": 18125017442,
+      "artifact_size_bytes": 89352153,
+      "artifact_digest": "sha256:c112670e42e505e3bda3ee1876fe6eed4fabf6275a6010cf6f1836a5680bc72f",
+      "artifact_expired": false
     }
   },
-  "attempt": 2,
+  "attempt": 5,
   "queue_retry": {
     "first_job_id": 162019199655,
     "reason": "No runner or steps for over 20 minutes; only pending ARM job cancelled and rerun. Three successful platforms preserved."
   },
-  "checked_at_utc": "2026-12-28T21:03:29+00:00"
+  "checked_at_utc": "2026-12-29T07:47:26.027447+00:00",
+  "run_id": 52380416451,
+  "status": "completed",
+  "conclusion": "success",
+  "preserved_results": {
+    "source_attempt": 1,
+    "note": "Windows, Linux and Intel source job IDs above identify the original successful jobs; attempt 5 inherited these results and reran only ARM.",
+    "attempt5_job_ids": {
+      "Windows-X64": 162329810410,
+      "Linux-X64": 162329811738,
+      "macOS-X64": 162329863990
+    }
+  },
+  "arm_attempts": [
+    {
+      "attempt": 1,
+      "job_id": 162019199655,
+      "created_at": "2026-12-28T20:35:38Z",
+      "completed_at": "2026-12-28T20:55:59Z",
+      "conclusion": "cancelled",
+      "runner_assigned": false,
+      "steps_started": false,
+      "reason": "Manually cancelled after more than 20 minutes without a runner; reran only ARM."
+    },
+    {
+      "attempt": 2,
+      "job_id": 162031082506,
+      "created_at": "2026-12-28T20:56:18Z",
+      "completed_at": "2026-12-28T21:13:56Z",
+      "conclusion": "cancelled",
+      "runner_assigned": false,
+      "steps_started": false,
+      "reason": "GitHub could not acquire a hosted runner; macOS ARM capacity notice."
+    },
+    {
+      "attempt": 3,
+      "job_id": 162299355260,
+      "created_at": "2026-12-29T06:23:43Z",
+      "completed_at": "2026-12-29T06:40:51Z",
+      "conclusion": "cancelled",
+      "runner_assigned": false,
+      "steps_started": false,
+      "reason": "GitHub could not acquire a hosted runner; macOS ARM capacity notice."
+    },
+    {
+      "attempt": 4,
+      "job_id": 162307953806,
+      "created_at": "2026-12-29T06:42:44Z",
+      "completed_at": "2026-12-29T06:57:53Z",
+      "conclusion": "cancelled",
+      "runner_assigned": false,
+      "steps_started": false,
+      "reason": "GitHub could not acquire a hosted runner; macOS ARM capacity notice."
+    },
+    {
+      "attempt": 5,
+      "job_id": 162329809405,
+      "created_at": "2026-12-29T07:29:59Z",
+      "started_at": "2026-12-29T07:42:05Z",
+      "completed_at": "2026-12-29T07:45:37Z",
+      "conclusion": "success",
+      "runner_assigned": true,
+      "steps_started": true
+    }
+  ],
+  "artifact_verification": "GitHub artifact metadata and upload logs checked; digests identify wrapper ZIPs. No new package download or manual GUI run.",
+  "local_native_arm_smoke": {
+    "status": "failed",
+    "cause": "Unknown window deactivation closed the editor; one local retry also failed. Independent CI success does not erase this result or establish a fix."
+  }
 }
