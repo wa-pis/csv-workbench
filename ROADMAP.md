@@ -10,7 +10,64 @@ The public release is **[v0.2.1](https://github.com/wa-pis/csv-workbench/release
 
 Implemented features include CSV/TSV opening and format configuration, a bounded table buffer, whole-file filtering and sorting, unique values with frequencies, search, SQL, editing with disk-backed Undo/Redo history, Save / Save As, view export, tabs and sessions. Large operations run in the background and can be cancelled. Detailed workflows are in the [user guide](docs/USAGE.md); development instructions are in [DEVELOPMENT.md](docs/DEVELOPMENT.md), and measurements and their limitations are in [BENCHMARK.md](BENCHMARK.md).
 
-The product milestones for published releases are complete. The history below links them to OpenSpec, measurements and actual verification; a planned check does not imply successful acceptance.
+The product milestones for published releases are complete. The next desktop cycle is planned below; its features have not been implemented. Completed milestones and their verification remain in the history that follows.
+
+## v0.3: desktop data tools — planned
+
+Target: **v0.3.0**, improving analysis and editing of large local CSV/TSV files. Start with **`sort-csv-by-value-type`**, then follow the order below. Each row is a separate OpenSpec change; create its proposal, design, tasks and requirement deltas when implementation starts. These are planned milestones, not completed features or active implementation changes.
+
+The baseline already includes tabs, pinned/hidden/reordered columns, type validation, whole-view selection and aggregates, unique values, literal find/replace, SQL and saved query chains, record/JSON/XML editors, disk-backed edits, recovery and safe reload. The new stages extend those workflows. This cycle remains desktop-only; the cancelled VoiceOver stage stays excluded.
+
+### Planned milestones
+
+| Order | OpenSpec change | User-visible result | Acceptance criteria | Status |
+| --- | --- | --- | --- | --- |
+| 1 | `sort-csv-by-value-type` | Choose text, integer, number, date or boolean sorting per key. Numeric values `2, 10, 100` sort numerically; text IDs keep their original representation. | Apply all sort keys to the entire current view with edits, including unloaded rows. Preserve raw strings and leading zeros. Specify stable tie-breaking and placement of NULL, empty and invalid values. Keep text sorting as the default. Save explicit query-type settings in sessions and recovery, with correct cache invalidation. | Planned |
+| 2 | `filter-csv-with-operators` | Number/date comparisons and ranges, text starts/ends-with, and explicit NULL/empty predicates in column filters and Selection. | Extend existing AND/OR and value lists. The table, unique/frequencies, profiles, find and export use the same predicates over all effective rows. Invalid typed values never silently become zero or NULL; validation rules do not silently change existing filters. Persist settings and load older sessions safely. | Planned; follows 1 |
+| 3 | `extend-csv-find-and-replace` | Match case, whole-word search, selected search columns and an optional regex mode with capture-based replacement. | Keep literal mode as the default. Declare one supported regex dialect, Unicode/word-boundary behavior, replacement syntax and zero-length-match rules across all backends. Find, highlighting, preview and replacement agree across unloaded rows and edits. Invalid patterns leave data unchanged; active work is cancellable, preview stays bounded and Replace All creates one disk-backed Undo operation. | Planned; follows 2 |
+| 4 | `paste-csv-data-ranges` | Paste CSV/TSV copied from another application, preview ambiguous formats and paste beyond the loaded buffer. Offer to append missing rows. | Reuse format parsing with an explicit delimiter/quote/header choice when needed. Preview target rows/visible columns and appended-row counts; freeze target identities before applying. Preserve NULL/empty and Unicode, respect filtering/sorting/pinning, and never overwrite filtered-out rows implicitly. Reject column overflow; adding columns belongs to a later stage. Enforce documented clipboard limits. Preparation is cancellable and the complete paste is one disk-backed Undo operation. | Planned; follows 3 |
+| 5 | `profile-csv-columns` | Open a column profile with total, NULL, empty, distinct and invalid counts, numeric/date ranges, numeric sum/average, top values and a bounded histogram. | Analyze the entire current view with edits, not just the table buffer. Reuse existing validation, distinct and aggregate primitives. Show exact results for a completed full scan; any sample/approximation must be explicitly labeled. Keep at most 20 top values and 64 histogram bins in the panel. Cache by source/view/edit/type revision, reject stale results and support cancellation at high cardinality. | Planned; follows 4 |
+| 6 | `transform-csv-cell-values` | Clean selected columns or a full virtual range without SQL: trim whitespace, change case, add/remove literal prefixes/suffixes, and explicitly convert empty strings to NULL or NULL to empty strings. | Preview up to 100 changed cells and report the full affected count. Freeze the original target view and edit revision so edits cannot change which rows are processed mid-operation. Apply atomically through disk-backed history with one Undo/Redo step; cancellation/error leaves the document unchanged. Define Unicode behavior and preserve untouched values. The first stage changes existing values only; creating/splitting/combining columns follows schema editing. | Planned; follows 5 |
+| 7 | `release-v0-3-0` | Publish the desktop release with updated English guides and standalone packages for Windows, Linux, Intel Mac and Apple Silicon. | Close stages 1–6 with their tests and resource reports. Verify CI for the exact release SHA on all four platforms, required native/frozen macOS checks, package versions/architectures, release notes, SHA256SUMS and fresh public downloads. | Planned; follows 1–6 |
+
+### Shared acceptance rules
+
+- **Whole-view correctness.** Filters, sorting, profiles, search and transformations include unloaded rows and effective unsaved edits. Retain the distinction between NULL, empty strings and the text `NULL`, consistent Unicode handling and deterministic results across narrow and wide backends.
+- **Data safety and history.** Source CSV files change only through explicit Save / Save As. Save writes the whole document; export writes the current view. Bulk edits use atomic disk-backed history and one Undo operation. Sessions store settings; recovery stores edits and history. Old session/recovery formats must remain readable or fail clearly without losing data.
+- **Responsiveness and cancellation.** Retain the bounded grid buffer and shared background queue. Other tabs remain usable. Test cancellation during actual work, temporary-data cleanup, errors and rejection of late/stale results. Regex execution needs bounded behavior or an interruptible worker; a pattern must not prevent cancellation indefinitely.
+- **Meaningful automated tests.** Cover backend semantics and Qt integration, filtered/sorted/edited views, pinned and hidden columns, NULL/empty, Unicode, invalid input, Undo/Redo, Save/Export, session migration and recovery. Use controlled tests for races; repeat manual GUI checks when a new integration risk requires them.
+- **Measured resource use.** For data-heavy stages, measure 5 and 20 million rows on narrow and wide profiles, low/high cardinality and edited views. Include typed invalid/empty values, regex workloads and operations whose targets change the filter after editing. Record elapsed time, total-process peak RSS and observed temporary disk separately, with input schema, engine versions, sampling interval and cancellation phase. Paste uses a bounded clipboard on those source files; it does not promise a 20-million-row clipboard. Keep DuckDB's 512 MiB budget and report whole-process RSS separately.
+- **Completion and delivery.** Per stage: validate OpenSpec, run relevant unit/integration tests and required checks, record evidence, commit and push. Confirm four-platform CI on the exact implementation SHA before marking the stage verified and archiving it. Do not equate local offscreen tests with native macOS checks.
+
+### Design boundaries and dependencies
+
+Typed sorting establishes explicit query-affecting type settings for the next stages. Current column rules are validation metadata; changing a validation rule must not silently reinterpret an existing view. Cache keys, paging, exports, sessions and recovery need the new query semantics explicitly.
+
+Regex search and replacement need a shared supported dialect across DuckDB and wide-file paths. OpenSpec must settle cancellation, captures and zero-length matches before implementation. Value transformations operate on the effective edited document; existing saved SQL chains continue to read the saved source and produce separate results.
+
+Profile histograms render aggregated buckets only. High-cardinality values remain disk-backed, and millions of values must never become Qt widgets or chart points. Clipboard parsing and append behavior need an explicit preview/mapping contract, especially when filters or hidden columns are active.
+
+### Later desktop backlog — not part of v0.3
+
+| Candidate OpenSpec change | Scope | Prerequisite or boundary |
+| --- | --- | --- |
+| `edit-csv-columns` | Add, rename, duplicate and delete real document columns, with Save, Undo/Redo and crash recovery. | First design stable column identities and schema snapshots. Edits currently use numeric column indices while filters, layouts and sessions use names. Rename/delete must never redirect existing edits or conditions; headerless files and external reload need explicit migration rules. |
+| `format-csv-cell-display` | Per-column number/date display formats, precision/grouping and bounded text wrapping, persisted in sessions. | Presentation must preserve raw values used by editing, copy, Save and export; displayed formatting must not change query semantics. |
+| `visualize-csv-view` | A split chart panel with grouped bar/line/scatter views and image export. | Build on bounded profile/aggregation results; require explicit sampling when individual points would exceed a documented limit. |
+| `find-desktop-actions` | Find Action by command name, with platform shortcuts and context-aware availability. | Reuse the same QActions as menus and shortcuts; opening/searching the palette must not scan CSV data. |
+
+These candidates have no implementation order or release commitment yet. Select the next finite cycle after v0.3 acceptance rather than starting them alongside its stages.
+
+### JetBrains references and scope
+
+The references cover CSV/DSV, database data editors and the IDE text editor. The acceptance criteria above define CSV Workbench's local-file adaptation; features documented for a database or text editor are not asserted to exist in JetBrains CSV-grid mode.
+
+- **Typed CSV sorting:** JetBrains explicitly described automatic CSV column types and numeric sorting in its [2021.3 EAP announcement](https://blog.jetbrains.com/datagrip/2021/10/27/datagrip-2021-3-eap-2/). This is a historical reference; our planned explicit query modes preserve source text.
+- **Filter conditions:** [DataGrip filtering](https://www.jetbrains.com/help/datagrip/tables-filter.html) documents conditions and WHERE filters, with server-side filtering limited to database-object data. Typed whole-CSV operators are our adaptation.
+- **Search and text cleanup:** [Regex find/replace](https://www.jetbrains.com/help/datagrip/tutorial-finding-and-replacing-text-using-regular-expressions.html) documents case options, captures, replacement previews and case transformations in the text editor. Applying these workflows to an edited CSV view requires our own bounded-execution and Undo contracts.
+- **Clipboard paste:** [Data editor paste](https://www.jetbrains.com/help/datagrip/update-data-in-data-editor.html) describes pasted CSV format detection, and [CSV-line paste](https://www.jetbrains.com/help/idea/rows.html#paste-csv-lines) describes appending missing rows. Our stage adds explicit preview, whole-view mapping and disk-backed history.
+- **Profiles and charts:** [Data visualization](https://www.jetbrains.com/help/datagrip/tables-view-data.html#visualize-data) includes charts, histograms and grouping, with split mode for DSV files. The consolidated exact full-column profile is our design, reusing existing CSV Workbench analysis primitives.
+- **Later usability ideas:** [Data editor settings](https://www.jetbrains.com/help/datagrip/settings-tools-database-data-views.html) document numeric/date presentation; [Find Action](https://www.jetbrains.com/help/datagrip/search-in-ide.html) provides command lookup. [Column operations](https://www.jetbrains.com/help/datagrip/columns.html) include database schema editing; file-schema editing requires our own design.
 
 <a id="последние-изменения-main-и-проверки"></a>
 
