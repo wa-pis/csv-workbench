@@ -184,11 +184,15 @@ class Selection:
 
     sort_types: tuple[tuple[str, str], ...] = ()
 
+    operator_filters: tuple[tuple[str, str, str, str | None, str | None], ...] = ()
+
     def __post_init__(self):
+        from csv_workbench.filter_ops import parse_operator_filters
         from csv_workbench.sort_types import parse_sort_types
         from csv_workbench.validation import parse_rules
 
         object.__setattr__(self, "sort_types", parse_sort_types(self.sort_types))
+        object.__setattr__(self, "operator_filters", parse_operator_filters(self.operator_filters))
         parse_rules(self.column_types)
         if (
             not isinstance(self.value_filters, tuple)
@@ -240,7 +244,9 @@ class Selection:
     def filter_columns(self):
         return {column for column, _ in self.conditions} | {
             column for column, _, _ in self.exact_filters
-        } | {column for column, _ in self.value_filters}
+        } | {column for column, _ in self.value_filters} | {
+            column for column, _, _, _, _ in self.operator_filters
+        }
 
 
 class Cancellation:
@@ -406,6 +412,8 @@ def quote_identifier(name: str) -> str:
 
 
 def filter_clause(selection, identifier):
+    from csv_workbench.filter_ops import operator_sql
+
     predicates = [
         f"contains(lower({identifier(column)}), lower(?))" for column, _ in selection.conditions
     ]
@@ -416,6 +424,10 @@ def filter_clause(selection, identifier):
             raise ValueError(f"Unknown filter operation: {operator}")
         predicates.append(f"{identifier(column)} {operators[operator]} ?")
         values.append(value)
+    for rule in selection.operator_filters:
+        predicate, params = operator_sql(rule, identifier(rule[0]))
+        predicates.append(predicate)
+        values.extend(params)
     joiner = " OR " if selection.match_any else " AND "
     groups = [f"({joiner.join(predicates)})"] if predicates else []
     for column, alternatives in selection.value_filters:

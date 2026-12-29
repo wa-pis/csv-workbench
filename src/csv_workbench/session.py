@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from csv_workbench.core import CsvFormat, Selection
+from csv_workbench.filter_ops import parse_operator_filters
 from csv_workbench.sort_types import parse_sort_types
 from csv_workbench.validation import parse_rules
 
@@ -180,6 +181,7 @@ def parse_session_tab(data):
             parse_rules(selection.get("column_types", [])),
             value_filters=parse_value_filters(selection.get("value_filters", [])),
             sort_types=parse_sort_types(selection.get("sort_types", [])),
+            operator_filters=parse_operator_filters(selection.get("operator_filters", [])),
         ),
         fmt,
     )

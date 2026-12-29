@@ -71,6 +71,25 @@ The header arrow cycles through ascending, descending, and no sorting. Hold Alt 
 
 Right-click a cell → **Filter by** to add an exact **Equals this value** or **Does not equal this value** condition. It applies to the whole result, including frequency counts and export. You can remove individual conditions in **Selection…**. Empty values are distinct from the text `NULL`.
 
+### Filter with explicit operators
+
+Available in main / v0.3 development builds. Choose **F → Add condition…**, or add an operator condition in **Selection…**. Choose a column, its interpretation and an operator. This type applies only to that condition; it does not change validation rules, sorting types or the stored text.
+
+| Condition type | Comparisons |
+| --- | --- |
+| Text | Contains, does not contain, starts with, ends with, equals, does not equal |
+| Integer / Number / Date | Equals, does not equal, greater/less than, inclusive comparisons and between |
+| Boolean | Equals and does not equal |
+| Every type | Is NULL, is not NULL, is empty, is not empty |
+
+**Between** includes both bounds. Integer and Number use exact comparisons, including large integers and decimal/exponent notation; Number must be finite. Dates require real `YYYY-MM-DD` dates (years 0001–9999); Boolean accepts `true`/`false` in any letter case. Whitespace is preserved. Invalid typed operands or reversed bounds keep the dialog open and leave the accepted view unchanged.
+
+Ordinary comparisons, including does-not-equal and does-not-contain, exclude NULL. Typed comparisons also exclude empty or invalid values. **Is empty** matches only the empty string; **Is not empty** excludes both NULL and empty. The text `NULL` is ordinary text. Existing cell-menu exact inequality retains its earlier NULL-safe behavior.
+
+Text equality is case sensitive. Contains, does-not-contain, starts-with and ends-with use simple Unicode lowercase matching, consistently with existing search. `%`, `_`, quotes and backslashes are literal characters. An explicitly entered empty substring matches every non-NULL string; an untouched blank legacy contains row remains ignored.
+
+Operator conditions join substring and exact conditions in the selected **AND / OR** group. Value lists remain additional AND constraints. Filters include unloaded rows and unsaved edits and apply to frequencies, choices, search and export. Value choices ignore only their own value list, retaining same-column operator conditions. **Clear filters for this column** removes all condition families for that column. Conditions persist in sessions and recovery; Save continues to write the whole edited CSV in original order. Preparation runs in the background and can be cancelled.
+
 ### Sort numbers, dates and booleans
 
 Available in main / v0.3 development builds; the published v0.2.1 packages retain text sorting.

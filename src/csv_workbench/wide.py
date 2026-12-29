@@ -81,6 +81,7 @@ def effective_rows(source, columns, edits, *, cancel, fmt):
 def selection_matcher(columns, selection):
     """Compile the same literal Unicode and NULL-safe predicates as the SQL path."""
     from csv_workbench.core import search_lower
+    from csv_workbench.filter_ops import operator_matcher
 
     indices = {name: index for index, name in enumerate(columns)}
 
@@ -95,12 +96,14 @@ def selection_matcher(columns, selection):
         if operator not in {"equals", "not_equals"}:
             raise ValueError(f"Unknown filter operation: {operator}")
         exact.append((index(name), operator == "equals", value))
+    operators = [operator_matcher(rule, index(rule[0])) for rule in selection.operator_filters]
     groups = [(index(name), frozenset(values)) for name, values in selection.value_filters]
 
     def matches(row):
         checks = [row[column] is not None and needle in search_lower(row[column])
                   for column, needle in conditions]
         checks.extend((row[column] == value) == equals for column, equals, value in exact)
+        checks.extend(matches(row) for matches in operators)
         legacy = not checks or (any(checks) if selection.match_any else all(checks))
         return legacy and all(row[column] in values for column, values in groups)
 

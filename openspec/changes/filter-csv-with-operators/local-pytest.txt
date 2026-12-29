@@ -1,0 +1,50 @@
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+.........................F.............................................. [ 47%]
+........................................................................ [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+..........                                                               [100%]
+=================================== FAILURES ===================================
+_____ test_native_table_accessibility_survives_selection_and_model_resets ______
+
+    @pytest.mark.skipif(sys.platform != 'darwin', reason='Cocoa accessibility is macOS-only')
+    def test_native_table_accessibility_survives_selection_and_model_resets():
+        result = subprocess.run(
+            [sys.executable, '-m', 'csv_workbench.main', '--accessibility-smoke-test'],
+            env={**os.environ, 'QT_QPA_PLATFORM': 'cocoa'},
+            capture_output=True, text=True, timeout=60, check=False,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: {"accessibility_phase": "application-create-start", "elapsed_seconds": 0.00011279200407443568}
+E         {"accessibility_phase": "application-create-end", "elapsed_seconds": 0.16910670899960678}
+E         {"accessibility_phase": "legacy-start", "elapsed_seconds": 0.1691907499989611, "pinned": false}
+E         PasteBoard: Error creating pasteboard: com.apple.pasteboard.clipboard [-4960]
+E         PasteBoard: Error creating pasteboard: com.apple.pasteboard.find [-4960]
+E         2026-12-30 01:15:22.336 python[79413:2837853] Connection Invalid error for service com.apple.hiservices-xpcservice.
+E         2026-12-30 01:15:22.336 python[79413:2837848] Error received in message reply handler: Connection invalid
+E         2026-12-30 01:15:22.354 python[79413:2837848] _LSModifyNotification(result->notificationID, keyCount, codesToSet, 0, NULL, NULL, NULL) returned error -50 on line 282 in NotificationTracker *createTrackerForMask(KeyMask, id, CFTypeRef)
+E         Cannot create window: no screens available
+E
+E       assert -6 == 0
+E        +  where -6 = CompletedProcess(args=['/Users/agrudin/dev/csv-workbench/.venv/bin/python', '-m', 'csv_workbench.main', '--accessibili...82 in NotificationTracker *createTrackerForMask(KeyMask, id, CFTypeRef)\nCannot create window: no screens available\n').returncode
+
+tests/test_macos_accessibility.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_macos_accessibility.py::test_native_table_accessibility_survives_selection_and_model_resets
+1 failed, 1521 passed in 55.25s

@@ -1,0 +1,495 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.13 (main, Jun 11 2026, 03:55:21) [Clang 22.1.3 ]",
+  "duckdb": "1.5.6",
+  "polars": "1.44.2",
+  "fixtures": [
+    {
+      "profile": "narrow",
+      "rows": 5000000,
+      "source": "build/typed-sort/typed-sort-narrow-5000000.csv",
+      "bytes": 255178802,
+      "sha256": "be523efff15b651d546aaddfc7a5ac35f2af9b370e35f0dff547df5c4fbdb041",
+      "generation_seconds_for_both_profiles": 11.312098624999635,
+      "payload_bytes": 0
+    },
+    {
+      "profile": "wide",
+      "rows": 5000000,
+      "source": "build/typed-sort/typed-sort-wide-5000000.csv",
+      "bytes": 1550178812,
+      "sha256": "cc6ed08944a75c576f6a1a4596f26ce4a7fedde8480319d0a7f981a62e48b46d",
+      "generation_seconds_for_both_profiles": 11.312391457999183,
+      "payload_bytes": 256
+    },
+    {
+      "profile": "narrow",
+      "rows": 20000000,
+      "source": "build/typed-sort/typed-sort-narrow-20000000.csv",
+      "bytes": 1034048615,
+      "sha256": "f15d14291554c372dfe59ae0beebbaf235e149a4a46b92646052623987b9702f",
+      "generation_seconds_for_both_profiles": 45.65050137500293,
+      "payload_bytes": 0
+    },
+    {
+      "profile": "wide",
+      "rows": 20000000,
+      "source": "build/typed-sort/typed-sort-wide-20000000.csv",
+      "bytes": 6214048625,
+      "sha256": "b2e9a010958c33118d743fea9aad21889c5d7f3e124e277f29cd444b9f461837",
+      "generation_seconds_for_both_profiles": 45.65072291600154,
+      "payload_bytes": 256
+    }
+  ],
+  "schemas": {
+    "narrow": [
+      "id",
+      "integer",
+      "number",
+      "date",
+      "bucket"
+    ],
+    "wide": [
+      "id",
+      "integer",
+      "number",
+      "date",
+      "bucket",
+      "payload"
+    ]
+  },
+  "cases": {
+    "narrow-number-and-sort": {
+      "profile": "narrow",
+      "operation": "sort",
+      "match_any": false,
+      "filters": [
+        [
+          "bucket",
+          "EE"
+        ]
+      ],
+      "rules": [
+        [
+          "number",
+          "between",
+          "number",
+          "-2500",
+          "2500"
+        ],
+        [
+          "integer",
+          "gte",
+          "integer",
+          "-500000",
+          null
+        ],
+        [
+          "bucket",
+          "starts_with",
+          "text",
+          "k",
+          null
+        ]
+      ],
+      "sort": [
+        [
+          "number",
+          false,
+          "number"
+        ],
+        [
+          "integer",
+          true,
+          "integer"
+        ]
+      ]
+    },
+    "wide-date-or-sort": {
+      "profile": "wide",
+      "operation": "sort",
+      "match_any": true,
+      "value_filters": [
+        [
+          "bucket",
+          [
+            "keep"
+          ]
+        ]
+      ],
+      "rules": [
+        [
+          "date",
+          "between",
+          "date",
+          "2005-01-01",
+          "2015-12-31"
+        ],
+        [
+          "integer",
+          "lt",
+          "integer",
+          "-450000",
+          null
+        ],
+        [
+          "integer",
+          "is_null",
+          "integer",
+          null,
+          null
+        ]
+      ],
+      "sort": [
+        [
+          "integer",
+          false,
+          "integer"
+        ],
+        [
+          "number",
+          true,
+          "number"
+        ]
+      ]
+    },
+    "narrow-unique-date": {
+      "profile": "narrow",
+      "operation": "unique",
+      "match_any": true,
+      "rules": [
+        [
+          "number",
+          "gte",
+          "number",
+          "0",
+          null
+        ],
+        [
+          "number",
+          "is_empty",
+          "number",
+          null,
+          null
+        ],
+        [
+          "integer",
+          "is_null",
+          "integer",
+          null,
+          null
+        ]
+      ],
+      "sort": [],
+      "distinct": "date"
+    },
+    "wide-export": {
+      "profile": "wide",
+      "operation": "export",
+      "match_any": false,
+      "rules": [
+        [
+          "integer",
+          "between",
+          "integer",
+          "-500000",
+          "500000"
+        ],
+        [
+          "bucket",
+          "ends_with",
+          "text",
+          "eep",
+          null
+        ]
+      ],
+      "sort": [
+        [
+          "integer",
+          false,
+          "integer"
+        ],
+        [
+          "date",
+          true,
+          "date"
+        ]
+      ]
+    },
+    "wide-active-cancel": {
+      "profile": "wide",
+      "operation": "cancel",
+      "match_any": false,
+      "rules": [
+        [
+          "id",
+          "gte",
+          "integer",
+          "0",
+          null
+        ]
+      ],
+      "sort": [
+        [
+          "number",
+          false,
+          "number"
+        ],
+        [
+          "integer",
+          true,
+          "integer"
+        ]
+      ]
+    }
+  },
+  "unsaved_edit_cells": 17,
+  "wide_definition": "6 columns including a 256-byte distinct payload per row; byte-wide",
+  "temporary_disk_scope": "operation-owned edits, staging, spill, and retained result; source excluded",
+  "disk_sampling": "nominal 20ms recursive logical bytes and st_blocks*512 allocated bytes",
+  "measurement": "fresh non-Qt worker per operation; wall time excludes startup/fixture/edit construction; process ru_maxrss includes them; verification separate",
+  "rss_units": "ru_maxrss bytes on macOS; KiB multiplied by 1024 on Linux",
+  "cancellation": "wait for nonempty active DuckDB sort spill; interrupt; cleanup; edit snapshot; first and tail navigation with new token",
+  "source_validation": "SHA256 of each full immutable input after all operations",
+  "results": [
+    {
+      "rows": 5000000,
+      "profile": "narrow",
+      "case": "narrow-number-and-sort",
+      "operation": "sort",
+      "seconds": 7.390342750004493,
+      "peak_process_rss_bytes": 625967104,
+      "result_bytes": 27815028,
+      "duckdb_memory_limit": "512MiB",
+      "duckdb_threads": 2,
+      "unique_grouping_and_final_sort_memory_limit": null,
+      "peak_temporary_logical_bytes": 27815028,
+      "peak_temporary_allocated_bytes": 28651520,
+      "disk_sampling_interval_ms": 20,
+      "disk_samples": 300,
+      "verified_all_rows": 1249129,
+      "first_source_row": 914670,
+      "last_source_row": 3426674,
+      "oracle": "independent Python Decimal/date + exact raw cells + full source-ID bitmap",
+      "selected_input_rows": 1249129,
+      "selected_fraction": 0.2498258,
+      "verification_seconds": 17.403636082999583,
+      "verifier_peak_process_rss_bytes": 92094464
+    },
+    {
+      "rows": 5000000,
+      "profile": "wide",
+      "case": "wide-date-or-sort",
+      "operation": "sort",
+      "seconds": 4.883519540999259,
+      "peak_process_rss_bytes": 938000384,
+      "result_bytes": 65375595,
+      "duckdb_memory_limit": "512MiB",
+      "duckdb_threads": 2,
+      "unique_grouping_and_final_sort_memory_limit": null,
+      "peak_temporary_logical_bytes": 252700043,
+      "peak_temporary_allocated_bytes": 261128192,
+      "disk_sampling_interval_ms": 20,
+      "disk_samples": 201,
+      "verified_all_rows": 1316880,
+      "first_source_row": 4999999,
+      "last_source_row": 2081456,
+      "oracle": "independent Python Decimal/date + exact raw cells + full source-ID bitmap",
+      "selected_input_rows": 1316880,
+      "selected_fraction": 0.263376,
+      "verification_seconds": 15.204861499994877,
+      "verifier_peak_process_rss_bytes": 181633024
+    },
+    {
+      "rows": 5000000,
+      "profile": "narrow",
+      "case": "narrow-unique-date",
+      "operation": "unique",
+      "seconds": 2.003302958000859,
+      "peak_process_rss_bytes": 218873856,
+      "result_bytes": 35176,
+      "duckdb_memory_limit": "512MiB",
+      "duckdb_threads": 2,
+      "unique_grouping_and_final_sort_memory_limit": "128MiB per phase",
+      "peak_temporary_logical_bytes": 5392267,
+      "peak_temporary_allocated_bytes": 5681152,
+      "disk_sampling_interval_ms": 20,
+      "disk_samples": 85,
+      "verified_unique_groups": 8005,
+      "verified_frequency_sum": 2499747,
+      "oracle": "independent Python predicate + complete raw-date Counter",
+      "selected_input_rows": 2499747,
+      "selected_fraction": 0.4999494,
+      "verification_seconds": 9.018200874998001,
+      "verifier_peak_process_rss_bytes": 54968320
+    },
+    {
+      "rows": 5000000,
+      "profile": "wide",
+      "case": "wide-export",
+      "operation": "export",
+      "seconds": 10.261432958999649,
+      "peak_process_rss_bytes": 879984640,
+      "exported_rows": 2499246,
+      "result_bytes": 778920032,
+      "duckdb_memory_limit": "512MiB",
+      "duckdb_threads": 2,
+      "unique_grouping_and_final_sort_memory_limit": null,
+      "peak_temporary_logical_bytes": 1085214666,
+      "peak_temporary_allocated_bytes": 1092988928,
+      "disk_sampling_interval_ms": 20,
+      "disk_samples": 419,
+      "verified_all_rows": 2499246,
+      "first_source_row": 4756756,
+      "last_source_row": 1486476,
+      "oracle": "independent Python Decimal/date + exact raw cells + full source-ID bitmap",
+      "selected_input_rows": 2499246,
+      "selected_fraction": 0.4998492,
+      "verification_seconds": 20.391360791996703,
+      "verifier_peak_process_rss_bytes": 48103424
+    },
+    {
+      "rows": 5000000,
+      "profile": "wide",
+      "case": "wide-active-cancel",
+      "operation": "cancel",
+      "seconds_until_actual_sort_spill": 2.729245540998818,
+      "cancel_seconds": 0.006113041999924462,
+      "spill_bytes_observed_at_cancel": 196608,
+      "peak_process_rss_at_cancel_bytes": 740900864,
+      "peak_process_rss_bytes": 1042808832,
+      "followup_navigation_seconds": 3.9261623749989667,
+      "cleanup_verified": true,
+      "edit_snapshot_unchanged": true,
+      "navigation_and_tail_retry_after_cancel_verified": true,
+      "cancellation_phase": "active DuckDB ORDER BY with nonempty spill file",
+      "duckdb_memory_limit": "512MiB",
+      "duckdb_threads": 2,
+      "unique_grouping_and_final_sort_memory_limit": null,
+      "peak_temporary_logical_bytes": 915712117,
+      "peak_temporary_allocated_bytes": 936296448,
+      "disk_sampling_interval_ms": 20,
+      "disk_samples": 275
+    },
+    {
+      "rows": 20000000,
+      "profile": "narrow",
+      "case": "narrow-number-and-sort",
+      "operation": "sort",
+      "seconds": 30.91353083300055,
+      "peak_process_rss_bytes": 880852992,
+      "result_bytes": 81022623,
+      "duckdb_memory_limit": "512MiB",
+      "duckdb_threads": 2,
+      "unique_grouping_and_final_sort_memory_limit": null,
+      "peak_temporary_logical_bytes": 362971875,
+      "peak_temporary_allocated_bytes": 373383168,
+      "disk_sampling_interval_ms": 20,
+      "disk_samples": 1260,
+      "verified_all_rows": 4996487,
+      "first_source_row": 914670,
+      "last_source_row": 19426722,
+      "oracle": "independent Python Decimal/date + exact raw cells + full source-ID bitmap",
+      "selected_input_rows": 4996487,
+      "selected_fraction": 0.24982435,
+      "verification_seconds": 70.38605391700548,
+      "verifier_peak_process_rss_bytes": 100876288
+    },
+    {
+      "rows": 20000000,
+      "profile": "wide",
+      "case": "wide-date-or-sort",
+      "operation": "sort",
+      "seconds": 20.734398874999897,
+      "peak_process_rss_bytes": 1048641536,
+      "result_bytes": 245761074,
+      "duckdb_memory_limit": "512MiB",
+      "duckdb_threads": 2,
+      "unique_grouping_and_final_sort_memory_limit": null,
+      "peak_temporary_logical_bytes": 1481046533,
+      "peak_temporary_allocated_bytes": 1504362496,
+      "disk_sampling_interval_ms": 20,
+      "disk_samples": 847,
+      "verified_all_rows": 5267538,
+      "first_source_row": 19999999,
+      "last_source_row": 2081456,
+      "oracle": "independent Python Decimal/date + exact raw cells + full source-ID bitmap",
+      "selected_input_rows": 5267538,
+      "selected_fraction": 0.2633769,
+      "verification_seconds": 66.54231387500477,
+      "verifier_peak_process_rss_bytes": 194871296
+    },
+    {
+      "rows": 20000000,
+      "profile": "narrow",
+      "case": "narrow-unique-date",
+      "operation": "unique",
+      "seconds": 7.9975157090011635,
+      "peak_process_rss_bytes": 220528640,
+      "result_bytes": 36331,
+      "duckdb_memory_limit": "512MiB",
+      "duckdb_threads": 2,
+      "unique_grouping_and_final_sort_memory_limit": "128MiB per phase",
+      "peak_temporary_logical_bytes": 20868642,
+      "peak_temporary_allocated_bytes": 21417984,
+      "disk_sampling_interval_ms": 20,
+      "disk_samples": 330,
+      "verified_unique_groups": 8005,
+      "verified_frequency_sum": 9998981,
+      "oracle": "independent Python predicate + complete raw-date Counter",
+      "selected_input_rows": 9998981,
+      "selected_fraction": 0.49994905,
+      "verification_seconds": 36.345581333000155,
+      "verifier_peak_process_rss_bytes": 55230464
+    },
+    {
+      "rows": 20000000,
+      "profile": "wide",
+      "case": "wide-export",
+      "operation": "export",
+      "seconds": 43.687388209000346,
+      "peak_process_rss_bytes": 972455936,
+      "exported_rows": 9996982,
+      "result_bytes": 3122344044,
+      "duckdb_memory_limit": "512MiB",
+      "duckdb_threads": 2,
+      "unique_grouping_and_final_sort_memory_limit": null,
+      "peak_temporary_logical_bytes": 6365094308,
+      "peak_temporary_allocated_bytes": 6388518912,
+      "disk_sampling_interval_ms": 20,
+      "disk_samples": 1778,
+      "verified_all_rows": 9996982,
+      "first_source_row": 19756756,
+      "last_source_row": 8486452,
+      "oracle": "independent Python Decimal/date + exact raw cells + full source-ID bitmap",
+      "selected_input_rows": 9996982,
+      "selected_fraction": 0.4998491,
+      "verification_seconds": 83.76087441699929,
+      "verifier_peak_process_rss_bytes": 50266112
+    },
+    {
+      "rows": 20000000,
+      "profile": "wide",
+      "case": "wide-active-cancel",
+      "operation": "cancel",
+      "seconds_until_actual_sort_spill": 2.6927722499967786,
+      "cancel_seconds": 0.005080834002001211,
+      "spill_bytes_observed_at_cancel": 196608,
+      "peak_process_rss_at_cancel_bytes": 759988224,
+      "peak_process_rss_bytes": 1113620480,
+      "followup_navigation_seconds": 15.852343874998041,
+      "cleanup_verified": true,
+      "edit_snapshot_unchanged": true,
+      "navigation_and_tail_retry_after_cancel_verified": true,
+      "cancellation_phase": "active DuckDB ORDER BY with nonempty spill file",
+      "duckdb_memory_limit": "512MiB",
+      "duckdb_threads": 2,
+      "unique_grouping_and_final_sort_memory_limit": null,
+      "peak_temporary_logical_bytes": 4515932280,
+      "peak_temporary_allocated_bytes": 4553457664,
+      "disk_sampling_interval_ms": 20,
+      "disk_samples": 767
+    }
+  ],
+  "all_source_sha256_unchanged": true
+}

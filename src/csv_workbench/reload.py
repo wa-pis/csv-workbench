@@ -21,6 +21,7 @@ def prepare_reload(path, selection, fmt, *, cancel):
         referenced = {name for name, _ in selection.filters}
         referenced.update(name for name, _, _ in selection.exact_filters)
         referenced.update(name for name, _ in selection.value_filters)
+        referenced.update(name for name, *_ in selection.operator_filters)
         referenced.update(name for name, _ in selection.extra_sort)
         if selection.sort_column is not None:
             referenced.add(selection.sort_column)

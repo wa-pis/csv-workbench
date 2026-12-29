@@ -97,7 +97,9 @@ from csv_workbench.core import (
     selection_sql,
 )
 from csv_workbench.edits import DiskBatch, DiskEdits
+from csv_workbench.filter_ops import parse_operator_filters
 from csv_workbench.keyboard_trace import trace_keyboard
+from csv_workbench.operator_filter_ui import OperatorFilterDialog, OperatorFilterRow
 from csv_workbench.presets import FormatPresets, export_format_presets, import_format_presets
 from csv_workbench.recent import (
     clear_recent_files,
@@ -968,6 +970,7 @@ class MainWindow(QMainWindow):
         menu = QMenu(self)
         choose_values = menu.addAction("Choose values…")
         add_filter = menu.addAction("Add contains filter…")
+        add_condition = menu.addAction("Add condition…")
         clear_filter = menu.addAction("Clear filters for this column")
         remaining = tuple(pair for pair in current.filters if pair[0] != column)
         clear_filter.setEnabled(column in current.filter_columns)
@@ -978,7 +981,12 @@ class MainWindow(QMainWindow):
         if action == choose_values:
             self.open_column_values(section)
             return
-        if action == add_filter:
+        if action == add_condition:
+            dialog = OperatorFilterDialog(self, column)
+            if not dialog.exec() or dialog.condition is None:
+                return
+            selection = replace(current, operator_filters=(*current.operator_filters, dialog.condition))
+        elif action == add_filter:
             value, accepted = QInputDialog.getText(self, "Column filter", f"{column} contains:")
             if not accepted or not value:
                 return
@@ -988,6 +996,7 @@ class MainWindow(QMainWindow):
                 current, filters=remaining,
                 exact_filters=tuple(rule for rule in current.exact_filters if rule[0] != column),
                 value_filters=tuple(rule for rule in current.value_filters if rule[0] != column),
+                operator_filters=tuple(rule for rule in current.operator_filters if rule[0] != column),
             )
         else:
             return
@@ -2847,7 +2856,7 @@ class MainWindow(QMainWindow):
             viewer.show()
 
     def edit_selection(self):
-        if self.path is None:
+        if self.path is None or self.view_job is not None:
             return
         if self.distinct is not None:
             self.load_view(self.path, self.selection)
@@ -2869,6 +2878,22 @@ class MainWindow(QMainWindow):
         scroll.setWidget(filter_widget)
         form.addRow("Filters", scroll)
         conditions = []
+        operator_rows = []
+
+        def add_operator_condition(rule=None):
+            row = OperatorFilterRow(self.source_headers, rule)
+            remove = QPushButton('Remove')
+            row.layout().addWidget(remove)
+            operator_rows.append(row)
+            filter_rows.addWidget(row)
+
+            def remove_condition():
+                operator_rows.remove(row)
+                filter_rows.removeWidget(row)
+                row.hide()
+                row.deleteLater()
+
+            remove.clicked.connect(remove_condition)
 
         def add_condition(column=None, value=""):
             row = QWidget()
@@ -2922,6 +2947,8 @@ class MainWindow(QMainWindow):
 
         for rule in exact_rules:
             add_exact_row(rule)
+        for rule in current.operator_filters:
+            add_operator_condition(rule)
         for rule in tuple(value_rules):
             column, values = rule
             row = QWidget()
@@ -2942,9 +2969,13 @@ class MainWindow(QMainWindow):
             remove.clicked.connect(remove_values)
         for column, value in current.conditions or (() if exact_rules else ((None, ""),)):
             add_condition(column, value)
-        add = QPushButton("Add condition")
+        add = QPushButton("Add contains filter")
         add.clicked.connect(lambda: add_condition())
         form.addRow(add)
+        add_operator = QPushButton('Add condition')
+        add_operator.setObjectName('add-operator-condition')
+        add_operator.clicked.connect(lambda: add_operator_condition())
+        form.addRow(add_operator)
 
         sort_column = QComboBox()
         sort_column.addItem("None", None)
@@ -2995,13 +3026,25 @@ class MainWindow(QMainWindow):
             | QDialogButtonBox.StandardButton.Cancel
         )
         form.addRow(buttons)
+        filter_error = QLabel()
+        filter_error.setObjectName('filter-error')
+        filter_error.setTextFormat(Qt.TextFormat.PlainText)
+        filter_error.setWordWrap(True)
+        form.addRow(filter_error)
 
         def apply():
+            try:
+                operator_filters = parse_operator_filters([row.condition() for row in operator_rows])
+            except ValueError as error:
+                filter_error.setText(str(error))
+                return
             visible = tuple(
                 item.text()
                 for i in range(columns.count())
                 if (item := columns.item(i)).checkState() == Qt.CheckState.Checked
             )
+            if current.visible_columns is not None and set(visible) == set(current.visible_columns):
+                visible = current.visible_columns
             selection = Selection(
                 tuple(
                     (field.currentText(), value.text())
@@ -3023,6 +3066,7 @@ class MainWindow(QMainWindow):
                 value_filters=tuple(value_rules),
                 sort_types=tuple((name, kind) for name, kind in type_preferences.items()
                                  if kind != 'text'),
+                operator_filters=operator_filters,
             )
             self.load_view(self.path, selection)
             dialog.accept()
