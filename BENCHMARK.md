@@ -10,7 +10,7 @@ This document collects historical performance profiles of the desktop applicatio
 
 | Profile | Report | Coverage |
 | --- | --- | --- |
-| Typed operator filters with edits | [2026-12-29 report](openspec/changes/filter-csv-with-operators/benchmarks.md) | 5/20 million rows, AND/OR, ranges, sorted views, low-cardinality frequencies, full export and active cancellation; complete independent oracles. |
+| Typed operator filters with edits | [2026-12-29 report](openspec/changes/archive/2026-12-30-filter-csv-with-operators/benchmarks.md) | 5/20 million rows, AND/OR, ranges, sorted views, low-cardinality frequencies, full export and active cancellation; complete independent oracles. |
 | Typed sorting with edits | [2026-12-29 report](openspec/changes/archive/2026-12-29-sort-csv-by-value-type/benchmarks.md) | 5/20 million rows, integer/number/date and multiple keys, complete independent oracles and active cancellation. |
 | Sorting and unique values after adopting Polars | [Section below](#rerun-after-adopting-polars) | Wide CSV files with 5/20 million rows, high and low cardinality. |
 | Two tabs | [Section below](#v02-sorting-and-unique-values-in-two-tabs) | Concurrent sorting and unique values, memory and Qt timer intervals. |

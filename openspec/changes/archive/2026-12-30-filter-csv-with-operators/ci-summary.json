@@ -1,0 +1,662 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-29T22:14:36.952205+00:00",
+  "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+  "run_id": 52615796883,
+  "run_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883",
+  "attempt": 3,
+  "status": "success",
+  "run_completed_at": "2026-12-29T22:07:29Z",
+  "artifact_policy": "All four artifacts match the exact runtime SHA and are unexpired at verification; expires_at records GitHub retention, not permanent availability.",
+  "platforms": [
+    {
+      "platform": "Linux x64",
+      "runner_label": "ubuntu-24.04",
+      "original_job_id": 162817380441,
+      "source_job_id": 162817380441,
+      "source_job_attempt": 1,
+      "effective_job_id_attempt_3": 162843797178,
+      "effective_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/job/162843797178",
+      "source_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/job/162817380441",
+      "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+      "conclusion": "success",
+      "inherited_from_attempt": 1,
+      "tests": {
+        "passed": 1521,
+        "skipped": 1,
+        "seconds": 126.41,
+        "quotes": [
+          {
+            "line": 419,
+            "quote": "build (ubuntu-24.04)\tTest desktop and shared backend\t2026-12-29T21:20:12.5640437Z ================= 1521 passed, 1 skipped in 126.41s (0:02:06) =================="
+          }
+        ]
+      },
+      "standalone_build_and_upload": "success",
+      "frozen_ordinary_smoke": {
+        "status": "passed",
+        "evidence_kind": "inference from mandatory check=True subprocess and successful build step",
+        "runtime_source": {
+          "git_object": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c:scripts/build_desktop.py",
+          "quotes": [
+            {
+              "line": 54,
+              "quote": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+            },
+            {
+              "line": 58,
+              "quote": "        subprocess.run([str(executable.resolve()), \"--accessibility-smoke-test\"],"
+            },
+            {
+              "line": 54,
+              "quote": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+            },
+            {
+              "line": 59,
+              "quote": "                       check=True, timeout=60)"
+            }
+          ]
+        }
+      },
+      "native_source_and_frozen_cocoa": "not applicable",
+      "artifact": {
+        "id": 18184633748,
+        "name": "csv-workbench-Linux-X64",
+        "size_in_bytes": 133852385,
+        "digest": "sha256:2c18ce0a62fab2b181f2066b70c2e7f4fd58558f3ecdabfb8fc0d52ebc2f1860",
+        "expired": false,
+        "created_at": "2026-12-29T21:21:18Z",
+        "expires_at": "2027-03-29T21:17:43Z",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/artifacts/18184633748",
+        "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+        "upload_quotes": [
+          {
+            "line": 562,
+            "quote": "build (ubuntu-24.04)\tRun actions/upload-artifact@v4\t2026-12-29T21:21:17.9256893Z SHA256 digest of uploaded artifact zip is 2c18ce0a62fab2b181f2066b70c2e7f4fd58558f3ecdabfb8fc0d52ebc2f1860"
+          },
+          {
+            "line": 565,
+            "quote": "build (ubuntu-24.04)\tRun actions/upload-artifact@v4\t2026-12-29T21:21:18.2515860Z Artifact csv-workbench-Linux-X64 has been successfully uploaded! Final size is 133852385 bytes. Artifact ID is 18184633748"
+          },
+          {
+            "line": 566,
+            "quote": "build (ubuntu-24.04)\tRun actions/upload-artifact@v4\t2026-12-29T21:21:18.2521555Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/artifacts/18184633748"
+          }
+        ]
+      },
+      "log": {
+        "local_ignored_path": "build/filter-ops/ci-linux.log",
+        "sha256": "805d29dbdeca1d9d397b2d0964ec1d08a8483ee7815457c0a2bd913d94a74fd4",
+        "bytes": 92565,
+        "lines": 586
+      }
+    },
+    {
+      "platform": "Windows x64",
+      "runner_label": "windows-2025",
+      "original_job_id": 162817380414,
+      "source_job_id": 162817380414,
+      "source_job_attempt": 1,
+      "effective_job_id_attempt_3": 162843863397,
+      "effective_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/job/162843863397",
+      "source_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/job/162817380414",
+      "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+      "conclusion": "success",
+      "inherited_from_attempt": 1,
+      "tests": {
+        "passed": 1520,
+        "skipped": 2,
+        "seconds": 262.4,
+        "quotes": [
+          {
+            "line": 296,
+            "quote": "build (windows-2025)\tTest desktop and shared backend\t2026-12-29T21:22:27.5476240Z ================= 1520 passed, 2 skipped in 262.40s (0:04:22) ================="
+          }
+        ]
+      },
+      "standalone_build_and_upload": "success",
+      "frozen_ordinary_smoke": {
+        "status": "passed",
+        "evidence_kind": "inference from mandatory check=True subprocess and successful build step",
+        "runtime_source": {
+          "git_object": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c:scripts/build_desktop.py",
+          "quotes": [
+            {
+              "line": 54,
+              "quote": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+            },
+            {
+              "line": 58,
+              "quote": "        subprocess.run([str(executable.resolve()), \"--accessibility-smoke-test\"],"
+            },
+            {
+              "line": 54,
+              "quote": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+            },
+            {
+              "line": 59,
+              "quote": "                       check=True, timeout=60)"
+            }
+          ]
+        }
+      },
+      "native_source_and_frozen_cocoa": "not applicable",
+      "artifact": {
+        "id": 18184413092,
+        "name": "csv-workbench-Windows-X64",
+        "size_in_bytes": 109302346,
+        "digest": "sha256:1498e0e4daaec7a2a6af9922fbb0ed4f71537a4ef79458c293467d82307c870e",
+        "expired": false,
+        "created_at": "2026-12-29T21:23:46Z",
+        "expires_at": "2027-03-29T21:17:43Z",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/artifacts/18184413092",
+        "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+        "upload_quotes": [
+          {
+            "line": 435,
+            "quote": "build (windows-2025)\tRun actions/upload-artifact@v4\t2026-12-29T21:23:46.5086038Z SHA256 digest of uploaded artifact zip is 1498e0e4daaec7a2a6af9922fbb0ed4f71537a4ef79458c293467d82307c870e"
+          },
+          {
+            "line": 438,
+            "quote": "build (windows-2025)\tRun actions/upload-artifact@v4\t2026-12-29T21:23:46.8553565Z Artifact csv-workbench-Windows-X64 has been successfully uploaded! Final size is 109302346 bytes. Artifact ID is 18184413092"
+          },
+          {
+            "line": 439,
+            "quote": "build (windows-2025)\tRun actions/upload-artifact@v4\t2026-12-29T21:23:46.8567574Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/artifacts/18184413092"
+          }
+        ]
+      },
+      "log": {
+        "local_ignored_path": "build/filter-ops/ci-windows.log",
+        "sha256": "8bbe067f14d49d6d8ea3ee35465468b3b36e69f0ddfe00c6ff22db5e1bb45824",
+        "bytes": 74051,
+        "lines": 459
+      }
+    },
+    {
+      "platform": "macOS Intel",
+      "runner_label": "macos-15-intel",
+      "original_job_id": 162817380288,
+      "source_job_id": 162817380288,
+      "source_job_attempt": 1,
+      "effective_job_id_attempt_3": 162843796370,
+      "effective_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/job/162843796370",
+      "source_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/job/162817380288",
+      "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+      "conclusion": "success",
+      "inherited_from_attempt": 1,
+      "tests": {
+        "passed": 1522,
+        "skipped": 0,
+        "seconds": 419.93,
+        "quotes": [
+          {
+            "line": 300,
+            "quote": "2026-12-29T21:25:07.0337460Z ======================= 1522 passed in 419.93s (0:06:59) ======================="
+          }
+        ]
+      },
+      "standalone_build_and_upload": "success",
+      "frozen_ordinary_smoke": {
+        "status": "passed",
+        "evidence_kind": "inference from mandatory check=True subprocess and successful build step",
+        "runtime_source": {
+          "git_object": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c:scripts/build_desktop.py",
+          "quotes": [
+            {
+              "line": 54,
+              "quote": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+            },
+            {
+              "line": 58,
+              "quote": "        subprocess.run([str(executable.resolve()), \"--accessibility-smoke-test\"],"
+            },
+            {
+              "line": 54,
+              "quote": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+            },
+            {
+              "line": 59,
+              "quote": "                       check=True, timeout=60)"
+            }
+          ]
+        }
+      },
+      "native_source_and_frozen_cocoa": "passed",
+      "artifact": {
+        "id": 18186165405,
+        "name": "csv-workbench-macOS-X64",
+        "size_in_bytes": 101973856,
+        "digest": "sha256:68ec9dd2c8d5e425fb4a8d05d2ddfc44274ddcd9c8367f7d109997ee2e683ad4",
+        "expired": false,
+        "created_at": "2026-12-29T21:27:56Z",
+        "expires_at": "2027-03-29T21:17:43Z",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/artifacts/18186165405",
+        "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+        "upload_quotes": [
+          {
+            "line": 809,
+            "quote": "2026-12-29T21:27:55.3978050Z SHA256 digest of uploaded artifact zip is 68ec9dd2c8d5e425fb4a8d05d2ddfc44274ddcd9c8367f7d109997ee2e683ad4"
+          },
+          {
+            "line": 812,
+            "quote": "2026-12-29T21:27:56.2920570Z Artifact csv-workbench-macOS-X64 has been successfully uploaded! Final size is 101973856 bytes. Artifact ID is 18186165405"
+          },
+          {
+            "line": 813,
+            "quote": "2026-12-29T21:27:56.3139690Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/artifacts/18186165405"
+          }
+        ]
+      },
+      "log": {
+        "local_ignored_path": "build/filter-ops/ci-intel.log",
+        "sha256": "2a8100c7927cf78877af40609e1c0b195130c06e0c2f70fc0514c37d99745c7d",
+        "bytes": 187731,
+        "lines": 834
+      },
+      "architecture": "x86_64",
+      "bundle_version": "0.2.1",
+      "codesign": "verified",
+      "native_evidence": {
+        "source_cocoa": {
+          "verified": true,
+          "quotes": [
+            {
+              "line": 251,
+              "quote": "2026-12-29T21:20:58.3692510Z tests/test_macos_accessibility.py .                                      [ 44%]"
+            }
+          ],
+          "runtime_source": {
+            "git_object": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c:tests/test_macos_accessibility.py",
+            "quotes": [
+              {
+                "line": 13,
+                "quote": "        [sys.executable, '-m', 'csv_workbench.main', '--accessibility-smoke-test'],"
+              },
+              {
+                "line": 14,
+                "quote": "        env={**os.environ, 'QT_QPA_PLATFORM': 'cocoa'},"
+              },
+              {
+                "line": 17,
+                "quote": "    assert result.returncode == 0, result.stdout + result.stderr"
+              }
+            ]
+          },
+          "inference": "The source Cocoa subprocess test passed, not skipped; it forces Cocoa and asserts return code zero."
+        },
+        "frozen_cocoa": {
+          "verified": true,
+          "native_guard_runtime_source": {
+            "git_object": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c:src/csv_workbench/accessibility_smoke.py",
+            "quotes": [
+              {
+                "line": 250,
+                "quote": "    if app.platformName() != 'cocoa':"
+              },
+              {
+                "line": 251,
+                "quote": "        raise RuntimeError('Accessibility regression requires native Cocoa, not offscreen')"
+              },
+              {
+                "line": 470,
+                "quote": "        phase('table-cleanup-end')"
+              }
+            ]
+          },
+          "quotes": [
+            {
+              "line": 407,
+              "quote": "2026-12-29T21:26:48.8151030Z {\"accessibility_phase\": \"application-create-start\", \"elapsed_seconds\": 0.00014924800007065642}"
+            },
+            {
+              "line": 410,
+              "quote": "2026-12-29T21:26:52.5004990Z {\"accessibility_phase\": \"legacy-end\", \"elapsed_seconds\": 3.6626270760000352, \"pinned\": false}"
+            },
+            {
+              "line": 412,
+              "quote": "2026-12-29T21:26:54.1674190Z {\"accessibility_phase\": \"legacy-end\", \"elapsed_seconds\": 5.349702856000022, \"pinned\": true}"
+            },
+            {
+              "line": 493,
+              "quote": "2026-12-29T21:27:07.6538260Z {\"accessibility_phase\": \"fixture-cleanup-end\", \"elapsed_seconds\": 18.82972453600007}"
+            },
+            {
+              "line": 740,
+              "quote": "2026-12-29T21:27:15.8858120Z {\"accessibility_phase\": \"wide-end\", \"elapsed_seconds\": 27.05328080600009, \"wide_cocoa_seconds\": 18.884917338999912, \"native_max_walk_seconds\": 1.3904704930000662, \"native_node_counts\": [194, 194, 195, 194, 194, 194, 194]}"
+            },
+            {
+              "line": 772,
+              "quote": "2026-12-29T21:27:16.3298070Z {\"accessibility_phase\": \"table-cleanup-end\", \"elapsed_seconds\": 27.472760171000004}"
+            },
+            {
+              "line": 773,
+              "quote": "2026-12-29T21:27:16.3917850Z {\"accessibility_phase\": \"focus-event\", \"elapsed_seconds\": 27.473431297000047, \"sequence\": 303, \"attempt\": 9, \"event\": \"observer-stop\"}"
+            }
+          ],
+          "cleanup_elapsed_seconds": 27.472760171000004,
+          "wide_cocoa_seconds": 18.884917338999912,
+          "native_max_walk_seconds": 1.3904704930000662
+        },
+        "bundle_version": {
+          "verified": true,
+          "version": "0.2.1",
+          "quotes": [
+            {
+              "line": 774,
+              "quote": "2026-12-29T21:27:38.7118870Z Verified macOS bundle version 0.2.1 and code signature"
+            }
+          ]
+        },
+        "architecture": {
+          "verified": true,
+          "architecture": "x86_64",
+          "quotes": [
+            {
+              "line": 309,
+              "quote": "2026-12-29T21:25:09.3202580Z 719 INFO: Platform: macOS-15.8.3-x86_64-i386-64bit"
+            },
+            {
+              "line": 376,
+              "quote": "2026-12-29T21:25:46.3173670Z 37758 INFO: EXE target arch: x86_64"
+            }
+          ]
+        },
+        "signature": {
+          "verified": true,
+          "quotes": [
+            {
+              "line": 774,
+              "quote": "2026-12-29T21:27:38.7118870Z Verified macOS bundle version 0.2.1 and code signature"
+            }
+          ],
+          "runtime_source": {
+            "git_object": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c:scripts/build_desktop.py",
+            "quotes": [
+              {
+                "line": 23,
+                "quote": "        [\"codesign\", \"--verify\", \"--deep\", \"--strict\", str(bundle.resolve())],"
+              },
+              {
+                "line": 17,
+                "quote": "def verify_macos_bundle(bundle):"
+              },
+              {
+                "line": 51,
+                "quote": "        verify_macos_bundle(bundle)"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "platform": "macOS Apple Silicon",
+      "runner_label": "macos-26",
+      "original_job_id": 162817380068,
+      "source_job_id": 162843793747,
+      "source_job_attempt": 3,
+      "effective_job_id_attempt_3": 162843793747,
+      "effective_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/job/162843793747",
+      "source_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/job/162843793747",
+      "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+      "conclusion": "success",
+      "inherited_from_attempt": null,
+      "tests": {
+        "passed": 1522,
+        "skipped": 0,
+        "seconds": 143.55,
+        "quotes": [
+          {
+            "line": 300,
+            "quote": "2026-12-29T22:06:29.6935020Z ======================= 1522 passed in 143.55s (0:02:23) ======================="
+          }
+        ]
+      },
+      "standalone_build_and_upload": "success",
+      "frozen_ordinary_smoke": {
+        "status": "passed",
+        "evidence_kind": "inference from mandatory check=True subprocess and successful build step",
+        "runtime_source": {
+          "git_object": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c:scripts/build_desktop.py",
+          "quotes": [
+            {
+              "line": 54,
+              "quote": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+            },
+            {
+              "line": 58,
+              "quote": "        subprocess.run([str(executable.resolve()), \"--accessibility-smoke-test\"],"
+            },
+            {
+              "line": 54,
+              "quote": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+            },
+            {
+              "line": 59,
+              "quote": "                       check=True, timeout=60)"
+            }
+          ]
+        }
+      },
+      "native_source_and_frozen_cocoa": "passed",
+      "artifact": {
+        "id": 18188785812,
+        "name": "csv-workbench-macOS-ARM64",
+        "size_in_bytes": 89370529,
+        "digest": "sha256:aa0c3e9828496621abe80ad6e873363bcc79b880b6f6867155c5035739079cfe",
+        "expired": false,
+        "created_at": "2026-12-29T22:07:24Z",
+        "expires_at": "2027-03-29T22:03:50Z",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/artifacts/18188785812",
+        "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+        "upload_quotes": [
+          {
+            "line": 807,
+            "quote": "2026-12-29T22:07:24.1072590Z SHA256 digest of uploaded artifact zip is aa0c3e9828496621abe80ad6e873363bcc79b880b6f6867155c5035739079cfe"
+          },
+          {
+            "line": 810,
+            "quote": "2026-12-29T22:07:24.4312060Z Artifact csv-workbench-macOS-ARM64 has been successfully uploaded! Final size is 89370529 bytes. Artifact ID is 18188785812"
+          },
+          {
+            "line": 811,
+            "quote": "2026-12-29T22:07:24.4319260Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/artifacts/18188785812"
+          }
+        ]
+      },
+      "log": {
+        "local_ignored_path": "build/filter-ops/ci-arm.log",
+        "sha256": "ec17b551acc9412ef350ee21ca42793c2f24c672e4e0710a17ad6f47f4b173ca",
+        "bytes": 187562,
+        "lines": 832
+      },
+      "architecture": "arm64",
+      "bundle_version": "0.2.1",
+      "codesign": "verified",
+      "native_evidence": {
+        "source_cocoa": {
+          "verified": true,
+          "quotes": [
+            {
+              "line": 251,
+              "quote": "2026-12-29T22:05:04.8392080Z tests/test_macos_accessibility.py .                                      [ 44%]"
+            }
+          ],
+          "runtime_source": {
+            "git_object": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c:tests/test_macos_accessibility.py",
+            "quotes": [
+              {
+                "line": 13,
+                "quote": "        [sys.executable, '-m', 'csv_workbench.main', '--accessibility-smoke-test'],"
+              },
+              {
+                "line": 14,
+                "quote": "        env={**os.environ, 'QT_QPA_PLATFORM': 'cocoa'},"
+              },
+              {
+                "line": 17,
+                "quote": "    assert result.returncode == 0, result.stdout + result.stderr"
+              }
+            ]
+          },
+          "inference": "The source Cocoa subprocess test passed, not skipped; it forces Cocoa and asserts return code zero."
+        },
+        "frozen_cocoa": {
+          "verified": true,
+          "native_guard_runtime_source": {
+            "git_object": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c:src/csv_workbench/accessibility_smoke.py",
+            "quotes": [
+              {
+                "line": 250,
+                "quote": "    if app.platformName() != 'cocoa':"
+              },
+              {
+                "line": 251,
+                "quote": "        raise RuntimeError('Accessibility regression requires native Cocoa, not offscreen')"
+              },
+              {
+                "line": 470,
+                "quote": "        phase('table-cleanup-end')"
+              }
+            ]
+          },
+          "quotes": [
+            {
+              "line": 407,
+              "quote": "2026-12-29T22:07:03.5201380Z {\"accessibility_phase\": \"application-create-start\", \"elapsed_seconds\": 6.195800000341478e-05}"
+            },
+            {
+              "line": 410,
+              "quote": "2026-12-29T22:07:04.6799760Z {\"accessibility_phase\": \"legacy-end\", \"elapsed_seconds\": 1.1558709999999905, \"pinned\": false}"
+            },
+            {
+              "line": 412,
+              "quote": "2026-12-29T22:07:05.0937670Z {\"accessibility_phase\": \"legacy-end\", \"elapsed_seconds\": 1.5673271249999914, \"pinned\": true}"
+            },
+            {
+              "line": 493,
+              "quote": "2026-12-29T22:07:08.6698420Z {\"accessibility_phase\": \"fixture-cleanup-end\", \"elapsed_seconds\": 5.149859750000019}"
+            },
+            {
+              "line": 740,
+              "quote": "2026-12-29T22:07:10.3602380Z {\"accessibility_phase\": \"wide-end\", \"elapsed_seconds\": 6.809606874999986, \"wide_cocoa_seconds\": 4.664014750000035, \"native_max_walk_seconds\": 0.7948941249999848, \"native_node_counts\": [194, 194, 195, 194, 194, 194, 194]}"
+            },
+            {
+              "line": 772,
+              "quote": "2026-12-29T22:07:10.3715600Z {\"accessibility_phase\": \"table-cleanup-end\", \"elapsed_seconds\": 6.835057000000006}"
+            },
+            {
+              "line": 773,
+              "quote": "2026-12-29T22:07:10.3716170Z {\"accessibility_phase\": \"focus-event\", \"elapsed_seconds\": 6.835109750000015, \"sequence\": 303, \"attempt\": 9, \"event\": \"observer-stop\"}"
+            }
+          ],
+          "cleanup_elapsed_seconds": 6.835057000000006,
+          "wide_cocoa_seconds": 4.664014750000035,
+          "native_max_walk_seconds": 0.7948941249999848
+        },
+        "bundle_version": {
+          "verified": true,
+          "version": "0.2.1",
+          "quotes": [
+            {
+              "line": 774,
+              "quote": "2026-12-29T22:07:20.2200440Z Verified macOS bundle version 0.2.1 and code signature"
+            }
+          ]
+        },
+        "architecture": {
+          "verified": true,
+          "architecture": "arm64",
+          "quotes": [
+            {
+              "line": 309,
+              "quote": "2026-12-29T22:06:30.8822170Z 267 INFO: Platform: macOS-26.7.3-arm64-arm-64bit"
+            },
+            {
+              "line": 376,
+              "quote": "2026-12-29T22:06:44.2975300Z 13681 INFO: EXE target arch: arm64"
+            }
+          ]
+        },
+        "signature": {
+          "verified": true,
+          "quotes": [
+            {
+              "line": 774,
+              "quote": "2026-12-29T22:07:20.2200440Z Verified macOS bundle version 0.2.1 and code signature"
+            }
+          ],
+          "runtime_source": {
+            "git_object": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c:scripts/build_desktop.py",
+            "quotes": [
+              {
+                "line": 23,
+                "quote": "        [\"codesign\", \"--verify\", \"--deep\", \"--strict\", str(bundle.resolve())],"
+              },
+              {
+                "line": 17,
+                "quote": "def verify_macos_bundle(bundle):"
+              },
+              {
+                "line": 51,
+                "quote": "        verify_macos_bundle(bundle)"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "runner_capacity_history": [
+    {
+      "attempt": 1,
+      "job_id": 162817380068,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/job/162817380068",
+      "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+      "conclusion": "cancelled",
+      "runner_id": 0,
+      "steps": [],
+      "started_at": "2026-12-29T21:17:43Z",
+      "completed_at": "2026-12-29T21:32:45Z",
+      "classification": "GitHub hosted ARM runner capacity; application was never executed",
+      "annotations": [
+        {
+          "annotation_level": "failure",
+          "message": "The job was not acquired by Runner of type hosted even after multiple attempts",
+          "blob_href": "https://github.com/wa-pis/csv-workbench/blob/02695c409e31e30fe1b6d7adf3f2b30935f60f6c/.github"
+        },
+        {
+          "annotation_level": "notice",
+          "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+          "blob_href": "https://github.com/wa-pis/csv-workbench/blob/02695c409e31e30fe1b6d7adf3f2b30935f60f6c/.github"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "job_id": 162827235292,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52615796883/job/162827235292",
+      "source_sha": "02695c409e31e30fe1b6d7adf3f2b30935f60f6c",
+      "conclusion": "cancelled",
+      "runner_id": 0,
+      "steps": [],
+      "started_at": "2026-12-29T21:34:32Z",
+      "completed_at": "2026-12-29T21:57:56Z",
+      "classification": "GitHub hosted ARM runner capacity; application was never executed",
+      "annotations": [
+        {
+          "annotation_level": "failure",
+          "message": "The job was not acquired by Runner of type hosted even after multiple attempts",
+          "blob_href": "https://github.com/wa-pis/csv-workbench/blob/02695c409e31e30fe1b6d7adf3f2b30935f60f6c/.github"
+        },
+        {
+          "annotation_level": "notice",
+          "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+          "blob_href": "https://github.com/wa-pis/csv-workbench/blob/02695c409e31e30fe1b6d7adf3f2b30935f60f6c/.github"
+        }
+      ]
+    }
+  ],
+  "verification_scope": "GitHub job logs, exact-runtime build script/source Cocoa test, successful original and inherited job metadata, and four artifact records. Frozen ordinary smoke is inferred from checked subprocess ordering and successful build/upload. No fresh artifact download or manual GUI acceptance is claimed."
+}

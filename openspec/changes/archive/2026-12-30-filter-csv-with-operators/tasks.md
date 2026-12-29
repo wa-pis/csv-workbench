@@ -21,4 +21,4 @@
 
 - [x] 4.1 Run focused/full tests, Ruff, lock, whitespace and strict OpenSpec checks; document local environment failures separately.
 - [x] 4.2 Commit and push implementation, tests, specifications and measurements to main.
-- [ ] 4.3 Verify exact-SHA standalone CI/artifacts on all four platforms, including both source/frozen Cocoa checks; record evidence, apply/archive the specification, update roadmap and push closure.
+- [x] 4.3 Verify exact-SHA standalone CI/artifacts on all four platforms, including both source/frozen Cocoa checks; record evidence, apply/archive the specification, update roadmap and push closure.
