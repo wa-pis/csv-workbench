@@ -154,12 +154,32 @@ class SQLResult:
                     break
         return list(self.headers), rows, offset + len(rows) < self.count
 
-    def find(self, needle, anchor=(-1, -1), forward=True, *, cancel=None):
+    def find(self, needle, anchor=(-1, -1), forward=True, *, cancel=None, search=None):
         """Find after/before the anchor; matching uses the table's literal Unicode case rules."""
         cancel = cancel or Cancellation()
         cancel.check()
-        if not needle:
+        if not needle and search is None:
             return None
+        if search is not None:
+            from csv_workbench.search import display_text, find_cells, scope_indices
+
+            indices = scope_indices(self.headers, search)
+            order = indices if forward else indices[::-1]
+            anchor_row, anchor_column = anchor
+            with closing(self.iter_rows(cancel=cancel,
+                                        start=max(0, anchor_row) if forward else anchor_row,
+                                        reverse=not forward)) as records:
+                def cells():
+                    for position, values in records:
+                        for column in order:
+                            cancel.check()
+                            if position == anchor_row and (
+                                column <= anchor_column if forward else column >= anchor_column
+                            ):
+                                continue
+                            yield position, column, display_text(values[column])
+
+                return find_cells(cells(), search, cancel=cancel)
         needle = core.search_lower(needle)
         anchor_row, anchor_column = anchor
         columns = range(len(self.headers)) if forward else range(len(self.headers) - 1, -1, -1)

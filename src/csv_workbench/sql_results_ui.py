@@ -21,7 +21,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from csv_workbench.core import PAGE_SIZE, Cancellation, search_lower
+from csv_workbench.core import PAGE_SIZE, Cancellation
+from csv_workbench.search_ui import SearchControls, SearchHighlights, search_kwargs
 
 
 class SQLResultTab(QWidget):
@@ -42,6 +43,7 @@ class SQLResultTab(QWidget):
         self.pending_target = None
         self.more = False
         self.match = None
+        self.find_generation = 0
         self.notice = ""
         self.model = PageModel()
         self.model.setParent(self)
@@ -82,7 +84,10 @@ class SQLResultTab(QWidget):
         self.cancel_button.clicked.connect(self.cancel_operations)
         toolbar.addWidget(self.cancel_button)
         self.find_bar = QWidget()
-        find_layout = QHBoxLayout(self.find_bar)
+        find_outer = QVBoxLayout(self.find_bar)
+        find_outer.setContentsMargins(0, 0, 0, 0)
+        find_layout = QHBoxLayout()
+        find_outer.addLayout(find_layout)
         find_layout.setContentsMargins(0, 0, 0, 0)
         self.find_text = QLineEdit()
         self.find_text.setPlaceholderText("Find in all SQL result rows")
@@ -91,10 +96,16 @@ class SQLResultTab(QWidget):
         find_layout.addWidget(self.find_text)
         for label, callback in (("Previous", lambda: self.find_next(False)),
                                 ("Next", lambda: self.find_next(True)),
-                                ("Close", self.find_bar.hide)):
+                                ("Stop", self.stop_find), ("Close", self.close_find)):
             button = QPushButton(label)
             button.clicked.connect(callback)
             find_layout.addWidget(button)
+            if label == 'Stop':
+                self.find_stop = button
+        self.search_controls = SearchControls(self.find_bar)
+        self.search_controls.set_columns(result.headers)
+        self.search_controls.changed.connect(self.invalidate_find)
+        find_outer.addWidget(self.search_controls)
         layout.addWidget(self.find_bar)
         self.find_bar.hide()
         layout.addWidget(self.table)
@@ -106,6 +117,13 @@ class SQLResultTab(QWidget):
         self.poll = QTimer(self)
         self.poll.setInterval(50)
         self.poll.timeout.connect(self.collect_reads)
+        self.highlights = SearchHighlights(
+            self, self.table, self.executor, self.highlight_spec, self.search_error,
+        )
+        self.highlights.state_changed.connect(self.update_status)
+        escape = QShortcut(QKeySequence(Qt.Key.Key_Escape), self.find_bar)
+        escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        escape.activated.connect(self.close_find)
         self.load_page(0)
 
     def submit(self, name, operation, *args, heavy=False, **kwargs):
@@ -160,21 +178,44 @@ class SQLResultTab(QWidget):
 
     def open_find(self):
         self.find_bar.show()
+        self.highlights.invalidate()
         self.find_text.setFocus()
         self.find_text.selectAll()
 
     def invalidate_find(self):
+        self.find_generation += 1
         if job := self.tasks.get("find"):
             job[0].cancel()
         if self.page_request is not None and self.page_request[2] is not None:
             self.tasks["page"][0].cancel()
         self.match = None
         self.pending_target = None
-        self.model.find_text = search_lower(self.find_text.text())
-        if self.model.rowCount() and self.model.columnCount():
-            self.model.dataChanged.emit(self.model.index(0, 0), self.model.index(
-                self.model.rowCount() - 1, self.model.columnCount() - 1,
-            ))
+        if hasattr(self, 'highlights'):
+            self.highlights.invalidate()
+        self.notice = self.search_controls.scope_error() if hasattr(self, 'search_controls') else ''
+        if hasattr(self, 'status'):
+            self.update_status()
+
+    def close_find(self):
+        self.find_bar.hide()
+        self.invalidate_find()
+        self.highlights.cancel()
+        self.table.setFocus()
+
+    def stop_find(self):
+        self.invalidate_find()
+        self.highlights.cancel()
+        self.notice = 'Search cancelled'
+        self.update_status()
+
+    def search_error(self, message):
+        self.notice = message
+        self.update_status()
+
+    def highlight_spec(self):
+        if self.find_bar.isHidden() or not self.find_text.text():
+            return None
+        return self.search_controls.spec(self.find_text.text())
 
     def find_next(self, forward=True):
         if not self.find_text.text():
@@ -183,8 +224,14 @@ class SQLResultTab(QWidget):
             self.tasks["find"][0].cancel()
             return
         anchor = self.match or ((-1, -1) if forward else (self.result.count, 0))
-        self.find_request = self.find_text.text()
-        self.submit("find", self.result.find, self.find_request, anchor, forward, heavy=True)
+        try:
+            spec = self.search_controls.spec(self.find_text.text())
+        except ValueError as error:
+            self.search_error(str(error))
+            return
+        self.find_request = self.find_generation
+        self.submit("find", self.result.find, self.find_text.text(), anchor, forward, heavy=True,
+                    **search_kwargs(spec))
 
     def export_file(self):
         if "export" in self.tasks:
@@ -255,22 +302,29 @@ class SQLResultTab(QWidget):
                     token.check()
                 if name == "page":
                     self.apply_page(value)
-                elif name == "find" and self.find_request == self.find_text.text():
+                    if self.match is not None and not self.find_bar.isHidden():
+                        self.highlights.known_match(*self.match)
+                elif name == "find" and self.find_request == self.find_generation:
                     self.match = value
                     self.notice = "No more matches" if value is None else "Match found"
                     if value is not None:
                         self.go_to(*value)
+                        if not self.find_bar.isHidden():
+                            self.highlights.known_match(*value)
                 elif name == "export":
                     self.notice = f"Exported {value:,} SQL result rows"
             except CancelledError:
-                self.notice = f"{name.capitalize()} cancelled"
+                if name != 'find' or self.find_request == self.find_generation:
+                    self.notice = f"{name.capitalize()} cancelled"
                 if name == "page":
                     self.page_request = None
-            except (duckdb.Error, OSError, ValueError) as exc:
-                self.notice = str(exc)
+            except (duckdb.Error, OSError, ValueError, RuntimeError) as exc:
+                if name != 'find' or self.find_request == self.find_generation:
+                    self.notice = str(exc)
                 if name == "page":
                     self.page_request = None
-                QMessageBox.warning(self, "SQL result", str(exc))
+                if name != 'find':
+                    QMessageBox.warning(self, "SQL result", str(exc))
         if self.pending_target is not None and "page" not in self.tasks:
             target, self.pending_target = self.pending_target, None
             self.go_to(*target)
@@ -284,11 +338,15 @@ class SQLResultTab(QWidget):
             f"SQL result: {self.result.count:,} rows • Buffered: {len(self.model.rows):,}"
             + (f" • {busy}…" if busy else (f" • {self.notice}" if self.notice else ""))
         )
-        self.cancel_button.setEnabled(bool(self.tasks))
+        self.cancel_button.setEnabled(bool(self.tasks) or self.highlights.busy)
+        self.find_stop.setEnabled('find' in self.tasks or self.highlights.busy or (
+            self.page_request is not None and self.page_request[2] is not None
+        ))
         self.export_button.setEnabled("export" not in self.tasks)
 
     def cancel_operations(self):
         self.pending_target = None
+        self.highlights.cancel()
         for token, future in self.tasks.values():
             token.cancel()
             future.cancel()
@@ -302,6 +360,7 @@ class SQLResultTab(QWidget):
             return
         self.closed = True
         self.cancel_operations()
+        self.highlights.close()
         self.poll.stop()
         self.result.close()
         self.executor.shutdown(wait=False, cancel_futures=True)

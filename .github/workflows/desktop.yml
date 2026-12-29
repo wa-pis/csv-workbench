@@ -10,6 +10,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-26, macos-15-intel, windows-2025, ubuntu-24.04]
+        include:
+          - os: macos-26
+            python-platform: aarch64-apple-darwin
+          - os: macos-15-intel
+            python-platform: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -19,13 +24,22 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl1 libxcb-cursor0 libxkbcommon-x11-0
-      - run: uv sync --locked --python 3.12 --extra desktop --extra dev --extra build
+      - name: Install dependencies
+        if: runner.os != 'macOS'
+        run: uv sync --locked --python 3.12 --extra desktop --extra dev --extra build
+      - name: Install macOS 14 compatible dependencies
+        if: runner.os == 'macOS'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "14.0"
+        run: >-
+          uv sync --locked --python 3.12 --extra desktop --extra dev --extra build
+          --python-platform ${{ matrix.python-platform }}
       - name: Test desktop and shared backend
         timeout-minutes: 15
         run: >-
-          uv run --locked --extra desktop --extra dev --extra build pytest
+          uv run --locked --no-sync --extra desktop --extra dev --extra build pytest
           -o faulthandler_timeout=90
-      - run: uv run --locked --extra desktop --extra build python scripts/build_desktop.py
+      - run: uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py
       - uses: actions/upload-artifact@v4
         with:
           name: csv-workbench-${{ runner.os }}-${{ runner.arch }}

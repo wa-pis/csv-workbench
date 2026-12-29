@@ -1,3 +1,8 @@
+if __name__ == "__main__":
+    from multiprocessing import freeze_support
+
+    freeze_support()
+
 import os
 import sys
 from importlib.util import find_spec
@@ -8,6 +13,9 @@ from csv_workbench.app_diagnostics import start_diagnostics
 
 
 def main() -> int:
+    from multiprocessing import freeze_support
+
+    freeze_support()
     try:
         if find_spec("PySide6") is None:
             raise ModuleNotFoundError("No module named 'PySide6'", name="PySide6")
@@ -80,6 +88,9 @@ def _run(diagnostics) -> int:
     if diagnostics is not None:
         diagnostics.record('window_shown')
     if smoke:
+        from csv_workbench.search import frozen_smoke
+
+        frozen_smoke()
         app.processEvents()
         with TemporaryDirectory() as scratch:
             source = Path(scratch) / "input.csv"

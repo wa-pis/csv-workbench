@@ -26,6 +26,7 @@ def packaging(monkeypatch, tmp_path):
     monkeypatch.setattr(module, "__file__", str(tmp_path / "scripts/build_desktop.py"))
     monkeypatch.setattr(module, "sys", SimpleNamespace(platform="darwin"))
     monkeypatch.setattr(module, "platform", SimpleNamespace(system=lambda: "Darwin", machine=lambda: "arm64"))
+    monkeypatch.setattr(module, "verify_re2_macos_binaries", lambda paths: None)
     return module
 
 

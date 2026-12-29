@@ -1048,18 +1048,24 @@ def search_lower(value):
 @retry_csv_read
 def find_csv_cell(
     path, selection, edits, columns, needle, anchor, forward, *,
-    cancel, fmt=CsvFormat(), result=None,
+    cancel, fmt=CsvFormat(), result=None, search=None,
 ):
     """Return a zero-based (row, column) in the existing view, without storing matches."""
+    from csv_workbench.search import SearchSpec, scope_indices
     from csv_workbench.wide import WideResult, prepare_wide_result
 
+    if search is None and not needle:
+        return None
+    search = search or SearchSpec(needle)
+    scope_indices(columns, search)
+
     if isinstance(result, WideResult):
-        return find_cell_in_wide_result(result, columns, needle, anchor, forward, cancel)
+        return find_cell_in_wide_result(result, columns, needle, anchor, forward, cancel, search=search)
     if result is not None:
         with cancel.connection() as connection:
             return find_cell_in_query(
                 connection, "SELECT * FROM read_parquet(?)", [str(result.path)],
-                columns, needle, anchor, forward,
+                columns, needle, anchor, forward, search=search, cancel=cancel,
             )
     with utf8_source(path, cancel, fmt) as source:
         source_headers = source_columns(source, cancel, fmt)
@@ -1069,7 +1075,7 @@ def find_csv_cell(
             )
             try:
                 return find_cell_in_wide_result(
-                    prepared, columns, needle, anchor, forward, cancel,
+                    prepared, columns, needle, anchor, forward, cancel, search=search,
                 )
             finally:
                 prepared.scratch.cleanup()
@@ -1084,53 +1090,93 @@ def find_csv_cell(
                     connection, source, selection, fmt, columns=source_headers,
                 )
             cancel.check()
-            return find_cell_in_query(connection, sql, params, columns, needle, anchor, forward)
+            return find_cell_in_query(connection, sql, params, columns, needle, anchor, forward,
+                                      search=search, cancel=cancel)
 
 
-def find_cell_in_wide_result(result, columns, needle, anchor, forward, cancel):
-    if not needle or not columns:
+def find_cell_in_wide_result(result, columns, needle, anchor, forward, cancel, *, search=None):
+    from csv_workbench.search import SearchSpec, find_cells, scope_indices
+
+    if (search is None and not needle) or not columns:
         return None
+    search = search or SearchSpec(needle)
     indices = [result.headers.index(column) for column in columns]
-    lowered = search_lower(needle)
+    scope = scope_indices(columns, search)
     anchor_row, anchor_column = anchor
-    order = range(len(indices)) if forward else range(len(indices) - 1, -1, -1)
+    order = scope if forward else scope[::-1]
     with closing(result.iter_rows(
         cancel=cancel, start=max(0, anchor_row) if forward else anchor_row,
         reverse=not forward,
     )) as rows:
-        for position, _, values in rows:
-            for column in order:
-                cancel.check()
-                if position == anchor_row and (
-                    column <= anchor_column if forward else column >= anchor_column
-                ):
-                    continue
-                value = values[indices[column]]
-                if value is not None and lowered in search_lower(value):
-                    return position, column
-    cancel.check()
-    return None
+        def cells():
+            for position, _, values in rows:
+                for column in order:
+                    cancel.check()
+                    if position != anchor_row or (
+                        column > anchor_column if forward else column < anchor_column
+                    ):
+                        yield position, column, values[indices[column]]
+
+        return find_cells(cells(), search, cancel=cancel)
 
 
-def find_cell_in_query(connection, sql, params, columns, needle, anchor, forward):
+def find_cell_in_query(connection, sql, params, columns, needle, anchor, forward, *,
+                       search=None, cancel=None):
+    from csv_workbench.search import SearchSpec, find_cells, scope_indices
+
+    cancel = cancel or Cancellation()
+    if search is None and not needle:
+        return None
+    search = search or SearchSpec(needle)
+    scope = scope_indices(columns, search)
     aliases = [f"c{i}" for i in range(len(columns))]
-    if not aliases or not needle:
+    if not aliases:
         return None
     comparison, direction = (">", "ASC") if forward else ("<", "DESC")
-    indices = range(len(columns)) if forward else range(len(columns) - 1, -1, -1)
+    indices = scope if forward else scope[::-1]
+    projected = ", ".join(map(quote_identifier, columns))
+    description = connection.execute(f"SELECT {projected} FROM ({sql}) LIMIT 0", params).description
+    all_text = all(str(field[1]) == "VARCHAR" for field in description)
+    if search.regex or search.whole_word or not all_text:
+        row, column = anchor
+        where = f"rn {comparison}= ?"
+        arguments = [*params, row]
+        if not search.regex and all_text:
+            expression = (lambda name: name) if search.match_case else (lambda name: f"lower({name})")
+            where += " AND (" + " OR ".join(
+                f"contains({expression(f'c{index}')}, {expression('?')})" for index in indices
+            ) + ")"
+            arguments.extend([search.text] * len(indices))
+        cursor = connection.execute(
+            f'WITH numbered(rn, {", ".join(aliases)}) AS ('
+            f'SELECT row_number() OVER () - 1, {projected} FROM ({sql})) '
+            f'SELECT * FROM numbered WHERE {where} ORDER BY rn {direction}',
+            arguments,
+        )
+
+        def cells():
+            while batch := cursor.fetchmany(1024):
+                cancel.check()
+                for position, *values in batch:
+                    for index in indices:
+                        if position != row or (index > column if forward else index < column):
+                            yield position, index, values[index]
+
+        with closing(cells()) as records:
+            return find_cells(records, search, cancel=cancel)
+    expression = (lambda name: name) if search.match_case else (lambda name: f"lower({name})")
     checks = ", ".join(
         f"(rn <> anchor_row OR {i} {comparison} anchor_col) "
-        f"AND contains(lower(CAST(c{i} AS VARCHAR)), needle)"
+        f"AND contains({expression(f'CAST(c{i} AS VARCHAR)')}, needle)"
         for i in indices
     )
-    projected = ", ".join(map(quote_identifier, columns))
     row, column = anchor
     found = connection.execute(
         f"""
         WITH numbered(rn, {", ".join(aliases)}) AS (
             SELECT row_number() OVER () - 1, {projected} FROM ({sql})
         ), options AS (
-            SELECT lower(?) AS needle, ?::BIGINT AS anchor_row, ?::INTEGER AS anchor_col
+            SELECT {expression('?')} AS needle, ?::BIGINT AS anchor_row, ?::INTEGER AS anchor_col
         )
         SELECT rn, list_position([{checks}], true) AS pos
         FROM numbered, options
@@ -1138,12 +1184,12 @@ def find_cell_in_query(connection, sql, params, columns, needle, anchor, forward
         ORDER BY rn {direction}
         LIMIT 1
         """,
-        [*params, needle, row, column],
+        [*params, search.text, row, column],
     ).fetchone()
     if found is None:
         return None
     row, pos = found
-    return row, pos - 1 if forward else len(columns) - pos
+    return row, indices[pos - 1]
 
 
 def query_page(connection, sql, params, offset, limit):

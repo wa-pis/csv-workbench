@@ -1,0 +1,7121 @@
+{
+  "started_utc": "2026-12-29T23:28:09.892329+00:00",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.13 (main, Jun 11 2026, 03:55:21) [Clang 22.1.3 ]",
+  "duckdb": "1.5.6",
+  "polars": "1.44.2",
+  "google_re2": "1.1.20251105",
+  "fixtures": [
+    {
+      "profile": "narrow",
+      "rows": 5000000,
+      "source": "build/typed-sort/typed-sort-narrow-5000000.csv",
+      "bytes": 255178802,
+      "sha256": "be523efff15b651d546aaddfc7a5ac35f2af9b370e35f0dff547df5c4fbdb041",
+      "generation_seconds_for_both_profiles": 11.312098624999635,
+      "payload_bytes": 0
+    },
+    {
+      "profile": "wide",
+      "rows": 5000000,
+      "source": "build/typed-sort/typed-sort-wide-5000000.csv",
+      "bytes": 1550178812,
+      "sha256": "cc6ed08944a75c576f6a1a4596f26ce4a7fedde8480319d0a7f981a62e48b46d",
+      "generation_seconds_for_both_profiles": 11.312391457999183,
+      "payload_bytes": 256
+    },
+    {
+      "profile": "narrow",
+      "rows": 20000000,
+      "source": "build/typed-sort/typed-sort-narrow-20000000.csv",
+      "bytes": 1034048615,
+      "sha256": "f15d14291554c372dfe59ae0beebbaf235e149a4a46b92646052623987b9702f",
+      "generation_seconds_for_both_profiles": 45.65050137500293,
+      "payload_bytes": 0
+    },
+    {
+      "profile": "wide",
+      "rows": 20000000,
+      "source": "build/typed-sort/typed-sort-wide-20000000.csv",
+      "bytes": 6214048625,
+      "sha256": "b2e9a010958c33118d743fea9aad21889c5d7f3e124e277f29cd444b9f461837",
+      "generation_seconds_for_both_profiles": 45.65072291600154,
+      "payload_bytes": 256
+    }
+  ],
+  "cases": {
+    "narrow-case-literal": {
+      "profile": "narrow",
+      "text": "keep",
+      "match_case": true,
+      "whole_word": false,
+      "regex": false,
+      "column": "bucket",
+      "replacement": "changed",
+      "history": true
+    },
+    "narrow-whole-word": {
+      "profile": "narrow",
+      "text": "keep",
+      "match_case": false,
+      "whole_word": true,
+      "regex": false,
+      "column": "bucket",
+      "replacement": "found",
+      "history": false
+    },
+    "wide-capture-date": {
+      "profile": "wide",
+      "text": "^([0-9]{4})-([0-9]{2})-([0-9]{2})$",
+      "match_case": true,
+      "whole_word": false,
+      "regex": true,
+      "column": "date",
+      "replacement": "\\g<3>/\\g<2>/\\g<1>",
+      "history": true
+    },
+    "wide-scoped-integer": {
+      "profile": "wide",
+      "text": "^([+-]?)([0-9]+)$",
+      "match_case": true,
+      "whole_word": false,
+      "regex": true,
+      "column": "integer",
+      "replacement": "\\g<1>n\\g<2>",
+      "history": false
+    }
+  },
+  "provenance": {
+    "script_sha256": "43239af4b2bd8319e4da14c8db41f9162dbce85410e62e06e439b5a78e15e49d",
+    "fixture_generator_sha256": "b7bdf7b9c0c45de33615e2ccfaeffa2ce10d461e6bc7b8951defae062edde1b8",
+    "runtime_source_sha256": {
+      "core.py": "cad0f4a81cf0bc8c59fcc0e529a45f221cb8b1cbcdd3fadb8f3af7a9403e4e42",
+      "replace.py": "a999ac8eb45ab1ed940beb4d31aedf210573a3d4e941f177cc215124f1245f01",
+      "search.py": "cadfb12eabd112c9b128d2dd9606b1fecc930e0aad049facb5d9edff1b0aa62e",
+      "search_worker.py": "897223aca54d887b0ae2eb784c7b73d679484155f882fa5b65f392ffa339751f",
+      "edits.py": "a99a331bc413795518aba150647b71daa177d21b4155383877fe679cf5675d78"
+    },
+    "git_head": "9ccd8623ed81a4699ce382b6ec6a59bc329af8c0",
+    "git_head_scope": "checkout base commit; runtime files may be uncommitted and are identified by exact source hashes",
+    "script_sha256_at_end": "43239af4b2bd8319e4da14c8db41f9162dbce85410e62e06e439b5a78e15e49d",
+    "runtime_source_sha256_at_end": {
+      "core.py": "cad0f4a81cf0bc8c59fcc0e529a45f221cb8b1cbcdd3fadb8f3af7a9403e4e42",
+      "replace.py": "a999ac8eb45ab1ed940beb4d31aedf210573a3d4e941f177cc215124f1245f01",
+      "search.py": "cadfb12eabd112c9b128d2dd9606b1fecc930e0aad049facb5d9edff1b0aa62e",
+      "search_worker.py": "897223aca54d887b0ae2eb784c7b73d679484155f882fa5b65f392ffa339751f",
+      "edits.py": "a99a331bc413795518aba150647b71daa177d21b4155383877fe679cf5675d78"
+    },
+    "code_unchanged_during_run": true
+  },
+  "overlays_by_rows": {
+    "5000000": [
+      [
+        0,
+        1,
+        "10000000"
+      ],
+      [
+        0,
+        4,
+        "KEEP"
+      ],
+      [
+        1,
+        1,
+        "-20000000"
+      ],
+      [
+        1,
+        4,
+        "keeper"
+      ],
+      [
+        2,
+        4,
+        "drop"
+      ],
+      [
+        3,
+        1,
+        "0007"
+      ],
+      [
+        3,
+        2,
+        "+7.000"
+      ],
+      [
+        3,
+        3,
+        "2001-01-01"
+      ],
+      [
+        3,
+        4,
+        "keep.keep"
+      ],
+      [
+        4,
+        1,
+        "invalid-edited"
+      ],
+      [
+        4,
+        2,
+        null
+      ],
+      [
+        4,
+        3,
+        ""
+      ],
+      [
+        1200,
+        4,
+        "keep keeper"
+      ],
+      [
+        1201,
+        4,
+        "keep_1"
+      ],
+      [
+        1202,
+        4,
+        "keep_keep"
+      ],
+      [
+        1203,
+        4,
+        "xkeep"
+      ],
+      [
+        1204,
+        4,
+        "KEEP"
+      ],
+      [
+        1210,
+        4,
+        "\u039f\u03a3 \u0130t keep"
+      ],
+      [
+        1211,
+        4,
+        "e\u0301keep"
+      ],
+      [
+        1212,
+        4,
+        "keep\u0451\u0436"
+      ],
+      [
+        1213,
+        4,
+        "keep\u2014keep"
+      ],
+      [
+        2500000,
+        4,
+        "pre keep post"
+      ],
+      [
+        2500001,
+        4,
+        "KEEP keep"
+      ],
+      [
+        4999998,
+        2,
+        "-9.5e9"
+      ],
+      [
+        4999998,
+        3,
+        "2050-12-31"
+      ],
+      [
+        4999999,
+        1,
+        "-30000000"
+      ],
+      [
+        4999999,
+        2,
+        "1e10"
+      ],
+      [
+        4999999,
+        3,
+        "1990-01-01"
+      ],
+      [
+        4999999,
+        4,
+        "keep"
+      ]
+    ],
+    "20000000": [
+      [
+        0,
+        1,
+        "10000000"
+      ],
+      [
+        0,
+        4,
+        "KEEP"
+      ],
+      [
+        1,
+        1,
+        "-20000000"
+      ],
+      [
+        1,
+        4,
+        "keeper"
+      ],
+      [
+        2,
+        4,
+        "drop"
+      ],
+      [
+        3,
+        1,
+        "0007"
+      ],
+      [
+        3,
+        2,
+        "+7.000"
+      ],
+      [
+        3,
+        3,
+        "2001-01-01"
+      ],
+      [
+        3,
+        4,
+        "keep.keep"
+      ],
+      [
+        4,
+        1,
+        "invalid-edited"
+      ],
+      [
+        4,
+        2,
+        null
+      ],
+      [
+        4,
+        3,
+        ""
+      ],
+      [
+        1200,
+        4,
+        "keep keeper"
+      ],
+      [
+        1201,
+        4,
+        "keep_1"
+      ],
+      [
+        1202,
+        4,
+        "keep_keep"
+      ],
+      [
+        1203,
+        4,
+        "xkeep"
+      ],
+      [
+        1204,
+        4,
+        "KEEP"
+      ],
+      [
+        1210,
+        4,
+        "\u039f\u03a3 \u0130t keep"
+      ],
+      [
+        1211,
+        4,
+        "e\u0301keep"
+      ],
+      [
+        1212,
+        4,
+        "keep\u0451\u0436"
+      ],
+      [
+        1213,
+        4,
+        "keep\u2014keep"
+      ],
+      [
+        10000000,
+        4,
+        "pre keep post"
+      ],
+      [
+        10000001,
+        4,
+        "KEEP keep"
+      ],
+      [
+        19999998,
+        2,
+        "-9.5e9"
+      ],
+      [
+        19999998,
+        3,
+        "2050-12-31"
+      ],
+      [
+        19999999,
+        1,
+        "-30000000"
+      ],
+      [
+        19999999,
+        2,
+        "1e10"
+      ],
+      [
+        19999999,
+        3,
+        "1990-01-01"
+      ],
+      [
+        19999999,
+        4,
+        "keep"
+      ]
+    ]
+  },
+  "limits": {
+    "STARTUP_TIMEOUT": 15.0,
+    "COMPILE_TIMEOUT": 2.0,
+    "BATCH_TIMEOUT": 2.0,
+    "POLL_SECONDS": 0.02,
+    "ENGINE_BYTES": 8388608,
+    "PATTERN_BYTES": 4096,
+    "TEMPLATE_BYTES": 1048576,
+    "CAPTURE_LIMIT": 64,
+    "CELL_BYTES": 1048576,
+    "MATCH_LIMIT": 100000,
+    "OUTPUT_BYTES": 8388608,
+    "RESPONSE_BYTES": 16777216,
+    "BATCH_CELLS": 4096,
+    "BATCH_BYTES": 1048576
+  },
+  "method": "fresh non-Qt worker per workload; phase wall times; worker lifetime HWM plus separately sampled simultaneous descendant RSS; verifier excluded",
+  "disk_scope": "edit SQLite/WAL/cache, prepared view, complete plan and retained history; source excluded; cancellation totals include follow-up navigation/retry",
+  "oracle": "complete actual prepared raw-row/source-ID/order stream and independent full ordered change stream, not only bounded preview; disk history independently read with SQLite",
+  "results": [
+    {
+      "rows": 5000000,
+      "case": "narrow-case-literal",
+      "profile": "narrow",
+      "stages": [
+        {
+          "phase": "prepare-current-view",
+          "seconds": 1.875554625003133,
+          "worker_lifetime_hwm_rss_bytes": 732790784
+        },
+        {
+          "phase": "find-first",
+          "seconds": 0.07793837499775691,
+          "worker_lifetime_hwm_rss_bytes": 733462528
+        },
+        {
+          "phase": "find-unloaded-middle",
+          "seconds": 0.04895945799944457,
+          "worker_lifetime_hwm_rss_bytes": 733478912
+        },
+        {
+          "phase": "find-last",
+          "seconds": 0.1350754169980064,
+          "worker_lifetime_hwm_rss_bytes": 733528064
+        },
+        {
+          "phase": "preview-full-view",
+          "seconds": 8.87461508299748,
+          "worker_lifetime_hwm_rss_bytes": 762265600
+        },
+        {
+          "phase": "prepare-one-history-batch",
+          "seconds": 7.764511249995849,
+          "worker_lifetime_hwm_rss_bytes": 781254656
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 2.9200600693002343e-07,
+          "worker_lifetime_hwm_rss_bytes": 781254656
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 3.3299875212833285e-07,
+          "worker_lifetime_hwm_rss_bytes": 781254656
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 2.500019036233425e-07,
+          "worker_lifetime_hwm_rss_bytes": 781254656
+        }
+      ],
+      "navigation": [
+        {
+          "label": "first",
+          "anchor": [
+            -1,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            0,
+            4
+          ]
+        },
+        {
+          "label": "unloaded-middle",
+          "anchor": [
+            1250000,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            1250000,
+            4
+          ]
+        },
+        {
+          "label": "last",
+          "anchor": [
+            5000000,
+            5
+          ],
+          "forward": false,
+          "found": [
+            2500005,
+            4
+          ]
+        }
+      ],
+      "preview": [
+        [
+          1,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          2,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          3,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          4,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          5,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          6,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          7,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          8,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          9,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          10,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          11,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          12,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          13,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          14,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          15,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          16,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          17,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          18,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          19,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          20,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          21,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          22,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          23,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          24,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          25,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          26,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          27,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          28,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          29,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          30,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          31,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          32,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          33,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          34,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          35,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          36,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          37,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          38,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          39,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          40,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          41,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          42,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          43,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          44,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          45,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          46,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          47,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          48,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          49,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          50,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          51,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          52,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          53,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          54,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          55,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          56,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          57,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          58,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          59,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          60,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          61,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          62,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          63,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          64,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          65,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          66,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          67,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          68,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          69,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          70,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          71,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          72,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          73,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          74,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          75,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          76,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          77,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          78,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          79,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          80,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          81,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          82,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          83,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          84,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          85,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          86,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          87,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          88,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          89,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          90,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          91,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          92,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          93,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          94,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          95,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          96,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          97,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          98,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          99,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          100,
+          "bucket",
+          "keep",
+          "changed"
+        ]
+      ],
+      "changed_cells": 2500005,
+      "occurrences": 2500009,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 2500021
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 2500021
+        }
+      },
+      "history_batches": 1,
+      "worker_peak_process_rss_bytes": 781254656,
+      "service": {
+        "service_pids": [],
+        "completed_requests": 0,
+        "largest_request_pickle_bytes": 0,
+        "largest_response_pickle_bytes": 0,
+        "largest_input_batch_cells": 0,
+        "largest_input_batch_utf8_bytes": 0,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 446507727,
+      "sampled_peak_temporary_allocated_bytes": 460447744,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 781254656,
+      "rss_sample_count": 634,
+      "maximum_sampling_gap_ms": 33.07808300451143,
+      "process_inventory": [
+        {
+          "pid": 18939,
+          "birth": "1798586889.900636",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 781254656,
+          "first_seen_seconds": 55937.901308375,
+          "last_seen_seconds": 55956.755968166
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_changed_cells": 2500005,
+      "verified_occurrences": 2500009,
+      "verified_actual_prepared_view_rows": 2500007,
+      "all_prepared_raw_cells_source_ids_and_order_verified": true,
+      "verified_full_view_rows": 2500007,
+      "all_navigation_probes_verified": true,
+      "full_disk_history_verified": true,
+      "verification_seconds": 34.62423870899511,
+      "verifier_peak_process_rss_bytes": 85934080,
+      "oracle": "complete actual prepared raw-row/source-ID/order stream versus independent generator; raw string/Unicode-category/date-spelling changes; complete ordered plan and source-ID bitmap; independent SQLite snapshots"
+    },
+    {
+      "rows": 5000000,
+      "case": "narrow-whole-word",
+      "profile": "narrow",
+      "stages": [
+        {
+          "phase": "prepare-current-view",
+          "seconds": 2.2791683329996886,
+          "worker_lifetime_hwm_rss_bytes": 740507648
+        },
+        {
+          "phase": "find-first",
+          "seconds": 0.2592005420010537,
+          "worker_lifetime_hwm_rss_bytes": 743931904
+        },
+        {
+          "phase": "find-unloaded-middle",
+          "seconds": 0.19906312500097556,
+          "worker_lifetime_hwm_rss_bytes": 744062976
+        },
+        {
+          "phase": "find-last",
+          "seconds": 0.26026445800380316,
+          "worker_lifetime_hwm_rss_bytes": 744062976
+        },
+        {
+          "phase": "preview-full-view",
+          "seconds": 9.131616082995606,
+          "worker_lifetime_hwm_rss_bytes": 748847104
+        }
+      ],
+      "navigation": [
+        {
+          "label": "first",
+          "anchor": [
+            -1,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            0,
+            4
+          ]
+        },
+        {
+          "label": "unloaded-middle",
+          "anchor": [
+            1250000,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            1250000,
+            4
+          ]
+        },
+        {
+          "label": "last",
+          "anchor": [
+            5000000,
+            5
+          ],
+          "forward": false,
+          "found": [
+            2500006,
+            4
+          ]
+        }
+      ],
+      "preview": [
+        [
+          1,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          2,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          3,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          4,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          5,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          6,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          7,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          8,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          9,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          10,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          11,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          12,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          13,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          14,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          15,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          16,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          17,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          18,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          19,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          20,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          21,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          22,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          23,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          24,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          25,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          26,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          27,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          28,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          29,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          30,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          31,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          32,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          33,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          34,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          35,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          36,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          37,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          38,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          39,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          40,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          41,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          42,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          43,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          44,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          45,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          46,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          47,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          48,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          49,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          50,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          51,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          52,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          53,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          54,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          55,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          56,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          57,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          58,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          59,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          60,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          61,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          62,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          63,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          64,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          65,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          66,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          67,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          68,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          69,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          70,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          71,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          72,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          73,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          74,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          75,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          76,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          77,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          78,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          79,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          80,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          81,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          82,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          83,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          84,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          85,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          86,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          87,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          88,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          89,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          90,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          91,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          92,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          93,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          94,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          95,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          96,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          97,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          98,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          99,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          100,
+          "bucket",
+          "keep",
+          "found"
+        ]
+      ],
+      "changed_cells": 2500001,
+      "occurrences": 2500004,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        }
+      },
+      "history_batches": 0,
+      "worker_peak_process_rss_bytes": 748847104,
+      "service": {
+        "service_pids": [],
+        "completed_requests": 0,
+        "largest_request_pickle_bytes": 0,
+        "largest_response_pickle_bytes": 0,
+        "largest_input_batch_cells": 0,
+        "largest_input_batch_utf8_bytes": 0,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 190765442,
+      "sampled_peak_temporary_allocated_bytes": 201912320,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 748781568,
+      "rss_sample_count": 412,
+      "maximum_sampling_gap_ms": 30.90962499845773,
+      "process_inventory": [
+        {
+          "pid": 18979,
+          "birth": "1798586943.509023",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 748781568,
+          "first_seen_seconds": 55991.510097291,
+          "last_seen_seconds": 56003.739519291
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_changed_cells": 2500001,
+      "verified_occurrences": 2500004,
+      "verified_actual_prepared_view_rows": 2500007,
+      "all_prepared_raw_cells_source_ids_and_order_verified": true,
+      "verified_full_view_rows": 2500007,
+      "all_navigation_probes_verified": true,
+      "full_disk_history_verified": false,
+      "verification_seconds": 23.27809516600246,
+      "verifier_peak_process_rss_bytes": 82132992,
+      "oracle": "complete actual prepared raw-row/source-ID/order stream versus independent generator; raw string/Unicode-category/date-spelling changes; complete ordered plan and source-ID bitmap; independent SQLite snapshots"
+    },
+    {
+      "rows": 5000000,
+      "case": "wide-capture-date",
+      "profile": "wide",
+      "stages": [
+        {
+          "phase": "prepare-current-view",
+          "seconds": 3.7479218329972355,
+          "worker_lifetime_hwm_rss_bytes": 852918272
+        },
+        {
+          "phase": "find-first",
+          "seconds": 0.9168103330011945,
+          "worker_lifetime_hwm_rss_bytes": 896090112
+        },
+        {
+          "phase": "find-unloaded-middle",
+          "seconds": 0.6031181250000373,
+          "worker_lifetime_hwm_rss_bytes": 896499712
+        },
+        {
+          "phase": "find-last",
+          "seconds": 0.8972318750020349,
+          "worker_lifetime_hwm_rss_bytes": 896581632
+        },
+        {
+          "phase": "preview-full-view",
+          "seconds": 31.50671699999657,
+          "worker_lifetime_hwm_rss_bytes": 902299648
+        },
+        {
+          "phase": "prepare-one-history-batch",
+          "seconds": 8.36845404199994,
+          "worker_lifetime_hwm_rss_bytes": 902299648
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 4.169996827840805e-07,
+          "worker_lifetime_hwm_rss_bytes": 902299648
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 2.9199873097240925e-07,
+          "worker_lifetime_hwm_rss_bytes": 902299648
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 2.9199873097240925e-07,
+          "worker_lifetime_hwm_rss_bytes": 902299648
+        }
+      ],
+      "navigation": [
+        {
+          "label": "first",
+          "anchor": [
+            -1,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            0,
+            3
+          ]
+        },
+        {
+          "label": "unloaded-middle",
+          "anchor": [
+            1250000,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            1250000,
+            3
+          ]
+        },
+        {
+          "label": "last",
+          "anchor": [
+            5000000,
+            6
+          ],
+          "forward": false,
+          "found": [
+            2500004,
+            3
+          ]
+        }
+      ],
+      "preview": [
+        [
+          1,
+          "date",
+          "1990-01-01",
+          "01/01/1990"
+        ],
+        [
+          2,
+          "date",
+          "2050-12-31",
+          "31/12/2050"
+        ],
+        [
+          3,
+          "date",
+          "2021-07-25",
+          "25/07/2021"
+        ],
+        [
+          4,
+          "date",
+          "2021-05-24",
+          "24/05/2021"
+        ],
+        [
+          5,
+          "date",
+          "2021-03-23",
+          "23/03/2021"
+        ],
+        [
+          6,
+          "date",
+          "2021-01-20",
+          "20/01/2021"
+        ],
+        [
+          7,
+          "date",
+          "2020-11-19",
+          "19/11/2020"
+        ],
+        [
+          8,
+          "date",
+          "2020-09-18",
+          "18/09/2020"
+        ],
+        [
+          9,
+          "date",
+          "2020-07-18",
+          "18/07/2020"
+        ],
+        [
+          10,
+          "date",
+          "2020-05-17",
+          "17/05/2020"
+        ],
+        [
+          11,
+          "date",
+          "2020-03-16",
+          "16/03/2020"
+        ],
+        [
+          12,
+          "date",
+          "2020-01-14",
+          "14/01/2020"
+        ],
+        [
+          13,
+          "date",
+          "2019-11-13",
+          "13/11/2019"
+        ],
+        [
+          14,
+          "date",
+          "2019-09-12",
+          "12/09/2019"
+        ],
+        [
+          15,
+          "date",
+          "2019-07-12",
+          "12/07/2019"
+        ],
+        [
+          16,
+          "date",
+          "2019-05-11",
+          "11/05/2019"
+        ],
+        [
+          17,
+          "date",
+          "2019-03-10",
+          "10/03/2019"
+        ],
+        [
+          18,
+          "date",
+          "2019-01-07",
+          "07/01/2019"
+        ],
+        [
+          19,
+          "date",
+          "2018-11-06",
+          "06/11/2018"
+        ],
+        [
+          20,
+          "date",
+          "2018-09-05",
+          "05/09/2018"
+        ],
+        [
+          21,
+          "date",
+          "2018-07-05",
+          "05/07/2018"
+        ],
+        [
+          22,
+          "date",
+          "2018-05-04",
+          "04/05/2018"
+        ],
+        [
+          23,
+          "date",
+          "2018-03-03",
+          "03/03/2018"
+        ],
+        [
+          24,
+          "date",
+          "2017-12-31",
+          "31/12/2017"
+        ],
+        [
+          25,
+          "date",
+          "2017-10-30",
+          "30/10/2017"
+        ],
+        [
+          26,
+          "date",
+          "2017-08-29",
+          "29/08/2017"
+        ],
+        [
+          27,
+          "date",
+          "2017-06-28",
+          "28/06/2017"
+        ],
+        [
+          28,
+          "date",
+          "2017-04-27",
+          "27/04/2017"
+        ],
+        [
+          29,
+          "date",
+          "2017-02-24",
+          "24/02/2017"
+        ],
+        [
+          30,
+          "date",
+          "2016-12-24",
+          "24/12/2016"
+        ],
+        [
+          31,
+          "date",
+          "2016-10-23",
+          "23/10/2016"
+        ],
+        [
+          32,
+          "date",
+          "2016-08-22",
+          "22/08/2016"
+        ],
+        [
+          33,
+          "date",
+          "2016-06-21",
+          "21/06/2016"
+        ],
+        [
+          34,
+          "date",
+          "2016-04-20",
+          "20/04/2016"
+        ],
+        [
+          35,
+          "date",
+          "2016-02-18",
+          "18/02/2016"
+        ],
+        [
+          36,
+          "date",
+          "2015-12-18",
+          "18/12/2015"
+        ],
+        [
+          37,
+          "date",
+          "2015-10-17",
+          "17/10/2015"
+        ],
+        [
+          38,
+          "date",
+          "2015-08-16",
+          "16/08/2015"
+        ],
+        [
+          39,
+          "date",
+          "2015-06-15",
+          "15/06/2015"
+        ],
+        [
+          40,
+          "date",
+          "2015-04-14",
+          "14/04/2015"
+        ],
+        [
+          41,
+          "date",
+          "2015-02-11",
+          "11/02/2015"
+        ],
+        [
+          42,
+          "date",
+          "2014-12-11",
+          "11/12/2014"
+        ],
+        [
+          43,
+          "date",
+          "2014-10-10",
+          "10/10/2014"
+        ],
+        [
+          44,
+          "date",
+          "2014-08-09",
+          "09/08/2014"
+        ],
+        [
+          45,
+          "date",
+          "2014-06-08",
+          "08/06/2014"
+        ],
+        [
+          46,
+          "date",
+          "2014-04-07",
+          "07/04/2014"
+        ],
+        [
+          47,
+          "date",
+          "2014-02-04",
+          "04/02/2014"
+        ],
+        [
+          48,
+          "date",
+          "2013-12-04",
+          "04/12/2013"
+        ],
+        [
+          49,
+          "date",
+          "2013-10-03",
+          "03/10/2013"
+        ],
+        [
+          50,
+          "date",
+          "2013-08-02",
+          "02/08/2013"
+        ],
+        [
+          51,
+          "date",
+          "2013-06-01",
+          "01/06/2013"
+        ],
+        [
+          52,
+          "date",
+          "2013-03-31",
+          "31/03/2013"
+        ],
+        [
+          53,
+          "date",
+          "2013-01-28",
+          "28/01/2013"
+        ],
+        [
+          54,
+          "date",
+          "2012-11-27",
+          "27/11/2012"
+        ],
+        [
+          55,
+          "date",
+          "2012-09-26",
+          "26/09/2012"
+        ],
+        [
+          56,
+          "date",
+          "2012-07-26",
+          "26/07/2012"
+        ],
+        [
+          57,
+          "date",
+          "2012-05-25",
+          "25/05/2012"
+        ],
+        [
+          58,
+          "date",
+          "2012-03-24",
+          "24/03/2012"
+        ],
+        [
+          59,
+          "date",
+          "2012-01-22",
+          "22/01/2012"
+        ],
+        [
+          60,
+          "date",
+          "2011-11-21",
+          "21/11/2011"
+        ],
+        [
+          61,
+          "date",
+          "2011-09-20",
+          "20/09/2011"
+        ],
+        [
+          62,
+          "date",
+          "2011-07-20",
+          "20/07/2011"
+        ],
+        [
+          63,
+          "date",
+          "2011-05-19",
+          "19/05/2011"
+        ],
+        [
+          64,
+          "date",
+          "2011-03-18",
+          "18/03/2011"
+        ],
+        [
+          65,
+          "date",
+          "2011-01-15",
+          "15/01/2011"
+        ],
+        [
+          66,
+          "date",
+          "2010-11-14",
+          "14/11/2010"
+        ],
+        [
+          67,
+          "date",
+          "2010-09-13",
+          "13/09/2010"
+        ],
+        [
+          68,
+          "date",
+          "2010-07-13",
+          "13/07/2010"
+        ],
+        [
+          69,
+          "date",
+          "2010-05-12",
+          "12/05/2010"
+        ],
+        [
+          70,
+          "date",
+          "2010-03-11",
+          "11/03/2010"
+        ],
+        [
+          71,
+          "date",
+          "2010-01-08",
+          "08/01/2010"
+        ],
+        [
+          72,
+          "date",
+          "2009-11-07",
+          "07/11/2009"
+        ],
+        [
+          73,
+          "date",
+          "2009-09-06",
+          "06/09/2009"
+        ],
+        [
+          74,
+          "date",
+          "2009-07-06",
+          "06/07/2009"
+        ],
+        [
+          75,
+          "date",
+          "2009-05-05",
+          "05/05/2009"
+        ],
+        [
+          76,
+          "date",
+          "2009-03-04",
+          "04/03/2009"
+        ],
+        [
+          77,
+          "date",
+          "2009-01-01",
+          "01/01/2009"
+        ],
+        [
+          78,
+          "date",
+          "2008-10-31",
+          "31/10/2008"
+        ],
+        [
+          79,
+          "date",
+          "2008-08-30",
+          "30/08/2008"
+        ],
+        [
+          80,
+          "date",
+          "2008-06-29",
+          "29/06/2008"
+        ],
+        [
+          81,
+          "date",
+          "2008-04-28",
+          "28/04/2008"
+        ],
+        [
+          82,
+          "date",
+          "2008-02-26",
+          "26/02/2008"
+        ],
+        [
+          83,
+          "date",
+          "2007-12-26",
+          "26/12/2007"
+        ],
+        [
+          84,
+          "date",
+          "2007-10-25",
+          "25/10/2007"
+        ],
+        [
+          85,
+          "date",
+          "2007-08-24",
+          "24/08/2007"
+        ],
+        [
+          86,
+          "date",
+          "2007-06-23",
+          "23/06/2007"
+        ],
+        [
+          87,
+          "date",
+          "2007-04-22",
+          "22/04/2007"
+        ],
+        [
+          88,
+          "date",
+          "2007-02-19",
+          "19/02/2007"
+        ],
+        [
+          89,
+          "date",
+          "2006-12-19",
+          "19/12/2006"
+        ],
+        [
+          90,
+          "date",
+          "2006-10-18",
+          "18/10/2006"
+        ],
+        [
+          91,
+          "date",
+          "2006-08-17",
+          "17/08/2006"
+        ],
+        [
+          92,
+          "date",
+          "2006-06-16",
+          "16/06/2006"
+        ],
+        [
+          93,
+          "date",
+          "2006-04-15",
+          "15/04/2006"
+        ],
+        [
+          94,
+          "date",
+          "2006-02-12",
+          "12/02/2006"
+        ],
+        [
+          95,
+          "date",
+          "2005-12-12",
+          "12/12/2005"
+        ],
+        [
+          96,
+          "date",
+          "2005-10-11",
+          "11/10/2005"
+        ],
+        [
+          97,
+          "date",
+          "2005-08-10",
+          "10/08/2005"
+        ],
+        [
+          98,
+          "date",
+          "2005-06-09",
+          "09/06/2005"
+        ],
+        [
+          99,
+          "date",
+          "2005-04-08",
+          "08/04/2005"
+        ],
+        [
+          100,
+          "date",
+          "2005-02-05",
+          "05/02/2005"
+        ]
+      ],
+      "changed_cells": 2499257,
+      "occurrences": 2499257,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 2499283
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 2499283
+        }
+      },
+      "history_batches": 1,
+      "worker_peak_process_rss_bytes": 902299648,
+      "service": {
+        "service_pids": [
+          18988,
+          18989,
+          18990,
+          18991
+        ],
+        "completed_requests": 622,
+        "largest_request_pickle_bytes": 53285,
+        "largest_response_pickle_bytes": 69668,
+        "largest_input_batch_cells": 4096,
+        "largest_input_batch_utf8_bytes": 40960,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 735422271,
+      "sampled_peak_temporary_allocated_bytes": 755466240,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 954712064,
+      "rss_sample_count": 1556,
+      "maximum_sampling_gap_ms": 30.50583399453899,
+      "process_inventory": [
+        {
+          "pid": 18985,
+          "birth": "1798586979.160098",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 902299648,
+          "first_seen_seconds": 56027.160700375,
+          "last_seen_seconds": 56073.278136375
+        },
+        {
+          "pid": 18987,
+          "birth": "1798586983.797575",
+          "parent_pid": 18985,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 19234816,
+          "first_seen_seconds": 56031.836968625,
+          "last_seen_seconds": 56073.278136375
+        },
+        {
+          "pid": 18988,
+          "birth": "1798586983.812832",
+          "parent_pid": 18985,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 29736960,
+          "first_seen_seconds": 56031.836968625,
+          "last_seen_seconds": 56031.867293208
+        },
+        {
+          "pid": 18989,
+          "birth": "1798586984.413469",
+          "parent_pid": 18985,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 30916608,
+          "first_seen_seconds": 56032.432328291,
+          "last_seen_seconds": 56032.492952
+        },
+        {
+          "pid": 18990,
+          "birth": "1798586985.285778",
+          "parent_pid": 18985,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 30556160,
+          "first_seen_seconds": 56033.322952041,
+          "last_seen_seconds": 56033.353249375
+        },
+        {
+          "pid": 18991,
+          "birth": "1798586985.407567",
+          "parent_pid": 18985,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 33243136,
+          "first_seen_seconds": 56033.433769208,
+          "last_seen_seconds": 56064.90565075
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_changed_cells": 2499257,
+      "verified_occurrences": 2499257,
+      "verified_actual_prepared_view_rows": 2500007,
+      "all_prepared_raw_cells_source_ids_and_order_verified": true,
+      "verified_full_view_rows": 2500007,
+      "all_navigation_probes_verified": true,
+      "full_disk_history_verified": true,
+      "verification_seconds": 40.11733625000488,
+      "verifier_peak_process_rss_bytes": 180731904,
+      "oracle": "complete actual prepared raw-row/source-ID/order stream versus independent generator; raw string/Unicode-category/date-spelling changes; complete ordered plan and source-ID bitmap; independent SQLite snapshots"
+    },
+    {
+      "rows": 5000000,
+      "case": "wide-scoped-integer",
+      "profile": "wide",
+      "stages": [
+        {
+          "phase": "prepare-current-view",
+          "seconds": 3.779751334004686,
+          "worker_lifetime_hwm_rss_bytes": 812761088
+        },
+        {
+          "phase": "find-first",
+          "seconds": 0.9361791250048555,
+          "worker_lifetime_hwm_rss_bytes": 827785216
+        },
+        {
+          "phase": "find-unloaded-middle",
+          "seconds": 0.6069861249998212,
+          "worker_lifetime_hwm_rss_bytes": 828145664
+        },
+        {
+          "phase": "find-last",
+          "seconds": 0.8753865420003422,
+          "worker_lifetime_hwm_rss_bytes": 828211200
+        },
+        {
+          "phase": "preview-full-view",
+          "seconds": 27.431493707998015,
+          "worker_lifetime_hwm_rss_bytes": 838320128
+        }
+      ],
+      "navigation": [
+        {
+          "label": "first",
+          "anchor": [
+            -1,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            0,
+            2
+          ]
+        },
+        {
+          "label": "unloaded-middle",
+          "anchor": [
+            1250000,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            1250000,
+            2
+          ]
+        },
+        {
+          "label": "last",
+          "anchor": [
+            5000000,
+            6
+          ],
+          "forward": false,
+          "found": [
+            2500006,
+            2
+          ]
+        }
+      ],
+      "preview": [
+        [
+          1,
+          "integer",
+          "-30000000",
+          "-n30000000"
+        ],
+        [
+          2,
+          "integer",
+          "-00499927",
+          "-n00499927"
+        ],
+        [
+          3,
+          "integer",
+          "-499853",
+          "-n499853"
+        ],
+        [
+          4,
+          "integer",
+          "-499779",
+          "-n499779"
+        ],
+        [
+          5,
+          "integer",
+          "-00499705",
+          "-n00499705"
+        ],
+        [
+          6,
+          "integer",
+          "-499631",
+          "-n499631"
+        ],
+        [
+          7,
+          "integer",
+          "-499557",
+          "-n499557"
+        ],
+        [
+          8,
+          "integer",
+          "-00499483",
+          "-n00499483"
+        ],
+        [
+          9,
+          "integer",
+          "-499409",
+          "-n499409"
+        ],
+        [
+          10,
+          "integer",
+          "-499335",
+          "-n499335"
+        ],
+        [
+          11,
+          "integer",
+          "-00499261",
+          "-n00499261"
+        ],
+        [
+          12,
+          "integer",
+          "-499187",
+          "-n499187"
+        ],
+        [
+          13,
+          "integer",
+          "-499113",
+          "-n499113"
+        ],
+        [
+          14,
+          "integer",
+          "-00499039",
+          "-n00499039"
+        ],
+        [
+          15,
+          "integer",
+          "-498965",
+          "-n498965"
+        ],
+        [
+          16,
+          "integer",
+          "-498891",
+          "-n498891"
+        ],
+        [
+          17,
+          "integer",
+          "-00498817",
+          "-n00498817"
+        ],
+        [
+          18,
+          "integer",
+          "-498743",
+          "-n498743"
+        ],
+        [
+          19,
+          "integer",
+          "-498669",
+          "-n498669"
+        ],
+        [
+          20,
+          "integer",
+          "-00498595",
+          "-n00498595"
+        ],
+        [
+          21,
+          "integer",
+          "-498521",
+          "-n498521"
+        ],
+        [
+          22,
+          "integer",
+          "-498447",
+          "-n498447"
+        ],
+        [
+          23,
+          "integer",
+          "-00498373",
+          "-n00498373"
+        ],
+        [
+          24,
+          "integer",
+          "-498299",
+          "-n498299"
+        ],
+        [
+          25,
+          "integer",
+          "-498225",
+          "-n498225"
+        ],
+        [
+          26,
+          "integer",
+          "-00498151",
+          "-n00498151"
+        ],
+        [
+          27,
+          "integer",
+          "-498077",
+          "-n498077"
+        ],
+        [
+          28,
+          "integer",
+          "-498003",
+          "-n498003"
+        ],
+        [
+          29,
+          "integer",
+          "-00497929",
+          "-n00497929"
+        ],
+        [
+          30,
+          "integer",
+          "-497855",
+          "-n497855"
+        ],
+        [
+          31,
+          "integer",
+          "-497781",
+          "-n497781"
+        ],
+        [
+          32,
+          "integer",
+          "-00497707",
+          "-n00497707"
+        ],
+        [
+          33,
+          "integer",
+          "-497633",
+          "-n497633"
+        ],
+        [
+          34,
+          "integer",
+          "-497559",
+          "-n497559"
+        ],
+        [
+          35,
+          "integer",
+          "-00497485",
+          "-n00497485"
+        ],
+        [
+          36,
+          "integer",
+          "-497411",
+          "-n497411"
+        ],
+        [
+          37,
+          "integer",
+          "-497337",
+          "-n497337"
+        ],
+        [
+          38,
+          "integer",
+          "-00497263",
+          "-n00497263"
+        ],
+        [
+          39,
+          "integer",
+          "-497189",
+          "-n497189"
+        ],
+        [
+          40,
+          "integer",
+          "-497115",
+          "-n497115"
+        ],
+        [
+          41,
+          "integer",
+          "-00497041",
+          "-n00497041"
+        ],
+        [
+          42,
+          "integer",
+          "-496967",
+          "-n496967"
+        ],
+        [
+          43,
+          "integer",
+          "-496893",
+          "-n496893"
+        ],
+        [
+          44,
+          "integer",
+          "-00496819",
+          "-n00496819"
+        ],
+        [
+          45,
+          "integer",
+          "-496745",
+          "-n496745"
+        ],
+        [
+          46,
+          "integer",
+          "-496671",
+          "-n496671"
+        ],
+        [
+          47,
+          "integer",
+          "-00496597",
+          "-n00496597"
+        ],
+        [
+          48,
+          "integer",
+          "-496523",
+          "-n496523"
+        ],
+        [
+          49,
+          "integer",
+          "-496449",
+          "-n496449"
+        ],
+        [
+          50,
+          "integer",
+          "-00496375",
+          "-n00496375"
+        ],
+        [
+          51,
+          "integer",
+          "-496301",
+          "-n496301"
+        ],
+        [
+          52,
+          "integer",
+          "-496227",
+          "-n496227"
+        ],
+        [
+          53,
+          "integer",
+          "-00496153",
+          "-n00496153"
+        ],
+        [
+          54,
+          "integer",
+          "-496079",
+          "-n496079"
+        ],
+        [
+          55,
+          "integer",
+          "-496005",
+          "-n496005"
+        ],
+        [
+          56,
+          "integer",
+          "-00495931",
+          "-n00495931"
+        ],
+        [
+          57,
+          "integer",
+          "-495857",
+          "-n495857"
+        ],
+        [
+          58,
+          "integer",
+          "-495783",
+          "-n495783"
+        ],
+        [
+          59,
+          "integer",
+          "-00495709",
+          "-n00495709"
+        ],
+        [
+          60,
+          "integer",
+          "-495635",
+          "-n495635"
+        ],
+        [
+          61,
+          "integer",
+          "-495561",
+          "-n495561"
+        ],
+        [
+          62,
+          "integer",
+          "-00495487",
+          "-n00495487"
+        ],
+        [
+          63,
+          "integer",
+          "-495413",
+          "-n495413"
+        ],
+        [
+          64,
+          "integer",
+          "-495339",
+          "-n495339"
+        ],
+        [
+          65,
+          "integer",
+          "-00495265",
+          "-n00495265"
+        ],
+        [
+          66,
+          "integer",
+          "-495191",
+          "-n495191"
+        ],
+        [
+          67,
+          "integer",
+          "-495117",
+          "-n495117"
+        ],
+        [
+          68,
+          "integer",
+          "-00495043",
+          "-n00495043"
+        ],
+        [
+          69,
+          "integer",
+          "-494969",
+          "-n494969"
+        ],
+        [
+          70,
+          "integer",
+          "-494895",
+          "-n494895"
+        ],
+        [
+          71,
+          "integer",
+          "-00494821",
+          "-n00494821"
+        ],
+        [
+          72,
+          "integer",
+          "-494747",
+          "-n494747"
+        ],
+        [
+          73,
+          "integer",
+          "-494673",
+          "-n494673"
+        ],
+        [
+          74,
+          "integer",
+          "-00494599",
+          "-n00494599"
+        ],
+        [
+          75,
+          "integer",
+          "-494525",
+          "-n494525"
+        ],
+        [
+          76,
+          "integer",
+          "-494451",
+          "-n494451"
+        ],
+        [
+          77,
+          "integer",
+          "-00494377",
+          "-n00494377"
+        ],
+        [
+          78,
+          "integer",
+          "-494303",
+          "-n494303"
+        ],
+        [
+          79,
+          "integer",
+          "-494229",
+          "-n494229"
+        ],
+        [
+          80,
+          "integer",
+          "-00494155",
+          "-n00494155"
+        ],
+        [
+          81,
+          "integer",
+          "-494081",
+          "-n494081"
+        ],
+        [
+          82,
+          "integer",
+          "-494007",
+          "-n494007"
+        ],
+        [
+          83,
+          "integer",
+          "-00493933",
+          "-n00493933"
+        ],
+        [
+          84,
+          "integer",
+          "-493859",
+          "-n493859"
+        ],
+        [
+          85,
+          "integer",
+          "-493785",
+          "-n493785"
+        ],
+        [
+          86,
+          "integer",
+          "-00493711",
+          "-n00493711"
+        ],
+        [
+          87,
+          "integer",
+          "-493637",
+          "-n493637"
+        ],
+        [
+          88,
+          "integer",
+          "-493563",
+          "-n493563"
+        ],
+        [
+          89,
+          "integer",
+          "-00493489",
+          "-n00493489"
+        ],
+        [
+          90,
+          "integer",
+          "-493415",
+          "-n493415"
+        ],
+        [
+          91,
+          "integer",
+          "-493341",
+          "-n493341"
+        ],
+        [
+          92,
+          "integer",
+          "-00493267",
+          "-n00493267"
+        ],
+        [
+          93,
+          "integer",
+          "-493193",
+          "-n493193"
+        ],
+        [
+          94,
+          "integer",
+          "-493119",
+          "-n493119"
+        ],
+        [
+          95,
+          "integer",
+          "-00493045",
+          "-n00493045"
+        ],
+        [
+          96,
+          "integer",
+          "-492971",
+          "-n492971"
+        ],
+        [
+          97,
+          "integer",
+          "-492897",
+          "-n492897"
+        ],
+        [
+          98,
+          "integer",
+          "-00492823",
+          "-n00492823"
+        ],
+        [
+          99,
+          "integer",
+          "-492749",
+          "-n492749"
+        ],
+        [
+          100,
+          "integer",
+          "-492675",
+          "-n492675"
+        ]
+      ],
+      "changed_cells": 2499258,
+      "occurrences": 2499258,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        }
+      },
+      "history_batches": 0,
+      "worker_peak_process_rss_bytes": 838320128,
+      "service": {
+        "service_pids": [
+          19208,
+          19209,
+          19210,
+          19211
+        ],
+        "completed_requests": 622,
+        "largest_request_pickle_bytes": 43722,
+        "largest_response_pickle_bytes": 64191,
+        "largest_input_batch_cells": 4096,
+        "largest_input_batch_utf8_bytes": 31397,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 722877550,
+      "sampled_peak_temporary_allocated_bytes": 754954240,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 889929728,
+      "rss_sample_count": 1138,
+      "maximum_sampling_gap_ms": 35.866707999957725,
+      "process_inventory": [
+        {
+          "pid": 19205,
+          "birth": "1798587065.540730",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 838320128,
+          "first_seen_seconds": 56113.540909541,
+          "last_seen_seconds": 56147.252254125
+        },
+        {
+          "pid": 19207,
+          "birth": "1798587070.205055",
+          "parent_pid": 19205,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 19316736,
+          "first_seen_seconds": 56118.238357875,
+          "last_seen_seconds": 56147.252254125
+        },
+        {
+          "pid": 19208,
+          "birth": "1798587070.219633",
+          "parent_pid": 19205,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 31031296,
+          "first_seen_seconds": 56118.238357875,
+          "last_seen_seconds": 56118.299057375
+        },
+        {
+          "pid": 19209,
+          "birth": "1798587070.851038",
+          "parent_pid": 19205,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 27869184,
+          "first_seen_seconds": 56118.88063575,
+          "last_seen_seconds": 56118.910924666
+        },
+        {
+          "pid": 19210,
+          "birth": "1798587071.721328",
+          "parent_pid": 19205,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 30965760,
+          "first_seen_seconds": 56119.740102333,
+          "last_seen_seconds": 56119.792771541
+        },
+        {
+          "pid": 19211,
+          "birth": "1798587071.822093",
+          "parent_pid": 19205,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 32292864,
+          "first_seen_seconds": 56119.849718416,
+          "last_seen_seconds": 56147.221929666
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_changed_cells": 2499258,
+      "verified_occurrences": 2499258,
+      "verified_actual_prepared_view_rows": 2500007,
+      "all_prepared_raw_cells_source_ids_and_order_verified": true,
+      "verified_full_view_rows": 2500007,
+      "all_navigation_probes_verified": true,
+      "full_disk_history_verified": false,
+      "verification_seconds": 26.235663291998208,
+      "verifier_peak_process_rss_bytes": 177242112,
+      "oracle": "complete actual prepared raw-row/source-ID/order stream versus independent generator; raw string/Unicode-category/date-spelling changes; complete ordered plan and source-ID bitmap; independent SQLite snapshots"
+    },
+    {
+      "rows": 5000000,
+      "case": "cancel-regex-compile",
+      "profile": "wide",
+      "seconds_until_cancel": 0.055064666994439904,
+      "cancel_seconds": 0.010137417004443705,
+      "proof": {
+        "phase": "active regex service compilation request",
+        "service_pid": 19247,
+        "request_send_completed": true,
+        "service_cpu_native_counter_progress": 1076,
+        "cpu_counter_units": "macOS libproc native total_user+total_system counters; Linux schedstat nanoseconds",
+        "evidence": "request send completed; service process CPU progressed while request remained pending; no native instruction-level marker"
+      },
+      "search_options": {
+        "profile": "wide",
+        "text": "([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})",
+        "match_case": true,
+        "whole_word": false,
+        "regex": true,
+        "column": "payload",
+        "replacement": "x",
+        "history": true
+      },
+      "extra_overlay": null,
+      "caller_snapshot_unchanged": true,
+      "scratch_cleanup_verified": true,
+      "regex_services_reaped": true,
+      "navigation_and_service_retry_verified": true,
+      "followup_seconds": 3.302810832996329,
+      "worker_peak_process_rss_bytes": 604979200,
+      "service": {
+        "service_pids": [
+          19247
+        ],
+        "completed_requests": 1,
+        "largest_request_pickle_bytes": 967,
+        "largest_response_pickle_bytes": 23,
+        "largest_input_batch_cells": 0,
+        "largest_input_batch_utf8_bytes": 0,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 76110,
+      "sampled_peak_temporary_allocated_bytes": 81920,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 643825664,
+      "rss_sample_count": 120,
+      "maximum_sampling_gap_ms": 30.362875004357193,
+      "process_inventory": [
+        {
+          "pid": 19245,
+          "birth": "1798587125.622855",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 604946432,
+          "first_seen_seconds": 56173.622663375,
+          "last_seen_seconds": 56177.078490416
+        },
+        {
+          "pid": 19246,
+          "birth": "1798587125.712755",
+          "parent_pid": 19245,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 19005440,
+          "first_seen_seconds": 56173.712340375,
+          "last_seen_seconds": 56177.078490416
+        },
+        {
+          "pid": 19247,
+          "birth": "1798587125.714255",
+          "parent_pid": 19245,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 27492352,
+          "first_seen_seconds": 56173.732669958,
+          "last_seen_seconds": 56173.753209416
+        },
+        {
+          "pid": 19248,
+          "birth": "1798587129.016040",
+          "parent_pid": 19245,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 19890176,
+          "first_seen_seconds": 56177.048266125,
+          "last_seen_seconds": 56177.048266125
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    },
+    {
+      "rows": 5000000,
+      "case": "cancel-regex-batch",
+      "profile": "wide",
+      "seconds_until_cancel": 4.679012916996726,
+      "cancel_seconds": 0.05232587500358932,
+      "proof": {
+        "phase": "active regex service batch request",
+        "service_pid": 19251,
+        "request_send_completed": true,
+        "service_cpu_native_counter_progress": 6557,
+        "cpu_counter_units": "macOS libproc native total_user+total_system counters; Linux schedstat nanoseconds",
+        "evidence": "request send completed; service process CPU progressed while request remained pending; no native instruction-level marker"
+      },
+      "search_options": {
+        "profile": "wide",
+        "text": "(.{16})",
+        "match_case": true,
+        "whole_word": false,
+        "regex": true,
+        "column": "payload",
+        "replacement": "\\g<1>x",
+        "history": true
+      },
+      "extra_overlay": {
+        "row": 4999999,
+        "column": "payload",
+        "value": "a repeated 1048576 times",
+        "utf8_bytes": 1048576
+      },
+      "caller_snapshot_unchanged": true,
+      "scratch_cleanup_verified": true,
+      "regex_services_reaped": true,
+      "navigation_and_service_retry_verified": true,
+      "followup_seconds": 3.468032500000845,
+      "worker_peak_process_rss_bytes": 753287168,
+      "service": {
+        "service_pids": [
+          19251
+        ],
+        "completed_requests": 2,
+        "largest_request_pickle_bytes": 1048619,
+        "largest_response_pickle_bytes": 23,
+        "largest_input_batch_cells": 1,
+        "largest_input_batch_utf8_bytes": 1048576,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 548667856,
+      "sampled_peak_temporary_allocated_bytes": 553168896,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 803127296,
+      "rss_sample_count": 304,
+      "maximum_sampling_gap_ms": 30.57624999928521,
+      "process_inventory": [
+        {
+          "pid": 19249,
+          "birth": "1798587129.135785",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 753287168,
+          "first_seen_seconds": 56177.135449875,
+          "last_seen_seconds": 56185.448006458
+        },
+        {
+          "pid": 19250,
+          "birth": "1798587129.232087",
+          "parent_pid": 19249,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 19267584,
+          "first_seen_seconds": 56177.256129958,
+          "last_seen_seconds": 56185.4260805
+        },
+        {
+          "pid": 19251,
+          "birth": "1798587129.233885",
+          "parent_pid": 19249,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 33570816,
+          "first_seen_seconds": 56177.256129958,
+          "last_seen_seconds": 56181.948335708
+        },
+        {
+          "pid": 19252,
+          "birth": "1798587137.362197",
+          "parent_pid": 19249,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 30572544,
+          "first_seen_seconds": 56185.395869916,
+          "last_seen_seconds": 56185.4260805
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    },
+    {
+      "rows": 5000000,
+      "case": "cancel-history",
+      "profile": "narrow",
+      "seconds_until_cancel": 9.903206250004587,
+      "cancel_seconds": 0.00032441700022900477,
+      "proof": {
+        "phase": "SQLite apply after first 2048-row INSERT batch",
+        "changed_rows_consumed": 2048
+      },
+      "search_options": {
+        "profile": "narrow",
+        "text": "keep",
+        "match_case": true,
+        "whole_word": false,
+        "regex": false,
+        "column": "bucket",
+        "replacement": "changed",
+        "history": true
+      },
+      "extra_overlay": null,
+      "caller_snapshot_unchanged": true,
+      "scratch_cleanup_verified": true,
+      "regex_services_reaped": true,
+      "navigation_and_service_retry_verified": true,
+      "followup_seconds": 1.8544833339983597,
+      "worker_peak_process_rss_bytes": 752500736,
+      "service": {
+        "service_pids": [],
+        "completed_requests": 0,
+        "largest_request_pickle_bytes": 0,
+        "largest_response_pickle_bytes": 0,
+        "largest_input_batch_cells": 0,
+        "largest_input_batch_utf8_bytes": 0,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 93030734,
+      "sampled_peak_temporary_allocated_bytes": 93372416,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 794984448,
+      "rss_sample_count": 402,
+      "maximum_sampling_gap_ms": 30.403166994801722,
+      "process_inventory": [
+        {
+          "pid": 19253,
+          "birth": "1798587137.482626",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 752500736,
+          "first_seen_seconds": 56185.482436125,
+          "last_seen_seconds": 56197.331497875
+        },
+        {
+          "pid": 19255,
+          "birth": "1798587149.257997",
+          "parent_pid": 19253,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 19283968,
+          "first_seen_seconds": 56197.271044125,
+          "last_seen_seconds": 56197.331497875
+        },
+        {
+          "pid": 19256,
+          "birth": "1798587149.270453",
+          "parent_pid": 19253,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 23199744,
+          "first_seen_seconds": 56197.301303541,
+          "last_seen_seconds": 56197.301303541
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    },
+    {
+      "rows": 20000000,
+      "case": "narrow-case-literal",
+      "profile": "narrow",
+      "stages": [
+        {
+          "phase": "prepare-current-view",
+          "seconds": 9.424628291002591,
+          "worker_lifetime_hwm_rss_bytes": 786923520
+        },
+        {
+          "phase": "find-first",
+          "seconds": 0.3634392090025358,
+          "worker_lifetime_hwm_rss_bytes": 788316160
+        },
+        {
+          "phase": "find-unloaded-middle",
+          "seconds": 0.21586754199961433,
+          "worker_lifetime_hwm_rss_bytes": 788316160
+        },
+        {
+          "phase": "find-last",
+          "seconds": 0.5669928749994142,
+          "worker_lifetime_hwm_rss_bytes": 788365312
+        },
+        {
+          "phase": "preview-full-view",
+          "seconds": 38.649815124997986,
+          "worker_lifetime_hwm_rss_bytes": 794689536
+        },
+        {
+          "phase": "prepare-one-history-batch",
+          "seconds": 35.59043716699671,
+          "worker_lifetime_hwm_rss_bytes": 794689536
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 4.579997039400041e-07,
+          "worker_lifetime_hwm_rss_bytes": 794689536
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 2.9200600693002343e-07,
+          "worker_lifetime_hwm_rss_bytes": 794689536
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 3.749955794773996e-07,
+          "worker_lifetime_hwm_rss_bytes": 794689536
+        }
+      ],
+      "navigation": [
+        {
+          "label": "first",
+          "anchor": [
+            -1,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            0,
+            4
+          ]
+        },
+        {
+          "label": "unloaded-middle",
+          "anchor": [
+            5000000,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            5000000,
+            4
+          ]
+        },
+        {
+          "label": "last",
+          "anchor": [
+            20000000,
+            5
+          ],
+          "forward": false,
+          "found": [
+            10000005,
+            4
+          ]
+        }
+      ],
+      "preview": [
+        [
+          1,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          2,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          3,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          4,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          5,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          6,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          7,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          8,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          9,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          10,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          11,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          12,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          13,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          14,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          15,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          16,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          17,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          18,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          19,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          20,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          21,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          22,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          23,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          24,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          25,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          26,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          27,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          28,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          29,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          30,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          31,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          32,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          33,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          34,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          35,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          36,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          37,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          38,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          39,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          40,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          41,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          42,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          43,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          44,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          45,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          46,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          47,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          48,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          49,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          50,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          51,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          52,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          53,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          54,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          55,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          56,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          57,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          58,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          59,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          60,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          61,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          62,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          63,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          64,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          65,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          66,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          67,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          68,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          69,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          70,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          71,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          72,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          73,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          74,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          75,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          76,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          77,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          78,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          79,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          80,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          81,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          82,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          83,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          84,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          85,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          86,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          87,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          88,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          89,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          90,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          91,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          92,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          93,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          94,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          95,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          96,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          97,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          98,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          99,
+          "bucket",
+          "keep",
+          "changed"
+        ],
+        [
+          100,
+          "bucket",
+          "keep",
+          "changed"
+        ]
+      ],
+      "changed_cells": 10000005,
+      "occurrences": 10000009,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10000021
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10000021
+        }
+      },
+      "history_batches": 1,
+      "worker_peak_process_rss_bytes": 794689536,
+      "service": {
+        "service_pids": [],
+        "completed_requests": 0,
+        "largest_request_pickle_bytes": 0,
+        "largest_response_pickle_bytes": 0,
+        "largest_input_batch_cells": 0,
+        "largest_input_batch_utf8_bytes": 0,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 1927602930,
+      "sampled_peak_temporary_allocated_bytes": 1966182400,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 794624000,
+      "rss_sample_count": 2856,
+      "maximum_sampling_gap_ms": 63.11095799901523,
+      "process_inventory": [
+        {
+          "pid": 19257,
+          "birth": "1798587149.360784",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 794624000,
+          "first_seen_seconds": 56197.360538166,
+          "last_seen_seconds": 56282.251742291
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_changed_cells": 10000005,
+      "verified_occurrences": 10000009,
+      "verified_actual_prepared_view_rows": 10000007,
+      "all_prepared_raw_cells_source_ids_and_order_verified": true,
+      "verified_full_view_rows": 10000007,
+      "all_navigation_probes_verified": true,
+      "full_disk_history_verified": true,
+      "verification_seconds": 148.19453970900213,
+      "verifier_peak_process_rss_bytes": 90341376,
+      "oracle": "complete actual prepared raw-row/source-ID/order stream versus independent generator; raw string/Unicode-category/date-spelling changes; complete ordered plan and source-ID bitmap; independent SQLite snapshots"
+    },
+    {
+      "rows": 20000000,
+      "case": "narrow-whole-word",
+      "profile": "narrow",
+      "stages": [
+        {
+          "phase": "prepare-current-view",
+          "seconds": 11.532477500004461,
+          "worker_lifetime_hwm_rss_bytes": 817250304
+        },
+        {
+          "phase": "find-first",
+          "seconds": 1.6750010839969036,
+          "worker_lifetime_hwm_rss_bytes": 820396032
+        },
+        {
+          "phase": "find-unloaded-middle",
+          "seconds": 0.9820708340048441,
+          "worker_lifetime_hwm_rss_bytes": 821592064
+        },
+        {
+          "phase": "find-last",
+          "seconds": 1.5002409590015304,
+          "worker_lifetime_hwm_rss_bytes": 824131584
+        },
+        {
+          "phase": "preview-full-view",
+          "seconds": 43.04595483400044,
+          "worker_lifetime_hwm_rss_bytes": 830832640
+        }
+      ],
+      "navigation": [
+        {
+          "label": "first",
+          "anchor": [
+            -1,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            0,
+            4
+          ]
+        },
+        {
+          "label": "unloaded-middle",
+          "anchor": [
+            5000000,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            5000000,
+            4
+          ]
+        },
+        {
+          "label": "last",
+          "anchor": [
+            20000000,
+            5
+          ],
+          "forward": false,
+          "found": [
+            10000006,
+            4
+          ]
+        }
+      ],
+      "preview": [
+        [
+          1,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          2,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          3,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          4,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          5,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          6,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          7,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          8,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          9,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          10,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          11,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          12,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          13,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          14,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          15,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          16,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          17,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          18,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          19,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          20,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          21,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          22,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          23,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          24,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          25,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          26,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          27,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          28,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          29,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          30,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          31,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          32,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          33,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          34,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          35,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          36,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          37,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          38,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          39,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          40,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          41,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          42,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          43,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          44,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          45,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          46,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          47,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          48,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          49,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          50,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          51,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          52,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          53,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          54,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          55,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          56,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          57,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          58,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          59,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          60,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          61,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          62,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          63,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          64,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          65,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          66,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          67,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          68,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          69,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          70,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          71,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          72,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          73,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          74,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          75,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          76,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          77,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          78,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          79,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          80,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          81,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          82,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          83,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          84,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          85,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          86,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          87,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          88,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          89,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          90,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          91,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          92,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          93,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          94,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          95,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          96,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          97,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          98,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          99,
+          "bucket",
+          "keep",
+          "found"
+        ],
+        [
+          100,
+          "bucket",
+          "keep",
+          "found"
+        ]
+      ],
+      "changed_cells": 10000001,
+      "occurrences": 10000004,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        }
+      },
+      "history_batches": 0,
+      "worker_peak_process_rss_bytes": 830832640,
+      "service": {
+        "service_pids": [],
+        "completed_requests": 0,
+        "largest_request_pickle_bytes": 0,
+        "largest_response_pickle_bytes": 0,
+        "largest_input_batch_cells": 0,
+        "largest_input_batch_utf8_bytes": 0,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 1699383984,
+      "sampled_peak_temporary_allocated_bytes": 1730973696,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 830832640,
+      "rss_sample_count": 1989,
+      "maximum_sampling_gap_ms": 40.6010420047096,
+      "process_inventory": [
+        {
+          "pid": 19392,
+          "birth": "1798587382.637129",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 830832640,
+          "first_seen_seconds": 56430.636336083,
+          "last_seen_seconds": 56489.453857791
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_changed_cells": 10000001,
+      "verified_occurrences": 10000004,
+      "verified_actual_prepared_view_rows": 10000007,
+      "all_prepared_raw_cells_source_ids_and_order_verified": true,
+      "verified_full_view_rows": 10000007,
+      "all_navigation_probes_verified": true,
+      "full_disk_history_verified": false,
+      "verification_seconds": 90.98596458300017,
+      "verifier_peak_process_rss_bytes": 87900160,
+      "oracle": "complete actual prepared raw-row/source-ID/order stream versus independent generator; raw string/Unicode-category/date-spelling changes; complete ordered plan and source-ID bitmap; independent SQLite snapshots"
+    },
+    {
+      "rows": 20000000,
+      "case": "wide-capture-date",
+      "profile": "wide",
+      "stages": [
+        {
+          "phase": "prepare-current-view",
+          "seconds": 15.815588291996391,
+          "worker_lifetime_hwm_rss_bytes": 905691136
+        },
+        {
+          "phase": "find-first",
+          "seconds": 2.8574881659951643,
+          "worker_lifetime_hwm_rss_bytes": 929890304
+        },
+        {
+          "phase": "find-unloaded-middle",
+          "seconds": 1.8089967909982079,
+          "worker_lifetime_hwm_rss_bytes": 929890304
+        },
+        {
+          "phase": "find-last",
+          "seconds": 3.426736790999712,
+          "worker_lifetime_hwm_rss_bytes": 929890304
+        },
+        {
+          "phase": "preview-full-view",
+          "seconds": 130.85608929100272,
+          "worker_lifetime_hwm_rss_bytes": 929890304
+        },
+        {
+          "phase": "prepare-one-history-batch",
+          "seconds": 34.382973833002325,
+          "worker_lifetime_hwm_rss_bytes": 929890304
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 4.999965312890708e-07,
+          "worker_lifetime_hwm_rss_bytes": 929890304
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 2.9199873097240925e-07,
+          "worker_lifetime_hwm_rss_bytes": 929890304
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 2.500019036233425e-07,
+          "worker_lifetime_hwm_rss_bytes": 929890304
+        }
+      ],
+      "navigation": [
+        {
+          "label": "first",
+          "anchor": [
+            -1,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            0,
+            3
+          ]
+        },
+        {
+          "label": "unloaded-middle",
+          "anchor": [
+            5000000,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            5000000,
+            3
+          ]
+        },
+        {
+          "label": "last",
+          "anchor": [
+            20000000,
+            6
+          ],
+          "forward": false,
+          "found": [
+            10000004,
+            3
+          ]
+        }
+      ],
+      "preview": [
+        [
+          1,
+          "date",
+          "1990-01-01",
+          "01/01/1990"
+        ],
+        [
+          2,
+          "date",
+          "2050-12-31",
+          "31/12/2050"
+        ],
+        [
+          3,
+          "date",
+          "2021-07-25",
+          "25/07/2021"
+        ],
+        [
+          4,
+          "date",
+          "2021-05-24",
+          "24/05/2021"
+        ],
+        [
+          5,
+          "date",
+          "2021-03-23",
+          "23/03/2021"
+        ],
+        [
+          6,
+          "date",
+          "2021-01-20",
+          "20/01/2021"
+        ],
+        [
+          7,
+          "date",
+          "2020-11-19",
+          "19/11/2020"
+        ],
+        [
+          8,
+          "date",
+          "2020-09-18",
+          "18/09/2020"
+        ],
+        [
+          9,
+          "date",
+          "2020-07-18",
+          "18/07/2020"
+        ],
+        [
+          10,
+          "date",
+          "2020-05-17",
+          "17/05/2020"
+        ],
+        [
+          11,
+          "date",
+          "2020-03-16",
+          "16/03/2020"
+        ],
+        [
+          12,
+          "date",
+          "2020-01-14",
+          "14/01/2020"
+        ],
+        [
+          13,
+          "date",
+          "2019-11-13",
+          "13/11/2019"
+        ],
+        [
+          14,
+          "date",
+          "2019-09-12",
+          "12/09/2019"
+        ],
+        [
+          15,
+          "date",
+          "2019-07-12",
+          "12/07/2019"
+        ],
+        [
+          16,
+          "date",
+          "2019-05-11",
+          "11/05/2019"
+        ],
+        [
+          17,
+          "date",
+          "2019-03-10",
+          "10/03/2019"
+        ],
+        [
+          18,
+          "date",
+          "2019-01-07",
+          "07/01/2019"
+        ],
+        [
+          19,
+          "date",
+          "2018-11-06",
+          "06/11/2018"
+        ],
+        [
+          20,
+          "date",
+          "2018-09-05",
+          "05/09/2018"
+        ],
+        [
+          21,
+          "date",
+          "2018-07-05",
+          "05/07/2018"
+        ],
+        [
+          22,
+          "date",
+          "2018-05-04",
+          "04/05/2018"
+        ],
+        [
+          23,
+          "date",
+          "2018-03-03",
+          "03/03/2018"
+        ],
+        [
+          24,
+          "date",
+          "2017-12-31",
+          "31/12/2017"
+        ],
+        [
+          25,
+          "date",
+          "2017-10-30",
+          "30/10/2017"
+        ],
+        [
+          26,
+          "date",
+          "2017-08-29",
+          "29/08/2017"
+        ],
+        [
+          27,
+          "date",
+          "2017-06-28",
+          "28/06/2017"
+        ],
+        [
+          28,
+          "date",
+          "2017-04-27",
+          "27/04/2017"
+        ],
+        [
+          29,
+          "date",
+          "2017-02-24",
+          "24/02/2017"
+        ],
+        [
+          30,
+          "date",
+          "2016-12-24",
+          "24/12/2016"
+        ],
+        [
+          31,
+          "date",
+          "2016-10-23",
+          "23/10/2016"
+        ],
+        [
+          32,
+          "date",
+          "2016-08-22",
+          "22/08/2016"
+        ],
+        [
+          33,
+          "date",
+          "2016-06-21",
+          "21/06/2016"
+        ],
+        [
+          34,
+          "date",
+          "2016-04-20",
+          "20/04/2016"
+        ],
+        [
+          35,
+          "date",
+          "2016-02-18",
+          "18/02/2016"
+        ],
+        [
+          36,
+          "date",
+          "2015-12-18",
+          "18/12/2015"
+        ],
+        [
+          37,
+          "date",
+          "2015-10-17",
+          "17/10/2015"
+        ],
+        [
+          38,
+          "date",
+          "2015-08-16",
+          "16/08/2015"
+        ],
+        [
+          39,
+          "date",
+          "2015-06-15",
+          "15/06/2015"
+        ],
+        [
+          40,
+          "date",
+          "2015-04-14",
+          "14/04/2015"
+        ],
+        [
+          41,
+          "date",
+          "2015-02-11",
+          "11/02/2015"
+        ],
+        [
+          42,
+          "date",
+          "2014-12-11",
+          "11/12/2014"
+        ],
+        [
+          43,
+          "date",
+          "2014-10-10",
+          "10/10/2014"
+        ],
+        [
+          44,
+          "date",
+          "2014-08-09",
+          "09/08/2014"
+        ],
+        [
+          45,
+          "date",
+          "2014-06-08",
+          "08/06/2014"
+        ],
+        [
+          46,
+          "date",
+          "2014-04-07",
+          "07/04/2014"
+        ],
+        [
+          47,
+          "date",
+          "2014-02-04",
+          "04/02/2014"
+        ],
+        [
+          48,
+          "date",
+          "2013-12-04",
+          "04/12/2013"
+        ],
+        [
+          49,
+          "date",
+          "2013-10-03",
+          "03/10/2013"
+        ],
+        [
+          50,
+          "date",
+          "2013-08-02",
+          "02/08/2013"
+        ],
+        [
+          51,
+          "date",
+          "2013-06-01",
+          "01/06/2013"
+        ],
+        [
+          52,
+          "date",
+          "2013-03-31",
+          "31/03/2013"
+        ],
+        [
+          53,
+          "date",
+          "2013-01-28",
+          "28/01/2013"
+        ],
+        [
+          54,
+          "date",
+          "2012-11-27",
+          "27/11/2012"
+        ],
+        [
+          55,
+          "date",
+          "2012-09-26",
+          "26/09/2012"
+        ],
+        [
+          56,
+          "date",
+          "2012-07-26",
+          "26/07/2012"
+        ],
+        [
+          57,
+          "date",
+          "2012-05-25",
+          "25/05/2012"
+        ],
+        [
+          58,
+          "date",
+          "2012-03-24",
+          "24/03/2012"
+        ],
+        [
+          59,
+          "date",
+          "2012-01-22",
+          "22/01/2012"
+        ],
+        [
+          60,
+          "date",
+          "2011-11-21",
+          "21/11/2011"
+        ],
+        [
+          61,
+          "date",
+          "2011-09-20",
+          "20/09/2011"
+        ],
+        [
+          62,
+          "date",
+          "2011-07-20",
+          "20/07/2011"
+        ],
+        [
+          63,
+          "date",
+          "2011-05-19",
+          "19/05/2011"
+        ],
+        [
+          64,
+          "date",
+          "2011-03-18",
+          "18/03/2011"
+        ],
+        [
+          65,
+          "date",
+          "2011-01-15",
+          "15/01/2011"
+        ],
+        [
+          66,
+          "date",
+          "2010-11-14",
+          "14/11/2010"
+        ],
+        [
+          67,
+          "date",
+          "2010-09-13",
+          "13/09/2010"
+        ],
+        [
+          68,
+          "date",
+          "2010-07-13",
+          "13/07/2010"
+        ],
+        [
+          69,
+          "date",
+          "2010-05-12",
+          "12/05/2010"
+        ],
+        [
+          70,
+          "date",
+          "2010-03-11",
+          "11/03/2010"
+        ],
+        [
+          71,
+          "date",
+          "2010-01-08",
+          "08/01/2010"
+        ],
+        [
+          72,
+          "date",
+          "2009-11-07",
+          "07/11/2009"
+        ],
+        [
+          73,
+          "date",
+          "2009-09-06",
+          "06/09/2009"
+        ],
+        [
+          74,
+          "date",
+          "2009-07-06",
+          "06/07/2009"
+        ],
+        [
+          75,
+          "date",
+          "2009-05-05",
+          "05/05/2009"
+        ],
+        [
+          76,
+          "date",
+          "2009-03-04",
+          "04/03/2009"
+        ],
+        [
+          77,
+          "date",
+          "2009-01-01",
+          "01/01/2009"
+        ],
+        [
+          78,
+          "date",
+          "2008-10-31",
+          "31/10/2008"
+        ],
+        [
+          79,
+          "date",
+          "2008-08-30",
+          "30/08/2008"
+        ],
+        [
+          80,
+          "date",
+          "2008-06-29",
+          "29/06/2008"
+        ],
+        [
+          81,
+          "date",
+          "2008-04-28",
+          "28/04/2008"
+        ],
+        [
+          82,
+          "date",
+          "2008-02-26",
+          "26/02/2008"
+        ],
+        [
+          83,
+          "date",
+          "2007-12-26",
+          "26/12/2007"
+        ],
+        [
+          84,
+          "date",
+          "2007-10-25",
+          "25/10/2007"
+        ],
+        [
+          85,
+          "date",
+          "2007-08-24",
+          "24/08/2007"
+        ],
+        [
+          86,
+          "date",
+          "2007-06-23",
+          "23/06/2007"
+        ],
+        [
+          87,
+          "date",
+          "2007-04-22",
+          "22/04/2007"
+        ],
+        [
+          88,
+          "date",
+          "2007-02-19",
+          "19/02/2007"
+        ],
+        [
+          89,
+          "date",
+          "2006-12-19",
+          "19/12/2006"
+        ],
+        [
+          90,
+          "date",
+          "2006-10-18",
+          "18/10/2006"
+        ],
+        [
+          91,
+          "date",
+          "2006-08-17",
+          "17/08/2006"
+        ],
+        [
+          92,
+          "date",
+          "2006-06-16",
+          "16/06/2006"
+        ],
+        [
+          93,
+          "date",
+          "2006-04-15",
+          "15/04/2006"
+        ],
+        [
+          94,
+          "date",
+          "2006-02-12",
+          "12/02/2006"
+        ],
+        [
+          95,
+          "date",
+          "2005-12-12",
+          "12/12/2005"
+        ],
+        [
+          96,
+          "date",
+          "2005-10-11",
+          "11/10/2005"
+        ],
+        [
+          97,
+          "date",
+          "2005-08-10",
+          "10/08/2005"
+        ],
+        [
+          98,
+          "date",
+          "2005-06-09",
+          "09/06/2005"
+        ],
+        [
+          99,
+          "date",
+          "2005-04-08",
+          "08/04/2005"
+        ],
+        [
+          100,
+          "date",
+          "2005-02-05",
+          "05/02/2005"
+        ]
+      ],
+      "changed_cells": 9997016,
+      "occurrences": 9997016,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 9997042
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 9997042
+        }
+      },
+      "history_batches": 1,
+      "worker_peak_process_rss_bytes": 929890304,
+      "service": {
+        "service_pids": [
+          19545,
+          19546,
+          19550,
+          19551
+        ],
+        "completed_requests": 2453,
+        "largest_request_pickle_bytes": 53285,
+        "largest_response_pickle_bytes": 69668,
+        "largest_input_batch_cells": 4096,
+        "largest_input_batch_utf8_bytes": 40960,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 7416077125,
+      "sampled_peak_temporary_allocated_bytes": 7480520704,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 979812352,
+      "rss_sample_count": 6377,
+      "maximum_sampling_gap_ms": 188.27833300019847,
+      "process_inventory": [
+        {
+          "pid": 19539,
+          "birth": "1798587532.570057",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 929890304,
+          "first_seen_seconds": 56580.568098916,
+          "last_seen_seconds": 56769.792464
+        },
+        {
+          "pid": 19544,
+          "birth": "1798587551.180366",
+          "parent_pid": 19539,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 19234816,
+          "first_seen_seconds": 56599.198289458,
+          "last_seen_seconds": 56769.792464
+        },
+        {
+          "pid": 19545,
+          "birth": "1798587551.192932",
+          "parent_pid": 19539,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 30834688,
+          "first_seen_seconds": 56599.198289458,
+          "last_seen_seconds": 56599.253817458
+        },
+        {
+          "pid": 19546,
+          "birth": "1798587553.023616",
+          "parent_pid": 19539,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 30474240,
+          "first_seen_seconds": 56601.048064458,
+          "last_seen_seconds": 56601.078293333
+        },
+        {
+          "pid": 19550,
+          "birth": "1798587556.372005",
+          "parent_pid": 19539,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 30654464,
+          "first_seen_seconds": 56604.392494291,
+          "last_seen_seconds": 56604.453218208
+        },
+        {
+          "pid": 19551,
+          "birth": "1798587556.547305",
+          "parent_pid": 19539,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 33816576,
+          "first_seen_seconds": 56604.568747875,
+          "last_seen_seconds": 56735.368228375
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_changed_cells": 9997016,
+      "verified_occurrences": 9997016,
+      "verified_actual_prepared_view_rows": 10000007,
+      "all_prepared_raw_cells_source_ids_and_order_verified": true,
+      "verified_full_view_rows": 10000007,
+      "all_navigation_probes_verified": true,
+      "full_disk_history_verified": true,
+      "verification_seconds": 161.80385612499958,
+      "verifier_peak_process_rss_bytes": 188071936,
+      "oracle": "complete actual prepared raw-row/source-ID/order stream versus independent generator; raw string/Unicode-category/date-spelling changes; complete ordered plan and source-ID bitmap; independent SQLite snapshots"
+    },
+    {
+      "rows": 20000000,
+      "case": "wide-scoped-integer",
+      "profile": "wide",
+      "stages": [
+        {
+          "phase": "prepare-current-view",
+          "seconds": 16.24390237499756,
+          "worker_lifetime_hwm_rss_bytes": 883245056
+        },
+        {
+          "phase": "find-first",
+          "seconds": 3.6064013750001322,
+          "worker_lifetime_hwm_rss_bytes": 947568640
+        },
+        {
+          "phase": "find-unloaded-middle",
+          "seconds": 2.2641103329951875,
+          "worker_lifetime_hwm_rss_bytes": 950468608
+        },
+        {
+          "phase": "find-last",
+          "seconds": 3.3387122089989134,
+          "worker_lifetime_hwm_rss_bytes": 950468608
+        },
+        {
+          "phase": "preview-full-view",
+          "seconds": 116.83238762499968,
+          "worker_lifetime_hwm_rss_bytes": 950468608
+        }
+      ],
+      "navigation": [
+        {
+          "label": "first",
+          "anchor": [
+            -1,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            0,
+            2
+          ]
+        },
+        {
+          "label": "unloaded-middle",
+          "anchor": [
+            5000000,
+            -1
+          ],
+          "forward": true,
+          "found": [
+            5000000,
+            2
+          ]
+        },
+        {
+          "label": "last",
+          "anchor": [
+            20000000,
+            6
+          ],
+          "forward": false,
+          "found": [
+            10000006,
+            2
+          ]
+        }
+      ],
+      "preview": [
+        [
+          1,
+          "integer",
+          "-30000000",
+          "-n30000000"
+        ],
+        [
+          2,
+          "integer",
+          "-00499927",
+          "-n00499927"
+        ],
+        [
+          3,
+          "integer",
+          "-499853",
+          "-n499853"
+        ],
+        [
+          4,
+          "integer",
+          "-499779",
+          "-n499779"
+        ],
+        [
+          5,
+          "integer",
+          "-00499705",
+          "-n00499705"
+        ],
+        [
+          6,
+          "integer",
+          "-499631",
+          "-n499631"
+        ],
+        [
+          7,
+          "integer",
+          "-499557",
+          "-n499557"
+        ],
+        [
+          8,
+          "integer",
+          "-00499483",
+          "-n00499483"
+        ],
+        [
+          9,
+          "integer",
+          "-499409",
+          "-n499409"
+        ],
+        [
+          10,
+          "integer",
+          "-499335",
+          "-n499335"
+        ],
+        [
+          11,
+          "integer",
+          "-00499261",
+          "-n00499261"
+        ],
+        [
+          12,
+          "integer",
+          "-499187",
+          "-n499187"
+        ],
+        [
+          13,
+          "integer",
+          "-499113",
+          "-n499113"
+        ],
+        [
+          14,
+          "integer",
+          "-00499039",
+          "-n00499039"
+        ],
+        [
+          15,
+          "integer",
+          "-498965",
+          "-n498965"
+        ],
+        [
+          16,
+          "integer",
+          "-498891",
+          "-n498891"
+        ],
+        [
+          17,
+          "integer",
+          "-00498817",
+          "-n00498817"
+        ],
+        [
+          18,
+          "integer",
+          "-498743",
+          "-n498743"
+        ],
+        [
+          19,
+          "integer",
+          "-498669",
+          "-n498669"
+        ],
+        [
+          20,
+          "integer",
+          "-00498595",
+          "-n00498595"
+        ],
+        [
+          21,
+          "integer",
+          "-498521",
+          "-n498521"
+        ],
+        [
+          22,
+          "integer",
+          "-498447",
+          "-n498447"
+        ],
+        [
+          23,
+          "integer",
+          "-00498373",
+          "-n00498373"
+        ],
+        [
+          24,
+          "integer",
+          "-498299",
+          "-n498299"
+        ],
+        [
+          25,
+          "integer",
+          "-498225",
+          "-n498225"
+        ],
+        [
+          26,
+          "integer",
+          "-00498151",
+          "-n00498151"
+        ],
+        [
+          27,
+          "integer",
+          "-498077",
+          "-n498077"
+        ],
+        [
+          28,
+          "integer",
+          "-498003",
+          "-n498003"
+        ],
+        [
+          29,
+          "integer",
+          "-00497929",
+          "-n00497929"
+        ],
+        [
+          30,
+          "integer",
+          "-497855",
+          "-n497855"
+        ],
+        [
+          31,
+          "integer",
+          "-497781",
+          "-n497781"
+        ],
+        [
+          32,
+          "integer",
+          "-00497707",
+          "-n00497707"
+        ],
+        [
+          33,
+          "integer",
+          "-497633",
+          "-n497633"
+        ],
+        [
+          34,
+          "integer",
+          "-497559",
+          "-n497559"
+        ],
+        [
+          35,
+          "integer",
+          "-00497485",
+          "-n00497485"
+        ],
+        [
+          36,
+          "integer",
+          "-497411",
+          "-n497411"
+        ],
+        [
+          37,
+          "integer",
+          "-497337",
+          "-n497337"
+        ],
+        [
+          38,
+          "integer",
+          "-00497263",
+          "-n00497263"
+        ],
+        [
+          39,
+          "integer",
+          "-497189",
+          "-n497189"
+        ],
+        [
+          40,
+          "integer",
+          "-497115",
+          "-n497115"
+        ],
+        [
+          41,
+          "integer",
+          "-00497041",
+          "-n00497041"
+        ],
+        [
+          42,
+          "integer",
+          "-496967",
+          "-n496967"
+        ],
+        [
+          43,
+          "integer",
+          "-496893",
+          "-n496893"
+        ],
+        [
+          44,
+          "integer",
+          "-00496819",
+          "-n00496819"
+        ],
+        [
+          45,
+          "integer",
+          "-496745",
+          "-n496745"
+        ],
+        [
+          46,
+          "integer",
+          "-496671",
+          "-n496671"
+        ],
+        [
+          47,
+          "integer",
+          "-00496597",
+          "-n00496597"
+        ],
+        [
+          48,
+          "integer",
+          "-496523",
+          "-n496523"
+        ],
+        [
+          49,
+          "integer",
+          "-496449",
+          "-n496449"
+        ],
+        [
+          50,
+          "integer",
+          "-00496375",
+          "-n00496375"
+        ],
+        [
+          51,
+          "integer",
+          "-496301",
+          "-n496301"
+        ],
+        [
+          52,
+          "integer",
+          "-496227",
+          "-n496227"
+        ],
+        [
+          53,
+          "integer",
+          "-00496153",
+          "-n00496153"
+        ],
+        [
+          54,
+          "integer",
+          "-496079",
+          "-n496079"
+        ],
+        [
+          55,
+          "integer",
+          "-496005",
+          "-n496005"
+        ],
+        [
+          56,
+          "integer",
+          "-00495931",
+          "-n00495931"
+        ],
+        [
+          57,
+          "integer",
+          "-495857",
+          "-n495857"
+        ],
+        [
+          58,
+          "integer",
+          "-495783",
+          "-n495783"
+        ],
+        [
+          59,
+          "integer",
+          "-00495709",
+          "-n00495709"
+        ],
+        [
+          60,
+          "integer",
+          "-495635",
+          "-n495635"
+        ],
+        [
+          61,
+          "integer",
+          "-495561",
+          "-n495561"
+        ],
+        [
+          62,
+          "integer",
+          "-00495487",
+          "-n00495487"
+        ],
+        [
+          63,
+          "integer",
+          "-495413",
+          "-n495413"
+        ],
+        [
+          64,
+          "integer",
+          "-495339",
+          "-n495339"
+        ],
+        [
+          65,
+          "integer",
+          "-00495265",
+          "-n00495265"
+        ],
+        [
+          66,
+          "integer",
+          "-495191",
+          "-n495191"
+        ],
+        [
+          67,
+          "integer",
+          "-495117",
+          "-n495117"
+        ],
+        [
+          68,
+          "integer",
+          "-00495043",
+          "-n00495043"
+        ],
+        [
+          69,
+          "integer",
+          "-494969",
+          "-n494969"
+        ],
+        [
+          70,
+          "integer",
+          "-494895",
+          "-n494895"
+        ],
+        [
+          71,
+          "integer",
+          "-00494821",
+          "-n00494821"
+        ],
+        [
+          72,
+          "integer",
+          "-494747",
+          "-n494747"
+        ],
+        [
+          73,
+          "integer",
+          "-494673",
+          "-n494673"
+        ],
+        [
+          74,
+          "integer",
+          "-00494599",
+          "-n00494599"
+        ],
+        [
+          75,
+          "integer",
+          "-494525",
+          "-n494525"
+        ],
+        [
+          76,
+          "integer",
+          "-494451",
+          "-n494451"
+        ],
+        [
+          77,
+          "integer",
+          "-00494377",
+          "-n00494377"
+        ],
+        [
+          78,
+          "integer",
+          "-494303",
+          "-n494303"
+        ],
+        [
+          79,
+          "integer",
+          "-494229",
+          "-n494229"
+        ],
+        [
+          80,
+          "integer",
+          "-00494155",
+          "-n00494155"
+        ],
+        [
+          81,
+          "integer",
+          "-494081",
+          "-n494081"
+        ],
+        [
+          82,
+          "integer",
+          "-494007",
+          "-n494007"
+        ],
+        [
+          83,
+          "integer",
+          "-00493933",
+          "-n00493933"
+        ],
+        [
+          84,
+          "integer",
+          "-493859",
+          "-n493859"
+        ],
+        [
+          85,
+          "integer",
+          "-493785",
+          "-n493785"
+        ],
+        [
+          86,
+          "integer",
+          "-00493711",
+          "-n00493711"
+        ],
+        [
+          87,
+          "integer",
+          "-493637",
+          "-n493637"
+        ],
+        [
+          88,
+          "integer",
+          "-493563",
+          "-n493563"
+        ],
+        [
+          89,
+          "integer",
+          "-00493489",
+          "-n00493489"
+        ],
+        [
+          90,
+          "integer",
+          "-493415",
+          "-n493415"
+        ],
+        [
+          91,
+          "integer",
+          "-493341",
+          "-n493341"
+        ],
+        [
+          92,
+          "integer",
+          "-00493267",
+          "-n00493267"
+        ],
+        [
+          93,
+          "integer",
+          "-493193",
+          "-n493193"
+        ],
+        [
+          94,
+          "integer",
+          "-493119",
+          "-n493119"
+        ],
+        [
+          95,
+          "integer",
+          "-00493045",
+          "-n00493045"
+        ],
+        [
+          96,
+          "integer",
+          "-492971",
+          "-n492971"
+        ],
+        [
+          97,
+          "integer",
+          "-492897",
+          "-n492897"
+        ],
+        [
+          98,
+          "integer",
+          "-00492823",
+          "-n00492823"
+        ],
+        [
+          99,
+          "integer",
+          "-492749",
+          "-n492749"
+        ],
+        [
+          100,
+          "integer",
+          "-492675",
+          "-n492675"
+        ]
+      ],
+      "changed_cells": 9997009,
+      "occurrences": 9997009,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 29
+        }
+      },
+      "history_batches": 0,
+      "worker_peak_process_rss_bytes": 950468608,
+      "service": {
+        "service_pids": [
+          19915,
+          19916,
+          19917,
+          19918
+        ],
+        "completed_requests": 2453,
+        "largest_request_pickle_bytes": 43722,
+        "largest_response_pickle_bytes": 64191,
+        "largest_input_batch_cells": 4096,
+        "largest_input_batch_utf8_bytes": 31398,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 7473334171,
+      "sampled_peak_temporary_allocated_bytes": 7527604224,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 993165312,
+      "rss_sample_count": 4786,
+      "maximum_sampling_gap_ms": 40.98795800382504,
+      "process_inventory": [
+        {
+          "pid": 19881,
+          "birth": "1798587883.759695",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 950468608,
+          "first_seen_seconds": 56931.756076,
+          "last_seen_seconds": 57074.139806416
+        },
+        {
+          "pid": 19914,
+          "birth": "1798587903.556549",
+          "parent_pid": 19881,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 18956288,
+          "first_seen_seconds": 56951.590410208,
+          "last_seen_seconds": 57074.109533125
+        },
+        {
+          "pid": 19915,
+          "birth": "1798587903.572739",
+          "parent_pid": 19881,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 29016064,
+          "first_seen_seconds": 56951.590410208,
+          "last_seen_seconds": 56951.620770041
+        },
+        {
+          "pid": 19916,
+          "birth": "1798587905.844634",
+          "parent_pid": 19881,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 30916608,
+          "first_seen_seconds": 56953.863539875,
+          "last_seen_seconds": 56953.924126041
+        },
+        {
+          "pid": 19917,
+          "birth": "1798587909.169763",
+          "parent_pid": 19881,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 30801920,
+          "first_seen_seconds": 56957.1869165,
+          "last_seen_seconds": 56957.239807083
+        },
+        {
+          "pid": 19918,
+          "birth": "1798587909.301564",
+          "parent_pid": 19881,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 33308672,
+          "first_seen_seconds": 56957.330693875,
+          "last_seen_seconds": 57074.109533125
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_changed_cells": 9997009,
+      "verified_occurrences": 9997009,
+      "verified_actual_prepared_view_rows": 10000007,
+      "all_prepared_raw_cells_source_ids_and_order_verified": true,
+      "verified_full_view_rows": 10000007,
+      "all_navigation_probes_verified": true,
+      "full_disk_history_verified": false,
+      "verification_seconds": 104.55009625000093,
+      "verifier_peak_process_rss_bytes": 185204736,
+      "oracle": "complete actual prepared raw-row/source-ID/order stream versus independent generator; raw string/Unicode-category/date-spelling changes; complete ordered plan and source-ID bitmap; independent SQLite snapshots"
+    },
+    {
+      "rows": 20000000,
+      "case": "cancel-regex-compile",
+      "profile": "wide",
+      "seconds_until_cancel": 0.06330075000005309,
+      "cancel_seconds": 0.009173915997962467,
+      "proof": {
+        "phase": "active regex service compilation request",
+        "service_pid": 20078,
+        "request_send_completed": true,
+        "service_cpu_native_counter_progress": 7212,
+        "cpu_counter_units": "macOS libproc native total_user+total_system counters; Linux schedstat nanoseconds",
+        "evidence": "request send completed; service process CPU progressed while request remained pending; no native instruction-level marker"
+      },
+      "search_options": {
+        "profile": "wide",
+        "text": "([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})([a-z]{1000})",
+        "match_case": true,
+        "whole_word": false,
+        "regex": true,
+        "column": "payload",
+        "replacement": "x",
+        "history": true
+      },
+      "extra_overlay": null,
+      "caller_snapshot_unchanged": true,
+      "scratch_cleanup_verified": true,
+      "regex_services_reaped": true,
+      "navigation_and_service_retry_verified": true,
+      "followup_seconds": 14.303959709002811,
+      "worker_peak_process_rss_bytes": 724320256,
+      "service": {
+        "service_pids": [
+          20078
+        ],
+        "completed_requests": 1,
+        "largest_request_pickle_bytes": 967,
+        "largest_response_pickle_bytes": 23,
+        "largest_input_batch_cells": 0,
+        "largest_input_batch_utf8_bytes": 0,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 596126031,
+      "sampled_peak_temporary_allocated_bytes": 621821952,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 772718592,
+      "rss_sample_count": 488,
+      "maximum_sampling_gap_ms": 30.49770899815485,
+      "process_inventory": [
+        {
+          "pid": 20076,
+          "birth": "1798588130.841540",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 724320256,
+          "first_seen_seconds": 57178.836882125,
+          "last_seen_seconds": 57193.321749708
+        },
+        {
+          "pid": 20077,
+          "birth": "1798588130.962003",
+          "parent_pid": 20076,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 19218432,
+          "first_seen_seconds": 57178.979637666,
+          "last_seen_seconds": 57193.321749708
+        },
+        {
+          "pid": 20078,
+          "birth": "1798588130.963412",
+          "parent_pid": 20076,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 35323904,
+          "first_seen_seconds": 57178.979637666,
+          "last_seen_seconds": 57179.021380666
+        },
+        {
+          "pid": 20089,
+          "birth": "1798588145.261373",
+          "parent_pid": 20076,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 29179904,
+          "first_seen_seconds": 57193.291541,
+          "last_seen_seconds": 57193.321749708
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    },
+    {
+      "rows": 20000000,
+      "case": "cancel-regex-batch",
+      "profile": "wide",
+      "seconds_until_cancel": 18.674822834000224,
+      "cancel_seconds": 0.1922416660017916,
+      "proof": {
+        "phase": "active regex service batch request",
+        "service_pid": 20092,
+        "request_send_completed": true,
+        "service_cpu_native_counter_progress": 2543,
+        "cpu_counter_units": "macOS libproc native total_user+total_system counters; Linux schedstat nanoseconds",
+        "evidence": "request send completed; service process CPU progressed while request remained pending; no native instruction-level marker"
+      },
+      "search_options": {
+        "profile": "wide",
+        "text": "(.{16})",
+        "match_case": true,
+        "whole_word": false,
+        "regex": true,
+        "column": "payload",
+        "replacement": "\\g<1>x",
+        "history": true
+      },
+      "extra_overlay": {
+        "row": 19999999,
+        "column": "payload",
+        "value": "a repeated 1048576 times",
+        "utf8_bytes": 1048576
+      },
+      "caller_snapshot_unchanged": true,
+      "scratch_cleanup_verified": true,
+      "regex_services_reaped": true,
+      "navigation_and_service_retry_verified": true,
+      "followup_seconds": 14.256983416002186,
+      "worker_peak_process_rss_bytes": 967262208,
+      "service": {
+        "service_pids": [
+          20092
+        ],
+        "completed_requests": 2,
+        "largest_request_pickle_bytes": 1048619,
+        "largest_response_pickle_bytes": 23,
+        "largest_input_batch_cells": 1,
+        "largest_input_batch_utf8_bytes": 1048576,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 5131899361,
+      "sampled_peak_temporary_allocated_bytes": 5179592704,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 1021968384,
+      "rss_sample_count": 1172,
+      "maximum_sampling_gap_ms": 34.608708003361244,
+      "process_inventory": [
+        {
+          "pid": 20090,
+          "birth": "1798588145.391929",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 967262208,
+          "first_seen_seconds": 57193.387393708,
+          "last_seen_seconds": 57226.623694958
+        },
+        {
+          "pid": 20091,
+          "birth": "1798588145.490553",
+          "parent_pid": 20090,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 19218432,
+          "first_seen_seconds": 57193.508051375,
+          "last_seen_seconds": 57226.593488166
+        },
+        {
+          "pid": 20092,
+          "birth": "1798588145.492477",
+          "parent_pid": 20090,
+          "role": "regex-service (measured operation)",
+          "sampled_peak_current_rss_bytes": 36536320,
+          "first_seen_seconds": 57193.508051375,
+          "last_seen_seconds": 57212.329150708
+        },
+        {
+          "pid": 20123,
+          "birth": "1798588178.543742",
+          "parent_pid": 20090,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 27328512,
+          "first_seen_seconds": 57226.563242458,
+          "last_seen_seconds": 57226.593488166
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    },
+    {
+      "rows": 20000000,
+      "case": "cancel-history",
+      "profile": "narrow",
+      "seconds_until_cancel": 38.459660083004565,
+      "cancel_seconds": 0.0005099170011817478,
+      "proof": {
+        "phase": "SQLite apply after first 2048-row INSERT batch",
+        "changed_rows_consumed": 2048
+      },
+      "search_options": {
+        "profile": "narrow",
+        "text": "keep",
+        "match_case": true,
+        "whole_word": false,
+        "regex": false,
+        "column": "bucket",
+        "replacement": "changed",
+        "history": true
+      },
+      "extra_overlay": null,
+      "caller_snapshot_unchanged": true,
+      "scratch_cleanup_verified": true,
+      "regex_services_reaped": true,
+      "navigation_and_service_retry_verified": true,
+      "followup_seconds": 7.953176792005252,
+      "worker_peak_process_rss_bytes": 762396672,
+      "service": {
+        "service_pids": [],
+        "completed_requests": 0,
+        "largest_request_pickle_bytes": 0,
+        "largest_response_pickle_bytes": 0,
+        "largest_input_batch_cells": 0,
+        "largest_input_batch_utf8_bytes": 0,
+        "request_size_method": "pickle.dumps(command), default protocol, equivalent Python envelope diagnostic",
+        "response_size_method": "pickle.dumps((True,result), protocol=5), matching service response encoding"
+      },
+      "sampled_peak_temporary_logical_bytes": 1491883478,
+      "sampled_peak_temporary_allocated_bytes": 1509396480,
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 809517056,
+      "rss_sample_count": 1565,
+      "maximum_sampling_gap_ms": 38.50654199777637,
+      "process_inventory": [
+        {
+          "pid": 20124,
+          "birth": "1798588178.663985",
+          "parent_pid": 18935,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 762396672,
+          "first_seen_seconds": 57226.659128541,
+          "last_seen_seconds": 57273.181111458
+        },
+        {
+          "pid": 20227,
+          "birth": "1798588225.096368",
+          "parent_pid": 20124,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 19267584,
+          "first_seen_seconds": 57273.120666875,
+          "last_seen_seconds": 57273.150913083
+        },
+        {
+          "pid": 20228,
+          "birth": "1798588225.110586",
+          "parent_pid": 20124,
+          "role": "descendant",
+          "sampled_peak_current_rss_bytes": 27852800,
+          "first_seen_seconds": 57273.120666875,
+          "last_seen_seconds": 57273.150913083
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    }
+  ],
+  "all_source_sha256_unchanged": true,
+  "finished_utc": "2026-12-29T23:50:29.400252+00:00"
+}

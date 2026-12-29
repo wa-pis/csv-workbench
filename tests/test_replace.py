@@ -100,7 +100,8 @@ def test_cancel_during_scan_cleans_plan(tmp_path, monkeypatch):
     source = tmp_path / 'data.csv'
     source.write_text('note\nhit\nhit\n')
     cancel = Cancellation()
-    original = module.replace_literal
+    original = module.SearchMatcher.replacements
+    completed = []
     scratches = []
     temporary = module.TemporaryDirectory
 
@@ -111,12 +112,50 @@ def test_cancel_during_scan_cleans_plan(tmp_path, monkeypatch):
 
     def interrupt(*args, **kwargs):
         result = original(*args, **kwargs)
+        completed.append(result)
         cancel.cancel()
         return result
 
     monkeypatch.setattr(module, 'TemporaryDirectory', track)
-    monkeypatch.setattr(module, 'replace_literal', interrupt)
+    monkeypatch.setattr(module.SearchMatcher, 'replacements', interrupt)
     with pytest.raises(CancelledError):
         preview_replacement(source, Selection(), {}, 'hit', 'new', cancel=cancel)
     assert scratches and not Path(scratches[0]).exists()
+    assert completed == [[('new', 1), ('new', 1)]]
     assert source.read_text() == 'note\nhit\nhit\n'
+
+
+def test_default_whole_view_replacement_reuses_one_matcher_and_token_across_batches(tmp_path, monkeypatch):
+    import csv_workbench.replace as module
+
+    source = tmp_path / 'default.csv'
+    source.write_text('note\n' + 'HIT hit\n' * 8200)
+    token = Cancellation()
+    matcher_calls, batch_calls = [], []
+    original_init = module.SearchMatcher.__init__
+    original_batch = module.SearchMatcher.replacements
+
+    def initialize(self, *args, **kwargs):
+        matcher_calls.append(self)
+        original_init(self, *args, **kwargs)
+
+    def replace_batch(self, values, **kwargs):
+        assert self.cancel is token
+        batch_calls.append((self, len(values)))
+        return original_batch(self, values, **kwargs)
+
+    monkeypatch.setattr(module.SearchMatcher, '__init__', initialize)
+    monkeypatch.setattr(module.SearchMatcher, 'replacements', replace_batch)
+    plan = preview_replacement(source, Selection(), {}, 'hit', 'new', cancel=token)
+    try:
+        assert plan.cells == 8200 and plan.occurrences == 16400
+        changes = list(plan.iter_changes(cancel=token))
+        assert len(changes) == 8200
+        assert changes[0] == ((0, 0), 'HIT hit', 'new new')
+        assert changes[-1] == ((8199, 0), 'HIT hit', 'new new')
+        assert len(matcher_calls) == 1
+        assert [matcher for matcher, _ in batch_calls] == matcher_calls * 3
+        assert [size for _, size in batch_calls] == [4096, 4096, 8]
+        assert source.read_text() == 'note\n' + 'HIT hit\n' * 8200
+    finally:
+        plan.scratch.cleanup()

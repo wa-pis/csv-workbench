@@ -15,7 +15,7 @@ uv sync --locked --python 3.12 --extra desktop --extra dev --extra build
 uv run --locked --extra desktop csv-workbench
 ```
 
-The `desktop` extra installs PySide6 for the graphical interface; `dev` installs pytest and Ruff; `build` installs PyInstaller. The shared engine uses DuckDB, Polars, and charset-normalizer. On macOS, PySide6-Essentials and shiboken6 versions are pinned together in `pyproject.toml` and `uv.lock`.
+The `desktop` extra installs PySide6 for the graphical interface; `dev` installs pytest and Ruff; `build` installs PyInstaller. The shared engine uses DuckDB, Polars, charset-normalizer and google-re2. On macOS, PySide6-Essentials and shiboken6 versions are pinned together in `pyproject.toml` and `uv.lock`. RE2 is also pinned; check the binary wheels and their deployment targets before upgrading it.
 
 On Ubuntu 24.04, CI installs the Qt system libraries with:
 
@@ -34,6 +34,7 @@ sudo apt-get install -y libegl1 libxcb-cursor0 libxkbcommon-x11-0
 | Window, table, and background operations | [`ui.py`](../src/csv_workbench/ui.py), [`accessibility.py`](../src/csv_workbench/accessibility.py) |
 | CSV formats, queries, and results on disk | [`core.py`](../src/csv_workbench/core.py), [`wide.py`](../src/csv_workbench/wide.py), [`csv_cache.py`](../src/csv_workbench/csv_cache.py) |
 | Edits, history, and recovery | [`edits.py`](../src/csv_workbench/edits.py), [`recovery.py`](../src/csv_workbench/recovery.py), [`reload.py`](../src/csv_workbench/reload.py) |
+| Search and replacement | [`search.py`](../src/csv_workbench/search.py), [`search_worker.py`](../src/csv_workbench/search_worker.py), [`search_ui.py`](../src/csv_workbench/search_ui.py), [`replace.py`](../src/csv_workbench/replace.py) |
 | SQL | [`sql_source.py`](../src/csv_workbench/sql_source.py), [`sql_results.py`](../src/csv_workbench/sql_results.py), [`sql_sort.py`](../src/csv_workbench/sql_sort.py), [`sql_completion.py`](../src/csv_workbench/sql_completion.py) |
 | Sessions and settings | [`session.py`](../src/csv_workbench/session.py), [`presets.py`](../src/csv_workbench/presets.py), [`recent.py`](../src/csv_workbench/recent.py) |
 
@@ -80,6 +81,16 @@ uv run --locked --extra desktop --extra build python scripts/build_desktop.py
 ```
 
 The script builds the application, checks that it launches, and creates an archive in `dist/`. On macOS, it also verifies the bundle version, signature, and native Cocoa smoke test in the frozen application. Failure of a required check stops packaging.
+
+For a macOS package compatible with macOS 14, select that deployment target when installing wheels. The same pinned RE2 version also offers macOS 15 wheels, which a newer host can otherwise select. On Apple Silicon:
+
+```sh
+MACOSX_DEPLOYMENT_TARGET=14.0 uv sync --locked --python 3.12 --extra desktop --extra dev --extra build --python-platform aarch64-apple-darwin
+uv run --locked --no-sync --extra desktop --extra dev --extra build pytest
+uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py
+```
+
+Use `x86_64-apple-darwin` on Intel. Keep `--no-sync` on subsequent test/build commands so uv retains the selected wheels. CI uses this installation policy on both Macs, while Windows and Linux use their native targets. The frozen smoke must exercise the real spawned RE2 service; successful import in the build interpreter alone is insufficient.
 
 | Platform | Executable |
 | --- | --- |

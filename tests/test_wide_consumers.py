@@ -190,15 +190,20 @@ def test_cancelled_wide_replacement_removes_plan_and_result(tmp_path, monkeypatc
     original = source.read_bytes()
     paths = track_scratch(monkeypatch, replacement, tmp_path)
     wide_paths = track_scratch(monkeypatch, wide, tmp_path)
-    token, replace_value = Cancellation(), replacement.replace_literal
+    token, replace_values = Cancellation(), replacement.SearchMatcher.replacements
+    completed = []
 
     def interrupt(*args, **kwargs):
-        result = replace_value(*args, **kwargs)
+        result = replace_values(*args, **kwargs)
+        completed.append(result)
         token.cancel()
         return result
 
-    monkeypatch.setattr(replacement, 'replace_literal', interrupt)
+    monkeypatch.setattr(replacement.SearchMatcher, 'replacements', interrupt)
     with pytest.raises(CancelledError):
         replacement.preview_replacement(source, Selection(), {}, 'hit', 'new', cancel=token)
     assert paths and wide_paths and all(not path.exists() for path in paths + wide_paths)
+    assert len(completed) == 1
+    assert sum(count for _, count in completed[0]) == 2
+    assert [value for value, count in completed[0] if count] == ['new', 'new']
     assert source.read_bytes() == original

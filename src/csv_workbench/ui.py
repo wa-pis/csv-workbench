@@ -93,7 +93,6 @@ from csv_workbench.core import (
     read_format_sample,
     read_page,
     save_csv,
-    search_lower,
     selection_sql,
 )
 from csv_workbench.edits import DiskBatch, DiskEdits
@@ -117,6 +116,7 @@ from csv_workbench.recovery import (
 )
 from csv_workbench.reload import prepare_reload
 from csv_workbench.replace import preview_replacement
+from csv_workbench.search_ui import SearchControls, SearchHighlights, search_kwargs
 from csv_workbench.selection_range import (
     VirtualRange,
     aggregate_range,
@@ -172,6 +172,7 @@ class PageModel(QAbstractTableModel):
         self.row_ids = []
         self.source_columns = []
         self.find_text = ""
+        self.find_cells = frozenset()
         self.column_types = {}
         self.virtual_range = None
 
@@ -226,12 +227,11 @@ class PageModel(QAbstractTableModel):
                 and span.top <= self.offset + index.row() <= span.bottom
                 and self.headers[index.column()] in span.columns):
             return QBrush(QColor("#d9eaff"))
-        highlight = self.find_text and role in FIND_COLORS
-        if not highlight and role not in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole):
+        if role in FIND_COLORS:
+            return FIND_COLORS[role] if (self.offset + index.row(), index.column()) in self.find_cells else None
+        if role not in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole):
             return None
         value = self.cell_value(index)
-        if highlight:
-            return FIND_COLORS[role] if value is not None and self.find_text in search_lower(str(value)) else None
         if role == Qt.ItemDataRole.EditRole:
             return "" if value is None else str(value)
         return "NULL" if value is None else ('""' if value == "" else str(value))
@@ -619,6 +619,8 @@ class MainWindow(QMainWindow):
         self.keyboard_target = None
         self.find_job = None
         self.find_match = None
+        self.find_generation = 0
+        self.find_request = None
         self.export_job = None
         self.save_job = None
         self.write_destination = None
@@ -797,7 +799,10 @@ class MainWindow(QMainWindow):
         toolbar.addWidget(self.cancel_button)
 
         self.find_bar = QWidget()
-        find_layout = QHBoxLayout(self.find_bar)
+        find_outer = QVBoxLayout(self.find_bar)
+        find_outer.setContentsMargins(0, 0, 0, 0)
+        find_layout = QHBoxLayout()
+        find_outer.addLayout(find_layout)
         find_layout.setContentsMargins(6, 2, 6, 2)
         self.find_input = QLineEdit()
         self.find_input.setPlaceholderText("Find in current view")
@@ -816,6 +821,9 @@ class MainWindow(QMainWindow):
         self.find_next.clicked.connect(lambda: self.start_find(True))
         self.find_stop.clicked.connect(self.stop_find)
         find_close.clicked.connect(self.close_find)
+        self.search_controls = SearchControls(self.find_bar)
+        self.search_controls.changed.connect(self.reset_find)
+        find_outer.addWidget(self.search_controls)
         escape = QShortcut(QKeySequence(Qt.Key.Key_Escape), self.find_bar)
         escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         escape.activated.connect(self.close_find)
@@ -940,6 +948,9 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.aggregate_label)
 
         self.table.verticalScrollBar().valueChanged.connect(self.load_at_edge)
+        self.highlights = SearchHighlights(
+            self, self.table, self.executor, self.highlight_spec, self.find_message.setText,
+        )
         for key, standard, last in (
             (Qt.Key.Key_Home, QKeySequence.StandardKey.MoveToStartOfDocument, False),
             (Qt.Key.Key_End, QKeySequence.StandardKey.MoveToEndOfDocument, True),
@@ -954,6 +965,7 @@ class MainWindow(QMainWindow):
         self.statusBar().addWidget(self.status, 1)
         self.selection_status = QLabel()
         self.statusBar().addPermanentWidget(self.selection_status)
+        self.highlights.state_changed.connect(self.update_status)
         self.update_edit_actions()
 
     def cycle_column_sort(self, section, append):
@@ -1658,6 +1670,7 @@ class MainWindow(QMainWindow):
 
     def cancel_operations(self):
         self.completion_delegate.dismiss()
+        self.highlights.cancel()
         if self.column_values_dialog is not None:
             self.column_values_dialog.cancel_search()
         self.keyboard_target = None
@@ -3387,6 +3400,7 @@ class MainWindow(QMainWindow):
         if identified:
             headers, rows, ids = self.split_row_ids(headers, rows)
         self.model.replace(headers, rows, record_target[0] if record_target else 0, row_ids=ids)
+        self.search_controls.set_columns(headers)
         self.table.set_pins(selection.pinned_columns if distinct is None else ())
         for view in (self.table, self.table.pinned):
             header = view.horizontalHeader()
@@ -3488,9 +3502,13 @@ class MainWindow(QMainWindow):
         replacement = QLineEdit()
         mode = QComboBox()
         mode.addItems(["First occurrence (from start)", "All occurrences"])
-        form.addRow("Find (literal, case insensitive)", needle)
+        controls = SearchControls(dialog)
+        controls.set_columns(self.model.headers)
+        controls.set_options(self.search_controls.options())
+        form.addRow("Find", needle)
+        form.addRow(controls)
         form.addRow("Replace with (empty removes text)", replacement)
-        form.addRow("Scope: visible columns, all selected rows", mode)
+        form.addRow("All rows in the current selection", mode)
         layout.addLayout(form)
         message = QLabel("Preview changes before applying. CSV is not modified until Save.")
         message.setWordWrap(True)
@@ -3509,7 +3527,23 @@ class MainWindow(QMainWindow):
         job = plan = None
         applying = False
         accepted_changes = None
+        request_identity = None
         timer = QTimer(dialog, interval=30)
+
+        def identity():
+            return needle.text(), replacement.text(), mode.currentIndex(), controls.options()
+
+        def dispose(result):
+            if hasattr(result, 'scratch'):
+                result.scratch.cleanup()
+
+        def discard_late(future):
+            if not future.cancelled() and future.exception() is None:
+                dispose(future.result())
+
+        def inputs_unchanged():
+            if request_identity != identity():
+                raise ValueError('Search options or replacement changed. Prepare a new preview.')
 
         def unchanged():
             if (
@@ -3523,26 +3557,42 @@ class MainWindow(QMainWindow):
             if job:
                 job[0].cancel()
                 job[1].cancel()
+                job[1].add_done_callback(discard_late)
                 job = None
             timer.stop()
+            if plan is not None:
+                dispose(plan)
             plan = None
             table.setRowCount(0)
             apply_button.setText("Replace All" if mode.currentIndex() else "Replace One")
             apply_button.setEnabled(False)
-            preview_button.setEnabled(bool(needle.text()))
+            preview_button.setEnabled(bool(needle.text()) and not controls.scope_error())
             stop.setEnabled(False)
+            if controls.scope_error():
+                message.setText(controls.scope_error())
 
         def start():
-            nonlocal job
+            nonlocal job, request_identity
             reset()
             text, value, first = needle.text(), replacement.text(), mode.currentIndex() == 0
+            try:
+                search_spec = controls.spec(text)
+            except ValueError as error:
+                message.setText(str(error))
+                return
+            request_identity = identity()
 
             def prepare(*, cancel):
                 unchanged()
                 prepared = preview_replacement(
                     base, selection, edits, text, value, first=first, fmt=fmt, cancel=cancel,
+                    **search_kwargs(search_spec),
                 )
-                unchanged()
+                try:
+                    unchanged()
+                except BaseException:
+                    dispose(prepared)
+                    raise
                 return prepared
 
             job = self.submit(prepare)
@@ -3557,13 +3607,14 @@ class MainWindow(QMainWindow):
                 return
             try:
                 unchanged()
+                inputs_unchanged()
             except (OSError, ValueError) as exc:
                 reset()
                 message.setText(str(exc))
                 return
             applying = True
             job = self.submit(plan.prepare, edits)
-            for widget in (needle, replacement, mode, preview_button, apply_button):
+            for widget in (needle, replacement, mode, controls, preview_button, apply_button):
                 widget.setEnabled(False)
             stop.setEnabled(True)
             message.setText("Preparing one Undo operation…")
@@ -3581,6 +3632,7 @@ class MainWindow(QMainWindow):
                 result = future.result()
                 token.check()
                 unchanged()
+                inputs_unchanged()
                 if applying:
                     accepted_changes = result
                     dialog.accept()
@@ -3597,7 +3649,9 @@ class MainWindow(QMainWindow):
                 )
                 apply_button.setEnabled(bool(plan.cells))
                 preview_button.setEnabled(bool(needle.text()))
-            except (CancelledError, duckdb.Error, OSError, ValueError) as exc:
+            except (CancelledError, duckdb.Error, OSError, ValueError, RuntimeError) as exc:
+                if not future.cancelled() and future.exception() is None:
+                    dispose(future.result())
                 reset()
                 message.setText("Cancelled" if isinstance(exc, CancelledError) else str(exc))
                 if applying:
@@ -3613,6 +3667,12 @@ class MainWindow(QMainWindow):
         needle.textChanged.connect(reset)
         replacement.textChanged.connect(reset)
         mode.currentIndexChanged.connect(reset)
+
+        def options_changed():
+            self.search_controls.set_options(controls.options())
+            reset()
+
+        controls.changed.connect(options_changed)
         preview_button.clicked.connect(start)
         apply_button.clicked.connect(apply)
         stop.clicked.connect(stop_job)
@@ -3623,6 +3683,7 @@ class MainWindow(QMainWindow):
         if accepted_changes is not None:
             try:
                 unchanged()
+                inputs_unchanged()
                 self.apply_replacement(accepted_changes)
             except (OSError, ValueError) as exc:
                 QMessageBox.warning(self, "Replacement not applied", str(exc))
@@ -3653,6 +3714,8 @@ class MainWindow(QMainWindow):
 
     def stop_find(self):
         self.cancel_find()
+        self.find_generation += 1
+        self.highlights.cancel()
         self.find_match = None
         self.find_message.setText("Cancelled")
         self.update_status()
@@ -3661,12 +3724,17 @@ class MainWindow(QMainWindow):
         self.completion_delegate.dismiss()
         self.cancel_find()
         self.find_match = None
+        self.find_generation += 1
         self.find_message.clear()
-        self.model.find_text = (
-            "" if self.find_bar.isHidden() else search_lower(self.find_input.text())
-        )
-        self.table.viewport().update()
+        self.find_message.setText(self.search_controls.scope_error())
+        if hasattr(self, 'highlights'):
+            self.highlights.invalidate()
         self.update_status()
+
+    def highlight_spec(self):
+        if self.find_bar.isHidden() or not self.find_input.text() or self.view_job:
+            return None
+        return self.search_controls.spec(self.find_input.text())
 
     def start_find(self, forward):
         if not self.find_next.isEnabled():
@@ -3679,6 +3747,12 @@ class MainWindow(QMainWindow):
         selection, fmt = self.selection, self.csv_format
         edits, columns = self.model.edits.copy(), tuple(self.model.headers)
         needle = self.find_input.text()
+        try:
+            search_spec = self.search_controls.spec(needle)
+        except ValueError as error:
+            self.find_message.setText(str(error))
+            return
+        self.find_request = self.find_generation
 
         def search(*, cancel):
             if file_revision(path) != revision:
@@ -3687,6 +3761,7 @@ class MainWindow(QMainWindow):
                 Path(snapshot.name) / "source.csv" if snapshot else path,
                 selection, edits, columns, needle, anchor, forward,
                 cancel=cancel, fmt=fmt, result=result,
+                **search_kwargs(search_spec),
             )
             if file_revision(path) != revision:
                 raise ValueError("The source CSV changed. Reopen it before searching.")
@@ -3704,6 +3779,7 @@ class MainWindow(QMainWindow):
         self.find_match = match
         row, column = match
         self.go_to_row(row + 1, column=column)
+        self.highlights.known_match(row, column)
 
     def go_to_row(self, number, *, column=None):
         if self.path is None or self.view_job or self.page_job or self.save_job:
@@ -3872,6 +3948,8 @@ class MainWindow(QMainWindow):
                 elif name == "page_job":
                     self.apply_page(*result)
                     self.flush_keyboard_navigation()
+                    if self.find_match is not None:
+                        self.highlights.known_match(*self.find_match)
                 elif name == "completion_job":
                     self.apply_completion(result)
                 elif name == "review_job":
@@ -3885,7 +3963,8 @@ class MainWindow(QMainWindow):
                         self.validation_result = result
                     self.validation_request = None
                 elif name == "find_job":
-                    self.apply_find(result)
+                    if self.find_request == self.find_generation:
+                        self.apply_find(result)
                 elif name == "text_job":
                     text, truncated = result
                     self.source_text.setPlainText(text)
@@ -3927,7 +4006,7 @@ class MainWindow(QMainWindow):
                     self.total_rows = "cancelled"
                 if name == "page_job" and self.page_target_column is not None:
                     self.find_match = None
-            except (duckdb.Error, OSError, ValueError) as exc:
+            except (duckdb.Error, OSError, ValueError, RuntimeError) as exc:
                 if name == 'aggregate_job':
                     self.aggregate_label.setText('Selection aggregation failed')
                 if restoring:
@@ -3937,6 +4016,9 @@ class MainWindow(QMainWindow):
                     self.rollback_edit()
                 if name == "count_job":
                     self.total_rows = "unavailable"
+                elif name == 'find_job':
+                    if self.find_request == self.find_generation:
+                        self.find_message.setText(str(exc))
                 else:
                     if name == "page_job":
                         self.has_more = False
@@ -4036,12 +4118,13 @@ class MainWindow(QMainWindow):
         can_find = (
             available and not self.find_bar.isHidden() and bool(self.model.rowCount())
             and bool(self.find_input.text()) and self.find_job is None and self.page_job is None
+            and not self.search_controls.scope_error()
         )
         self.find_next.setEnabled(can_find)
         self.find_previous.setEnabled(can_find)
         self.find_stop.setEnabled(self.find_job is not None or (
             self.page_job is not None and self.page_target_column is not None
-        ))
+        ) or self.highlights.busy)
         self.undo_action.setEnabled(available and not self.source_changed and self.distinct is None and self.history_pos > 0)
         self.redo_action.setEnabled(
             available and not self.source_changed and self.distinct is None and self.history_pos < len(self.history)
@@ -4057,7 +4140,7 @@ class MainWindow(QMainWindow):
             and (not self.source_changed or self.has_cell_editor())
         )
         self.update_edit_actions()
-        self.cancel_button.setEnabled(any(job is not None for job in jobs))
+        self.cancel_button.setEnabled(any(job is not None for job in jobs) or self.highlights.busy)
         self.open_button.setEnabled(
             self.view_job is None and self.query_job is None and self.save_job is None
         )
@@ -4152,6 +4235,7 @@ class MainWindow(QMainWindow):
             self.recovery_journal.close(discard=not self.recovery_pending)
             self.recovery_journal = None
         self.cancel_operations()
+        self.highlights.close()
         self.poll.stop()
         self.executor.shutdown(wait=False, cancel_futures=True)
         if self.view_job is not None:
