@@ -1,0 +1,48 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 31%]
+........................................................................ [ 36%]
+...................F.................................................... [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_native_table_accessibility_survives_selection_and_model_resets ______
+
+    @pytest.mark.skipif(sys.platform != 'darwin', reason='Cocoa accessibility is macOS-only')
+    def test_native_table_accessibility_survives_selection_and_model_resets():
+        result = subprocess.run(
+            [sys.executable, '-m', 'csv_workbench.main', '--accessibility-smoke-test'],
+            env={**os.environ, 'QT_QPA_PLATFORM': 'cocoa'},
+            capture_output=True, text=True, timeout=60, check=False,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: {"accessibility_phase": "application-create-start", "elapsed_seconds": 0.0001033750013448298}
+E         {"accessibility_phase": "application-create-end", "elapsed_seconds": 0.16111275000002934}
+E         {"accessibility_phase": "legacy-start", "elapsed_seconds": 0.16120445800333982, "pinned": false}
+E         PasteBoard: Error creating pasteboard: com.apple.pasteboard.clipboard [-4960]
+E         PasteBoard: Error creating pasteboard: com.apple.pasteboard.find [-4960]
+E         2026-12-29 21:59:10.554 python[2992:2242542] Error received in message reply handler: Connection invalid
+E         2026-12-29 21:59:10.554 python[2992:2242543] Connection Invalid error for service com.apple.hiservices-xpcservice.
+E         2026-12-29 21:59:10.571 python[2992:2242542] _LSModifyNotification(result->notificationID, keyCount, codesToSet, 0, NULL, NULL, NULL) returned error -50 on line 282 in NotificationTracker *createTrackerForMask(KeyMask, id, CFTypeRef)
+E         Cannot create window: no screens available
+E
+E       assert -6 == 0
+E        +  where -6 = CompletedProcess(args=['$WORKSPACE/.venv/bin/python', '-m', 'csv_workbench.main', '--accessibili...82 in NotificationTracker *createTrackerForMask(KeyMask, id, CFTypeRef)\nCannot create window: no screens available\n').returncode
+
+tests/test_macos_accessibility.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_macos_accessibility.py::test_native_table_accessibility_survives_selection_and_model_resets
+1 failed, 1371 passed in 51.28s

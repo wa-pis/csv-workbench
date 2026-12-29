@@ -10,6 +10,7 @@ This document collects historical performance profiles of the desktop applicatio
 
 | Profile | Report | Coverage |
 | --- | --- | --- |
+| Typed sorting with edits | [2026-12-29 report](openspec/changes/sort-csv-by-value-type/benchmarks.md) | 5/20 million rows, integer/number/date and multiple keys, complete independent oracles and active cancellation. |
 | Sorting and unique values after adopting Polars | [Section below](#rerun-after-adopting-polars) | Wide CSV files with 5/20 million rows, high and low cardinality. |
 | Two tabs | [Section below](#v02-sorting-and-unique-values-in-two-tabs) | Concurrent sorting and unique values, memory and Qt timer intervals. |
 | SQL sorting of wide CSV files | [2026-11-30 archive](openspec/changes/archive/2026-11-30-bound-wide-csv-sql-sort/benchmarks.md) | 4000 output columns, result correctness, DuckDB budget and active cancellation. |
@@ -18,7 +19,7 @@ This document collects historical performance profiles of the desktop applicatio
 | Exact-value column filter | [2026-12-08 archive](openspec/changes/archive/2026-12-08-filter-csv-column-values/benchmarks.md) | Frequencies and paged choices with filters and unsaved edits. |
 | Lower memory use for unique values and filter choices | [2026-12-08 archive](openspec/changes/archive/2026-12-08-bound-csv-distinct-memory/benchmarks.md) | Partitioned distinct calculation, last page, high cardinality and cancellation during each phase. |
 
-Archived reports retain their original language and include their own input data, limitations and reproduction commands. Current UI behavior is described in the [user guide](docs/USAGE.md), and stage status is in the [roadmap](ROADMAP.md). No new benchmarks were run when updating this index.
+Archived reports retain their original language and include their own input data, limitations and reproduction commands. Current UI behavior is described in the [user guide](docs/USAGE.md), and stage status is in the [roadmap](ROADMAP.md). The typed-sorting report adds a new measured profile; earlier sections retain their original observations.
 
 <a id="ранний-профиль-открытие-выборка-и-экспорт"></a>
 

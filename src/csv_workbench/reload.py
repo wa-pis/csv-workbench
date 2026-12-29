@@ -28,6 +28,7 @@ def prepare_reload(path, selection, fmt, *, cancel):
         referenced.update(selection.column_order)
         referenced.update(selection.pinned_columns)
         referenced.update(name for name, _, _ in selection.column_types)
+        referenced.update(name for name, _ in selection.sort_types)
         if missing := referenced.difference(headers):
             raise ValueError(
                 "Cannot reload: CSV columns used by the current view are missing: "

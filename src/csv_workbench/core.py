@@ -182,8 +182,13 @@ class Selection:
 
     value_filters: tuple[tuple[str, tuple[str | None, ...]], ...] = ()
 
+    sort_types: tuple[tuple[str, str], ...] = ()
+
     def __post_init__(self):
+        from csv_workbench.sort_types import parse_sort_types
         from csv_workbench.validation import parse_rules
+
+        object.__setattr__(self, "sort_types", parse_sort_types(self.sort_types))
         parse_rules(self.column_types)
         if (
             not isinstance(self.value_filters, tuple)
@@ -485,10 +490,13 @@ def selection_query(
 
 
 def sort_clause(selection, identifier, tie_breaker="row_number() OVER ()"):
-    keys = [
-        f"{identifier(column)} {'DESC' if descending else 'ASC'} NULLS LAST"
-        for column, descending in selection.sort_keys
-    ]
+    from csv_workbench.sort_types import sort_terms
+
+    types = dict(selection.sort_types)
+    for column in types:
+        identifier(column)
+    keys = [term for column, descending in selection.sort_keys
+            for term in sort_terms(identifier(column), types.get(column, "text"), descending)]
     return " ORDER BY " + ", ".join([*keys, tie_breaker]) if keys else ""
 
 
@@ -1244,6 +1252,8 @@ def stage_selection(path, selection, distinct, directory, cancel, fmt=CsvFormat(
         raise ValueError("Select at least one visible column.")
     # Keep one canonical schema across the first and all subsequent CSV blocks.
     names = list(columns) if columns is not None else source_columns(path, cancel, fmt)
+    if missing := {column for column, _ in selection.sort_types}.difference(names):
+        raise ValueError(f"Unknown CSV column: {min(missing)}")
     sort = [column for column, _ in selection.sort_keys] if distinct is None else []
     files = []
     with path.open("rb") as source, cancel.connection() as connection:

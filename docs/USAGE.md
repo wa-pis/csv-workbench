@@ -71,6 +71,16 @@ The header arrow cycles through ascending, descending, and no sorting. Hold Alt 
 
 Right-click a cell → **Filter by** to add an exact **Equals this value** or **Does not equal this value** condition. It applies to the whole result, including frequency counts and export. You can remove individual conditions in **Selection…**. Empty values are distinct from the text `NULL`.
 
+### Sort numbers, dates and booleans
+
+Right-click a column header → **Sort Values As** → **Text**, **Integer**, **Number**, **Date** or **Boolean**. Then click the sort arrow. Choosing a type for an unsorted column remembers the preference; changing the type of an active key recalculates the whole view in the background. **Selection… → Sort values as** changes the primary key's type. Alt/Option still adds other sort keys, each with its own type.
+
+Text is the default. Integer compares signed whole numbers exactly, including integers beyond floating-point precision. Number accepts decimal/exponent notation and compares exact decimal values, so `2`, `10`, `100` sort by value. Date accepts real calendar dates in `YYYY-MM-DD` form (years 0001–9999). Boolean accepts `true` and `false` in any letter case. Spaces are not stripped automatically; non-finite numbers are invalid.
+
+For every non-text key, valid values come first in the chosen direction, then invalid nonempty text in ascending text order, empty strings, and NULL. This tail stays last for descending sorts too. Later keys break ties; otherwise original row order is retained. Text keeps its existing text ordering with NULL last.
+
+Sorting includes all matching rows and unsaved edits, even outside the loaded buffer. It preserves raw values and leading zeros: `01`, `1.0` and `1e0` can compare equally as Number while remaining different text. Export follows the sorted view; Save writes the whole edited document in its original order. Sorting types are independent of **Column Types…** validation rules and are saved per tab in sessions and crash recovery. **Reset** clears filters and sort keys while retaining these type preferences. Older sessions without type preferences keep text sorting.
+
 <a id="выбор-точных-значений"></a>
 
 ### Choose exact values

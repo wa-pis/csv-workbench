@@ -182,7 +182,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "charset-normalizer", specifier = ">=3.4,<4" },
-    { name = "duckdb", specifier = ">=1.2,<2" },
+    { name = "duckdb", specifier = ">=1.4,<2" },
     { name = "polars", specifier = ">=1.42,<2" },
     { name = "pyinstaller", marker = "extra == 'build'", specifier = ">=6,<7" },
     { name = "pyside6-essentials", marker = "sys_platform == 'darwin' and extra == 'desktop'", specifier = "==6.12.1" },

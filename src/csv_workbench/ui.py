@@ -26,7 +26,7 @@ from PySide6.QtCore import (
     QTimer,
     Signal,
 )
-from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut
+from PySide6.QtGui import QActionGroup, QBrush, QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -128,6 +128,7 @@ from csv_workbench.session import (
     save_session,
     save_workspace_session,
 )
+from csv_workbench.sort_types import SORT_TYPES, parse_sort_types
 from csv_workbench.sql_editor_ui import SQLQueryEditor
 from csv_workbench.sql_history import (
     QUERY_LIMIT,
@@ -146,6 +147,11 @@ FIND_COLORS = {
     Qt.ItemDataRole.BackgroundRole: QBrush(QColor("#ffe38a")),
     Qt.ItemDataRole.ForegroundRole: QBrush(QColor("#242424")),
 }
+SORT_TYPE_HELP = (
+    'Text keeps the original text ordering. Other types sort valid values in the chosen '
+    'direction, followed by invalid text, empty strings, then NULL. Applies to every row '
+    'in the current view, including unsaved edits.'
+)
 
 
 class PageModel(QAbstractTableModel):
@@ -1085,10 +1091,22 @@ class MainWindow(QMainWindow):
         section = header.logicalIndexAt(point)
         menu = QMenu(self)
         pin = None
+        sort_types = {}
         if section >= 0:
             name = self.model.headers[section]
             pinned = name in self.selection.pinned_columns
             pin = menu.addAction("Unpin Column" if pinned else "Pin Column Left")
+            types = menu.addMenu('Sort Values As')
+            types.setToolTipsVisible(True)
+            group = QActionGroup(types)
+            current_type = dict(self.selection.sort_types).get(name, 'text')
+            for kind in SORT_TYPES:
+                option = types.addAction(kind.title())
+                option.setCheckable(True)
+                option.setChecked(kind == current_type)
+                option.setToolTip(SORT_TYPE_HELP)
+                group.addAction(option)
+                sort_types[option] = kind
         hide = menu.addAction("Hide Column")
         hide.setEnabled(section >= 0 and self.model.columnCount() > 1)
         menu.addAction(self.columns_action)
@@ -1102,6 +1120,25 @@ class MainWindow(QMainWindow):
             self.checkpoint_recovery()
         elif action == hide:
             self.set_visible_columns(name for i, name in enumerate(self.model.headers) if i != section)
+        elif action in sort_types:
+            self.set_sort_type(name, sort_types[action])
+
+    def set_sort_type(self, column, kind):
+        rules = parse_sort_types(((column, kind),))
+        if column not in self.source_headers:
+            raise ValueError(f'Unknown sort column: {column}')
+        if self.path is None or self.view_job is not None or self.distinct is not None:
+            return
+        remaining = tuple(rule for rule in self.selection.sort_types if rule[0] != column)
+        selection = replace(self.selection, sort_types=remaining + (rules if kind != 'text' else ()))
+        if selection == self.selection:
+            return
+        if column in {name for name, _ in selection.sort_keys}:
+            self.load_view(self.path, selection)
+        else:
+            self.selection = selection
+            self.checkpoint_recovery()
+            self.update_status()
 
     def set_visible_columns(self, columns):
         visible = tuple(columns)
@@ -2919,6 +2956,25 @@ class MainWindow(QMainWindow):
         direction = QComboBox()
         direction.addItems(["Ascending", "Descending"])
         direction.setCurrentIndex(int(current.descending))
+        sort_type = QComboBox()
+        sort_type.setObjectName('sort-value-type')
+        for kind in SORT_TYPES:
+            sort_type.addItem(kind.title(), kind)
+        sort_type.setToolTip(SORT_TYPE_HELP)
+        type_preferences = dict(current.sort_types)
+
+        def select_sort_type():
+            column = sort_column.currentData()
+            sort_type.setEnabled(column is not None)
+            sort_type.setCurrentIndex(sort_type.findData(type_preferences.get(column, 'text')))
+
+        def remember_sort_type():
+            if (column := sort_column.currentData()) is not None:
+                type_preferences[column] = sort_type.currentData()
+
+        sort_column.currentIndexChanged.connect(select_sort_type)
+        sort_type.currentIndexChanged.connect(remember_sort_type)
+        select_sort_type()
         columns = QListWidget()
         for header in self.source_headers:
             item = QListWidgetItem(header, columns)
@@ -2927,6 +2983,10 @@ class MainWindow(QMainWindow):
 
         form.addRow("Sort column", sort_column)
         form.addRow("Direction", direction)
+        form.addRow("Sort values as", sort_type)
+        ordering_help = QLabel(SORT_TYPE_HELP)
+        ordering_help.setWordWrap(True)
+        form.addRow(ordering_help)
         form.addRow("Visible columns", columns)
 
         buttons = QDialogButtonBox(
@@ -2961,13 +3021,16 @@ class MainWindow(QMainWindow):
                 pinned_columns=current.pinned_columns,
                 column_types=current.column_types,
                 value_filters=tuple(value_rules),
+                sort_types=tuple((name, kind) for name, kind in type_preferences.items()
+                                 if kind != 'text'),
             )
             self.load_view(self.path, selection)
             dialog.accept()
 
         def reset():
             self.load_view(self.path, Selection(pinned_columns=current.pinned_columns,
-                                                column_types=current.column_types))
+                                                column_types=current.column_types,
+                                                sort_types=current.sort_types))
             dialog.accept()
 
         buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(apply)

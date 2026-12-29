@@ -173,6 +173,7 @@ def prepare_wide_result(
     import polars as pl
 
     from csv_workbench.core import DiskResult, quote_identifier, write_distinct_result
+    from csv_workbench.sort_types import sort_terms
 
     cancel.check()
     indices = {name: index for index, name in enumerate(columns)}
@@ -183,6 +184,8 @@ def prepare_wide_result(
         return indices[name]
 
     ordered = selection.ordered_columns(columns)
+    for name, _ in selection.sort_types:
+        index(name)
     if selection.visible_columns is not None:
         if not selection.visible_columns:
             raise ValueError("Select at least one visible column.")
@@ -279,9 +282,10 @@ def prepare_wide_result(
                     write_distinct_result(files, "value", output,
                                           cancel=cancel, singletons=singletons)
                 else:
+                    types = dict(selection.sort_types)
                     order = ",".join(
-                        f'{quote_identifier(f"k{i}")} {"DESC" if descending else "ASC"} NULLS LAST'
-                        for i, (_, descending) in enumerate(keys)
+                        term for i, (name, descending) in enumerate(selection.sort_keys)
+                        for term in sort_terms(quote_identifier(f"k{i}"), types.get(name, "text"), descending)
                     )
                     sql = f"SELECT rid FROM read_parquet(?) ORDER BY {order},rid"
                     with cancel.connection() as connection:
