@@ -22,5 +22,5 @@
 - [x] 4.1 Add reproducible 5/20-million-row narrow/wide measurements with independent complete oracles, edits, literal/regex/word workloads, actual cancellation, time, process RSS and sampled temporary disk.
 - [x] 4.2 Update English guide, benchmark index, roadmap and verification with actual coverage and limits.
 - [x] 4.3 Run focused/full tests, Ruff, lock, whitespace and strict OpenSpec checks; retain local environment failures separately.
-- [ ] 4.4 Commit/push implementation and reports; verify exact-SHA four-platform standalone CI, source/frozen Cocoa and dependency packaging.
-- [ ] 4.5 Record artifacts/evidence, apply/archive specification, update roadmap and push closure before the next stage.
+- [x] 4.4 Commit/push implementation and reports; verify exact-SHA four-platform standalone CI, source/frozen Cocoa and dependency packaging.
+- [x] 4.5 Record artifacts/evidence, apply/archive specification, update roadmap and push closure before the next stage.

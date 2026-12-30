@@ -1,0 +1,1908 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-30T00:26:21.915798+00:00",
+  "source_sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+  "run_id": 52641390112,
+  "run_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/attempts/2",
+  "attempt": 2,
+  "status": "success",
+  "run_completed_at": "2026-12-30T00:21:26Z",
+  "platforms": [
+    {
+      "platform": "Windows x64",
+      "runner_label": "windows-2025",
+      "original_job_id": 162903806411,
+      "effective_job_id_attempt_2": 162913644888,
+      "original_execution_attempt": 1,
+      "inherited_from_attempt": 1,
+      "source_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/job/162903806411",
+      "effective_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/job/162913644888",
+      "status": "completed",
+      "conclusion": "success",
+      "runner_id": 1000068538,
+      "started_at": "2026-12-29T23:58:04Z",
+      "completed_at": "2026-12-30T00:04:34Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-29T23:58:05Z",
+          "completed_at": "2026-12-29T23:58:06Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-29T23:58:06Z",
+          "completed_at": "2026-12-29T23:58:14Z"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-29T23:58:14Z",
+          "completed_at": "2026-12-29T23:58:18Z"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-29T23:58:18Z",
+          "completed_at": "2026-12-29T23:58:18Z"
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-29T23:58:18Z",
+          "completed_at": "2026-12-29T23:58:21Z"
+        },
+        {
+          "name": "Install macOS 14 compatible dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-29T23:58:21Z",
+          "completed_at": "2026-12-29T23:58:21Z"
+        },
+        {
+          "name": "Test desktop and shared backend",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-29T23:58:21Z",
+          "completed_at": "2026-12-30T00:03:09Z"
+        },
+        {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-30T00:03:09Z",
+          "completed_at": "2026-12-30T00:04:21Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-30T00:04:21Z",
+          "completed_at": "2026-12-30T00:04:26Z"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-30T00:04:26Z",
+          "completed_at": "2026-12-30T00:04:30Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-30T00:04:30Z",
+          "completed_at": "2026-12-30T00:04:32Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-30T00:04:32Z",
+          "completed_at": "2026-12-30T00:04:32Z"
+        }
+      ],
+      "artifact": {
+        "id": 18195816586,
+        "name": "csv-workbench-Windows-X64",
+        "size_in_bytes": 109831440,
+        "digest": "sha256:a476a402f34d62a5bd675fadceb5b963bd9c554b0a721d693963dfac9d373804",
+        "expired": false,
+        "created_at": "2026-12-30T00:04:25Z",
+        "expires_at": "2027-03-29T23:58:01Z",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/artifacts/18195816586",
+        "source_sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+        "upload_quotes": [
+          {
+            "line_number": 434,
+            "quote": "2026-12-30T00:04:25.7045239Z SHA256 digest of uploaded artifact zip is a476a402f34d62a5bd675fadceb5b963bd9c554b0a721d693963dfac9d373804"
+          },
+          {
+            "line_number": 436,
+            "quote": "2026-12-30T00:04:26.0656972Z Artifact csv-workbench-Windows-X64.zip successfully finalized. Artifact ID 18195816586"
+          },
+          {
+            "line_number": 437,
+            "quote": "2026-12-30T00:04:26.0657905Z Artifact csv-workbench-Windows-X64 has been successfully uploaded! Final size is 109831440 bytes. Artifact ID is 18195816586"
+          },
+          {
+            "line_number": 438,
+            "quote": "2026-12-30T00:04:26.0669803Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/artifacts/18195816586"
+          }
+        ]
+      },
+      "log": {
+        "local_ignored_path": "build/search/ci-windows.log",
+        "sha256": "d19a7aac6bca2e6ea1b609bf1ec935b4ef6dfde641e1107c23dd754bbbaa10ea",
+        "bytes": 45261,
+        "lines": 467
+      },
+      "checkout": {
+        "emitted_sha_matches": true,
+        "quotes": [
+          {
+            "line_number": 94,
+            "quote": "2026-12-29T23:58:14.6141584Z 38817f45dd525304d24192d9addfbdcc92a2d4e6"
+          }
+        ]
+      },
+      "pytest": {
+        "passed": 1633,
+        "skipped": 2,
+        "seconds": 281.52,
+        "collected": 1635,
+        "quotes": [
+          {
+            "line_number": 190,
+            "quote": "2026-12-29T23:58:21.5305861Z ##[group]Run uv run --locked --no-sync --extra desktop --extra dev --extra build pytest -o faulthandler_timeout=90"
+          },
+          {
+            "line_number": 202,
+            "quote": "2026-12-29T23:58:35.0667431Z collected 1635 items"
+          },
+          {
+            "line_number": 295,
+            "quote": "2026-12-30T00:03:09.4851053Z ================= 1633 passed, 2 skipped in 281.52s (0:04:41) ================="
+          }
+        ]
+      },
+      "dependency": {
+        "google_re2": "1.1.20251105",
+        "quotes": [
+          {
+            "line_number": 174,
+            "quote": "2026-12-29T23:58:21.2524219Z  + google-re2==1.1.20251105"
+          }
+        ]
+      },
+      "build": {
+        "step": {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-30T00:03:09Z",
+          "completed_at": "2026-12-30T00:04:21Z"
+        },
+        "quotes": [
+          {
+            "line_number": 296,
+            "quote": "2026-12-30T00:03:09.9870298Z ##[group]Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py"
+          },
+          {
+            "line_number": 304,
+            "quote": "2026-12-30T00:03:10.7033718Z 340 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10"
+          },
+          {
+            "line_number": 305,
+            "quote": "2026-12-30T00:03:10.7035834Z 340 INFO: Python: 3.12.10"
+          },
+          {
+            "line_number": 306,
+            "quote": "2026-12-30T00:03:10.7223434Z 357 INFO: Platform: Windows-2025Server-10.0.26100-SP0"
+          },
+          {
+            "line_number": 366,
+            "quote": "2026-12-30T00:04:02.4814850Z 52118 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'D:\\\\a\\\\csv-workbench\\\\csv-workbench\\\\.venv\\\\Lib\\\\site-packages\\\\PyInstaller\\\\hooks\\\\rthooks'"
+          },
+          {
+            "line_number": 381,
+            "quote": "2026-12-30T00:04:04.7749484Z 54411 INFO: Bootloader D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\bootloader\\Windows-64bit-intel\\runw.exe"
+          },
+          {
+            "line_number": 396,
+            "quote": "2026-12-30T00:04:05.1776878Z 54813 INFO: Build complete! The results are available in: D:\\a\\csv-workbench\\csv-workbench\\dist"
+          }
+        ],
+        "ordinary_frozen_smoke_success": {
+          "basis": "inferred from mandatory source ordering and successful checked build step before uploaded archive",
+          "explicit_success_log_marker": false,
+          "timeout_seconds": 60
+        },
+        "macos_cocoa_smoke": "Not applicable to these Windows/Linux jobs."
+      },
+      "ordering": {
+        "pytest_then_build_then_upload": true,
+        "steps": [
+          {
+            "name": "Test desktop and shared backend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-29T23:58:21Z",
+            "completed_at": "2026-12-30T00:03:09Z"
+          },
+          {
+            "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-30T00:03:09Z",
+            "completed_at": "2026-12-30T00:04:21Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-30T00:04:21Z",
+            "completed_at": "2026-12-30T00:04:26Z"
+          }
+        ],
+        "upload_start_quote": {
+          "line_number": 397,
+          "quote": "2026-12-30T00:04:21.7246348Z ##[group]Run actions/upload-artifact@v4"
+        }
+      }
+    },
+    {
+      "platform": "Linux x64",
+      "runner_label": "ubuntu-24.04",
+      "original_job_id": 162903806837,
+      "effective_job_id_attempt_2": 162913590996,
+      "original_execution_attempt": 1,
+      "inherited_from_attempt": 1,
+      "source_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/job/162903806837",
+      "effective_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/job/162913590996",
+      "status": "completed",
+      "conclusion": "success",
+      "runner_id": 1000068540,
+      "started_at": "2026-12-29T23:58:04Z",
+      "completed_at": "2026-12-30T00:01:09Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-29T23:58:05Z",
+          "completed_at": "2026-12-29T23:58:07Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-29T23:58:07Z",
+          "completed_at": "2026-12-29T23:58:09Z"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-29T23:58:09Z",
+          "completed_at": "2026-12-29T23:58:10Z"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-29T23:58:10Z",
+          "completed_at": "2026-12-29T23:58:26Z"
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-29T23:58:26Z",
+          "completed_at": "2026-12-29T23:58:28Z"
+        },
+        {
+          "name": "Install macOS 14 compatible dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-29T23:58:28Z",
+          "completed_at": "2026-12-29T23:58:28Z"
+        },
+        {
+          "name": "Test desktop and shared backend",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-29T23:58:28Z",
+          "completed_at": "2026-12-30T00:00:09Z"
+        },
+        {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-30T00:00:09Z",
+          "completed_at": "2026-12-30T00:00:57Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-30T00:00:57Z",
+          "completed_at": "2026-12-30T00:01:02Z"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-30T00:01:02Z",
+          "completed_at": "2026-12-30T00:01:06Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-30T00:01:06Z",
+          "completed_at": "2026-12-30T00:01:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-30T00:01:06Z",
+          "completed_at": "2026-12-30T00:01:06Z"
+        }
+      ],
+      "artifact": {
+        "id": 18194977957,
+        "name": "csv-workbench-Linux-X64",
+        "size_in_bytes": 134470284,
+        "digest": "sha256:3a2ebd8ae5b99ec4a2656f56f161a02808279ed4fb3f20c31991273426d48bd5",
+        "expired": false,
+        "created_at": "2026-12-30T00:01:02Z",
+        "expires_at": "2027-03-29T23:58:01Z",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/artifacts/18194977957",
+        "source_sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+        "upload_quotes": [
+          {
+            "line_number": 561,
+            "quote": "2026-12-30T00:01:02.0946016Z SHA256 digest of uploaded artifact zip is 3a2ebd8ae5b99ec4a2656f56f161a02808279ed4fb3f20c31991273426d48bd5"
+          },
+          {
+            "line_number": 563,
+            "quote": "2026-12-30T00:01:02.4836043Z Artifact csv-workbench-Linux-X64.zip successfully finalized. Artifact ID 18194977957"
+          },
+          {
+            "line_number": 564,
+            "quote": "2026-12-30T00:01:02.4836807Z Artifact csv-workbench-Linux-X64 has been successfully uploaded! Final size is 134470284 bytes. Artifact ID is 18194977957"
+          },
+          {
+            "line_number": 565,
+            "quote": "2026-12-30T00:01:02.4842292Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/artifacts/18194977957"
+          }
+        ]
+      },
+      "log": {
+        "local_ignored_path": "build/search/ci-linux.log",
+        "sha256": "5fef6539badabd52006acca7b2a47839da1f0e91d0fba64093e4f22817b0532e",
+        "bytes": 57636,
+        "lines": 595
+      },
+      "checkout": {
+        "emitted_sha_matches": true,
+        "quotes": [
+          {
+            "line_number": 107,
+            "quote": "2026-12-29T23:58:09.3412225Z 38817f45dd525304d24192d9addfbdcc92a2d4e6"
+          }
+        ]
+      },
+      "pytest": {
+        "passed": 1634,
+        "skipped": 1,
+        "seconds": 100.79,
+        "collected": 1635,
+        "quotes": [
+          {
+            "line_number": 314,
+            "quote": "2026-12-29T23:58:28.1469597Z ##[group]Run uv run --locked --no-sync --extra desktop --extra dev --extra build pytest -o faulthandler_timeout=90"
+          },
+          {
+            "line_number": 324,
+            "quote": "2026-12-29T23:58:30.8131869Z collected 1635 items"
+          },
+          {
+            "line_number": 417,
+            "quote": "2026-12-30T00:00:09.3814483Z ================= 1634 passed, 1 skipped in 100.79s (0:01:40) =================="
+          }
+        ]
+      },
+      "dependency": {
+        "google_re2": "1.1.20251105",
+        "quotes": [
+          {
+            "line_number": 300,
+            "quote": "2026-12-29T23:58:28.1381646Z  + google-re2==1.1.20251105"
+          }
+        ]
+      },
+      "build": {
+        "step": {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-30T00:00:09Z",
+          "completed_at": "2026-12-30T00:00:57Z"
+        },
+        "quotes": [
+          {
+            "line_number": 418,
+            "quote": "2026-12-30T00:00:09.6033735Z ##[group]Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py"
+          },
+          {
+            "line_number": 424,
+            "quote": "2026-12-30T00:00:09.7521818Z 83 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10"
+          },
+          {
+            "line_number": 425,
+            "quote": "2026-12-30T00:00:09.7522186Z 83 INFO: Python: 3.12.3"
+          },
+          {
+            "line_number": 426,
+            "quote": "2026-12-30T00:00:09.7528988Z 84 INFO: Platform: Linux-7.0.0-1018-aws-x86_64-with-glibc2.39"
+          },
+          {
+            "line_number": 485,
+            "quote": "2026-12-30T00:00:17.3716851Z 7702 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'"
+          },
+          {
+            "line_number": 510,
+            "quote": "2026-12-30T00:00:18.8484035Z 9179 INFO: Bootloader /home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/bootloader/Linux-64bit-intel/run"
+          },
+          {
+            "line_number": 521,
+            "quote": "2026-12-30T00:00:19.2402778Z 9571 INFO: Build complete! The results are available in: /home/runner/work/csv-workbench/csv-workbench/dist"
+          }
+        ],
+        "ordinary_frozen_smoke_success": {
+          "basis": "inferred from mandatory source ordering and successful checked build step before uploaded archive",
+          "explicit_success_log_marker": false,
+          "timeout_seconds": 60
+        },
+        "macos_cocoa_smoke": "Not applicable to these Windows/Linux jobs."
+      },
+      "ordering": {
+        "pytest_then_build_then_upload": true,
+        "steps": [
+          {
+            "name": "Test desktop and shared backend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-29T23:58:28Z",
+            "completed_at": "2026-12-30T00:00:09Z"
+          },
+          {
+            "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-30T00:00:09Z",
+            "completed_at": "2026-12-30T00:00:57Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-30T00:00:57Z",
+            "completed_at": "2026-12-30T00:01:02Z"
+          }
+        ],
+        "upload_start_quote": {
+          "line_number": 523,
+          "quote": "2026-12-30T00:00:57.6386515Z ##[group]Run actions/upload-artifact@v4"
+        }
+      }
+    },
+    {
+      "platform": "macOS Intel",
+      "runner_label": "macos-15-intel",
+      "original_job_id": 162903806921,
+      "effective_job_id_attempt_2": 162913590282,
+      "original_execution_attempt": 1,
+      "inherited_from_attempt": 1,
+      "source_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/job/162903806921",
+      "effective_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/job/162913590282",
+      "status": "completed",
+      "conclusion": "success",
+      "runner_id": 1000068541,
+      "started_at": "2026-12-29T23:58:07Z",
+      "completed_at": "2026-12-30T00:05:20Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-29T23:58:08Z",
+          "completed_at": "2026-12-29T23:58:10Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-29T23:58:10Z",
+          "completed_at": "2026-12-29T23:58:12Z"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-29T23:58:12Z",
+          "completed_at": "2026-12-29T23:58:15Z"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-29T23:58:15Z",
+          "completed_at": "2026-12-29T23:58:15Z"
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-29T23:58:15Z",
+          "completed_at": "2026-12-29T23:58:15Z"
+        },
+        {
+          "name": "Install macOS 14 compatible dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-29T23:58:15Z",
+          "completed_at": "2026-12-29T23:58:23Z"
+        },
+        {
+          "name": "Test desktop and shared backend",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-29T23:58:23Z",
+          "completed_at": "2026-12-30T00:03:52Z"
+        },
+        {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-30T00:03:52Z",
+          "completed_at": "2026-12-30T00:05:07Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-30T00:05:07Z",
+          "completed_at": "2026-12-30T00:05:14Z"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-30T00:05:14Z",
+          "completed_at": "2026-12-30T00:05:16Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-30T00:05:16Z",
+          "completed_at": "2026-12-30T00:05:16Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-30T00:05:16Z",
+          "completed_at": "2026-12-30T00:05:17Z"
+        }
+      ],
+      "artifact": {
+        "id": 18196545168,
+        "name": "csv-workbench-macOS-X64",
+        "size_in_bytes": 102545009,
+        "digest": "sha256:bea58e383d5a90ebeb3ec011a0d9552ffe0248900d80a2693ac70968d7b71363",
+        "expired": false,
+        "created_at": "2026-12-30T00:05:14Z",
+        "expires_at": "2027-03-29T23:58:01Z",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/artifacts/18196545168",
+        "source_sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+        "upload_quotes": [
+          {
+            "line": 811,
+            "text": "2026-12-30T00:05:13.7009130Z SHA256 digest of uploaded artifact zip is bea58e383d5a90ebeb3ec011a0d9552ffe0248900d80a2693ac70968d7b71363"
+          },
+          {
+            "line": 814,
+            "text": "2026-12-30T00:05:14.0844770Z Artifact csv-workbench-macOS-X64 has been successfully uploaded! Final size is 102545009 bytes. Artifact ID is 18196545168"
+          },
+          {
+            "line": 815,
+            "text": "2026-12-30T00:05:14.0869850Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/artifacts/18196545168"
+          }
+        ]
+      },
+      "log": {
+        "local_ignored_path": "build/search/ci-intel.log",
+        "sha256": "d089ddd03340d39ddfdf61f4ca97dd2ebeb88f86087e9d10871915f0da015325",
+        "bytes": 188690,
+        "lines": 844
+      },
+      "source_pytest": {
+        "evidence_type": "explicit_log_markers",
+        "passed": 1635,
+        "duration_seconds": 326.95,
+        "support": [
+          {
+            "line": 204,
+            "text": "2026-12-29T23:58:33.3356500Z platform darwin -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0"
+          },
+          {
+            "line": 207,
+            "text": "2026-12-29T23:58:33.3360520Z collected 1635 items"
+          },
+          {
+            "line": 247,
+            "text": "2026-12-30T00:00:29.1101810Z tests/test_macos_accessibility.py .                                      [ 41%]"
+          },
+          {
+            "line": 300,
+            "text": "2026-12-30T00:03:51.8388730Z ======================= 1635 passed in 326.95s (0:05:26) ======================="
+          }
+        ],
+        "native_cocoa_included": {
+          "evidence_type": "passing_test_marker_plus_exact_commit_definition",
+          "meaning": "The native Cocoa subprocess regression passed inside source pytest; successful captured subprocess phases are not printed by pytest.",
+          "definition": {
+            "path": "tests/test_macos_accessibility.py",
+            "sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+            "lines": [
+              {
+                "line": 10,
+                "text": "@pytest.mark.skipif(sys.platform != 'darwin', reason='Cocoa accessibility is macOS-only')"
+              },
+              {
+                "line": 11,
+                "text": "def test_native_table_accessibility_survives_selection_and_model_resets():"
+              },
+              {
+                "line": 12,
+                "text": "    result = subprocess.run("
+              },
+              {
+                "line": 13,
+                "text": "        [sys.executable, '-m', 'csv_workbench.main', '--accessibility-smoke-test'],"
+              },
+              {
+                "line": 14,
+                "text": "        env={**os.environ, 'QT_QPA_PLATFORM': 'cocoa'},"
+              },
+              {
+                "line": 15,
+                "text": "        capture_output=True, text=True, timeout=60, check=False,"
+              },
+              {
+                "line": 16,
+                "text": "    )"
+              },
+              {
+                "line": 17,
+                "text": "    assert result.returncode == 0, result.stdout + result.stderr"
+              }
+            ]
+          }
+        }
+      },
+      "re2_macos_compatibility": {
+        "evidence_type": "explicit_log_markers",
+        "architecture": "x86_64",
+        "minimum_macos": "14.0",
+        "installed": {
+          "line": 774,
+          "text": "2026-12-30T00:05:07.7419990Z Verified RE2 x86_64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/re2/_re2.cpython-312-darwin.so"
+        },
+        "bundled": {
+          "line": 776,
+          "text": "2026-12-30T00:05:07.7427700Z Verified RE2 x86_64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/dist/csv-workbench.app/Contents/Frameworks/re2/_re2.cpython-312-darwin.so"
+        }
+      },
+      "bundle_version_and_signature": {
+        "evidence_type": "explicit_log_marker",
+        "version": "0.2.1",
+        "support": {
+          "line": 775,
+          "text": "2026-12-30T00:05:07.7423500Z Verified macOS bundle version 0.2.1 and code signature"
+        },
+        "meaning": "Both bundle version fields and codesign --verify --deep --strict verified; no notarization or Developer ID signature claim.",
+        "definition": {
+          "path": "scripts/build_desktop.py",
+          "sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+          "lines": [
+            {
+              "line": 46,
+              "text": "def verify_macos_bundle(bundle):"
+            },
+            {
+              "line": 47,
+              "text": "    info = plistlib.loads((bundle / \"Contents\" / \"Info.plist\").read_bytes())"
+            },
+            {
+              "line": 48,
+              "text": "    for key in (\"CFBundleShortVersionString\", \"CFBundleVersion\"):"
+            },
+            {
+              "line": 49,
+              "text": "        if info.get(key) != __version__:"
+            },
+            {
+              "line": 50,
+              "text": "            raise RuntimeError(f\"{key} must be {__version__!r}, got {info.get(key)!r}\")"
+            },
+            {
+              "line": 51,
+              "text": "    subprocess.run("
+            },
+            {
+              "line": 52,
+              "text": "        [\"codesign\", \"--verify\", \"--deep\", \"--strict\", str(bundle.resolve())],"
+            },
+            {
+              "line": 53,
+              "text": "        check=True, timeout=60,"
+            },
+            {
+              "line": 54,
+              "text": "    )"
+            },
+            {
+              "line": 55,
+              "text": "    print(f\"Verified macOS bundle version {__version__} and code signature\")"
+            }
+          ]
+        }
+      },
+      "ordinary_frozen_service_smoke": {
+        "evidence_type": "inference_from_checked_exact_commit_execution_order_and_successful_build_step",
+        "explicit_service_success_marker_in_log": false,
+        "conclusion": "The ordinary frozen --smoke-test, including spawned RE2 capture/Unicode/active-cancellation/child-cleanup assertions, completed successfully before frozen Cocoa began. No positive service completion marker is emitted.",
+        "build_step": {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-30T00:03:52Z",
+          "completed_at": "2026-12-30T00:05:07Z"
+        },
+        "ordering_definition": {
+          "path": "scripts/build_desktop.py",
+          "sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+          "lines": [
+            {
+              "line": 78,
+              "text": "    if sys.platform == \"darwin\":"
+            },
+            {
+              "line": 79,
+              "text": "        bundle = bundle.with_suffix(\".app\")"
+            },
+            {
+              "line": 80,
+              "text": "        executable = bundle / \"Contents\" / \"MacOS\" / name"
+            },
+            {
+              "line": 81,
+              "text": "        verify_macos_bundle(bundle)"
+            },
+            {
+              "line": 82,
+              "text": "        verify_re2_macos_binaries(bundle.rglob(\"_re2*.so\"))"
+            },
+            {
+              "line": 83,
+              "text": "    elif sys.platform == \"win32\":"
+            },
+            {
+              "line": 84,
+              "text": "        executable = executable.with_suffix(\".exe\")"
+            },
+            {
+              "line": 85,
+              "text": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+            },
+            {
+              "line": 86,
+              "text": ""
+            },
+            {
+              "line": 87,
+              "text": "    if sys.platform == \"darwin\":"
+            },
+            {
+              "line": 88,
+              "text": "        # Exercise the bundled Cocoa plugin; offscreen smoke tests cannot catch QTBUG-149612."
+            },
+            {
+              "line": 89,
+              "text": "        subprocess.run([str(executable.resolve()), \"--accessibility-smoke-test\"],"
+            },
+            {
+              "line": 90,
+              "text": "                       check=True, timeout=60)"
+            }
+          ]
+        },
+        "ordinary_smoke_definition": {
+          "path": "src/csv_workbench/main.py",
+          "sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+          "lines": [
+            {
+              "line": 90,
+              "text": "    if smoke:"
+            },
+            {
+              "line": 91,
+              "text": "        from csv_workbench.search import frozen_smoke"
+            },
+            {
+              "line": 92,
+              "text": ""
+            },
+            {
+              "line": 93,
+              "text": "        frozen_smoke()"
+            },
+            {
+              "line": 94,
+              "text": "        app.processEvents()"
+            }
+          ]
+        },
+        "first_later_frozen_cocoa_marker": {
+          "line": 407,
+          "text": "2026-12-30T00:04:47.2497410Z {\"accessibility_phase\": \"application-create-start\", \"elapsed_seconds\": 0.00011901999999963664}"
+        },
+        "buffering_note": "Parent stdout verification prints appear at lines774-776 after child Cocoa stderr; output interleaving is not execution order evidence.",
+        "service_probe_definition": {
+          "path": "src/csv_workbench/search.py",
+          "sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+          "lines": [
+            {
+              "line": 298,
+              "text": "def frozen_smoke():"
+            },
+            {
+              "line": 299,
+              "text": "    \"\"\"Exercise the packaged extension and spawn/cleanup, including in-flight cancellation.\"\"\""
+            },
+            {
+              "line": 300,
+              "text": "    from concurrent.futures import CancelledError"
+            },
+            {
+              "line": 301,
+              "text": ""
+            },
+            {
+              "line": 302,
+              "text": "    from csv_workbench.core import Cancellation"
+            },
+            {
+              "line": 303,
+              "text": ""
+            },
+            {
+              "line": 304,
+              "text": "    token = Cancellation()"
+            },
+            {
+              "line": 305,
+              "text": "    with SearchMatcher(SearchSpec(r\"(?P<word>\\p{L}+)([0-9]+)\", regex=True), cancel=token,"
+            },
+            {
+              "line": 306,
+              "text": "                       replacement=r\"\\g<2>:\\g<word>:\\g<0>\\\\\") as matcher:"
+            },
+            {
+              "line": 307,
+              "text": "        if matcher.flags([\"Привет42\", None, \"plain\"]) != [True, False, False]:"
+            },
+            {
+              "line": 308,
+              "text": "            raise ValueError(\"Frozen RE2 Unicode/capture matching failed.\")"
+            },
+            {
+              "line": 309,
+              "text": "        if matcher.replacements([\"Привет42\"]) != [(\"42:Привет:Привет42\\\\\", 1)]:"
+            },
+            {
+              "line": 310,
+              "text": "            raise ValueError(\"Frozen RE2 Unicode/capture replacement failed.\")"
+            },
+            {
+              "line": 311,
+              "text": "        pid = matcher.service.process.pid"
+            },
+            {
+              "line": 312,
+              "text": "    if any(child.pid == pid for child in multiprocessing.active_children()):"
+            },
+            {
+              "line": 313,
+              "text": "        raise ValueError(\"Frozen RE2 service was not reaped.\")"
+            },
+            {
+              "line": 314,
+              "text": "    token = Cancellation()"
+            },
+            {
+              "line": 315,
+              "text": "    with SearchMatcher(SearchSpec(\"a\", regex=True), cancel=token,"
+            },
+            {
+              "line": 316,
+              "text": "                       replacement=\"b\" * 80) as matcher:"
+            },
+            {
+              "line": 317,
+              "text": "        pid = matcher.service.process.pid"
+            },
+            {
+              "line": 318,
+              "text": "        timer = threading.Timer(0.05, token.cancel)"
+            },
+            {
+              "line": 319,
+              "text": "        timer.start()"
+            },
+            {
+              "line": 320,
+              "text": "        try:"
+            },
+            {
+              "line": 321,
+              "text": "            matcher.replacements([\"a\" * 90_000])"
+            },
+            {
+              "line": 322,
+              "text": "        except CancelledError:"
+            },
+            {
+              "line": 323,
+              "text": "            pass"
+            },
+            {
+              "line": 324,
+              "text": "        else:"
+            },
+            {
+              "line": 325,
+              "text": "            raise ValueError(\"Frozen RE2 active cancellation failed.\")"
+            },
+            {
+              "line": 326,
+              "text": "        finally:"
+            },
+            {
+              "line": 327,
+              "text": "            timer.join()"
+            },
+            {
+              "line": 328,
+              "text": "    if any(child.pid == pid for child in multiprocessing.active_children()):"
+            },
+            {
+              "line": 329,
+              "text": "        raise ValueError(\"Cancelled frozen RE2 service was not reaped.\")"
+            }
+          ]
+        }
+      },
+      "frozen_cocoa": {
+        "evidence_type": "explicit_phase_markers_plus_checked_subprocess_success",
+        "native_walks_finished": 16,
+        "max_native_walk_seconds": 1.4382298869999772,
+        "phases": [
+          {
+            "line": 407,
+            "text": "2026-12-30T00:04:47.2497410Z {\"accessibility_phase\": \"application-create-start\", \"elapsed_seconds\": 0.00011901999999963664}"
+          },
+          {
+            "line": 408,
+            "text": "2026-12-30T00:04:47.4612130Z {\"accessibility_phase\": \"application-create-end\", \"elapsed_seconds\": 0.20676951999996618}"
+          },
+          {
+            "line": 409,
+            "text": "2026-12-30T00:04:47.4621390Z {\"accessibility_phase\": \"legacy-start\", \"elapsed_seconds\": 0.20698754999995117, \"pinned\": false}"
+          },
+          {
+            "line": 410,
+            "text": "2026-12-30T00:04:48.1107080Z {\"accessibility_phase\": \"legacy-end\", \"elapsed_seconds\": 0.8606863649999923, \"pinned\": false}"
+          },
+          {
+            "line": 411,
+            "text": "2026-12-30T00:04:48.1195570Z {\"accessibility_phase\": \"legacy-start\", \"elapsed_seconds\": 0.8607733129999815, \"pinned\": true}"
+          },
+          {
+            "line": 412,
+            "text": "2026-12-30T00:04:48.5273980Z {\"accessibility_phase\": \"legacy-end\", \"elapsed_seconds\": 1.277138602999969, \"pinned\": true}"
+          },
+          {
+            "line": 413,
+            "text": "2026-12-30T00:04:48.5275920Z {\"accessibility_phase\": \"wide-setup-start\", \"elapsed_seconds\": 1.2772669869999618}"
+          },
+          {
+            "line": 427,
+            "text": "2026-12-30T00:04:49.8156720Z {\"accessibility_phase\": \"wide-setup-end\", \"elapsed_seconds\": 2.5647919479999928}"
+          },
+          {
+            "line": 430,
+            "text": "2026-12-30T00:04:50.7044730Z {\"accessibility_phase\": \"worker-start\", \"elapsed_seconds\": 3.4531350149999867}"
+          },
+          {
+            "line": 431,
+            "text": "2026-12-30T00:04:51.1794160Z {\"accessibility_phase\": \"worker-scan-ready\", \"elapsed_seconds\": 3.92783637499997}"
+          },
+          {
+            "line": 490,
+            "text": "2026-12-30T00:04:54.2659990Z {\"accessibility_phase\": \"worker-cancel-start\", \"elapsed_seconds\": 7.012447060999989}"
+          },
+          {
+            "line": 491,
+            "text": "2026-12-30T00:04:54.2707750Z {\"accessibility_phase\": \"worker-cancel-end\", \"elapsed_seconds\": 7.017666951999956, \"busy_native_worker_operations\": 1, \"busy_native_cancelled\": true}"
+          },
+          {
+            "line": 493,
+            "text": "2026-12-30T00:04:54.2729810Z {\"accessibility_phase\": \"fixture-cleanup-end\", \"elapsed_seconds\": 7.019937697999978}"
+          },
+          {
+            "line": 740,
+            "text": "2026-12-30T00:04:57.6019210Z {\"accessibility_phase\": \"wide-end\", \"elapsed_seconds\": 10.336741675999974, \"wide_cocoa_seconds\": 7.7718881510000415, \"native_max_walk_seconds\": 1.4382298869999772, \"native_node_counts\": [194, 194, 195, 194, 194, 194, 194]}"
+          },
+          {
+            "line": 772,
+            "text": "2026-12-30T00:04:57.6400830Z {\"accessibility_phase\": \"table-cleanup-end\", \"elapsed_seconds\": 10.385172925999996}"
+          }
+        ],
+        "completion": "table-cleanup-end logged; subsequent build step success establishes checked subprocess returned successfully.",
+        "not_manual_test": true,
+        "not_voiceover_test": true
+      }
+    },
+    {
+      "platform": "macOS Apple Silicon",
+      "runner_label": "macos-26",
+      "original_job_id": 162913587872,
+      "effective_job_id_attempt_2": 162913587872,
+      "original_execution_attempt": 2,
+      "inherited_from_attempt": null,
+      "source_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/job/162913587872",
+      "effective_job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/job/162913587872",
+      "status": "completed",
+      "conclusion": "success",
+      "runner_id": 1000068545,
+      "started_at": "2026-12-30T00:17:03Z",
+      "completed_at": "2026-12-30T00:21:26Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-30T00:17:05Z",
+          "completed_at": "2026-12-30T00:17:06Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-30T00:17:06Z",
+          "completed_at": "2026-12-30T00:17:09Z"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-30T00:17:09Z",
+          "completed_at": "2026-12-30T00:17:11Z"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-12-30T00:17:11Z",
+          "completed_at": "2026-12-30T00:17:11Z"
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-30T00:17:11Z",
+          "completed_at": "2026-12-30T00:17:11Z"
+        },
+        {
+          "name": "Install macOS 14 compatible dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-30T00:17:11Z",
+          "completed_at": "2026-12-30T00:17:16Z"
+        },
+        {
+          "name": "Test desktop and shared backend",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-30T00:17:16Z",
+          "completed_at": "2026-12-30T00:20:10Z"
+        },
+        {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-30T00:20:10Z",
+          "completed_at": "2026-12-30T00:21:10Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-30T00:21:10Z",
+          "completed_at": "2026-12-30T00:21:16Z"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-30T00:21:16Z",
+          "completed_at": "2026-12-30T00:21:18Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-30T00:21:18Z",
+          "completed_at": "2026-12-30T00:21:19Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-30T00:21:19Z",
+          "completed_at": "2026-12-30T00:21:24Z"
+        }
+      ],
+      "artifact": {
+        "id": 18196189654,
+        "name": "csv-workbench-macOS-ARM64",
+        "size_in_bytes": 89895766,
+        "digest": "sha256:0122a92659161afa1834208d6d61e5443084337700c35ca84d8d861df645caaa",
+        "expired": false,
+        "created_at": "2026-12-30T00:21:16Z",
+        "expires_at": "2027-03-30T00:16:59Z",
+        "url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/artifacts/18196189654",
+        "source_sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+        "upload_quotes": [
+          {
+            "line": 809,
+            "text": "2026-12-30T00:21:15.9259430Z SHA256 digest of uploaded artifact zip is 0122a92659161afa1834208d6d61e5443084337700c35ca84d8d861df645caaa"
+          },
+          {
+            "line": 812,
+            "text": "2026-12-30T00:21:16.3230760Z Artifact csv-workbench-macOS-ARM64 has been successfully uploaded! Final size is 89895766 bytes. Artifact ID is 18196189654"
+          },
+          {
+            "line": 813,
+            "text": "2026-12-30T00:21:16.3432560Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/artifacts/18196189654"
+          }
+        ]
+      },
+      "log": {
+        "local_ignored_path": "build/search/ci-arm.log",
+        "sha256": "4f36c551842c9bd1c51a4033caceff4e231206d44ac4676bf5f1aca4ced710a4",
+        "bytes": 188681,
+        "lines": 842
+      },
+      "source_pytest": {
+        "evidence_type": "explicit_log_markers",
+        "passed": 1635,
+        "duration_seconds": 173.05,
+        "support": [
+          {
+            "line": 204,
+            "text": "2026-12-30T00:17:22.0805430Z platform darwin -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0"
+          },
+          {
+            "line": 207,
+            "text": "2026-12-30T00:17:22.0807910Z collected 1635 items"
+          },
+          {
+            "line": 247,
+            "text": "2026-12-30T00:18:24.2502650Z tests/test_macos_accessibility.py .                                      [ 41%]"
+          },
+          {
+            "line": 300,
+            "text": "2026-12-30T00:20:10.2639930Z ======================= 1635 passed in 173.05s (0:02:53) ======================="
+          }
+        ],
+        "native_cocoa_included": {
+          "evidence_type": "passing_test_marker_plus_previously_reviewed_exact_commit_definition",
+          "meaning": "The native Cocoa subprocess regression passed inside source pytest; successful captured subprocess phases are not printed by pytest.",
+          "definition": {
+            "path": "tests/test_macos_accessibility.py",
+            "sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+            "lines": [
+              {
+                "line": 10,
+                "text": "@pytest.mark.skipif(sys.platform != 'darwin', reason='Cocoa accessibility is macOS-only')"
+              },
+              {
+                "line": 11,
+                "text": "def test_native_table_accessibility_survives_selection_and_model_resets():"
+              },
+              {
+                "line": 12,
+                "text": "    result = subprocess.run("
+              },
+              {
+                "line": 13,
+                "text": "        [sys.executable, '-m', 'csv_workbench.main', '--accessibility-smoke-test'],"
+              },
+              {
+                "line": 14,
+                "text": "        env={**os.environ, 'QT_QPA_PLATFORM': 'cocoa'},"
+              },
+              {
+                "line": 15,
+                "text": "        capture_output=True, text=True, timeout=60, check=False,"
+              },
+              {
+                "line": 16,
+                "text": "    )"
+              },
+              {
+                "line": 17,
+                "text": "    assert result.returncode == 0, result.stdout + result.stderr"
+              }
+            ]
+          }
+        }
+      },
+      "re2_macos_compatibility": {
+        "evidence_type": "explicit_log_markers",
+        "architecture": "arm64",
+        "minimum_macos": "14.0",
+        "installed": {
+          "line": 774,
+          "text": "2026-12-30T00:21:10.1427330Z Verified RE2 arm64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/re2/_re2.cpython-312-darwin.so"
+        },
+        "bundled": {
+          "line": 776,
+          "text": "2026-12-30T00:21:10.1632590Z Verified RE2 arm64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/dist/csv-workbench.app/Contents/Frameworks/re2/_re2.cpython-312-darwin.so"
+        }
+      },
+      "bundle_version_and_signature": {
+        "evidence_type": "explicit_log_marker",
+        "version": "0.2.1",
+        "support": {
+          "line": 775,
+          "text": "2026-12-30T00:21:10.1530540Z Verified macOS bundle version 0.2.1 and code signature"
+        },
+        "meaning": "Both bundle version fields and codesign --verify --deep --strict verified; no notarization or Developer ID signature claim.",
+        "definition": {
+          "path": "scripts/build_desktop.py",
+          "sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+          "lines": [
+            {
+              "line": 46,
+              "text": "def verify_macos_bundle(bundle):"
+            },
+            {
+              "line": 47,
+              "text": "    info = plistlib.loads((bundle / \"Contents\" / \"Info.plist\").read_bytes())"
+            },
+            {
+              "line": 48,
+              "text": "    for key in (\"CFBundleShortVersionString\", \"CFBundleVersion\"):"
+            },
+            {
+              "line": 49,
+              "text": "        if info.get(key) != __version__:"
+            },
+            {
+              "line": 50,
+              "text": "            raise RuntimeError(f\"{key} must be {__version__!r}, got {info.get(key)!r}\")"
+            },
+            {
+              "line": 51,
+              "text": "    subprocess.run("
+            },
+            {
+              "line": 52,
+              "text": "        [\"codesign\", \"--verify\", \"--deep\", \"--strict\", str(bundle.resolve())],"
+            },
+            {
+              "line": 53,
+              "text": "        check=True, timeout=60,"
+            },
+            {
+              "line": 54,
+              "text": "    )"
+            },
+            {
+              "line": 55,
+              "text": "    print(f\"Verified macOS bundle version {__version__} and code signature\")"
+            }
+          ]
+        }
+      },
+      "ordinary_frozen_service_smoke": {
+        "evidence_type": "inference_from_checked_exact_commit_execution_order_and_successful_build_step",
+        "explicit_service_success_marker_in_log": false,
+        "conclusion": "The ordinary frozen --smoke-test, including spawned RE2 capture/Unicode/active-cancellation/child-cleanup assertions, completed successfully before frozen Cocoa began. No positive service completion marker is emitted.",
+        "build_step": {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-30T00:20:10Z",
+          "completed_at": "2026-12-30T00:21:10Z"
+        },
+        "ordering_definition": {
+          "path": "scripts/build_desktop.py",
+          "sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+          "lines": [
+            {
+              "line": 78,
+              "text": "    if sys.platform == \"darwin\":"
+            },
+            {
+              "line": 79,
+              "text": "        bundle = bundle.with_suffix(\".app\")"
+            },
+            {
+              "line": 80,
+              "text": "        executable = bundle / \"Contents\" / \"MacOS\" / name"
+            },
+            {
+              "line": 81,
+              "text": "        verify_macos_bundle(bundle)"
+            },
+            {
+              "line": 82,
+              "text": "        verify_re2_macos_binaries(bundle.rglob(\"_re2*.so\"))"
+            },
+            {
+              "line": 83,
+              "text": "    elif sys.platform == \"win32\":"
+            },
+            {
+              "line": 84,
+              "text": "        executable = executable.with_suffix(\".exe\")"
+            },
+            {
+              "line": 85,
+              "text": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+            },
+            {
+              "line": 86,
+              "text": ""
+            },
+            {
+              "line": 87,
+              "text": "    if sys.platform == \"darwin\":"
+            },
+            {
+              "line": 88,
+              "text": "        # Exercise the bundled Cocoa plugin; offscreen smoke tests cannot catch QTBUG-149612."
+            },
+            {
+              "line": 89,
+              "text": "        subprocess.run([str(executable.resolve()), \"--accessibility-smoke-test\"],"
+            },
+            {
+              "line": 90,
+              "text": "                       check=True, timeout=60)"
+            }
+          ]
+        },
+        "ordinary_smoke_definition": {
+          "path": "src/csv_workbench/main.py",
+          "sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+          "lines": [
+            {
+              "line": 90,
+              "text": "    if smoke:"
+            },
+            {
+              "line": 91,
+              "text": "        from csv_workbench.search import frozen_smoke"
+            },
+            {
+              "line": 92,
+              "text": ""
+            },
+            {
+              "line": 93,
+              "text": "        frozen_smoke()"
+            },
+            {
+              "line": 94,
+              "text": "        app.processEvents()"
+            }
+          ]
+        },
+        "service_probe_definition": {
+          "path": "src/csv_workbench/search.py",
+          "sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+          "lines": [
+            {
+              "line": 298,
+              "text": "def frozen_smoke():"
+            },
+            {
+              "line": 299,
+              "text": "    \"\"\"Exercise the packaged extension and spawn/cleanup, including in-flight cancellation.\"\"\""
+            },
+            {
+              "line": 300,
+              "text": "    from concurrent.futures import CancelledError"
+            },
+            {
+              "line": 301,
+              "text": ""
+            },
+            {
+              "line": 302,
+              "text": "    from csv_workbench.core import Cancellation"
+            },
+            {
+              "line": 303,
+              "text": ""
+            },
+            {
+              "line": 304,
+              "text": "    token = Cancellation()"
+            },
+            {
+              "line": 305,
+              "text": "    with SearchMatcher(SearchSpec(r\"(?P<word>\\p{L}+)([0-9]+)\", regex=True), cancel=token,"
+            },
+            {
+              "line": 306,
+              "text": "                       replacement=r\"\\g<2>:\\g<word>:\\g<0>\\\\\") as matcher:"
+            },
+            {
+              "line": 307,
+              "text": "        if matcher.flags([\"Привет42\", None, \"plain\"]) != [True, False, False]:"
+            },
+            {
+              "line": 308,
+              "text": "            raise ValueError(\"Frozen RE2 Unicode/capture matching failed.\")"
+            },
+            {
+              "line": 309,
+              "text": "        if matcher.replacements([\"Привет42\"]) != [(\"42:Привет:Привет42\\\\\", 1)]:"
+            },
+            {
+              "line": 310,
+              "text": "            raise ValueError(\"Frozen RE2 Unicode/capture replacement failed.\")"
+            },
+            {
+              "line": 311,
+              "text": "        pid = matcher.service.process.pid"
+            },
+            {
+              "line": 312,
+              "text": "    if any(child.pid == pid for child in multiprocessing.active_children()):"
+            },
+            {
+              "line": 313,
+              "text": "        raise ValueError(\"Frozen RE2 service was not reaped.\")"
+            },
+            {
+              "line": 314,
+              "text": "    token = Cancellation()"
+            },
+            {
+              "line": 315,
+              "text": "    with SearchMatcher(SearchSpec(\"a\", regex=True), cancel=token,"
+            },
+            {
+              "line": 316,
+              "text": "                       replacement=\"b\" * 80) as matcher:"
+            },
+            {
+              "line": 317,
+              "text": "        pid = matcher.service.process.pid"
+            },
+            {
+              "line": 318,
+              "text": "        timer = threading.Timer(0.05, token.cancel)"
+            },
+            {
+              "line": 319,
+              "text": "        timer.start()"
+            },
+            {
+              "line": 320,
+              "text": "        try:"
+            },
+            {
+              "line": 321,
+              "text": "            matcher.replacements([\"a\" * 90_000])"
+            },
+            {
+              "line": 322,
+              "text": "        except CancelledError:"
+            },
+            {
+              "line": 323,
+              "text": "            pass"
+            },
+            {
+              "line": 324,
+              "text": "        else:"
+            },
+            {
+              "line": 325,
+              "text": "            raise ValueError(\"Frozen RE2 active cancellation failed.\")"
+            },
+            {
+              "line": 326,
+              "text": "        finally:"
+            },
+            {
+              "line": 327,
+              "text": "            timer.join()"
+            },
+            {
+              "line": 328,
+              "text": "    if any(child.pid == pid for child in multiprocessing.active_children()):"
+            },
+            {
+              "line": 329,
+              "text": "        raise ValueError(\"Cancelled frozen RE2 service was not reaped.\")"
+            }
+          ]
+        },
+        "first_later_frozen_cocoa_marker": {
+          "line": 407,
+          "text": "2026-12-30T00:20:49.9781360Z {\"accessibility_phase\": \"application-create-start\", \"elapsed_seconds\": 8.145800001102543e-05}"
+        },
+        "buffering_note": "Parent stdout verification prints appear at lines774-776 after child Cocoa stderr; output interleaving is not execution order evidence."
+      },
+      "frozen_cocoa": {
+        "evidence_type": "explicit_phase_markers_plus_checked_subprocess_success",
+        "native_walks_finished": 16,
+        "max_native_walk_seconds": 0.45895945799998117,
+        "phases": [
+          {
+            "line": 407,
+            "text": "2026-12-30T00:20:49.9781360Z {\"accessibility_phase\": \"application-create-start\", \"elapsed_seconds\": 8.145800001102543e-05}"
+          },
+          {
+            "line": 408,
+            "text": "2026-12-30T00:20:50.5260450Z {\"accessibility_phase\": \"application-create-end\", \"elapsed_seconds\": 0.5263955409999994}"
+          },
+          {
+            "line": 409,
+            "text": "2026-12-30T00:20:50.5400610Z {\"accessibility_phase\": \"legacy-start\", \"elapsed_seconds\": 0.5267961659999969, \"pinned\": false}"
+          },
+          {
+            "line": 410,
+            "text": "2026-12-30T00:20:51.7442290Z {\"accessibility_phase\": \"legacy-end\", \"elapsed_seconds\": 1.757193416000007, \"pinned\": false}"
+          },
+          {
+            "line": 411,
+            "text": "2026-12-30T00:20:51.7551200Z {\"accessibility_phase\": \"legacy-start\", \"elapsed_seconds\": 1.7573150000000055, \"pinned\": true}"
+          },
+          {
+            "line": 412,
+            "text": "2026-12-30T00:20:52.2336360Z {\"accessibility_phase\": \"legacy-end\", \"elapsed_seconds\": 2.2526059580000037, \"pinned\": true}"
+          },
+          {
+            "line": 413,
+            "text": "2026-12-30T00:20:52.2363020Z {\"accessibility_phase\": \"wide-setup-start\", \"elapsed_seconds\": 2.2528194579999763}"
+          },
+          {
+            "line": 427,
+            "text": "2026-12-30T00:20:52.8464070Z {\"accessibility_phase\": \"wide-setup-end\", \"elapsed_seconds\": 2.8687474160000193}"
+          },
+          {
+            "line": 430,
+            "text": "2026-12-30T00:20:53.7155500Z {\"accessibility_phase\": \"worker-start\", \"elapsed_seconds\": 3.7278341250000153}"
+          },
+          {
+            "line": 431,
+            "text": "2026-12-30T00:20:54.1184810Z {\"accessibility_phase\": \"worker-scan-ready\", \"elapsed_seconds\": 4.140756374999967}"
+          },
+          {
+            "line": 490,
+            "text": "2026-12-30T00:20:56.3038680Z {\"accessibility_phase\": \"worker-cancel-start\", \"elapsed_seconds\": 6.323124415999985}"
+          },
+          {
+            "line": 491,
+            "text": "2026-12-30T00:20:56.3049900Z {\"accessibility_phase\": \"worker-cancel-end\", \"elapsed_seconds\": 6.327373332999969, \"busy_native_worker_operations\": 1, \"busy_native_cancelled\": true}"
+          },
+          {
+            "line": 493,
+            "text": "2026-12-30T00:20:56.3059150Z {\"accessibility_phase\": \"fixture-cleanup-end\", \"elapsed_seconds\": 6.328488415999971}"
+          },
+          {
+            "line": 740,
+            "text": "2026-12-30T00:20:58.4052540Z {\"accessibility_phase\": \"wide-end\", \"elapsed_seconds\": 8.322637041000007, \"wide_cocoa_seconds\": 5.453823416000034, \"native_max_walk_seconds\": 0.45895945799998117, \"native_node_counts\": [194, 194, 195, 194, 194, 194, 194]}"
+          },
+          {
+            "line": 772,
+            "text": "2026-12-30T00:20:58.8376960Z {\"accessibility_phase\": \"table-cleanup-end\", \"elapsed_seconds\": 8.354335665999997}"
+          }
+        ],
+        "completion": "worker-cancel-end explicitly reports cancellation; fixture-cleanup-end and table-cleanup-end logged; build step success establishes checked subprocess returned successfully.",
+        "not_manual_test": true,
+        "not_voiceover_test": true
+      }
+    }
+  ],
+  "shared_exact_sha_source_evidence": {
+    "workflow": {
+      "path": ".github/workflows/desktop.yml",
+      "commit": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+      "git_blob": "c3f043c0fd664916c3bc32fd3ca9de3e478090c1",
+      "quotes": [
+        {
+          "line_number": 40,
+          "quote": "          uv run --locked --no-sync --extra desktop --extra dev --extra build pytest"
+        },
+        {
+          "line_number": 42,
+          "quote": "      - run: uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py"
+        },
+        {
+          "line_number": 43,
+          "quote": "      - uses: actions/upload-artifact@v4"
+        },
+        {
+          "line_number": 49,
+          "quote": "          if-no-files-found: error"
+        }
+      ]
+    },
+    "builder": {
+      "path": "scripts/build_desktop.py",
+      "commit": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+      "git_blob": "44ec67d272b863df197ae21944d2446b82943b2e",
+      "quotes": [
+        {
+          "line_number": 53,
+          "quote": "        check=True, timeout=60,"
+        },
+        {
+          "line_number": 61,
+          "quote": "    if sys.platform == \"darwin\":"
+        },
+        {
+          "line_number": 78,
+          "quote": "    if sys.platform == \"darwin\":"
+        },
+        {
+          "line_number": 85,
+          "quote": "    subprocess.run([str(executable.resolve()), \"--smoke-test\"], check=True, timeout=60)"
+        },
+        {
+          "line_number": 87,
+          "quote": "    if sys.platform == \"darwin\":"
+        },
+        {
+          "line_number": 90,
+          "quote": "                       check=True, timeout=60)"
+        },
+        {
+          "line_number": 92,
+          "quote": "    archive = bundle.parent / f\"{name}-{platform.system()}-{platform.machine()}.zip\""
+        },
+        {
+          "line_number": 93,
+          "quote": "    if sys.platform == \"darwin\":"
+        },
+        {
+          "line_number": 96,
+          "quote": "        with tarfile.open(archive.with_suffix(\".tar.gz\"), \"w:gz\") as output:"
+        },
+        {
+          "line_number": 99,
+          "quote": "        with ZipFile(archive, \"w\", compression=ZIP_DEFLATED) as output:"
+        }
+      ]
+    },
+    "main": {
+      "path": "src/csv_workbench/main.py",
+      "commit": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+      "git_blob": "41f71f85a44173e167920f545c9a69d7dd30498f",
+      "quotes": [
+        {
+          "line_number": 4,
+          "quote": "    freeze_support()"
+        },
+        {
+          "line_number": 18,
+          "quote": "    freeze_support()"
+        },
+        {
+          "line_number": 91,
+          "quote": "        from csv_workbench.search import frozen_smoke"
+        },
+        {
+          "line_number": 93,
+          "quote": "        frozen_smoke()"
+        },
+        {
+          "line_number": 120,
+          "quote": "        window.close()"
+        },
+        {
+          "line_number": 121,
+          "quote": "        return 0"
+        }
+      ]
+    },
+    "smoke_contract": {
+      "path": "src/csv_workbench/search.py",
+      "commit": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+      "git_blob": "a92550828d456ebb2481e83d17244b6f7fd7c87b",
+      "quotes": [
+        {
+          "line_number": 298,
+          "quote": "def frozen_smoke():"
+        },
+        {
+          "line_number": 307,
+          "quote": "        if matcher.flags([\"Привет42\", None, \"plain\"]) != [True, False, False]:"
+        },
+        {
+          "line_number": 308,
+          "quote": "            raise ValueError(\"Frozen RE2 Unicode/capture matching failed.\")"
+        },
+        {
+          "line_number": 309,
+          "quote": "        if matcher.replacements([\"Привет42\"]) != [(\"42:Привет:Привет42\\\\\", 1)]:"
+        },
+        {
+          "line_number": 310,
+          "quote": "            raise ValueError(\"Frozen RE2 Unicode/capture replacement failed.\")"
+        },
+        {
+          "line_number": 312,
+          "quote": "    if any(child.pid == pid for child in multiprocessing.active_children()):"
+        },
+        {
+          "line_number": 313,
+          "quote": "        raise ValueError(\"Frozen RE2 service was not reaped.\")"
+        },
+        {
+          "line_number": 318,
+          "quote": "        timer = threading.Timer(0.05, token.cancel)"
+        },
+        {
+          "line_number": 321,
+          "quote": "            matcher.replacements([\"a\" * 90_000])"
+        },
+        {
+          "line_number": 325,
+          "quote": "            raise ValueError(\"Frozen RE2 active cancellation failed.\")"
+        },
+        {
+          "line_number": 328,
+          "quote": "    if any(child.pid == pid for child in multiprocessing.active_children()):"
+        },
+        {
+          "line_number": 329,
+          "quote": "        raise ValueError(\"Cancelled frozen RE2 service was not reaped.\")"
+        }
+      ]
+    }
+  },
+  "ordinary_frozen_smoke_interpretation": "The logs have no explicit ordinary frozen-smoke success marker. Passing the check=True --smoke-test call is inferred from immutable builder ordering, a successful build step and subsequent artifact upload. The smoke source mandates actual spawned RE2 Unicode/capture matching/replacement, in-flight cancellation acceptance and service-child cleanup assertions. This is a CI execution inference, not a fresh-download or manual-GUI observation.",
+  "runner_capacity_history": [
+    {
+      "attempt": 1,
+      "job_id": 162903806692,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52641390112/job/162903806692",
+      "source_sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+      "conclusion": "cancelled",
+      "runner_id": 0,
+      "steps": [],
+      "started_at": "2026-12-29T23:58:01Z",
+      "completed_at": "2026-12-30T00:13:03Z",
+      "classification": "GitHub hosted ARM runner acquisition/capacity; application was never executed. One failed-only rerun retained the other three successful platforms.",
+      "annotations": [
+        {
+          "annotation_level": "failure",
+          "message": "The job was not acquired by Runner of type hosted even after multiple attempts",
+          "blob_href": "https://github.com/wa-pis/csv-workbench/blob/38817f45dd525304d24192d9addfbdcc92a2d4e6/.github"
+        },
+        {
+          "annotation_level": "notice",
+          "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+          "blob_href": "https://github.com/wa-pis/csv-workbench/blob/38817f45dd525304d24192d9addfbdcc92a2d4e6/.github"
+        }
+      ]
+    }
+  ],
+  "rerun_preflight": {
+    "id": 52641390112,
+    "head_sha": "38817f45dd525304d24192d9addfbdcc92a2d4e6",
+    "status": "completed",
+    "conclusion": "failure",
+    "run_attempt": 1,
+    "updated_at": "2026-12-30T00:13:04Z"
+  },
+  "limits": [
+    "GitHub exact-runtime job logs, immutable source definitions, successful original/inherited metadata and all four unexpired artifact records were checked. Inherited jobs are not presented as new executions.",
+    "Ordinary frozen RE2/capture/Unicode/cancellation/reaping smoke success is inferred from mandatory check=True subprocess ordering and successful later build/upload; it emits no separate success marker.",
+    "Artifact digests identify GitHub upload ZIP envelopes, not independent hashes of inner application archives. No fresh artifact download, post-download launch, manual GUI or VoiceOver acceptance is claimed.",
+    "Installed and bundled RE2 architecture/minimum metadata are verified. macOS15 Intel and macOS26 ARM runners do not constitute execution on macOS14.",
+    "Local source Cocoa no-screen failure and frozen XPC/SIGABRT are preserved separately in verification.md; no assertion was weakened. Public release/download verification remains a later stage."
+  ]
+}
