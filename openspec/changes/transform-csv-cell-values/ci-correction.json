@@ -1,0 +1,805 @@
+{
+  "recorded_at": "2026-12-30T07:29:34.736303+00:00",
+  "original_sha": "c1a81c0a0cb62794365d9450854d49c1d3126dce",
+  "original_run": {
+    "id": 52701792816,
+    "name": "Desktop builds",
+    "node_id": "WFR_kwLOVuHgy88AAAAMRUWKMA",
+    "head_branch": "main",
+    "head_sha": "c1a81c0a0cb62794365d9450854d49c1d3126dce",
+    "path": ".github/workflows/desktop.yml",
+    "display_title": "feat: transform CSV cell values with atomic disk history",
+    "run_number": 127,
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "workflow_id": 418216772,
+    "check_suite_id": 142530132843,
+    "check_suite_node_id": "CS_kwDOVuHgy88AAAAhL3U7aw",
+    "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/52701792816",
+    "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52701792816",
+    "pull_requests": [],
+    "created_at": "2026-12-30T07:18:13Z",
+    "updated_at": "2026-12-30T07:19:13Z",
+    "actor": {
+      "login": "wa-pis",
+      "id": 1305024,
+      "node_id": "MDQ6VXNlcjEzMDUwMjQ=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/1305024?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/wa-pis",
+      "html_url": "https://github.com/wa-pis",
+      "followers_url": "https://api.github.com/users/wa-pis/followers",
+      "following_url": "https://api.github.com/users/wa-pis/following{/other_user}",
+      "gists_url": "https://api.github.com/users/wa-pis/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/wa-pis/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/wa-pis/subscriptions",
+      "organizations_url": "https://api.github.com/users/wa-pis/orgs",
+      "repos_url": "https://api.github.com/users/wa-pis/repos",
+      "events_url": "https://api.github.com/users/wa-pis/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/wa-pis/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "run_attempt": 1,
+    "referenced_workflows": [],
+    "run_started_at": "2026-12-30T07:18:13Z",
+    "triggering_actor": {
+      "login": "wa-pis",
+      "id": 1305024,
+      "node_id": "MDQ6VXNlcjEzMDUwMjQ=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/1305024?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/wa-pis",
+      "html_url": "https://github.com/wa-pis",
+      "followers_url": "https://api.github.com/users/wa-pis/followers",
+      "following_url": "https://api.github.com/users/wa-pis/following{/other_user}",
+      "gists_url": "https://api.github.com/users/wa-pis/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/wa-pis/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/wa-pis/subscriptions",
+      "organizations_url": "https://api.github.com/users/wa-pis/orgs",
+      "repos_url": "https://api.github.com/users/wa-pis/repos",
+      "events_url": "https://api.github.com/users/wa-pis/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/wa-pis/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "jobs_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/52701792816/jobs",
+    "logs_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/52701792816/logs",
+    "check_suite_url": "https://api.github.com/repos/wa-pis/csv-workbench/check-suites/142530132843",
+    "artifacts_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/52701792816/artifacts",
+    "cancel_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/52701792816/cancel",
+    "rerun_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/52701792816/rerun",
+    "previous_attempt_url": null,
+    "workflow_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/workflows/418216772",
+    "head_commit": {
+      "id": "c1a81c0a0cb62794365d9450854d49c1d3126dce",
+      "tree_id": "b85cea097a1d516661cc04f3f7aec2bba5986054",
+      "message": "feat: transform CSV cell values with atomic disk history",
+      "timestamp": "2026-12-30T07:17:56Z",
+      "author": {
+        "name": "Anton Grudin",
+        "email": "onepis2word@gmail.com"
+      },
+      "committer": {
+        "name": "Anton Grudin",
+        "email": "onepis2word@gmail.com"
+      }
+    },
+    "repository": {
+      "id": 1457643723,
+      "node_id": "R_kgDOVuHgyw",
+      "name": "csv-workbench",
+      "full_name": "wa-pis/csv-workbench",
+      "private": false,
+      "owner": {
+        "login": "wa-pis",
+        "id": 1305024,
+        "node_id": "MDQ6VXNlcjEzMDUwMjQ=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1305024?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/wa-pis",
+        "html_url": "https://github.com/wa-pis",
+        "followers_url": "https://api.github.com/users/wa-pis/followers",
+        "following_url": "https://api.github.com/users/wa-pis/following{/other_user}",
+        "gists_url": "https://api.github.com/users/wa-pis/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/wa-pis/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/wa-pis/subscriptions",
+        "organizations_url": "https://api.github.com/users/wa-pis/orgs",
+        "repos_url": "https://api.github.com/users/wa-pis/repos",
+        "events_url": "https://api.github.com/users/wa-pis/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/wa-pis/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/wa-pis/csv-workbench",
+      "description": "Cross-platform desktop editor for large CSV/TSV files. SQL, filtering, sorting, unique values and undo/redo. Built with Python, PySide6, DuckDB and Polars.",
+      "fork": false,
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench",
+      "forks_url": "https://api.github.com/repos/wa-pis/csv-workbench/forks",
+      "keys_url": "https://api.github.com/repos/wa-pis/csv-workbench/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/wa-pis/csv-workbench/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/wa-pis/csv-workbench/teams",
+      "hooks_url": "https://api.github.com/repos/wa-pis/csv-workbench/hooks",
+      "issue_events_url": "https://api.github.com/repos/wa-pis/csv-workbench/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/wa-pis/csv-workbench/events",
+      "assignees_url": "https://api.github.com/repos/wa-pis/csv-workbench/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/wa-pis/csv-workbench/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/wa-pis/csv-workbench/tags",
+      "blobs_url": "https://api.github.com/repos/wa-pis/csv-workbench/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/wa-pis/csv-workbench/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/wa-pis/csv-workbench/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/wa-pis/csv-workbench/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/wa-pis/csv-workbench/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/wa-pis/csv-workbench/languages",
+      "stargazers_url": "https://api.github.com/repos/wa-pis/csv-workbench/stargazers",
+      "contributors_url": "https://api.github.com/repos/wa-pis/csv-workbench/contributors",
+      "subscribers_url": "https://api.github.com/repos/wa-pis/csv-workbench/subscribers",
+      "subscription_url": "https://api.github.com/repos/wa-pis/csv-workbench/subscription",
+      "commits_url": "https://api.github.com/repos/wa-pis/csv-workbench/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/wa-pis/csv-workbench/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/wa-pis/csv-workbench/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/wa-pis/csv-workbench/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/wa-pis/csv-workbench/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/wa-pis/csv-workbench/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/wa-pis/csv-workbench/merges",
+      "archive_url": "https://api.github.com/repos/wa-pis/csv-workbench/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/wa-pis/csv-workbench/downloads",
+      "issues_url": "https://api.github.com/repos/wa-pis/csv-workbench/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/wa-pis/csv-workbench/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/wa-pis/csv-workbench/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/wa-pis/csv-workbench/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/wa-pis/csv-workbench/labels{/name}",
+      "releases_url": "https://api.github.com/repos/wa-pis/csv-workbench/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/wa-pis/csv-workbench/deployments"
+    },
+    "head_repository": {
+      "id": 1457643723,
+      "node_id": "R_kgDOVuHgyw",
+      "name": "csv-workbench",
+      "full_name": "wa-pis/csv-workbench",
+      "private": false,
+      "owner": {
+        "login": "wa-pis",
+        "id": 1305024,
+        "node_id": "MDQ6VXNlcjEzMDUwMjQ=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/1305024?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/wa-pis",
+        "html_url": "https://github.com/wa-pis",
+        "followers_url": "https://api.github.com/users/wa-pis/followers",
+        "following_url": "https://api.github.com/users/wa-pis/following{/other_user}",
+        "gists_url": "https://api.github.com/users/wa-pis/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/wa-pis/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/wa-pis/subscriptions",
+        "organizations_url": "https://api.github.com/users/wa-pis/orgs",
+        "repos_url": "https://api.github.com/users/wa-pis/repos",
+        "events_url": "https://api.github.com/users/wa-pis/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/wa-pis/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/wa-pis/csv-workbench",
+      "description": "Cross-platform desktop editor for large CSV/TSV files. SQL, filtering, sorting, unique values and undo/redo. Built with Python, PySide6, DuckDB and Polars.",
+      "fork": false,
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench",
+      "forks_url": "https://api.github.com/repos/wa-pis/csv-workbench/forks",
+      "keys_url": "https://api.github.com/repos/wa-pis/csv-workbench/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/wa-pis/csv-workbench/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/wa-pis/csv-workbench/teams",
+      "hooks_url": "https://api.github.com/repos/wa-pis/csv-workbench/hooks",
+      "issue_events_url": "https://api.github.com/repos/wa-pis/csv-workbench/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/wa-pis/csv-workbench/events",
+      "assignees_url": "https://api.github.com/repos/wa-pis/csv-workbench/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/wa-pis/csv-workbench/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/wa-pis/csv-workbench/tags",
+      "blobs_url": "https://api.github.com/repos/wa-pis/csv-workbench/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/wa-pis/csv-workbench/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/wa-pis/csv-workbench/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/wa-pis/csv-workbench/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/wa-pis/csv-workbench/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/wa-pis/csv-workbench/languages",
+      "stargazers_url": "https://api.github.com/repos/wa-pis/csv-workbench/stargazers",
+      "contributors_url": "https://api.github.com/repos/wa-pis/csv-workbench/contributors",
+      "subscribers_url": "https://api.github.com/repos/wa-pis/csv-workbench/subscribers",
+      "subscription_url": "https://api.github.com/repos/wa-pis/csv-workbench/subscription",
+      "commits_url": "https://api.github.com/repos/wa-pis/csv-workbench/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/wa-pis/csv-workbench/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/wa-pis/csv-workbench/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/wa-pis/csv-workbench/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/wa-pis/csv-workbench/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/wa-pis/csv-workbench/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/wa-pis/csv-workbench/merges",
+      "archive_url": "https://api.github.com/repos/wa-pis/csv-workbench/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/wa-pis/csv-workbench/downloads",
+      "issues_url": "https://api.github.com/repos/wa-pis/csv-workbench/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/wa-pis/csv-workbench/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/wa-pis/csv-workbench/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/wa-pis/csv-workbench/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/wa-pis/csv-workbench/labels{/name}",
+      "releases_url": "https://api.github.com/repos/wa-pis/csv-workbench/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/wa-pis/csv-workbench/deployments"
+    }
+  },
+  "original_jobs_observed": {
+    "total_count": 4,
+    "jobs": [
+      {
+        "id": 163102725642,
+        "run_id": 52701792816,
+        "workflow_name": "Desktop builds",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/52701792816",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVuHgy88AAAAl-a4WCg",
+        "head_sha": "c1a81c0a0cb62794365d9450854d49c1d3126dce",
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/jobs/163102725642",
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52701792816/job/163102725642",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-30T07:18:14Z",
+        "started_at": "2026-12-30T07:18:18Z",
+        "completed_at": "2026-12-30T07:22:56Z",
+        "name": "build (macos-26)",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-30T07:18:19Z",
+            "completed_at": "2026-12-30T07:18:20Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-30T07:18:20Z",
+            "completed_at": "2026-12-30T07:18:23Z"
+          },
+          {
+            "name": "Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-30T07:18:23Z",
+            "completed_at": "2026-12-30T07:18:25Z"
+          },
+          {
+            "name": "Install Linux Qt libraries",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 4,
+            "started_at": "2026-12-30T07:18:25Z",
+            "completed_at": "2026-12-30T07:18:25Z"
+          },
+          {
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 5,
+            "started_at": "2026-12-30T07:18:25Z",
+            "completed_at": "2026-12-30T07:18:25Z"
+          },
+          {
+            "name": "Install macOS 14 compatible dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-30T07:18:25Z",
+            "completed_at": "2026-12-30T07:18:28Z"
+          },
+          {
+            "name": "Test desktop and shared backend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-30T07:18:28Z",
+            "completed_at": "2026-12-30T07:21:47Z"
+          },
+          {
+            "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-30T07:21:47Z",
+            "completed_at": "2026-12-30T07:22:42Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-30T07:22:42Z",
+            "completed_at": "2026-12-30T07:22:48Z"
+          },
+          {
+            "name": "Post Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-30T07:22:48Z",
+            "completed_at": "2026-12-30T07:22:48Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-30T07:22:48Z",
+            "completed_at": "2026-12-30T07:22:50Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-30T07:22:50Z",
+            "completed_at": "2026-12-30T07:22:53Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/wa-pis/csv-workbench/check-runs/163102725642",
+        "labels": [
+          "macos-26"
+        ],
+        "runner_id": 1000068626,
+        "runner_name": "GitHub Actions 1000068626",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 163102726036,
+        "run_id": 52701792816,
+        "workflow_name": "Desktop builds",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/52701792816",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVuHgy88AAAAl-a4XlA",
+        "head_sha": "c1a81c0a0cb62794365d9450854d49c1d3126dce",
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/jobs/163102726036",
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52701792816/job/163102726036",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-30T07:18:14Z",
+        "started_at": "2026-12-30T07:18:16Z",
+        "completed_at": "2026-12-30T07:22:06Z",
+        "name": "build (ubuntu-24.04)",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-30T07:18:16Z",
+            "completed_at": "2026-12-30T07:18:19Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-30T07:18:19Z",
+            "completed_at": "2026-12-30T07:18:24Z"
+          },
+          {
+            "name": "Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-30T07:18:24Z",
+            "completed_at": "2026-12-30T07:18:27Z"
+          },
+          {
+            "name": "Install Linux Qt libraries",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-30T07:18:27Z",
+            "completed_at": "2026-12-30T07:18:54Z"
+          },
+          {
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-30T07:18:54Z",
+            "completed_at": "2026-12-30T07:18:55Z"
+          },
+          {
+            "name": "Install macOS 14 compatible dependencies",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6,
+            "started_at": "2026-12-30T07:18:55Z",
+            "completed_at": "2026-12-30T07:18:55Z"
+          },
+          {
+            "name": "Test desktop and shared backend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-30T07:18:55Z",
+            "completed_at": "2026-12-30T07:21:10Z"
+          },
+          {
+            "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-30T07:21:10Z",
+            "completed_at": "2026-12-30T07:22:00Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-30T07:22:00Z",
+            "completed_at": "2026-12-30T07:22:05Z"
+          },
+          {
+            "name": "Post Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-30T07:22:05Z",
+            "completed_at": "2026-12-30T07:22:05Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-30T07:22:05Z",
+            "completed_at": "2026-12-30T07:22:05Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-30T07:22:05Z",
+            "completed_at": "2026-12-30T07:22:05Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/wa-pis/csv-workbench/check-runs/163102726036",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000068625,
+        "runner_name": "GitHub Actions 1000068625",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 163102726054,
+        "run_id": 52701792816,
+        "workflow_name": "Desktop builds",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/52701792816",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVuHgy88AAAAl-a4Xpg",
+        "head_sha": "c1a81c0a0cb62794365d9450854d49c1d3126dce",
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/jobs/163102726054",
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52701792816/job/163102726054",
+        "status": "in_progress",
+        "conclusion": null,
+        "created_at": "2026-12-30T07:18:14Z",
+        "started_at": "2026-12-30T07:19:13Z",
+        "completed_at": null,
+        "name": "build (macos-15-intel)",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-30T07:19:13Z",
+            "completed_at": "2026-12-30T07:19:15Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-30T07:19:15Z",
+            "completed_at": "2026-12-30T07:19:18Z"
+          },
+          {
+            "name": "Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-30T07:19:18Z",
+            "completed_at": "2026-12-30T07:19:21Z"
+          },
+          {
+            "name": "Install Linux Qt libraries",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 4,
+            "started_at": "2026-12-30T07:19:21Z",
+            "completed_at": "2026-12-30T07:19:21Z"
+          },
+          {
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 5,
+            "started_at": "2026-12-30T07:19:21Z",
+            "completed_at": "2026-12-30T07:19:21Z"
+          },
+          {
+            "name": "Install macOS 14 compatible dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-30T07:19:21Z",
+            "completed_at": "2026-12-30T07:19:28Z"
+          },
+          {
+            "name": "Test desktop and shared backend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-30T07:19:28Z",
+            "completed_at": "2026-12-30T07:27:03Z"
+          },
+          {
+            "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 8,
+            "started_at": "2026-12-30T07:27:03Z",
+            "completed_at": null
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "pending",
+            "conclusion": null,
+            "number": 9,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Post Run astral-sh/setup-uv@v6",
+            "status": "pending",
+            "conclusion": null,
+            "number": 17,
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "pending",
+            "conclusion": null,
+            "number": 18,
+            "started_at": null,
+            "completed_at": null
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/wa-pis/csv-workbench/check-runs/163102726054",
+        "labels": [
+          "macos-15-intel"
+        ],
+        "runner_id": 1000068628,
+        "runner_name": "GitHub Actions 1000068628",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 163102726134,
+        "run_id": 52701792816,
+        "workflow_name": "Desktop builds",
+        "head_branch": "main",
+        "run_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/52701792816",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVuHgy88AAAAl-a4X9g",
+        "head_sha": "c1a81c0a0cb62794365d9450854d49c1d3126dce",
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/jobs/163102726134",
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52701792816/job/163102726134",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-30T07:18:14Z",
+        "started_at": "2026-12-30T07:18:17Z",
+        "completed_at": "2026-12-30T07:23:28Z",
+        "name": "build (windows-2025)",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-30T07:18:18Z",
+            "completed_at": "2026-12-30T07:18:19Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-30T07:18:19Z",
+            "completed_at": "2026-12-30T07:18:24Z"
+          },
+          {
+            "name": "Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-30T07:18:24Z",
+            "completed_at": "2026-12-30T07:18:33Z"
+          },
+          {
+            "name": "Install Linux Qt libraries",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 4,
+            "started_at": "2026-12-30T07:18:33Z",
+            "completed_at": "2026-12-30T07:18:33Z"
+          },
+          {
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-30T07:18:33Z",
+            "completed_at": "2026-12-30T07:18:36Z"
+          },
+          {
+            "name": "Install macOS 14 compatible dependencies",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6,
+            "started_at": "2026-12-30T07:18:36Z",
+            "completed_at": "2026-12-30T07:18:36Z"
+          },
+          {
+            "name": "Test desktop and shared backend",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 7,
+            "started_at": "2026-12-30T07:18:36Z",
+            "completed_at": "2026-12-30T07:23:24Z"
+          },
+          {
+            "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8,
+            "started_at": "2026-12-30T07:23:24Z",
+            "completed_at": "2026-12-30T07:23:24Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 9,
+            "started_at": "2026-12-30T07:23:24Z",
+            "completed_at": "2026-12-30T07:23:24Z"
+          },
+          {
+            "name": "Post Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 17,
+            "started_at": "2026-12-30T07:23:24Z",
+            "completed_at": "2026-12-30T07:23:24Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-30T07:23:24Z",
+            "completed_at": "2026-12-30T07:23:26Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-30T07:23:26Z",
+            "completed_at": "2026-12-30T07:23:26Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/wa-pis/csv-workbench/check-runs/163102726134",
+        "labels": [
+          "windows-2025"
+        ],
+        "runner_id": 1000068627,
+        "runner_name": "GitHub Actions 1000068627",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      }
+    ]
+  },
+  "original_artifacts_observed": {
+    "total_count": 2,
+    "artifacts": [
+      {
+        "id": 18221050586,
+        "node_id": "MDg6QXJ0aWZhY3QxODIyMTA1MDU4Ng==",
+        "name": "csv-workbench-macOS-ARM64",
+        "size_in_bytes": 89980887,
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18221050586",
+        "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18221050586/zip",
+        "expired": false,
+        "digest": "sha256:f823608796471d4db783f288c542ced2060f5888984b7112f45f26ce1527532f",
+        "created_at": "2026-12-30T07:22:48Z",
+        "updated_at": "2026-12-30T07:22:48Z",
+        "expires_at": "2027-03-30T07:18:14Z",
+        "workflow_run": {
+          "id": 52701792816,
+          "repository_id": 1457643723,
+          "head_repository_id": 1457643723,
+          "head_branch": "main",
+          "head_sha": "c1a81c0a0cb62794365d9450854d49c1d3126dce"
+        }
+      },
+      {
+        "id": 18220322059,
+        "node_id": "MDg6QXJ0aWZhY3QxODIyMDMyMjA1OQ==",
+        "name": "csv-workbench-Linux-X64",
+        "size_in_bytes": 134559517,
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18220322059",
+        "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18220322059/zip",
+        "expired": false,
+        "digest": "sha256:599c4de8e1aa0dcd92ac84b09addd7341b61f1a2f476fb669c112269a902db6e",
+        "created_at": "2026-12-30T07:22:04Z",
+        "updated_at": "2026-12-30T07:22:04Z",
+        "expires_at": "2027-03-30T07:18:14Z",
+        "workflow_run": {
+          "id": 52701792816,
+          "repository_id": 1457643723,
+          "head_repository_id": 1457643723,
+          "head_branch": "main",
+          "head_sha": "c1a81c0a0cb62794365d9450854d49c1d3126dce"
+        }
+      }
+    ]
+  },
+  "scope": "Historical CI failure only; successful original jobs do not establish acceptance of the later corrected delivery SHA. Intel was still building at this metadata observation.",
+  "failure": {
+    "job_id": 163102726134,
+    "test": "tests/test_transform_ui.py::test_long_column_and_unicode_values_are_explicit_bounded_previews",
+    "result": "1 failed, 2039 passed, 2 skipped in 285.60s",
+    "observed_uppercase_character": "U+042F CYRILLIC CAPITAL LETTER YA",
+    "expected_uppercase": "SS",
+    "observed_length": 5002,
+    "expected_length": 5003,
+    "cause": "Test fixture open omitted encoding; Windows locale cp1252 writes sharp-s as byte DF. UTF-8 rejection followed by cp1251 detection interprets DF as Cyrillic Ya. Runtime upper/preview behavior is consistent with those actual input bytes.",
+    "byte_check": {
+      "sharp_s_utf8_hex": "c39f",
+      "sharp_s_cp1252_hex": "df",
+      "cp1252_sharp_s_decoded_cp1251": "Я"
+    },
+    "correction": "Explicit UTF-8 for all new UI-test text file I/O; assert complete long fixture UTF-8 bytes and exact loaded original Unicode before preserving the original SS, 5003-character and final edit assertions. No runtime/harness/engine/control changes.",
+    "independent_read_only_diagnosis": "Confirmed by a second reviewer against raw Windows log, fixture source, detector fallback and other new fixture I/O."
+  },
+  "log": {
+    "raw_local_path": "build/transforms/ci-windows-raw.txt",
+    "raw_bytes": 35973,
+    "raw_sha256": "5a54ab76df48199844f5c08e1972baf9c0fb3ec6554edcaf460fd6537bb73ad0",
+    "published_path": "ci-original-windows.txt",
+    "published_bytes": 35590,
+    "published_sha256": "24f78f54d9b34f823fba7b179e7d9d4976a21b015f33b00426d0cc9308832b31",
+    "normalization": "UTF-8 decode, remove ANSI CSI escapes, trim trailing line whitespace, normalize line endings to LF, retain every line and timestamp, final newline."
+  },
+  "source_delta": {
+    "tests/test_transform_ui.py": {
+      "before": "0d28647e26cb13890ee4142aa396a59b8170933a3163dabcf1368ff7320d482b",
+      "after": "9014b85564aac70fffb198627efc5479a9847b3fccab33ff713a0cba7f8d6174"
+    }
+  },
+  "measured_runtime_harness_support_all_unchanged": true,
+  "post_correction_local_gate": {
+    "command": "PYTHONPATH=src QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q tests/test_transform_ui.py",
+    "result": "44 passed in 4.01s",
+    "scope": "Focused local offscreen regressions; exact corrected-SHA four-platform source/frozen/native/package CI remains mandatory."
+  }
+}

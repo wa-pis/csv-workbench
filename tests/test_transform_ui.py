@@ -60,7 +60,7 @@ def environment(tmp_path, monkeypatch):
 @pytest.fixture
 def window(environment, tmp_path):
     source = tmp_path / 'input.csv'
-    with source.open('w', newline='') as output:
+    with source.open('w', encoding='utf-8', newline='') as output:
         writer = csv.writer(output)
         writer.writerow(('id', 'bucket', 'note', 'hidden'))
         writer.writerows((i, 'keep' if i % 2 else 'hide', f'  Value-{i}  ', f'secret-{i}')
@@ -177,7 +177,7 @@ def test_filtered_sorted_projected_unloaded_structural_targets_and_save(window):
     settle(window)
     window.save_document()
     settle(window)
-    with window.path.open(newline='') as source:
+    with window.path.open(encoding='utf-8', newline='') as source:
         saved = list(csv.DictReader(source))
     rows = {row['id']: row for row in saved}
     assert len(rows) == 1501 and '1499' not in rows
@@ -227,12 +227,14 @@ def test_multiple_checked_columns_freeze_original_filter_and_sort_identities(win
 def test_long_column_and_unicode_values_are_explicit_bounded_previews(window):
     column = 'column-' + 'z' * 5000
     source = window.path.parent / 'long.csv'
-    with source.open('w', newline='') as output:
+    with source.open('w', encoding='utf-8', newline='') as output:
         writer = csv.writer(output)
         writer.writerow((column,))
         writer.writerow((' ß' + 'x' * 5000,))
+    assert source.read_bytes() == (column + '\r\n ß' + 'x' * 5000 + '\r\n').encode('utf-8')
     window.load_view(source, Selection(), new_file=True)
     settle(window)
+    assert window.model.rows[0] == (' ß' + 'x' * 5000,)
     dialog = preview(window, column=column, operation='upper')
     assert checked(dialog) == (column,) and dialog.plan.cells == 1
     assert len(dialog.columns.item(0).text()) < 1100
@@ -385,7 +387,7 @@ def test_preview_rejects_changed_document_or_targets(window, change):
     select(window)
     dialog = preview(window)
     if change == 'source':
-        with window.path.open('a') as output:
+        with window.path.open('a', encoding='utf-8') as output:
             output.write('9999,keep,late,late\n')
     elif change == 'snapshot':
         window.source_snapshot = object()
@@ -532,7 +534,7 @@ def test_complete_unpublished_batch_is_disposed_with_retained_future(window, mon
         elif change == 'close':
             dialog.reject()
         elif change == 'source':
-            with window.path.open('a') as output:
+            with window.path.open('a', encoding='utf-8') as output:
                 output.write('9999,keep,late,late\n')
         else:
             window.selection = replace(window.selection, column_types=(('note', 'integer', False),))
@@ -766,7 +768,7 @@ def test_queued_preview_cancel_and_other_tab_stays_usable(environment, tmp_path,
     first = workspace.tabs.widget(0)
     second = workspace.add_document_tab()
     source = tmp_path / 'queued.csv'
-    source.write_text('value\n  first  \n  second  \n')
+    source.write_text('value\n  first  \n  second  \n', encoding='utf-8')
     first.load_view(source, Selection(), new_file=True)
     settle(first)
     second.load_view(source, Selection(), new_file=True)
