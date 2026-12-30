@@ -1,6 +1,7 @@
 """Payload-heavy narrow views retry only genuine allocation failures on disk."""
 
 import csv
+import os
 from concurrent.futures import CancelledError
 from contextlib import contextmanager
 from pathlib import Path
@@ -245,6 +246,9 @@ def test_atomic_csv_oom_retry_replaces_only_partial_output(tmp_path, monkeypatch
     original = source.read_bytes()
     destination.write_bytes(b"old destination")
     destination.chmod(0o640)
+    original_mode = destination.stat().st_mode & 0o777
+    if os.name == "posix":
+        assert original_mode == 0o640
     edits = {(0, 3): "edited;^", (2, -1): None, (NEW_ROW, 0): "100", (NEW_ROW, 2): "keep"}
     selection = Selection(filters=(("bucket", "keep"),), sort_column="id", descending=True,
                           visible_columns=("payload", "id"), column_order=("payload", "id"))
@@ -272,7 +276,7 @@ def test_atomic_csv_oom_retry_replaces_only_partial_output(tmp_path, monkeypatch
     assert attempts == [True] and destination.read_bytes() == expected.read_bytes()
     assert source.read_bytes() == original
     if save:
-        assert destination.stat().st_mode & 0o777 == 0o640
+        assert destination.stat().st_mode & 0o777 == original_mode
 
 
 @pytest.mark.parametrize("failure", ["cancel", "disk", "source"])

@@ -56,6 +56,12 @@ Cancellation is measured after **200 actual mapped target rows** or **2,048 actu
 
 A read-only deterministic differential audit compared 20,000 raw clipboard strings (seed 1427; comma/double-quote, tab/double-quote, semicolon/single-quote and pipe/tilde formats) with the existing complete `format_records(..., nullable=True)` parser plus explicit blank/ragged rejection. Inputs included quotes, CR/LF, delimiters, whitespace, Cyrillic and combining marks. Values and accept/reject outcomes agreed in all cases. This supplements focused tests; it does not establish final integration or standalone acceptance.
 
+## Cross-platform delivery correction
+
+The first CI run for `cefc668d9b58c29d092a0433e01d1b670aadccbc`, [run 52661430280](https://github.com/wa-pis/csv-workbench/actions/runs/52661430280), exposed a Windows-only assumption in the new Save permission regression: after requesting POSIX mode `0640`, Windows reports supported mode bits `0666`. The saved bytes and allocation fallback checks passed; only the hardcoded POSIX-mode assertion failed (**1,775 passed, 2 skipped, 1 failed in 347.97 s**). The [failure excerpt](ci-windows-permission-failure.txt) is retained separately from the local Cocoa limitation.
+
+The regression now captures actual destination mode bits immediately after the requested change and requires their exact preservation after Save on every platform. POSIX still explicitly requires `0640`; no test is skipped or permission-preservation check relaxed. **77 focused memory/Save/export/edit regressions passed in 3.15 s**, with Ruff and whitespace checks. Production runtime and benchmark files are unchanged, so the complete resource results and their hashes remain valid. A new exact-SHA four-platform CI run is required before closure.
+
 ## Evidence boundaries
 
 The clipboard limit is 4 MiB and 10,000 cells (including a selected external header); the source files contain 5/20 million rows. This stage does not promise a 20-million-row clipboard or a Python list of the full source. Preview has a 100-cell count limit; existing source-cell values retain their existing parser/storage size behavior rather than gaining a new per-cell byte cap. Resource results must therefore name the measured field-width profile. Byte-wide fixtures have six columns with a wide text payload; they are not thousands-of-columns measurements. Automated Qt/native CI checks are not manual GUI or VoiceOver acceptance. Keep any local native environment failures distinct from CI. Public release and fresh-download verification belong to `release-v0-3-0`.

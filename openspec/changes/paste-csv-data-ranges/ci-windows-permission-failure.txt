@@ -1,0 +1,58 @@
+2026-12-30T02:22:43.8885760Z ================================== FAILURES ===================================
+2026-12-30T02:22:43.8886992Z ____ test_atomic_csv_oom_retry_replaces_only_partial_output[whole-save-as] ____
+2026-12-30T02:22:43.8887470Z
+2026-12-30T02:22:43.8888085Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_atomic_csv_oom_retry_repl1')
+2026-12-30T02:22:43.8890308Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000012BCB8368A0>
+2026-12-30T02:22:43.8893731Z save = True
+2026-12-30T02:22:43.8893939Z
+2026-12-30T02:22:43.8894335Z     @pytest.mark.parametrize("save", [False, True], ids=["filtered-export", "whole-save-as"])
+2026-12-30T02:22:43.8895814Z     def test_atomic_csv_oom_retry_replaces_only_partial_output(tmp_path, monkeypatch, save):
+2026-12-30T02:22:43.8896666Z         source, destination = tmp_path / "source.csv", tmp_path / "target.csv"
+2026-12-30T02:22:43.8897240Z         fmt = CsvFormat(";", quote="^")
+2026-12-30T02:22:43.8897786Z         write_source(source, [("0", None, "keep", "\u0451\u0436\\nline", "hidden"),
+2026-12-30T02:22:43.8898548Z                               ("1", "", "drop", "second", "hidden"),
+2026-12-30T02:22:43.8899079Z                               ("2", "NULL", "keep", "last", "hidden")], fmt)
+2026-12-30T02:22:43.8899562Z         original = source.read_bytes()
+2026-12-30T02:22:43.8900004Z         destination.write_bytes(b"old destination")
+2026-12-30T02:22:43.8900455Z         destination.chmod(0o640)
+2026-12-30T02:22:43.8901148Z         edits = {(0, 3): "edited;^", (2, -1): None, (NEW_ROW, 0): "100", (NEW_ROW, 2): "keep"}
+2026-12-30T02:22:43.8901916Z         selection = Selection(filters=(("bucket", "keep"),), sort_column="id", descending=True,
+2026-12-30T02:22:43.8902699Z                               visible_columns=("payload", "id"), column_order=("payload", "id"))
+2026-12-30T02:22:43.8903419Z         outfmt = CsvFormat("\t", header=False, encoding="utf-16", quote="'")
+2026-12-30T02:22:43.8903977Z         expected = tmp_path / "expected.csv"
+2026-12-30T02:22:43.8904586Z         kwargs = {"selection": selection, "fmt": fmt, "output_format": outfmt, "save": save}
+2026-12-30T02:22:43.8905416Z         count = core.export_edited_csv(source, expected, edits, core.file_revision(source), **kwargs)
+2026-12-30T02:22:43.8906219Z         token, prepare, attempts = Cancellation(), core.write_wide_view, []
+2026-12-30T02:22:43.8906740Z
+2026-12-30T02:22:43.8907135Z         def fail_after_partial(_cursor, output, *_args, **_kwargs):
+2026-12-30T02:22:43.8907688Z             output.write_bytes(b"partial failed output")
+2026-12-30T02:22:43.8908332Z             raise duckdb.OutOfMemoryException("allocation failure during fetch")
+2026-12-30T02:22:43.8908883Z
+2026-12-30T02:22:43.8909187Z         def retry(*args):
+2026-12-30T02:22:43.8909564Z             output = args[4]
+2026-12-30T02:22:43.8910027Z             assert token.active is None and not output.exists()
+2026-12-30T02:22:43.8910587Z             assert destination.read_bytes() == b"old destination"
+2026-12-30T02:22:43.8911345Z             attempts.append(True)
+2026-12-30T02:22:43.8911897Z             return prepare(*args)
+2026-12-30T02:22:43.8912259Z
+2026-12-30T02:22:43.8912683Z         monkeypatch.setattr(core, "write_csv_rows", fail_after_partial)
+2026-12-30T02:22:43.8913285Z         monkeypatch.setattr(core, "write_wide_view", retry)
+2026-12-30T02:22:43.8913993Z         assert core.export_edited_csv(source, destination, edits, core.file_revision(source),
+2026-12-30T02:22:43.8914668Z                                      cancel=token, **kwargs) == count
+2026-12-30T02:22:43.8915294Z         assert attempts == [True] and destination.read_bytes() == expected.read_bytes()
+2026-12-30T02:22:43.8916100Z         assert source.read_bytes() == original
+2026-12-30T02:22:43.8916573Z         if save:
+2026-12-30T02:22:43.8916963Z >           assert destination.stat().st_mode & 0o777 == 0o640
+2026-12-30T02:22:43.8917484Z E           AssertionError: assert (33206 & 511) == 416
+2026-12-30T02:22:43.8918615Z E            +  where 33206 = os.stat_result(st_mode=33206, st_ino=2251799814479962, st_dev=9110942812979983837, st_nlink=1, st_uid=0, st_gid=0, st_size=124, st_atime=1798597111, st_mtime=1798597111, st_ctime=1798597111).st_mode
+2026-12-30T02:22:43.8920464Z E            +    where os.stat_result(st_mode=33206, st_ino=2251799814479962, st_dev=9110942812979983837, st_nlink=1, st_uid=0, st_gid=0, st_size=124, st_atime=1798597111, st_mtime=1798597111, st_ctime=1798597111) = stat()
+2026-12-30T02:22:43.8922233Z E            +      where stat = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_atomic_csv_oom_retry_repl1/target.csv').stat
+2026-12-30T02:22:43.8923114Z
+2026-12-30T02:22:43.8923357Z tests\test_editable_result_memory.py:275: AssertionError
+2026-12-30T02:22:43.8923923Z =========================== short test summary info ===========================
+2026-12-30T02:22:43.8925020Z FAILED tests/test_editable_result_memory.py::test_atomic_csv_oom_retry_replaces_only_partial_output[whole-save-as] - AssertionError: assert (33206 & 511) == 416
+2026-12-30T02:22:43.8926794Z  +  where 33206 = os.stat_result(st_mode=33206, st_ino=2251799814479962, st_dev=9110942812979983837, st_nlink=1, st_uid=0, st_gid=0, st_size=124, st_atime=1798597111, st_mtime=1798597111, st_ctime=1798597111).st_mode
+2026-12-30T02:22:43.8928467Z  +    where os.stat_result(st_mode=33206, st_ino=2251799814479962, st_dev=9110942812979983837, st_nlink=1, st_uid=0, st_gid=0, st_size=124, st_atime=1798597111, st_mtime=1798597111, st_ctime=1798597111) = stat()
+2026-12-30T02:22:43.8930001Z  +      where stat = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_atomic_csv_oom_retry_repl1/target.csv').stat
+2026-12-30T02:22:43.8931080Z ============ 1 failed, 1775 passed, 2 skipped in 347.97s (0:05:47) ============
+2026-12-30T02:22:44.4957475Z ##[error]Process completed with exit code 1.
