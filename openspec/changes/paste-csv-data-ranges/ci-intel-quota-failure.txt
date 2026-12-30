@@ -1,0 +1,18 @@
+2026-12-30T02:24:24.0731600Z =================================== FAILURES ===================================
+2026-12-30T02:24:24.0733200Z _________________ test_match_and_output_limits_abort_and_reap __________________
+2026-12-30T02:24:24.0733970Z
+2026-12-30T02:24:24.0734540Z     def test_match_and_output_limits_abort_and_reap():
+2026-12-30T02:24:24.0735640Z         before = child_pids()
+2026-12-30T02:24:24.0736750Z >       with pytest.raises(ValueError, match="candidate matches"):
+2026-12-30T02:24:24.0738180Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-30T02:24:24.0739350Z E       AssertionError: Regex pattern did not match.
+2026-12-30T02:24:24.0742390Z E         Expected regex: 'candidate matches'
+2026-12-30T02:24:24.0743570Z E         Actual message: 'Regex batch exceeded its 2-second deadline.'
+2026-12-30T02:24:24.0744140Z
+2026-12-30T02:24:24.0744430Z tests/test_search.py:200: AssertionError
+2026-12-30T02:24:24.0746620Z =========================== short test summary info ============================
+2026-12-30T02:24:24.0752600Z FAILED tests/test_search.py::test_match_and_output_limits_abort_and_reap - AssertionError: Regex pattern did not match.
+2026-12-30T02:24:24.0753850Z   Expected regex: 'candidate matches'
+2026-12-30T02:24:24.0754810Z   Actual message: 'Regex batch exceeded its 2-second deadline.'
+2026-12-30T02:24:24.0756100Z ================== 1 failed, 1777 passed in 441.57s (0:07:21) ==================
+2026-12-30T02:24:24.6375560Z ##[error]Process completed with exit code 1.

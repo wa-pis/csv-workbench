@@ -37,6 +37,29 @@ def _oversized_response(connection):
     connection.send_bytes(b"x" * (17 * 2**20))
 
 
+def _serve_with_small_quotas(connection):
+    # Spawn imports these modules afresh; only this test child's quotas change.
+    search.MATCH_LIMIT = 3
+    search.OUTPUT_BYTES = 8
+    search_worker.serve(connection)
+
+
+class _LazyCharacterMatch:
+    def __init__(self, position):
+        self.position = position
+
+    def span(self):
+        return self.position, self.position + 1
+
+
+class _LazyCharacterPattern:
+    """Exercise quota accounting without native per-match conversion overhead."""
+
+    def finditer(self, value, start=0):
+        for position in range(start, len(value)):
+            yield _LazyCharacterMatch(position)
+
+
 def child_pids():
     return {child.pid for child in multiprocessing.active_children()}
 
@@ -195,13 +218,38 @@ def test_response_limit_child_crash_and_pre_cancelled_request_cleanup(monkeypatc
     assert child_pids() == before
 
 
-def test_match_and_output_limits_abort_and_reap():
+def test_match_and_output_limits_abort_and_reap(monkeypatch):
     before = child_pids()
-    with pytest.raises(ValueError, match="candidate matches"):
-        replacement(["a" * 100_001], "a", "", regex=True)
-    with pytest.raises(ValueError, match="output cells"):
-        replacement(["a" * 9], "a", "b" * 2**20, regex=True)
+    monkeypatch.setattr(search_worker, "serve", _serve_with_small_quotas)
+    with (pytest.raises(ValueError, match="3 candidate matches"),
+          SearchMatcher(SearchSpec("a", regex=True), cancel=Cancellation(), replacement="") as matcher):
+        assert matcher.replacements(["aaa"]) == [("", 3)]
+        matcher.replacements(["aaaa"])
     assert child_pids() == before
+    with (pytest.raises(ValueError, match="8 UTF-8 bytes"),
+          SearchMatcher(SearchSpec("a", regex=True), cancel=Cancellation(), replacement="é" * 4) as matcher):
+        assert matcher.replacements(["a"]) == [("é" * 4, 1)]
+        matcher.replacements(["aa"])
+    assert child_pids() == before
+    assert search.MATCH_LIMIT == 100_000 and search.OUTPUT_BYTES == 8 * 2**20
+
+
+def test_default_candidate_quota_allows_exactly_100000_matches():
+    pattern = _LazyCharacterPattern()
+    assert search.MATCH_LIMIT == 100_000
+    assert sum(1 for _ in search_worker._spans(pattern, "a" * 100_000, False)) == 100_000
+    with pytest.raises(ValueError, match="100,000 candidate matches"):
+        sum(1 for _ in search_worker._spans(pattern, "a" * 100_001, False))
+
+
+def test_default_output_quota_counts_exact_utf8_bytes():
+    pattern = _LazyCharacterPattern()
+    assert search.OUTPUT_BYTES == 8 * 2**20
+    exact = "é" * (4 * 2**20)
+    output, count = search_worker._replace(pattern, "a", [(False, exact)], False, False)
+    assert output == exact and count == 1 and len(output.encode("utf-8")) == 8 * 2**20
+    with pytest.raises(ValueError, match="8,388,608 UTF-8 bytes"):
+        search_worker._replace(pattern, "a", [(False, exact + "x")], False, False)
 
 
 def test_frozen_smoke_exercises_native_service_and_active_cancellation():
