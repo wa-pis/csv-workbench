@@ -114,6 +114,20 @@ Under **F → Choose values…**, you can select several exact values in a colum
 
 **Unique values…** shows distinct values and their frequencies across the whole current result. **Only values occurring once** keeps values with a frequency of 1. While scrolling, the table holds up to 600 rows; sorted results and frequencies are stored temporarily on disk. Millions of distinct values are counted in partitions to reduce peak RAM; additional passes can increase elapsed time and temporary disk usage. The value-filter list uses the same calculation and reads prepared pages without sorting the whole result again. [Benchmarks on 5/20 million rows](../openspec/changes/archive/2026-12-08-bound-csv-distinct-memory/benchmarks.md) show this tradeoff; the engine budget is not a limit on the whole process's RAM.
 
+### Profile an entire column
+
+Available in main / v0.3 development builds. Right-click an ordinary or pinned CSV column header and choose **Column Profile…**, or use the current-column action in the **Edit** menu. The modeless panel analyzes the entire current filtered view, including unloaded rows, unsaved edits and added/deleted rows. It keeps every active filter, including filters on the profiled column. SQL and Unique result tabs use their existing analysis tools.
+
+The panel follows that column's **Column Types…** validation rule, defaulting to Text with NULL allowed. It shows rows, NULL, empty strings, distinct non-NULL raw values and validation errors. The empty string counts as a distinct raw value; NULL does not. Validation errors can overlap NULL when NULL is disallowed and empty strings for non-text types, so these counts are not additive. “Valid nonempty” excludes both NULL and empty strings.
+
+Top values show at most 20 entries, including a separate NULL entry, ordered by frequency and then raw text for ties. Numeric/date profiles also show exact extrema and at most 64 equal-frequency bins. Equal typed values stay together: `1`, `+01` and `1.0` remain distinct raw strings but share a Number histogram group. Bin widths can differ. Text and Boolean profiles do not have a numeric/date histogram. Long labels explicitly show truncation and the original character count; calculations still use complete values.
+
+Numeric sums use exact decimal/integer arithmetic within a documented **16,384-digit input-span/carry budget**. Wider spans produce **Unavailable** with a reason while counts, extrema and bins still complete. Number validity matches validation, and tiny nonzero decimals are preserved even below binary floating-point range. Average uses at most **38 significant digits**, half-even rounding; `≈` explicitly marks a rounded result. **Empty** differs from a sum of zero. Compact output also has a bounded representation length; exceeding it produces a reason rather than a misleading numeric value.
+
+Use **Stop** or the main **Cancel** button to stop queued or running work, and **Refresh** to retry. Other tabs remain usable. Changes to data, filters, type settings or the source invalidate obsolete profiles; scrolling and column layout do not change distributions. Completed summaries have a small bounded cache. Profiles are read-only and add no Undo step; type settings continue to persist through existing sessions and recovery.
+
+The [5/20-million-row profile report](../openspec/changes/profile-csv-columns/benchmarks.md) records the tested inputs, exact-result checks and resource limits. High-cardinality profiles use temporary disk. The engine's 512 MiB connection budget does not cap total application memory; a maximum-width field can also affect transient parsing and comparison memory.
+
 <a id="выделение-и-контекстное-меню"></a>
 
 ## Selection and context menu

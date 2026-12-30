@@ -102,6 +102,7 @@ from csv_workbench.operator_filter_ui import OperatorFilterDialog, OperatorFilte
 from csv_workbench.paste import MIME_TYPE, encode_mime
 from csv_workbench.paste_ui import CLIPBOARD_BYTES, PastePreviewDialog
 from csv_workbench.presets import FormatPresets, export_format_presets, import_format_presets
+from csv_workbench.profile_ui import ColumnProfileController, filter_state
 from csv_workbench.recent import (
     clear_recent_files,
     recent_files,
@@ -146,7 +147,7 @@ from csv_workbench.validation import TYPES, cell_error, parse_rules, validate_cs
 
 ROOT_INDEX = QModelIndex()
 BUFFER_ROWS = PAGE_SIZE * 3
-JOB_NAMES = ("view_job", "count_job", "page_job", "find_job", "export_job", "query_job", "save_job", "text_job", "compare_job", "completion_job", "validation_job", "aggregate_job", "range_job", "review_job")
+JOB_NAMES = ("view_job", "count_job", "page_job", "find_job", "export_job", "query_job", "save_job", "text_job", "compare_job", "completion_job", "validation_job", "aggregate_job", "range_job", "review_job", "profile_job")
 FIND_COLORS = {
     Qt.ItemDataRole.BackgroundRole: QBrush(QColor("#ffe38a")),
     Qt.ItemDataRole.ForegroundRole: QBrush(QColor("#242424")),
@@ -635,6 +636,8 @@ class MainWindow(QMainWindow):
         self.completion_request = None
         self.aggregate_job = None
         self.aggregate_result = None
+        self.profile_job = None
+        self.column_profile = ColumnProfileController(self)
         self.range_job = None
         self.range_request = None
         self.paste_dialog = None
@@ -735,6 +738,8 @@ class MainWindow(QMainWindow):
         self.columns_action.setEnabled(False)
         self.column_types_action = edit_menu.addAction('Column Types / Validation…', self.configure_column_types)
         self.validate_action = edit_menu.addAction('Validate Current Selection', self.start_validation)
+        self.profile_action = edit_menu.addAction('Column Profile…', self.show_column_profile)
+        self.profile_action.setEnabled(False)
         for action in (self.save_action, self.save_as_action, self.undo_action, self.redo_action):
             action.setEnabled(False)
         self.copy_action = edit_menu.addAction("Copy range", self.copy_range)
@@ -1116,9 +1121,12 @@ class MainWindow(QMainWindow):
         section = header.logicalIndexAt(point)
         menu = QMenu(self)
         pin = None
+        profile = None
         sort_types = {}
         if section >= 0:
             name = self.model.headers[section]
+            profile = menu.addAction('Column Profile…')
+            profile.setEnabled(self.profile_action.isEnabled())
             pinned = name in self.selection.pinned_columns
             pin = menu.addAction("Unpin Column" if pinned else "Pin Column Left")
             types = menu.addMenu('Sort Values As')
@@ -1137,7 +1145,9 @@ class MainWindow(QMainWindow):
         menu.addAction(self.columns_action)
         menu.addAction(self.column_types_action)
         action = menu.exec(header.viewport().mapToGlobal(point))
-        if pin is not None and action == pin:
+        if profile is not None and action == profile:
+            self.show_column_profile(name)
+        elif pin is not None and action == pin:
             pins = self.selection.pinned_columns
             pins = tuple(column for column in pins if column != name) if pinned else (*pins, name)
             self.selection = replace(self.selection, pinned_columns=pins)
@@ -1675,6 +1685,7 @@ class MainWindow(QMainWindow):
     def cancel_operations(self):
         self.completion_delegate.dismiss()
         self.highlights.cancel()
+        self.column_profile.stop()
         if self.column_values_dialog is not None:
             self.column_values_dialog.cancel_search()
         self.keyboard_target = None
@@ -1708,6 +1719,7 @@ class MainWindow(QMainWindow):
         if self.workspace and self.workspace.destination_busy(destination, except_document=self):
             QMessageBox.warning(self, "Save CSV", "The destination is open or being written in another tab.")
             return
+        self.column_profile.invalidate('Saving CSV. Refresh after saving to calculate a current profile.')
         self.reset_find()
         if self.page_job is not None:
             self.page_job[0].cancel()
@@ -1851,6 +1863,14 @@ class MainWindow(QMainWindow):
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
         dialog.exec()
+
+    def show_column_profile(self, column=None):
+        if not isinstance(column, str):
+            current = self.table.currentIndex()
+            column = (self.model.headers[current.column()] if current.isValid()
+                      else self.model.headers[0] if self.model.headers else None)
+        if column is not None:
+            self.column_profile.show(column)
 
     def show_record(self):
         if not self.record_action.isEnabled():
@@ -3156,6 +3176,7 @@ class MainWindow(QMainWindow):
             )
 
     def refresh_after_edit(self, history):
+        self.column_profile.invalidate('Edits changed. Refresh to calculate a current profile.')
         self.clear_virtual_range()
         self.invalidate_aggregate()
         self.invalidate_validation()
@@ -3220,6 +3241,9 @@ class MainWindow(QMainWindow):
             return
 
         self.review_navigation = None
+        if (new_file or reloading or distinct is not None or path != self.path
+                or filter_state(selection) != filter_state(self.selection)):
+            self.column_profile.invalidate(clear_cache=new_file)
         self.clear_virtual_range()
         self.invalidate_aggregate()
         self.invalidate_validation()
@@ -4011,6 +4035,9 @@ class MainWindow(QMainWindow):
                 continue
             token, future = job
             setattr(self, name, None)
+            if name == 'profile_job':
+                self.column_profile.collect(token, future)
+                continue
             if (name == 'range_job' and self.range_request is not None
                     and self.range_request[0] == 'paste'):
                 if self.paste_dialog is not None:
@@ -4187,6 +4214,7 @@ class MainWindow(QMainWindow):
                 action.setEnabled(False)
 
     def update_status(self):
+        self.column_profile.sync()
         def progress_for(job, label):
             if job is None:
                 return ""
@@ -4210,6 +4238,7 @@ class MainWindow(QMainWindow):
         self.view_mode.setEnabled(available)
         self.compare_action.setEnabled(available and self.compare_job is None and self.distinct is None)
         can_manage_columns = available and self.distinct is None
+        self.profile_action.setEnabled(self.column_profile.ready() and bool(self.model.headers))
         self.columns_action.setEnabled(can_manage_columns)
         self.column_types_action.setEnabled(can_manage_columns)
         self.validate_action.setEnabled(can_manage_columns and self.validation_job is None
@@ -4279,6 +4308,7 @@ class MainWindow(QMainWindow):
                 (self.completion_job, "Completing values"),
                 (self.validation_job, "Validating selection"),
                 (self.aggregate_job, "Aggregating selection"),
+                (self.profile_job, "Profiling column"),
                 (self.range_job, "Processing full selection"),
                 (self.review_job, "Reviewing unsaved changes"),
                 (self.view_job, "Reading CSV"),
@@ -4329,6 +4359,7 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
 
     def shutdown_document(self):
+        self.column_profile.shutdown()
         if self.paste_dialog is not None:
             self.paste_dialog.reject()
         self.source_poll.stop()

@@ -1,0 +1,136 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/agrudin/dev/csv-workbench
+configfile: pyproject.toml
+collected 1906 items
+
+tests/test_accessibility.py .............                                [  0%]
+tests/test_accessibility_smoke_diagnostics.py ...............            [  1%]
+tests/test_aggregate.py ....                                             [  1%]
+tests/test_aggregate_ui.py ........                                      [  2%]
+tests/test_app_diagnostics.py ..........................                 [  3%]
+tests/test_cancellation.py ..                                            [  3%]
+tests/test_change_review.py ..............................               [  5%]
+tests/test_change_review_integration.py ....                             [  5%]
+tests/test_column_profile.py ........................................... [  7%]
+..........                                                               [  8%]
+tests/test_column_profile_ui.py .......................                  [  9%]
+tests/test_column_value_filters.py ..................................... [ 11%]
+......                                                                   [ 11%]
+tests/test_column_value_persistence.py ................................. [ 13%]
+.........                                                                [ 13%]
+tests/test_column_values.py .....................                        [ 14%]
+tests/test_column_values_paging.py ....................                  [ 15%]
+tests/test_column_values_ui.py ..............                            [ 16%]
+tests/test_compare.py ...........................                        [ 18%]
+tests/test_completion.py .........                                       [ 18%]
+tests/test_completion_ui.py ...........                                  [ 19%]
+tests/test_core.py .......                                               [ 19%]
+tests/test_csv_cache.py ..........................                       [ 20%]
+tests/test_csv_format.py .....................................           [ 22%]
+tests/test_csv_normalization.py ........................................ [ 24%]
+...................                                                      [ 25%]
+tests/test_desktop_entry.py ............                                 [ 26%]
+tests/test_desktop_packaging.py ........                                 [ 26%]
+tests/test_disk_edits.py .................                               [ 27%]
+tests/test_disk_result.py ........                                       [ 28%]
+tests/test_editable_result_memory.py ................................... [ 30%]
+..                                                                       [ 30%]
+tests/test_edits.py .....                                                [ 30%]
+tests/test_encoding.py ......                                            [ 30%]
+tests/test_export.py ...................                                 [ 31%]
+tests/test_filter_ops.py ............................................... [ 34%]
+.....................................                                    [ 36%]
+tests/test_filter_ops_consumers.py ................................      [ 37%]
+tests/test_filter_ops_persistence.py .....................               [ 38%]
+tests/test_filter_ops_ui.py .............                                [ 39%]
+tests/test_find.py ...                                                   [ 39%]
+tests/test_grid_polish.py .......................                        [ 41%]
+tests/test_keyboard_trace.py ....                                        [ 41%]
+tests/test_macos_accessibility.py F                                      [ 41%]
+tests/test_mixed_csv_lines.py .....................                      [ 42%]
+tests/test_multi_filter.py .............                                 [ 43%]
+tests/test_multisort.py ...                                              [ 43%]
+tests/test_partitioned_distinct.py .........................             [ 44%]
+tests/test_paste.py .................................................... [ 47%]
+...........                                                              [ 47%]
+tests/test_paste_ui.py .........................................         [ 50%]
+tests/test_presets.py .........                                          [ 50%]
+tests/test_profile_numbers.py .......................................... [ 52%]
+........                                                                 [ 53%]
+tests/test_projection_edits_ui.py ......                                 [ 53%]
+tests/test_recent.py ....                                                [ 53%]
+tests/test_record_integration.py ........                                [ 54%]
+tests/test_record_ui.py .........                                        [ 54%]
+tests/test_recovery.py .................                                 [ 55%]
+tests/test_reload.py .......................                             [ 56%]
+tests/test_reload_ui.py .........................                        [ 57%]
+tests/test_replace.py ............                                       [ 58%]
+tests/test_review_recovery.py .......................                    [ 59%]
+tests/test_search.py ................................................... [ 62%]
+.                                                                        [ 62%]
+tests/test_search_consumers.py ........................                  [ 63%]
+tests/test_search_packaging.py ..........                                [ 64%]
+tests/test_search_ui.py ............................                     [ 65%]
+tests/test_selection_range.py .......................................... [ 67%]
+.                                                                        [ 67%]
+tests/test_session.py ........                                           [ 68%]
+tests/test_sql.py ..........................................             [ 70%]
+tests/test_sql_completion.py ........................................... [ 72%]
+........................................................                 [ 75%]
+tests/test_sql_editor_ui.py .............................                [ 77%]
+tests/test_sql_history.py ...............                                [ 78%]
+tests/test_sql_query_dialog.py .........                                 [ 78%]
+tests/test_sql_results.py ..................................             [ 80%]
+tests/test_sql_results_ui.py ........                                    [ 80%]
+tests/test_sql_sort.py ................................................. [ 83%]
+.....                                                                    [ 83%]
+tests/test_structured_value.py ......................................... [ 85%]
+..........                                                               [ 86%]
+tests/test_structured_value_integration.py ...............               [ 87%]
+tests/test_tabs.py ................                                      [ 87%]
+tests/test_text_formats.py .......                                       [ 88%]
+tests/test_typed_sort.py ............................................... [ 90%]
+                                                                         [ 90%]
+tests/test_typed_sort_persistence.py ..........                          [ 91%]
+tests/test_typed_sort_ui.py .....                                        [ 91%]
+tests/test_ui.py ..........................................              [ 93%]
+tests/test_validation.py .......................                         [ 94%]
+tests/test_validation_ui.py ......                                       [ 95%]
+tests/test_virtual_selection_ui.py .....                                 [ 95%]
+tests/test_wide_consumer_ui.py ..                                        [ 95%]
+tests/test_wide_consumers.py .......                                     [ 96%]
+tests/test_wide_operations.py ................                           [ 96%]
+tests/test_wide_preview.py ......................                        [ 98%]
+tests/test_wide_result.py .......................                        [ 99%]
+tests/test_wide_schema.py ..............                                 [ 99%]
+tests/test_wide_ui.py .                                                  [100%]
+
+=================================== FAILURES ===================================
+_____ test_native_table_accessibility_survives_selection_and_model_resets ______
+
+    @pytest.mark.skipif(sys.platform != 'darwin', reason='Cocoa accessibility is macOS-only')
+    def test_native_table_accessibility_survives_selection_and_model_resets():
+        result = subprocess.run(
+            [sys.executable, '-m', 'csv_workbench.main', '--accessibility-smoke-test'],
+            env={**os.environ, 'QT_QPA_PLATFORM': 'cocoa'},
+            capture_output=True, text=True, timeout=60, check=False,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: {"accessibility_phase": "application-create-start", "elapsed_seconds": 8.537499525118619e-05}
+E         {"accessibility_phase": "application-create-end", "elapsed_seconds": 0.14555250000557862}
+E         {"accessibility_phase": "legacy-start", "elapsed_seconds": 0.145620916999178, "pinned": false}
+E         PasteBoard: Error creating pasteboard: com.apple.pasteboard.clipboard [-4960]
+E         PasteBoard: Error creating pasteboard: com.apple.pasteboard.find [-4960]
+E         2026-12-30 07:33:34.755 python[36976:3468821] Error received in message reply handler: Connection invalid
+E         2026-12-30 07:33:34.755 python[36976:3468826] Connection Invalid error for service com.apple.hiservices-xpcservice.
+E         2026-12-30 07:33:34.773 python[36976:3468821] _LSModifyNotification(result->notificationID, keyCount, codesToSet, 0, NULL, NULL, NULL) returned error -50 on line 282 in NotificationTracker *createTrackerForMask(KeyMask, id, CFTypeRef)
+E         Cannot create window: no screens available
+E
+E       assert -6 == 0
+E        +  where -6 = CompletedProcess(args=['/Users/agrudin/dev/csv-workbench/.venv/bin/python', '-m', 'csv_workbench.main', '--accessibili...82 in NotificationTracker *createTrackerForMask(KeyMask, id, CFTypeRef)\nCannot create window: no screens available\n').returncode
+
+tests/test_macos_accessibility.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_macos_accessibility.py::test_native_table_accessibility_survives_selection_and_model_resets
+================== 1 failed, 1905 passed in 62.09s (0:01:02) ===================

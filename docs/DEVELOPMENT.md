@@ -35,6 +35,7 @@ sudo apt-get install -y libegl1 libxcb-cursor0 libxkbcommon-x11-0
 | CSV formats, queries, and results on disk | [`core.py`](../src/csv_workbench/core.py), [`wide.py`](../src/csv_workbench/wide.py), [`csv_cache.py`](../src/csv_workbench/csv_cache.py) |
 | Edits, history, and recovery | [`edits.py`](../src/csv_workbench/edits.py), [`recovery.py`](../src/csv_workbench/recovery.py), [`reload.py`](../src/csv_workbench/reload.py) |
 | Search and replacement | [`search.py`](../src/csv_workbench/search.py), [`search_worker.py`](../src/csv_workbench/search_worker.py), [`search_ui.py`](../src/csv_workbench/search_ui.py), [`replace.py`](../src/csv_workbench/replace.py) |
+| Whole-view column profiles | [`column_profile.py`](../src/csv_workbench/column_profile.py), [`profile_numbers.py`](../src/csv_workbench/profile_numbers.py), [`profile_ui.py`](../src/csv_workbench/profile_ui.py) |
 | SQL | [`sql_source.py`](../src/csv_workbench/sql_source.py), [`sql_results.py`](../src/csv_workbench/sql_results.py), [`sql_sort.py`](../src/csv_workbench/sql_sort.py), [`sql_completion.py`](../src/csv_workbench/sql_completion.py) |
 | Sessions and settings | [`session.py`](../src/csv_workbench/session.py), [`presets.py`](../src/csv_workbench/presets.py), [`recent.py`](../src/csv_workbench/recent.py) |
 
@@ -56,7 +57,7 @@ When specifications change, run the installed OpenSpec CLI:
 openspec validate --all --strict
 ```
 
-The quick smoke test exercises the real open and export path with reference data:
+The quick smoke test exercises real opening/export, spawned RE2, clipboard paste/history/Save and edited whole-view column profiles with reference data:
 
 ```sh
 uv run --locked --extra desktop csv-workbench --smoke-test
@@ -112,6 +113,8 @@ uv run --locked --extra desktop python scripts/benchmark_multitab.py wide-500000
 ```
 
 Scripts that use `resource` target macOS/Linux. Check the CSV schema against the relevant report section. Changes to large-data processing should include measurements of elapsed time, peak RSS, and temporary disk usage on 5 and 20 million rows. State the proportion of rows selected, data width, number of unique values, engine versions, and whether Qt is included in the measurement. DuckDB's memory budget is not a limit on the whole application's RSS.
+
+Column profiles use disk-backed raw frequencies and typed ordering, with bounded batches, top values, bins and completed-summary caching. Their [separate report](../openspec/changes/profile-csv-columns/benchmarks.md) distinguishes operation-process HWM from sampled process-tree RSS, raw visible temporary disk from the retained-evidence adjustment, and coordinated cooperative cancellation from unpaused native COPY cancellation. The independent verifier checks every actual frequency group and typed input weight, not just top values or a small preview. Keep the complete raw result and frozen source hashes when repeating this profile; do not run local tests or builds alongside timed workers.
 
 Clipboard paste has separate input limits: 4 MiB and 10,000 decoded cells. Its large-source measurements exercise whole-view target preparation and atomic disk-backed edits on 5/20-million-row files, not a clipboard containing millions of rows. Keep owned versus borrowed prepared-view cleanup explicit, verify original target identities independently, and include append refusal/approval, sparse all-NULL rows, one Undo/Redo and whole-document Save under a filter. Python 3.12's CSV reader does not distinguish quoted and bare empty fields by itself; clipboard parsing must retain the shared quote-aware NULL contract without mutating the process-global field-size limit in the threaded application.
 

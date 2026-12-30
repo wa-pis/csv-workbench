@@ -89,6 +89,9 @@ def _run(diagnostics) -> int:
     if diagnostics is not None:
         diagnostics.record('window_shown')
     if smoke:
+        from decimal import Decimal
+
+        from csv_workbench.column_profile import profile_csv_column
         from csv_workbench.core import save_csv
         from csv_workbench.edits import NEW_ROW, DiskEdits
         from csv_workbench.paste import PasteData, encode_mime, parse_clipboard, preview_paste
@@ -154,6 +157,28 @@ def _run(diagnostics) -> int:
                 return 1
             if paste_source.read_bytes() != before_bytes:
                 return 1
+            profile = profile_csv_column(
+                paste_source, Selection(visible_columns=("id",)), batch.after, "hidden",
+                kind="text", nullable=False,
+            )
+            if (profile.rows, profile.nulls, profile.empty, profile.raw_distinct,
+                    profile.invalid, profile.nonempty_invalid) != (3, 1, 0, 2, 1, 0):
+                return 1
+            if [(item.value.text, item.frequency) for item in profile.top] != [
+                ("keep", 1), ("secret", 1), (None, 1),
+            ]:
+                return 1
+            numeric = profile_csv_column(
+                paste_source, Selection(filters=(("id", "002"),)), batch.after, "id",
+                kind="integer",
+            )
+            if (numeric.rows != 1 or numeric.total.status != "exact"
+                    or Decimal(numeric.total.value) != 2 or numeric.average.status != "exact"
+                    or Decimal(numeric.average.value) != 2
+                    or sum(item.count for item in numeric.histogram) != 1):
+                return 1
+            print("Verified column profile smoke: whole-view edits, hidden columns, NULL, "
+                  "exact arithmetic, filters and bounded distributions", flush=True)
             plan.close()
             print("Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save", flush=True)
             columns = [f"n{index}" for index in range(4000)]
