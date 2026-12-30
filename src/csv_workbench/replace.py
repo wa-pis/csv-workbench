@@ -50,7 +50,8 @@ class ReplacementPlan:
 
 @contextmanager
 def replacement_rows(source, columns, selection, edits, visible, needle, *, cancel, fmt, search=None):
-    if len(columns) > core.WIDE_CSV_COLUMNS:
+    logical_columns = core.effective_columns(columns, edits)
+    if max(len(columns), len(logical_columns)) > core.WIDE_CSV_COLUMNS:
         from csv_workbench.wide import prepare_wide_result
 
         result = prepare_wide_result(source, columns, selection, edits, cancel=cancel, fmt=fmt)
@@ -62,7 +63,7 @@ def replacement_rows(source, columns, selection, edits, visible, needle, *, canc
             connection, source, selection, edits, fmt, cancel=cancel, columns=columns,
         )
         position_name = '__csv_replace_position'
-        while position_name.casefold() in {name.casefold() for name in columns}:
+        while position_name.casefold() in {name.casefold() for name in logical_columns}:
             position_name += '_'
         identifier = quote_identifier(position_name)
         search = search or SearchSpec(needle)
@@ -101,12 +102,13 @@ def preview_replacement(path, selection, edits, needle, replacement, *, first=Fa
     try:
         with SearchMatcher(search, cancel=cancel, replacement=replacement) as matcher, \
                 utf8_source(path, cancel, fmt) as source:
-            columns = core.source_columns(source, cancel, fmt)
+            physical_columns = core.source_columns(source, cancel, fmt)
+            columns = core.effective_columns(physical_columns, edits)
             visible = [name for name in selection.ordered_columns(columns)
                        if selection.visible_columns is None or name in selection.visible_columns]
             indices = {name: column for column, name in enumerate(columns)}
             scope = scope_indices(visible, search)
-            with replacement_rows(source, columns, selection, edits, visible, needle,
+            with replacement_rows(source, physical_columns, selection, edits, visible, needle,
                                   cancel=cancel, fmt=fmt, search=search) as rows, (
                 Path(scratch.name) / "changes.jsonl"
             ).open("w", encoding="utf-8") as output:

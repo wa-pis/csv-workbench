@@ -484,6 +484,16 @@ def source_columns(source, cancel, fmt):
         return csv_columns(connection, source, fmt, cancel=cancel)
 
 
+def effective_columns(columns, edits):
+    """Resolve a document schema against its unchanged physical CSV baseline."""
+    schema = getattr(edits, "schema", None)
+    if schema is None:
+        return list(columns)
+    if tuple(columns) != tuple(schema.base_headers):
+        raise ValueError("The source CSV schema changed. Reload it before applying column edits.")
+    return list(schema.headers)
+
+
 @retry_csv_read
 def read_columns(path, *, cancel=None, fmt=CsvFormat()):
     cancel = cancel or Cancellation()
@@ -545,13 +555,27 @@ def editable_query(connection, source, selection, edits, fmt=CsvFormat(), *, can
     pattern = csv_pattern(source)
     if columns is None:
         columns = csv_columns(connection, source, fmt, cancel=cancel)
+    physical_columns = columns
+    columns = effective_columns(physical_columns, edits)
+    schema = getattr(edits, "schema", None)
     name = "__csv_source_row"
     folded = {column.casefold() for column in columns}
     while name.casefold() in folded:
         name += "_"
     row_id = quote_identifier(name)
     edited_columns = edits.columns if isinstance(edits, DiskEdits) else {col for _, col in edits}
-    scan = f"(SELECT row_number() OVER () - 1 AS {row_id}, * FROM {fmt.source})"
+    source_fields, defaults, row_defaults = "*", [], []
+    if schema is not None:
+        fields = []
+        for column in schema.columns:
+            if column.source_index is None:
+                value = "?::VARCHAR"
+                defaults.append(column.default)
+            else:
+                value = quote_identifier(physical_columns[column.source_index])
+            fields.append(f"{value} AS {quote_identifier(column.name)}")
+        source_fields = ", ".join(fields)
+    scan = f"(SELECT row_number() OVER () - 1 AS {row_id}, {source_fields} FROM {fmt.source})"
     if edits:
         if isinstance(edits, DiskEdits):
             edits.load(connection, cancel=cancel or Cancellation())
@@ -584,7 +608,14 @@ def editable_query(connection, source, selection, edits, fmt=CsvFormat(), *, can
             patches = "(SELECT rid, map(list(col), list(val)) AS cells FROM cell_edits GROUP BY rid)"
             deleted = f"map_contains(p.cells, {DELETED_COLUMN})"
         if (edits.structural if isinstance(edits, DiskEdits) else any(row >= NEW_ROW for row, _ in edits)):
-            blanks = ", ".join(f"NULL::VARCHAR AS {quote_identifier(col)}" for col in columns)
+            fields = []
+            for index, col in enumerate(columns):
+                value = "NULL::VARCHAR"
+                if schema is not None and schema.columns[index].source_index is None:
+                    value = "?::VARCHAR"
+                    row_defaults.append(schema.columns[index].default)
+                fields.append(f"{value} AS {quote_identifier(col)}")
+            blanks = ", ".join(fields)
             scan = f"({scan} UNION ALL SELECT rid, {blanks} FROM {patches} WHERE rid >= {NEW_ROW})"
         scan = (
             f"(SELECT s.{row_id}, {projection} FROM {scan} s LEFT JOIN "
@@ -594,14 +625,14 @@ def editable_query(connection, source, selection, edits, fmt=CsvFormat(), *, can
     sql, values = selection_sql(columns, selection, source=scan, row_id=row_id)
     if ordered and edits and selection.sort_column is None:
         sql += f" ORDER BY {row_id}"
-    return sql, [pattern, *values]
+    return sql, [*defaults, pattern, *row_defaults, *values]
 
 
 @retry_csv_read
 def read_editable_page(path, offset, selection, edits, *, cancel, fmt=CsvFormat(), limit=PAGE_SIZE):
     with utf8_source(path, cancel, fmt) as source:
         columns = source_columns(source, cancel, fmt)
-        if len(columns) > WIDE_CSV_COLUMNS:
+        if max(len(columns), len(effective_columns(columns, edits))) > WIDE_CSV_COLUMNS:
             from csv_workbench.wide import prepare_wide_result
 
             result = prepare_wide_result(
@@ -636,7 +667,7 @@ def prepare_editable_result(
 ):
     with utf8_source(path, cancel, fmt) as source:
         columns = source_columns(source, cancel, fmt)
-        if len(columns) > WIDE_CSV_COLUMNS:
+        if max(len(columns), len(effective_columns(columns, edits))) > WIDE_CSV_COLUMNS:
             from csv_workbench.wide import prepare_wide_result
 
             return prepare_wide_result(
@@ -826,7 +857,8 @@ def write_wide_view(source, columns, selection, edits, output, fmt, output_forma
     if selection == Selection():
         with closing(effective_rows(source, columns, edits, cancel=cancel, fmt=fmt)) as rows:
             return write_csv_records(
-                columns, (row for _, row in rows), output, output_format, cancel,
+                effective_columns(columns, edits), (row for _, row in rows),
+                output, output_format, cancel,
             )
     result = prepare_wide_result(
         source, columns, selection, edits, cancel=cancel, fmt=fmt,
@@ -915,7 +947,7 @@ def export_text(
         output = Path(scratch) / "export"
         with utf8_source(source, cancel, fmt) as decoded:
             columns = source_columns(decoded, cancel, fmt)
-            if len(columns) > WIDE_CSV_COLUMNS:
+            if max(len(columns), len(effective_columns(columns, edits))) > WIDE_CSV_COLUMNS:
                 from csv_workbench.wide import prepare_wide_result
 
                 result = prepare_wide_result(
@@ -1014,7 +1046,11 @@ def export_edited_csv(
         output = Path(scratch) / "edited.csv"
         with utf8_source(source, cancel, fmt) as decoded:
             columns = source_columns(decoded, cancel, fmt)
-            if len(columns) > WIDE_CSV_COLUMNS:
+            if (save and getattr(edits, "schema", None) is not None
+                    or max(len(columns), len(effective_columns(columns, edits))) > WIDE_CSV_COLUMNS):
+                # Schema Save has source order, not a result order. Stream the
+                # physical baseline and sparse patches instead of collecting or
+                # sorting the entire expanded payload inside DuckDB.
                 count = write_wide_view(
                     decoded, columns, selection, edits,
                     output, fmt, fmt if save else output_format, cancel,
@@ -1103,7 +1139,7 @@ def find_csv_cell(
             )
     with utf8_source(path, cancel, fmt) as source:
         source_headers = source_columns(source, cancel, fmt)
-        if len(source_headers) > WIDE_CSV_COLUMNS:
+        if max(len(source_headers), len(effective_columns(source_headers, edits))) > WIDE_CSV_COLUMNS:
             prepared = prepare_wide_result(
                 source, source_headers, selection, edits, cancel=cancel, fmt=fmt,
             )

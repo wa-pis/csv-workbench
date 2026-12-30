@@ -1,6 +1,7 @@
 """Disk-backed immutable edit generations and constant-size Undo snapshots."""
 
 import json
+import shutil
 import sqlite3
 from collections.abc import MutableMapping
 from contextlib import closing, contextmanager
@@ -9,6 +10,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import RLock
 from weakref import finalize
+
+from csv_workbench.schema import MAX_COLUMN_ID, MAX_SCHEMA_REVISION, DocumentSchema
 
 MISSING = object()
 NEW_ROW = 1 << 62
@@ -37,6 +40,19 @@ class EditStore:
         db.execute("PRAGMA cache_size=-8192")
         db.execute("PRAGMA temp_store=FILE")
         return db
+
+    def allocate(self, key, minimum):
+        """Reserve identities across Undo branches; old databases migrate lazily."""
+        with self.lock, self.db:
+            self.db.execute('CREATE TABLE IF NOT EXISTS schema_sequence (key TEXT PRIMARY KEY, next INTEGER NOT NULL)')
+            row = self.db.execute('SELECT next FROM schema_sequence WHERE key=?', (key,)).fetchone()
+            value = max(minimum, row[0] if row else minimum)
+            if key == 'column' and value >= MAX_COLUMN_ID:
+                raise ValueError('The document has exhausted its column identities.')
+            if key == 'revision' and value >= MAX_SCHEMA_REVISION:
+                raise ValueError('The document has exhausted its schema revisions.')
+            self.db.execute('INSERT OR REPLACE INTO schema_sequence VALUES (?,?)', (key, value + 1))
+            return value
 
     @contextmanager
     def connection(self, cancel=None):
@@ -88,20 +104,59 @@ class EditStore:
 
 
 class DiskEdits(MutableMapping):
-    def __init__(self, store=None, versions=(), count=0):
+    def __init__(self, store=None, versions=(), count=0, *, schema=None, active_count=None):
         self.store = store or EditStore()
         self.versions = tuple(versions)
         self.count = count
         self.writable = False
+        self.schema = schema
+        self._active_count = active_count
+        if schema is not None and active_count is None:
+            self._active_count = self._count_active()
 
     def copy(self):
         self.writable = False
-        return DiskEdits(self.store, self.versions, self.count)
+        return DiskEdits(self.store, self.versions, self.count, schema=self.schema,
+                         active_count=self._active_count)
 
     def __len__(self):
-        return self.count
+        return self.count if self._active_count is None else self._active_count
+
+    def __bool__(self):
+        return bool(len(self)) or (self.schema is not None and self.schema.changed)
+
+    def _stable_key(self, key):
+        row, column = key
+        if self.schema is not None and column != -1:
+            if type(column) is not int or not 0 <= column < len(self.schema.columns):
+                raise KeyError(key)
+            column = self.schema.columns[column].id
+        return row, column
+
+    def _logical_columns(self):
+        return ({column.id: index for index, column in enumerate(self.schema.columns)} | {-1: -1}
+                if self.schema is not None else None)
+
+    def _count_active(self, cancel=None):
+        if self.schema is None or not self.versions:
+            return self.count
+        active = {column.id for column in self.schema.columns}
+        if len(active) == self.schema.next_id:
+            return self.count
+        with self.store.connection(cancel) as db:
+            row = db.execute('''
+                SELECT count(*) FROM patches p JOIN (
+                    SELECT rid,col,max(version) AS version FROM patches
+                    WHERE version IN (SELECT value FROM json_each(?)) GROUP BY rid,col
+                ) latest USING(version,rid,col)
+                WHERE NOT p.missing AND (p.col=-1 OR p.col IN (SELECT value FROM json_each(?)))
+            ''', (json.dumps(self.versions), json.dumps(sorted(active)))).fetchone()
+            return row[0]
 
     def __getitem__(self, key):
+        return self._raw_value(self._stable_key(key))
+
+    def _raw_value(self, key):
         if not self.versions:
             raise KeyError(key)
         with self.store.lock:
@@ -114,25 +169,30 @@ class DiskEdits(MutableMapping):
         return row[0]
 
     def __iter__(self):
+        columns = self._logical_columns()
         for row, col, _, missing in self.store.rows(self.versions):
-            if not missing:
-                yield row, col
+            if not missing and (columns is None or col in columns):
+                yield row, columns[col] if columns is not None else col
 
     def items(self):
+        columns = self._logical_columns()
         for row, col, value, missing in self.store.rows(self.versions):
-            if not missing:
-                yield (row, col), value
+            if not missing and (columns is None or col in columns):
+                yield (row, columns[col] if columns is not None else col), value
 
     def iter_rows(self, *, cancel):
         """Stream a frozen snapshot's active patches in source-row order."""
         snapshot = self.copy()
+        columns = snapshot._logical_columns()
 
         def rows():
             cancel.check()
             with closing(snapshot.store.rows(snapshot.versions, cancel=cancel, ordered=True)) as patches:
                 for rid, group in groupby(patches, key=lambda patch: patch[0]):
                     cancel.check()
-                    cells = {col: value for _, col, value, missing in group if not missing}
+                    cells = {(columns[col] if columns is not None else col): value
+                             for _, col, value, missing in group
+                             if not missing and (columns is None or col in columns)}
                     cancel.check()
                     if cells:
                         yield rid, cells
@@ -141,7 +201,8 @@ class DiskEdits(MutableMapping):
 
     def __eq__(self, other):
         if isinstance(other, DiskEdits):
-            return self.store is other.store and self.versions == other.versions
+            return (self.store is other.store and self.versions == other.versions
+                    and self.schema == other.schema)
         return super().__eq__(other)
 
     def _version(self, db=None):
@@ -153,22 +214,29 @@ class DiskEdits(MutableMapping):
         return self.versions[-1]
 
     def _write(self, key, value):
-        original = self.versions, self.count, self.writable
+        key = self._stable_key(key)
+        original = self.versions, self.count, self.writable, self._active_count
         try:
             with self.store.lock, self.store.db:
-                exists = key in self
+                try:
+                    self._raw_value(key)
+                    exists = True
+                except KeyError:
+                    exists = False
                 if value is MISSING and not exists:
                     raise KeyError(key)
                 version = self._version()
                 self.store.db.execute("INSERT OR REPLACE INTO patches VALUES (?,?,?,?,?)",
                                       (version, *key, None if value is MISSING else value, value is MISSING))
                 self.count += (-1 if value is MISSING else int(not exists))
+                if self._active_count is not None:
+                    self._active_count += (-1 if value is MISSING else int(not exists))
                 columns, structural = self.store.db.execute('SELECT columns,structural FROM versions WHERE id=?', (version,)).fetchone()
                 self.store.db.execute("UPDATE versions SET count=?,columns=?,structural=? WHERE id=?",
                                       (self.count, json.dumps(sorted(set(json.loads(columns)) | {key[1]})),
                                        structural or key[0] >= NEW_ROW or key[1] == -1, version))
         except sqlite3.Error as exc:
-            self.versions, self.count, self.writable = original
+            self.versions, self.count, self.writable, self._active_count = original
             raise OSError(f"Edit database: {exc}") from exc
 
     def __setitem__(self, key, value):
@@ -179,6 +247,7 @@ class DiskEdits(MutableMapping):
 
     def clear(self):
         self.versions, self.count, self.writable = (), 0, False
+        self._active_count = 0 if self.schema is not None else None
 
     def updated(self, changes, *, cancel):
         """Build a new generation transactionally; never modify the caller's snapshot."""
@@ -186,7 +255,7 @@ class DiskEdits(MutableMapping):
         with self.store.connection(cancel) as db, db:
             version = result._version(db)
             columns, structural, written = set(), False, 0
-            rows = ((version, *key, None if value is MISSING else value, value is MISSING)
+            rows = ((version, *self._stable_key(key), None if value is MISSING else value, value is MISSING)
                     for key, value in changes)
             while batch := list(islice(rows, 2048)):
                 cancel.check()
@@ -221,18 +290,24 @@ class DiskEdits(MutableMapping):
             db.execute("UPDATE versions SET count=?,columns=?,structural=? WHERE id=?",
                        (count, json.dumps(sorted(columns)), structural, version))
         result.count, result.writable = count, False
+        if self._active_count is not None:
+            result._active_count = self._active_count + count - self.count
         return result
 
     @property
     def columns(self):
         with self.store.lock:
-            return {col for row in self.store.db.execute(
+            columns = {col for row in self.store.db.execute(
                 "SELECT columns FROM versions WHERE id IN (SELECT value FROM json_each(?))",
                 (json.dumps(self.versions),),
             ) for col in json.loads(row[0])}
+        logical = self._logical_columns()
+        return columns if logical is None else {logical[col] for col in columns if col in logical}
 
     @property
     def structural(self):
+        if self.schema is not None and self.schema.changed:
+            return True
         with self.store.lock:
             return self.store.db.execute("""
                 SELECT 1 FROM versions WHERE id IN (SELECT value FROM json_each(?))
@@ -273,15 +348,128 @@ class DiskEdits(MutableMapping):
         if len(self.versions) > 1:
             sql += ' QUALIFY row_number() OVER (PARTITION BY rid,col ORDER BY generation DESC)=1'
         cancel.check()
-        connection.execute(f"CREATE TEMP TABLE cell_edits AS SELECT rid,col,val FROM ({sql}) WHERE NOT missing", [paths])
+        if self.schema is None:
+            connection.execute(f"CREATE TEMP TABLE cell_edits AS SELECT rid,col,val FROM ({sql}) WHERE NOT missing", [paths])
+        else:
+            mapping = json.dumps(list(self._logical_columns().items()))
+            connection.execute(f'''CREATE TEMP TABLE cell_edits AS
+                SELECT e.rid,CAST(m.value->>1 AS INTEGER) AS col,e.val FROM ({sql}) e
+                JOIN json_each(?) m ON e.col=CAST(m.value->>0 AS INTEGER) WHERE NOT e.missing''',
+                               [paths, mapping])
 
     def descriptor(self):
-        return {'versions': list(self.versions), 'count': self.count}
+        return {'versions': list(self.versions), 'count': self.count,
+                **({'schema': self.schema.to_dict()} if self.schema is not None else {})}
+
+    def with_schema(self, schema, *, cancel=None):
+        if not isinstance(schema, DocumentSchema):
+            raise ValueError('Invalid document column schema.')  # noqa: TRY004
+        if self.schema is not None and schema.base_headers != self.schema.base_headers:
+            raise ValueError('The document schema belongs to another CSV.')
+        if self.schema is not None:
+            bindings = {column.id: (column.source_index, column.default)
+                        for column in self.schema.columns}
+            if any(column.id in bindings and bindings[column.id] != (column.source_index, column.default)
+                   for column in schema.columns):
+                raise ValueError('An existing column identity changed its source binding.')
+        result = self.copy()
+        result.schema = schema
+        result._active_count = result._count_active(cancel)
+        return result
+
+    def discard_unpublished(self, before):
+        """Discard an exclusively worker-owned candidate before its UI handoff.
+
+        Close candidate query readers first. Existing history is untouched.
+        Freed SQLite pages are reusable; the file high-water size need not shrink.
+        """
+        if self.store is not before.store:
+            raise ValueError('The unpublished edits belong to another document.')
+        versions = sorted(set(self.versions).difference(before.versions))
+        if not versions:
+            return
+        with self.store.cache_lock:
+            if getattr(self, '_discarded_unpublished', False):
+                return
+            # SQLite may reuse the highest removed generation ID. Never leave
+            # its old Parquet cache behind for a later successful retry to read.
+            for version in versions:
+                directory = Path(self.store.scratch.name) / f'{version}.parquet'
+                if directory.exists():
+                    shutil.rmtree(directory)
+            with self.store.connection() as db, db:
+                encoded = json.dumps(versions)
+                db.execute('DELETE FROM patches WHERE version IN (SELECT value FROM json_each(?))',
+                           (encoded,))
+                db.execute('DELETE FROM versions WHERE id IN (SELECT value FROM json_each(?))',
+                           (encoded,))
+            self._discarded_unpublished = True
+
+    def schema_change(self, operation, *, headers=None, column=None, name=None, default=None, cancel):
+        """Prepare one schema/history operation without publishing partial changes."""
+        cancel.check()
+        schema = self.schema or DocumentSchema.initial(headers or ())
+        if headers is not None and tuple(headers) != schema.base_headers:
+            raise ValueError('CSV columns do not match the document schema.')
+        # Validate before reserving IDs or opening a write transaction.
+        if operation == 'add':
+            candidate = schema.add(name, default)
+        elif operation == 'rename':
+            candidate = schema.rename(column, name)
+        elif operation == 'duplicate':
+            candidate = schema.duplicate(column, name)
+        elif operation == 'delete':
+            candidate = schema.delete(column)
+        else:
+            raise ValueError('Unsupported document column operation.')
+        if candidate is schema:
+            return DiskBatch(self, self, 0)
+        revision = self.store.allocate('revision', schema.revision + 1)
+        if operation in ('add', 'duplicate'):
+            identity = self.store.allocate('column', schema.next_id)
+            candidate = (schema.add(name, default, identity=identity, revision=revision)
+                         if operation == 'add' else
+                         schema.duplicate(column, name, identity=identity, revision=revision))
+        else:
+            candidate = (schema.rename(column, name, revision=revision) if operation == 'rename'
+                         else schema.delete(column, revision=revision))
+        after = self.with_schema(candidate, cancel=cancel)
+        if operation == 'duplicate':
+            source_id = schema.columns[column].id
+            target = len(candidate.columns) - 1
+
+            def copied():
+                with closing(self.store.rows(self.versions, cancel=cancel)) as rows:
+                    for rid, col, value, missing in rows:
+                        if col == source_id and not missing:
+                            yield (rid, target), value
+
+            after = after.updated(copied(), cancel=cancel)
+        elif operation == 'delete' and self.structural:
+            active = after._logical_columns()
+
+            def anchors():
+                with closing(self.store.rows(self.versions, cancel=cancel, ordered=True)) as rows:
+                    for rid, group in groupby(rows, key=lambda row: row[0]):
+                        if rid < NEW_ROW:
+                            continue
+                        existing = any(not missing and col in active for _, col, _, missing in group)
+                        if not existing:
+                            yield (rid, 0), candidate.columns[0].default
+
+            after = after.updated(anchors(), cancel=cancel)
+        try:
+            cancel.check()
+        except BaseException:
+            after.discard_unpublished(self)
+            raise
+        return DiskBatch(self, after, max(1, abs(len(after) - len(self))))
 
 
 class DiskBatch:
     def __init__(self, before, after, count):
         self.before, self.after, self.count = before.copy(), after.copy(), count
+        self.before_selection = self.after_selection = None
 
     def __len__(self):
         return self.count

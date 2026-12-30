@@ -11,6 +11,7 @@ from csv_workbench.core import (
     PAGE_SIZE,
     Cancellation,
     CsvFormat,
+    effective_columns,
     file_revision,
     prepare_editable_result,
     quote_identifier,
@@ -81,7 +82,7 @@ def _view(path, selection, edits, span, fmt, cancel, result):
         if file_revision(path) != revision:
             raise ValueError('The source CSV changed. Reopen it before using the selection.')
 
-    columns = read_columns(path, fmt=fmt, cancel=cancel)
+    columns = effective_columns(read_columns(path, fmt=fmt, cancel=cancel), edits)
     visible = _visible_columns(columns, selection)
     requested = span.columns if span is not None else visible[:1]
     if missing := set(requested).difference(visible):

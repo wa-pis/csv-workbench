@@ -15,6 +15,8 @@ A desktop CSV and TSV editor for large files: open data as a table, find the row
 
 The table loads rows as you scroll. Heavy operations run in the background and can be cancelled while you continue switching between tabs.
 
+The v0.4 development branch adds Find Action, an extended column manager, and document-column add/rename/duplicate/delete with Undo/Redo, complete Save and crash recovery. These additions are described in the [user guide](docs/USAGE.md#edit-document-columns); the public downloads below remain v0.3.0.
+
 <a id="скачать-v021"></a>
 <a id="download-v030"></a>
 
@@ -52,7 +54,7 @@ Click **Open CSV** or drag a CSV/TSV file into the window, check the format prev
 
 | Command | Result |
 | --- | --- |
-| **Save / Save As…** | Saves the entire CSV with edits: all rows and columns in their original order, regardless of filters or hidden columns. |
+| **Save / Save As…** | Saves the complete edited document: all rows in source order and all effective document columns, regardless of filters, view ordering or hidden columns. |
 | **Export CSV… / Export JSON… / Export Markdown…** | Exports the whole current result with filters, sorting, selected columns, and edits, including rows that have not been loaded yet. |
 
 A session file stores tabs and view settings; it does not contain unsaved edits. Use **Save / Save As…** to write the data.

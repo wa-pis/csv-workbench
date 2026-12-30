@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from csv_workbench.core import (
     Cancellation,
     CsvFormat,
+    effective_columns,
     file_revision,
     prepare_editable_result,
     read_columns,
@@ -103,7 +104,8 @@ class TransformPreview:
 
 def _same_edits(before, edits, cancel):
     if isinstance(edits, DiskEdits):
-        return before.store is edits.store and before.versions == edits.versions
+        return (before.store is edits.store and before.versions == edits.versions
+                and before.schema == edits.schema)
     if not isinstance(edits, Mapping) or len(before) != len(edits):
         return False
     # Mapping equality can materialize every disk patch in a Python dictionary.
@@ -137,12 +139,14 @@ class TransformBatch(DiskBatch):
         super().__init__(before, after, count)
         self._origin_store = origin.store
         self._origin_versions = origin.versions
+        self._origin_schema = origin.schema
         self._owned_store = owned_store
         self._accepted = self._closed = False
 
     def matches_before(self, edits):
         return (not self._closed and isinstance(edits, DiskEdits)
-                and edits.store is self._origin_store and edits.versions == self._origin_versions)
+                and edits.store is self._origin_store and edits.versions == self._origin_versions
+                and edits.schema == self._origin_schema)
 
     def remap(self, snapshot):
         """Rebind one document snapshot after the complete store was cloned."""
@@ -150,20 +154,20 @@ class TransformBatch(DiskBatch):
             raise ValueError('Use an open transformation batch and a disk edit snapshot.')
         if snapshot.store is not self.before.store and snapshot.store is not self._origin_store:
             raise ValueError('This edit snapshot belongs to another document.')
-        return DiskEdits(self.before.store, snapshot.versions, len(snapshot))
+        return DiskEdits(self.before.store, snapshot.versions, snapshot.count, schema=snapshot.schema)
 
     def accept(self):
         """Transfer the cloned store to accepted history and release the origin."""
         if self._closed:
             raise ValueError('This transformation batch was already discarded.')
         self._accepted = True
-        self._origin_store = self._origin_versions = None
+        self._origin_store = self._origin_versions = self._origin_schema = None
 
     def close(self):
         if self._closed or self._accepted:
             return
         self._closed = True
-        self._origin_store = self._origin_versions = None
+        self._origin_store = self._origin_versions = self._origin_schema = None
         store, self._owned_store = self._owned_store, None
         if store is not None:
             store._finalizer()
@@ -230,7 +234,8 @@ class TransformPlan:
                         owned_after.store.path,
                         lambda: _sources_unchanged(self._sources, cancel),
                     )
-                    batch_before = DiskEdits(owned_after.store, self.before.versions, len(self.before))
+                    batch_before = DiskEdits(owned_after.store, self.before.versions, self.before.count,
+                                             schema=self.before.schema)
                     after = batch_before.updated(updates, cancel=cancel)
             _sources_unchanged(self._sources, cancel)
             if not _same_edits(self.before, edits, cancel):
@@ -296,7 +301,7 @@ def preview_transform(path, selection, edits, columns, spec, *, span=None, fmt=N
         if owns_store and edits:
             before = before.updated(edits.items(), cancel=cancel)
         _sources_unchanged(sources, cancel)
-        source_columns = read_columns(path, fmt=fmt, cancel=cancel)
+        source_columns = effective_columns(read_columns(path, fmt=fmt, cancel=cancel), before)
         _sources_unchanged(sources, cancel)
         if missing := set(columns).difference(_visible_columns(source_columns, selection)):
             raise ValueError(f'Column is not visible in the current CSV view: {min(missing)}')

@@ -16,6 +16,7 @@ from PySide6.QtCore import QLockFile
 
 from csv_workbench.core import NEW_ROW, CsvFormat, Selection, file_revision
 from csv_workbench.edits import MISSING, DiskBatch, DiskEdits, EditStore
+from csv_workbench.schema import DocumentSchema
 from csv_workbench.session import parse_session_tab, session_tab
 
 
@@ -33,6 +34,16 @@ class RecoveryState:
     next_row: int
     base: Path | None = None
     saved: DiskEdits | None = None
+
+    @property
+    def logical_headers(self):
+        schema = getattr(self.edits, 'schema', None)
+        return list(schema.headers if schema is not None else self.headers)
+
+    @property
+    def base_headers(self):
+        schema = getattr(self.edits, 'schema', None)
+        return list(schema.base_headers if schema is not None else self.headers)
 
 
 def encode_value(value):
@@ -59,7 +70,7 @@ def cell_key(value, width):
 
 def read_checkpoint(directory):
     data = json.loads((directory / "state.json").read_text(encoding="utf-8"))
-    if isinstance(data, dict) and data.get("version") == 2:
+    if isinstance(data, dict) and type(data.get("version")) is int and data["version"] in (2, 3):
         return read_disk_checkpoint(directory, data)
     return parse_checkpoint(directory, data)
 
@@ -126,19 +137,50 @@ def parse_checkpoint(directory, data):
 def checkpoint_data(source, selection, fmt, revision, headers, edits, history, position, clean, next_row,
                     *, saved=None):
     if isinstance(edits, DiskEdits):
+        snapshots = [edits, *(snapshot for batch in history for snapshot in (batch.before, batch.after))]
+        if saved is not None:
+            snapshots.append(saved)
+        if any(snapshot.store is not edits.store for snapshot in snapshots):
+            raise ValueError("An edit/history snapshot belongs to another document.")
+        schemas = [snapshot.schema for snapshot in snapshots if snapshot.schema is not None]
+        base_headers = schemas[0].base_headers if schemas else tuple(headers)
+        if any(schema.base_headers != base_headers for schema in schemas):
+            raise ValueError("Recovery schema does not match the physical base columns.")
+        logical_headers = edits.schema.headers if edits.schema is not None else list(base_headers)
+        if list(headers) != logical_headers:
+            raise ValueError("Recovery headers do not match the current document schema.")
+
+        def descriptor(snapshot):
+            value = snapshot.descriptor()
+            if schemas and snapshot.schema is None:
+                value['schema'] = DocumentSchema.initial(base_headers).to_dict()
+            return value
+
+        batches = []
+        for batch in history:
+            entry = {"before": descriptor(batch.before), "after": descriptor(batch.after),
+                     "count": len(batch)}
+            before, after = getattr(batch, 'before_selection', None), getattr(batch, 'after_selection', None)
+            if before is not None or after is not None:
+                if before is None or after is None:
+                    raise ValueError("Incomplete schema history selection.")
+                entry['before_selection'] = session_tab(source, before, fmt)['selection']
+                entry['after_selection'] = session_tab(source, after, fmt)['selection']
+            batches.append(entry)
         data = {
-            "version": 2, **session_tab(source, selection, fmt),
+            "version": 3 if schemas else 2, **session_tab(source, selection, fmt),
             "revision": list(revision), "headers": list(headers),
-            "edits": edits.descriptor(),
-            "history": [{"before": batch.before.descriptor(), "after": batch.after.descriptor(),
-                         "count": len(batch)} for batch in history],
+            "edits": descriptor(edits),
+            "history": batches,
             "position": position, "clean": clean, "next_row": next_row,
             "_store": edits.store,
         }
+        if schemas:
+            data['base_headers'] = list(base_headers)
         if saved is not None:
             if saved.store is not edits.store:
                 raise ValueError("The saved snapshot belongs to another document.")
-            data['saved'] = saved.descriptor()
+            data['saved'] = descriptor(saved)
         return data
     return {
         "version": 1, **session_tab(source, selection, fmt),
@@ -154,6 +196,11 @@ def read_disk_checkpoint(directory, data):
     state = parse_checkpoint(directory, {
         **data, "version": 1, "edits": [], "history": [], "position": 0, "clean": 0,
     })
+    base_headers = data.get('base_headers') if data['version'] == 3 else state.headers
+    if (not isinstance(base_headers, list) or not base_headers
+            or any(not isinstance(name, str) for name in base_headers)
+            or len(set(base_headers)) != len(base_headers)):
+        raise ValueError("Invalid recovery physical base columns.")
     filename = data.get("store")
     if not isinstance(filename, str) or Path(filename).name != filename or not filename.endswith('.sqlite'):
         raise ValueError("Invalid recovery store path.")
@@ -164,9 +211,13 @@ def read_disk_checkpoint(directory, data):
     try:
         with closing(sqlite3.connect(database)) as source:
             source.backup(store.db)
+        definitions = {}
+
         def snapshot(value):
             if not isinstance(value, dict):
                 raise ValueError("Invalid edit snapshot.")  # noqa: TRY004
+            if (data['version'] == 3) != ('schema' in value):
+                raise ValueError("Recovery snapshot schema does not match the checkpoint version.")
             versions, count = value.get('versions'), value.get('count')
             if (not isinstance(versions, list) or any(type(v) is not int or v < 1 for v in versions)
                     or versions != sorted(set(versions)) or type(count) is not int or count < 0):
@@ -177,7 +228,37 @@ def read_disk_checkpoint(directory, data):
             expected = store.db.execute('SELECT count FROM versions WHERE id=?', (versions[-1],)).fetchone()[0] if versions else 0
             if count != expected:
                 raise ValueError("Invalid edit count.")
-            return DiskEdits(store, versions, count)
+            schema = None
+            if 'schema' in value:
+                schema = DocumentSchema.from_dict(value['schema'])
+                if tuple(schema.base_headers) != tuple(base_headers):
+                    raise ValueError("Recovery schema does not match the physical base columns.")
+                for column in schema.columns:
+                    if (column.id < len(base_headers)
+                            and (column.source_index != column.id or column.default is not None)):
+                        raise ValueError("Invalid original stable column binding in recovery.")
+                    definition = column.source_index, column.default
+                    if column.id in definitions and definitions[column.id] != definition:
+                        raise ValueError("Conflicting stable column identity in recovery history.")
+                    definitions[column.id] = definition
+                columns = {
+                    column for row in store.db.execute(
+                        'SELECT columns FROM versions WHERE id IN (SELECT value FROM json_each(?))',
+                        (json.dumps(versions),),
+                    ) for column in json.loads(row[0])
+                }
+                if any(type(column) is not int or column < -1 or column >= schema.next_id
+                       for column in columns):
+                    raise ValueError("Invalid stable column address in recovery snapshot.")
+            return DiskEdits(store, versions, count, schema=schema)
+
+        def history_selection(value, edits):
+            selection = parse_session_tab({
+                **session_tab(state.source, Selection(), state.fmt), 'selection': value,
+            })[1]
+            names = edits.schema.headers if edits.schema is not None else base_headers
+            validate_selection_columns(selection, names)
+            return selection
         history = data.get('history')
         if not isinstance(history, list):
             raise ValueError("Invalid recovery history.")  # noqa: TRY004
@@ -185,7 +266,15 @@ def read_disk_checkpoint(directory, data):
         for entry in history:
             if not isinstance(entry, dict) or type(entry.get('count')) is not int or entry['count'] < 1:
                 raise ValueError("Invalid recovery batch.")
-            batches.append(DiskBatch(snapshot(entry.get('before')), snapshot(entry.get('after')), entry['count']))
+            batch = DiskBatch(snapshot(entry.get('before')), snapshot(entry.get('after')), entry['count'])
+            if 'before_selection' in entry or 'after_selection' in entry:
+                if 'before_selection' not in entry or 'after_selection' not in entry:
+                    raise ValueError("Incomplete schema history selection.")
+                batch.before_selection = history_selection(entry['before_selection'], batch.before)
+                batch.after_selection = history_selection(entry['after_selection'], batch.after)
+            elif batch.before.schema != batch.after.schema:
+                raise ValueError("Schema history is missing its selection bindings.")
+            batches.append(batch)
         position, clean = data.get('position'), data.get('clean')
         if (type(position) is not int or type(clean) is not int
                 or not 0 <= position <= len(batches) or not -1 <= clean <= len(batches)):
@@ -197,9 +286,31 @@ def read_disk_checkpoint(directory, data):
         elif clean >= 0:
             state.saved = (batches[clean - 1].after.copy() if clean else
                            batches[0].before.copy() if batches else DiskEdits(store))
+        if data['version'] == 3:
+            if state.edits.schema is None:
+                raise ValueError("Schema recovery checkpoint is missing its current schema.")
+            from csv_workbench.core import read_columns
+
+            if read_columns(state.base or state.source, fmt=state.fmt) != base_headers:
+                raise ValueError("Recovery schema does not match the physical base columns.")
+            if state.edits.schema.headers != state.headers:
+                raise ValueError("Recovery headers do not match the current document schema.")
+            validate_selection_columns(state.selection, state.logical_headers)
         return state
     except sqlite3.Error as exc:
         raise ValueError("Invalid recovery edit database.") from exc
+
+
+def validate_selection_columns(selection, headers):
+    referenced = {name for name, *_ in selection.filters}
+    for rules in (selection.exact_filters, selection.value_filters, selection.operator_filters,
+                  selection.sort_keys, selection.column_types, selection.sort_types):
+        referenced.update(name for name, *_ in rules)
+    referenced.update(selection.visible_columns or ())
+    referenced.update(selection.column_order)
+    referenced.update(selection.pinned_columns)
+    if missing := referenced.difference(headers):
+        raise ValueError("Recovery selection references missing columns: " + ', '.join(sorted(missing)))
 
 
 def disk_recovery(state, cancel):

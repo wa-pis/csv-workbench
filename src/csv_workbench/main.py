@@ -183,6 +183,32 @@ def _run(diagnostics) -> int:
                   "exact arithmetic, filters and bounded distributions", flush=True)
             plan.close()
             print("Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save", flush=True)
+            renamed = batch.after.schema_change(
+                'rename', headers=('id', 'note', 'hidden'), column=1, name='notes Ω',
+                cancel=Cancellation(),
+            )
+            duplicated = renamed.after.schema_change(
+                'duplicate', column=1, name='snapshot', cancel=Cancellation(),
+            )
+            changed = duplicated.after.updated([((1, 1), 'later')], cancel=Cancellation())
+            changed = changed.schema_change('delete', column=2, cancel=Cancellation()).after
+            changed = changed.schema_change('add', name='new', cancel=Cancellation()).after
+            schema_saved = source.with_name('schema-saved.csv')
+            save_csv(paste_source, schema_saved, changed, revision)
+            if read_page(schema_saved, 0) != (
+                ['id', 'notes Ω', 'snapshot', 'new'],
+                [('001', 'outside', 'outside', None),
+                 ('002', 'later', 'ёж\nline', None), ('003', None, None, None)], False,
+            ):
+                return 1
+            save_csv(paste_source, schema_saved, renamed.before, revision)
+            if read_page(schema_saved, 0) != (
+                ['id', 'note', 'hidden'],
+                [('001', 'outside', 'keep'), ('002', 'ёж\nline', 'secret'), ('003', None, None)], False,
+            ) or paste_source.read_bytes() != before_bytes:
+                return 1
+            print('Verified document column smoke: stable identities, rename, frozen duplicate, '
+                  'delete/add, effective rows, Undo and whole-schema Save', flush=True)
             transform_selection = Selection(
                 sort_column="id", descending=True, visible_columns=("note", "hidden"),
             )

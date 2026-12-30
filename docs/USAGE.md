@@ -38,6 +38,8 @@ Each new file opens in a separate tab. Switching tabs preserves filters, sorting
 
 The **Session** menu lets you save or open a `.csvsession` file. It stores the absolute CSV path, open format, and view settings. If the CSV is moved, the session cannot open it at the old path.
 
+In the v0.4 development branch, save document-column changes before saving a session/workspace. New sessions verify saved column names and order when reopening; incompatible files produce an error. Sessions contain no unsaved values or schema history. Older session files remain supported.
+
 **Session → Save workspace…** stores all open tabs in one `.csvsession`: their order, active tab, file formats, and each table's view settings. Drag tabs to reorder them. **Restore workspace…** replaces the current window after all files have opened successfully. Cancellation or an error leaves the current tabs open. Unsaved cell edits are not included in the session file; use **Save** or **Save As…** for them.
 
 ## Find Action
@@ -60,7 +62,7 @@ Arrow keys, Tab/Shift+Tab, and Page Up/Down navigate across buffer boundaries by
 
 **Edit → Go to Row…** (`⌘G` on macOS, `Ctrl+G` on Windows and Linux) selects a row by number in the current result. Numbering starts at 1 and follows filters and sorting. You can enter `column:row`, such as `2:1000`; the column number is its current position in the table.
 
-In the header context menu, **Pin Column Left** keeps a column at the left during horizontal scrolling; **Unpin Column** releases it. Pinning is saved in the session and does not affect export order. **Hide Column** hides a column, and **Manage Columns…** lets you find and show it again. Drag a header to reorder columns. The layout is saved in the session and used for export; Save keeps the file's original column order.
+In the header context menu, **Pin Column Left** keeps a column at the left during horizontal scrolling; **Unpin Column** releases it. Pinning is saved in the session and does not affect export order. **Hide Column** hides a column, and **Manage Columns…** lets you find and show it again. Drag a header to reorder columns. The layout is saved in the session and used for export; Save uses document column order rather than header layout.
 
 ### Manage columns
 
@@ -70,7 +72,7 @@ Search by name, then press Enter or **Go to Column** to navigate at the current 
 
 **Show Matching / Hide Matching** affects only names matching the current search; an empty search matches all fields. Hiding the final visible field is rejected without changing any of the attempted fields. Hidden pins remain remembered. Visibility, pins and order are staged until **Apply** or **Go**; **Cancel/Escape** discards them. These operations preserve filters, sorting, unsaved edits and the current result row; hiding the current field selects a nearby remaining one. Switching to another tab while an accepted background refresh runs does not move focus back.
 
-Searching, inspecting and staging uses only known column metadata, including on very wide files. Pinning and navigation to a visible field do not rebuild the data query. Applying changed projection/order may refresh the full sorted selection in the background; the existing **Cancel** control stops it and leaves the accepted view available. Layout is retained in sessions and recovery for unsaved edits, while Save keeps every source column and row regardless of visibility. Public v0.3.0 packages retain the older visibility-only dialog.
+Searching, inspecting and staging uses only known column metadata, including on very wide files. Pinning and navigation to a visible field do not rebuild the data query. Applying changed projection/order may refresh the full sorted selection in the background; the existing **Cancel** control stops it and leaves the accepted view available. Layout is retained in sessions and recovery for unsaved edits, while Save keeps every effective document column and row regardless of visibility. Public v0.3.0 packages retain the older visibility-only dialog.
 
 <a id="текст-транспонирование-и-карточка-строки"></a>
 
@@ -215,6 +217,18 @@ For long text or line breaks, press `Shift+Enter` (or **Edit → Open in Value E
 
 <a id="автодополнение-значения-ячейки"></a>
 
+### Edit document columns
+
+Available in the v0.4 development branch. **Edit → Add Column… / Rename Column… / Duplicate Column… / Delete Column…** and the header context menu change the actual document schema. Manage Columns and header dragging continue to change presentation only.
+
+Add appends a field containing NULL for existing rows. Duplicate appends an independent snapshot of the chosen field's current values for every document row, including unloaded rows, edits and added rows, regardless of filtering or visibility. Later changes to the original do not alter its duplicate. Names must be nonempty, contain no control characters and be unique without regard to case. The final document column cannot be deleted.
+
+Rename keeps filters, sort keys, types, visibility, order and pins bound to that field. Delete asks for confirmation and lists settings that will be removed with it. SQL text is never rewritten. Each command is one Undo/Redo step, mixed with cell and row edits, including across Save. Undo/Redo of a schema command restores the view settings captured with that command. Preparation and view refresh run in the background; **Cancel**, errors and changed sources leave the accepted document intact.
+
+Save / Save As writes the complete changed document schema and every row in source order, even with filters or hidden columns. Export follows the current view instead. Column values/history stay on disk; duplicating an unchanged source field shares its immutable baseline and copies sparse patches rather than loading the full column into memory.
+
+For files without a header, names are live/recovery aliases: Save preserves the headerless format and reopening regenerates names. To persist custom names in the CSV or a bound session, export with a header and reopen that file. Crash recovery retains aliases and schema history. Cell-only changes review is unavailable while column identities differ from the original schema; use Undo or Save and reopen before reviewing cell changes.
+
 ### Cell value completion
 
 In the cell editor, **Edit → Complete Value** or **Ctrl+Space** shows up to 100 unique values from the same column matching the current prefix. Search runs in the background across the whole current result with unsaved edits, including unloaded rows. The prefix is literal and case-sensitive; an empty prefix shows the first values in Unicode order. If the OS intercepts Ctrl+Space (for example, for macOS keyboard layout switching), use the menu. After invocation, changing the text restarts search. Use the arrow keys to choose a suggestion and Enter to insert it into the editor; another Enter commits the cell and creates one Undo step. Escape closes suggestions/cancels the query; a second Escape cancels editing. The main **Cancel** button also stops search. With many values, the status bar reports the 100-suggestion limit. Completion also works in pinned columns.
@@ -271,11 +285,11 @@ Calculation runs in the background; **Cancel** stops it. Run it again after chan
 
 | Action | Data written |
 | --- | --- |
-| **Save / Save As…** | The entire CSV with edits, all rows and columns in original order, regardless of filters or hidden columns. |
+| **Save / Save As…** | The entire edited document with all rows and effective document columns in document order, regardless of filters, view ordering or hidden columns. |
 | **Export CSV… / Export JSON… / Export Markdown…** | The whole current result with filters, sorting, selected columns, and edits, including unloaded rows. |
 | **Export Selected Range…** | The selected range, including a virtual selection across the whole result. |
 
-**Export CSV…** writes the current result with edits to a separate file. Under **File**, **Save** saves the current file, while **Save As…** writes to a new path and switches the document to that path. Both commands save all rows and columns in their original order, including those hidden by a filter. The delimiter, quote character, and header setting are preserved. A manually selected encoding is preserved too; in **Auto** mode, the file is written as UTF-8. **Edit → Undo / Redo** reverts and reapplies edits, including after saving.
+**Export CSV…** writes the current result with edits to a separate file. Under **File**, **Save** saves the current file, while **Save As…** writes to a new path and switches the document to that path. Both commands save all rows and effective document columns in document order, including those hidden by a filter. The delimiter, quote character, and header setting are preserved. A manually selected encoding is preserved too; in **Auto** mode, the file is written as UTF-8. **Edit → Undo / Redo** reverts and reapplies edits, including after saving.
 
 **Export CSV…** writes the whole current result to a separate CSV or TSV, including rows not yet loaded into the table. Before writing, you can choose a delimiter (including a custom one), encoding, quote character, and whether to include a header. By default, export uses UTF-8 without a BOM, a comma, double quotes, and a header.
 

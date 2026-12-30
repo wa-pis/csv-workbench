@@ -5,14 +5,41 @@ from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from csv_workbench.core import CsvFormat, Selection
+from csv_workbench.core import CsvFormat, Selection, read_columns
 from csv_workbench.filter_ops import parse_operator_filters
 from csv_workbench.sort_types import parse_sort_types
 from csv_workbench.validation import parse_rules
 
 
-def session_tab(source, selection, fmt):
-    return {"source": str(source.resolve()), "selection": asdict(selection), "format": asdict(fmt)}
+def session_tab(source, selection, fmt, schema_headers=None, saved_headers=None):
+    data = {"source": str(source.resolve()), "selection": asdict(selection), "format": asdict(fmt)}
+    if schema_headers is not None:
+        names = parse_schema_headers(list(schema_headers))
+        saved = names if saved_headers is None else parse_schema_headers(list(saved_headers))
+        if names != saved:
+            raise ValueError("Save schema changes before saving a session.")
+        validate_schema_binding(source, fmt, names)
+        data["schema_headers"] = names
+    elif saved_headers is not None:
+        raise ValueError("Session schema binding requires the current column names.")
+    return data
+
+
+def parse_schema_headers(value):
+    if (not isinstance(value, list) or not value
+            or any(not isinstance(name, str) or not name for name in value)
+            or len(set(value)) != len(value)):
+        raise ValueError("Invalid session schema binding.")
+    return value
+
+
+def validate_schema_binding(source, fmt, names):
+    if read_columns(Path(source), fmt=fmt) != names:
+        raise ValueError(
+            "The CSV column schema does not match this session. "
+            "Save schema changes before saving a session, or reopen the CSV directly. "
+            "Headerless column aliases require a CSV header to preserve their names."
+        )
 
 
 def write_session(destination, data, sources):
@@ -28,9 +55,14 @@ def write_session(destination, data, sources):
         output.replace(destination)
 
 
-def save_session(destination: Path, source: Path, selection: Selection, fmt=None) -> None:
+def save_session(destination: Path, source: Path, selection: Selection, fmt=None, *,
+                 schema_headers=None, saved_headers=None) -> None:
     write_session(
-        destination, {"version": 1, **session_tab(source, selection, fmt or CsvFormat())}, [source]
+        destination,
+        {"version": 1, **session_tab(
+            source, selection, fmt or CsvFormat(), schema_headers, saved_headers,
+        )},
+        [source],
     )
 
 
@@ -166,6 +198,8 @@ def parse_session_tab(data):
         settings.get("encoding"),
         settings.get("quote", '"'),
     )
+    if "schema_headers" in data:
+        validate_schema_binding(Path(source), fmt, parse_schema_headers(data["schema_headers"]))
     return (
         Path(source),
         Selection(

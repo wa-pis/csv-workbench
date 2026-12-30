@@ -168,7 +168,8 @@ def _copy_values(source, columns, selection, edits, column, output, fmt, cancel)
 
 
 def _extract(source, columns, selection, edits, column, root, writer, fmt, cancel):
-    if len(columns) <= core.WIDE_CSV_COLUMNS:
+    logical_columns = core.effective_columns(columns, edits)
+    if max(len(columns), len(logical_columns)) <= core.WIDE_CSV_COLUMNS:
         output = root / "values.parquet"
         try:
             _copy_values(source, columns, selection, edits, column, output, fmt, cancel)
@@ -181,8 +182,8 @@ def _extract(source, columns, selection, edits, column, root, writer, fmt, cance
             return
     from csv_workbench.wide import effective_rows, selection_matcher
 
-    matches = selection_matcher(columns, selection)
-    index = columns.index(column)
+    matches = selection_matcher(logical_columns, selection)
+    index = logical_columns.index(column)
     with closing(effective_rows(source, columns, edits, cancel=cancel, fmt=fmt)) as rows:
         for _, row in rows:
             cancel.check()
@@ -432,7 +433,7 @@ def _profile_csv_column(path, selection, snapshot, column, kind, nullable, fmt, 
         root = Path(scratch)
         with core.utf8_source(path, cancel, fmt) as source:
             columns = core.source_columns(source, cancel, fmt)
-            if column not in columns:
+            if column not in core.effective_columns(columns, snapshot):
                 raise ValueError(f"Unknown CSV column: {column}")
             check_sources()
             with _database(root / "frequencies.sqlite", cancel) as db, db:

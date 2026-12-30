@@ -67,6 +67,7 @@ from shiboken6 import isValid
 
 from csv_workbench.accessibility import AccessibleTableView
 from csv_workbench.aggregate import aggregate_selection
+from csv_workbench.column_bindings import column_dependencies, schema_selection
 from csv_workbench.column_manager_ui import ColumnManagerDialog
 from csv_workbench.column_values_ui import ColumnValuesDialog
 from csv_workbench.compare import compare_csv
@@ -83,6 +84,7 @@ from csv_workbench.core import (
     Selection,
     count_rows,
     detect_delimiter,
+    effective_columns,
     export_csv,
     export_edited_csv,
     export_text,
@@ -121,8 +123,9 @@ from csv_workbench.recovery import (
     disk_recovery,
     read_checkpoint,
 )
-from csv_workbench.reload import prepare_reload
+from csv_workbench.reload import prepare_reload, reload_selection
 from csv_workbench.replace import preview_replacement
+from csv_workbench.schema import DocumentSchema
 from csv_workbench.search_ui import SearchControls, SearchHighlights, search_kwargs
 from csv_workbench.selection_range import (
     VirtualRange,
@@ -677,6 +680,8 @@ class MainWindow(QMainWindow):
         self.history = []
         self.history_pos = self.clean_pos = 0
         self.pending_history = None
+        self.schema_request = None
+        self.schema_cleanup_jobs = []
         self.source_snapshot = None
         self.next_row_id = NEW_ROW
         self.model.cellEdited.connect(self.record_edit)
@@ -744,6 +749,12 @@ class MainWindow(QMainWindow):
         self.value_action.setEnabled(False)
         self.columns_action = edit_menu.addAction("Manage Columns…", self.manage_columns)
         self.columns_action.setEnabled(False)
+        self.schema_actions = {}
+        for operation, title in (("add", "Add Column…"), ("rename", "Rename Column…"),
+                                 ("duplicate", "Duplicate Column…"), ("delete", "Delete Column…")):
+            action = edit_menu.addAction(title, lambda operation=operation: self.prompt_column_change(operation))
+            action.setEnabled(False)
+            self.schema_actions[operation] = action
         self.column_types_action = edit_menu.addAction('Column Types / Validation…', self.configure_column_types)
         self.validate_action = edit_menu.addAction('Validate Current Selection', self.start_validation)
         self.profile_action = edit_menu.addAction('Column Profile…', self.show_column_profile)
@@ -1224,6 +1235,13 @@ class MainWindow(QMainWindow):
         hide.setEnabled(section >= 0 and self.model.columnCount() > 1)
         menu.addAction(self.columns_action)
         menu.addAction(self.column_types_action)
+        schema_actions = {}
+        menu.addSeparator()
+        for operation, control in self.schema_actions.items():
+            option = menu.addAction(control.text())
+            option.setEnabled(self.can_edit_columns() and (operation == "add" or section >= 0)
+                              and (operation != "delete" or len(self.source_headers) > 1))
+            schema_actions[option] = operation
         action = menu.exec(header.viewport().mapToGlobal(point))
         if profile is not None and action == profile:
             self.show_column_profile(name)
@@ -1237,6 +1255,161 @@ class MainWindow(QMainWindow):
             self.set_visible_columns(name for i, name in enumerate(self.model.headers) if i != section)
         elif action in sort_types:
             self.set_sort_type(name, sort_types[action])
+        elif action in schema_actions:
+            self.prompt_column_change(schema_actions[action], name if section >= 0 else None)
+
+    def can_edit_columns(self):
+        return bool(self.path is not None and self.model.editable and self.distinct is None
+                    and not self.source_changed and not self.page_job and not self.has_cell_editor()
+                    and not self.view_job and not self.save_job and not self.export_job
+                    and not self.range_job and not self.review_job)
+
+    def schema_context(self):
+        return self.path, self.revision, self.selection, self.model.edits.copy(), tuple(self.source_headers)
+
+    def schema_context_valid(self, context, *, active=False):
+        path, revision, selection, edits, headers = context
+        return (isValid(self) and self.path == path and self.revision == revision
+                and self.selection is selection and self.model.edits == edits
+                and tuple(self.source_headers) == headers and not self.source_changed
+                and (not active or self.workspace is None or self.workspace.tabs.currentWidget() is self)
+                and file_revision(path) == revision)
+
+    def prompt_column_change(self, operation, column=None):
+        if not self.can_edit_columns():
+            return
+        if column is None and operation != "add":
+            index = self.table.currentIndex()
+            if not index.isValid():
+                return
+            column = self.model.headers[index.column()]
+        context = self.schema_context()
+        name = None
+        if operation == "delete":
+            if len(self.source_headers) == 1:
+                QMessageBox.warning(self, "Delete Column", "The final document column cannot be deleted.")
+                return
+            dependencies = column_dependencies(self.selection, column)
+            message = f'Delete document column "{column}" and all its values?'
+            if dependencies:
+                message += "\n\nAlso remove these bindings: " + ", ".join(dependencies) + "."
+            message += "\n\nUndo can restore this operation. Saved SQL text will remain unchanged."
+            if QMessageBox.question(self, "Delete Column", message,
+                                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                    QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                return
+        else:
+            initial = "new_column" if operation == "add" else column + "_copy" if operation == "duplicate" else column
+            label = "Column name:"
+            if not self.csv_format.header:
+                label += "\nThis headerless file keeps names as live/recovery aliases only; Save writes no header."
+            if operation == "rename":
+                label += "\nFilters and types follow this field. Saved SQL text remains unchanged."
+            name, accepted = QInputDialog.getText(self, self.schema_actions[operation].text().rstrip("…"),
+                                                label, text=initial)
+            if not accepted or (operation == "rename" and name == column):
+                return
+        try:
+            if not self.can_edit_columns() or not self.schema_context_valid(context, active=True):
+                return
+            self.change_document_column(operation, column=column, name=name)
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "Column not changed", str(exc))
+
+    def change_document_column(self, operation, *, column=None, name=None):
+        """Prepare a confirmed schema command without modifying accepted UI state."""
+        if not self.can_edit_columns():
+            return
+        if operation == "rename" and name == column:
+            return
+        index = self.source_headers.index(column) if column is not None else None
+        self.start_schema_view(operation=operation, column=index, name=name)
+
+    def start_schema_view(self, *, operation=None, column=None, name=None, history_target=None):
+        context = self.schema_context()
+        path, revision, selection, edits, headers = context
+        fmt, snapshot = self.csv_format, self.source_snapshot
+        base = Path(snapshot.name) / "source.csv" if snapshot else path
+        target_batch = self.history[min(history_target, self.history_pos)] if history_target is not None else None
+        undo = history_target is not None and history_target < self.history_pos
+
+        def prepare(*, cancel):
+            cancel.check()
+            if file_revision(path) != revision:
+                raise ValueError("The source CSV changed; the column operation was not applied.")
+            if target_batch is None:
+                batch = edits.schema_change(operation, headers=edits.schema.base_headers if edits.schema else headers,
+                                            column=column, name=name, cancel=cancel)
+                after = batch.after
+                next_selection = schema_selection(selection, operation, headers, after.schema.headers, column)
+                batch.before_selection, batch.after_selection = selection, next_selection
+                history = ("edit", batch)
+            else:
+                batch = target_batch
+                after = (batch.before if undo else batch.after).copy()
+                next_selection = (batch.before_selection if undo else batch.after_selection) or selection
+                history = ("move", history_target)
+            result = None
+            try:
+                logical = effective_columns(read_columns(base, cancel=cancel, fmt=fmt), after)
+                if next_selection.sort_column or len(logical) > WIDE_CSV_COLUMNS:
+                    result = prepare_editable_result(base, next_selection, after, cancel=cancel, fmt=fmt)
+                    page = result.page(0, cancel=cancel, limit=BUFFER_ROWS)
+                else:
+                    page = read_editable_page(base, 0, next_selection, after, cancel=cancel, fmt=fmt, limit=BUFFER_ROWS)
+                if file_revision(path) != revision:
+                    raise ValueError("The source CSV changed during the column operation.")
+                cancel.check()
+                return revision, page, result, logical, after, next_selection, history
+            except BaseException:
+                if result is not None:
+                    result.scratch.cleanup()
+                if target_batch is None:
+                    after.discard_unpublished(edits)
+                raise
+
+        self.column_profile.invalidate('Column schema changed. Refresh after the operation.')
+        self.clear_virtual_range()
+        self.invalidate_aggregate()
+        self.invalidate_validation()
+        self.reset_find()
+        self.cancel_completion()
+        self.keyboard_target = None
+        self.schema_request = context
+        self.refreshing_edit = False
+        self.view_request = path, selection, False, None, True, fmt
+        self.view_job = self.submit(prepare)
+        self.poll.start()
+        self.update_status()
+
+    def apply_schema_view(self, outcome):
+        revision, page, result, headers, after, selection, history = outcome
+        try:
+            if not self.schema_context_valid(self.schema_request):
+                raise ValueError("The document changed; the column operation was not applied.")
+        except BaseException:
+            self.queue_schema_cleanup(outcome)
+            raise
+        self.model.edits = after.copy()
+        self.source_headers = list(headers)
+        self.pending_history = history
+        self.view_request = self.path, selection, False, None, True, self.csv_format
+        self.apply_view(revision, page, result, headers)
+        if self.model.rowCount():
+            self.table.setCurrentIndex(self.model.index(0, 0))
+        self.focus_layout_table()
+
+    @staticmethod
+    def discard_schema_outcome(outcome):
+        if outcome[2] is not None:
+            outcome[2].scratch.cleanup()
+        operation, batch = outcome[6]
+        if operation == "edit":
+            outcome[4].discard_unpublished(batch.before)
+
+    def queue_schema_cleanup(self, outcome):
+        self.schema_cleanup_jobs.append(self.executor.submit(self.discard_schema_outcome, outcome))
+        self.poll.start()
 
     def set_sort_type(self, column, kind):
         rules = parse_sort_types(((column, kind),))
@@ -1520,6 +1693,11 @@ class MainWindow(QMainWindow):
             )
             if answer != QMessageBox.StandardButton.Discard:
                 return
+        try:
+            selection = reload_selection(self.selection, self.model.edits, self.saved_edits)
+        except ValueError as exc:
+            QMessageBox.warning(self, "Reload CSV", str(exc))
+            return
         for name in ("page_job", "count_job", "find_job"):
             job = getattr(self, name)
             if job is not None:
@@ -1530,7 +1708,7 @@ class MainWindow(QMainWindow):
                     self.total_rows = "unavailable"
         self.cancel_completion()
         self.load_view(
-            self.path, self.selection, new_file=True, fmt=self.csv_format, reloading=True,
+            self.path, selection, new_file=True, fmt=self.csv_format, reloading=True,
         )
 
     @staticmethod
@@ -1802,9 +1980,33 @@ class MainWindow(QMainWindow):
             if not destination.suffix:
                 destination = destination.with_suffix(".csvsession")
             try:
-                save_session(destination, self.path, self.selection, self.csv_format)
+                save_session(destination, self.path, self.selection, self.csv_format,
+                             schema_headers=self.session_column_headers(), saved_headers=self.saved_column_names())
             except (OSError, ValueError) as exc:
                 QMessageBox.critical(self, "Save session", str(exc))
+
+    def saved_column_names(self):
+        saved = getattr(self.saved_edits, "schema", None)
+        if saved is not None:
+            return saved.headers
+        current = getattr(self.model.edits, "schema", None)
+        return list(current.base_headers) if current is not None else list(self.source_headers)
+
+    def session_column_headers(self):
+        current = getattr(self.model.edits, "schema", None)
+        saved = getattr(self.saved_edits, "schema", None)
+        if current is not None or saved is not None:
+            initial = DocumentSchema.initial((current or saved).base_headers)
+            if (current or initial).columns != (saved or initial).columns:
+                raise ValueError("Save schema changes before saving a session.")
+        return list(self.source_headers)
+
+    def saved_sql_columns(self):
+        names = self.saved_column_names()
+        if self.csv_format.header:
+            return names
+        digits = len(str(len(names) - 1))
+        return [f"column{index:0{digits}d}" for index in range(len(names))]
 
     def submit(self, operation, *args, heavy=True, **kwargs):
         token = Cancellation()
@@ -2526,6 +2728,12 @@ class MainWindow(QMainWindow):
         if not self.model.editable or not 0 <= target <= len(self.history):
             return
         batch = self.history[min(target, self.history_pos)]
+        if isinstance(batch, DiskBatch) and (batch.before.schema != batch.after.schema
+                                             or batch.before_selection is not None):
+            if not self.can_edit_columns():
+                return
+            self.start_schema_view(history_target=target)
+            return
         if isinstance(batch, DiskBatch):
             self.model.edits = (batch.before if step < 0 else batch.after).copy()
         else:
@@ -2948,6 +3156,9 @@ class MainWindow(QMainWindow):
         dialog.deleteLater()
 
     def preview_sql(self):
+        if self.source_headers != self.saved_sql_columns():
+            QMessageBox.warning(self, "SQL preview", "Save column changes before previewing SQL for the saved CSV.")
+            return
         sql, values = selection_sql(
             self.source_headers, self.selection, source=self.csv_format.source
         )
@@ -2981,7 +3192,7 @@ class MainWindow(QMainWindow):
             "Run one SELECT against csv_data. Use WITH for multiple steps.\n"
             "Saved CSV only; table filters and unsaved edits are ignored."
         ))
-        editor = SQLQueryEditor(self.sql_text, self.source_headers, dialog)
+        editor = SQLQueryEditor(self.sql_text, self.saved_sql_columns(), dialog)
         editor.setAccessibleName('SQL query')
         layout.addWidget(editor)
         history_row = QHBoxLayout()
@@ -3457,7 +3668,7 @@ class MainWindow(QMainWindow):
                                     output.write(chunk)
                         else:
                             base = path
-                        source_headers = read_columns(base, cancel=cancel, fmt=fmt)
+                        source_headers = effective_columns(read_columns(base, cancel=cancel, fmt=fmt), recovery.edits)
                         if source_headers != recovery.headers:
                             raise ValueError("CSV columns do not match the recovery checkpoint.")
                         if selection.sort_column or len(source_headers) > WIDE_CSV_COLUMNS:
@@ -3790,10 +4001,12 @@ class MainWindow(QMainWindow):
                 self.applied_edits = batch.remap(self.applied_edits)
                 if self.saved_edits is not None:
                     self.saved_edits = batch.remap(self.saved_edits)
-                self.history[:] = [
-                    DiskBatch(batch.remap(item.before), batch.remap(item.after), len(item))
-                    for item in self.history
-                ]
+                remapped_history = []
+                for item in self.history:
+                    remapped = DiskBatch(batch.remap(item.before), batch.remap(item.after), len(item))
+                    remapped.before_selection, remapped.after_selection = item.before_selection, item.after_selection
+                    remapped_history.append(remapped)
+                self.history[:] = remapped_history
             self.apply_replacement(batch)
             if self.view_job is None:
                 self.finish_paste()
@@ -4241,6 +4454,13 @@ class MainWindow(QMainWindow):
         return self.workspace is not None and self.workspace.restore_pending is self
 
     def collect_reads(self):
+        for future in tuple(self.schema_cleanup_jobs):
+            if future.done():
+                self.schema_cleanup_jobs.remove(future)
+                try:
+                    future.result()
+                except (OSError, ValueError, RuntimeError) as exc:
+                    QMessageBox.warning(self, "Column cleanup", str(exc))
         for name in JOB_NAMES:
             job = getattr(self, name)
             if job is None or not job[1].done() or (name == "find_job" and self.page_job):
@@ -4275,14 +4495,20 @@ class MainWindow(QMainWindow):
                     result.close()
                 if name == "review_job" and token.cancelled:
                     result[0].close()
-                if name == "view_job" and token.cancelled and result[2] is not None:
-                    result[2].scratch.cleanup()
+                if name == "view_job" and token.cancelled:
+                    if self.schema_request is not None:
+                        self.queue_schema_cleanup(result)
+                    elif result[2] is not None:
+                        result[2].scratch.cleanup()
                 if name not in ("export_job", "save_job") and not (
                     name == "range_job" and self.range_request[0] == "export"
                 ):
                     token.check()
                 if name == "view_job":
-                    self.apply_view(*result)
+                    if self.schema_request is not None:
+                        self.apply_schema_view(result)
+                    else:
+                        self.apply_view(*result)
                     if self.review_navigation is not None:
                         path, selection, row, name = self.review_navigation
                         self.review_navigation = None
@@ -4371,6 +4597,7 @@ class MainWindow(QMainWindow):
             finally:
                 if name == "view_job":
                     self.reloading_view = False
+                    self.schema_request = None
                 if name in ("view_job", "save_job"):
                     self.check_external_change()
             if restoring:
@@ -4378,7 +4605,7 @@ class MainWindow(QMainWindow):
                 self.workspace.restore_next_tab()
                 return
         self.update_status()
-        if not self.cancel_button.isEnabled():
+        if not self.cancel_button.isEnabled() and not self.schema_cleanup_jobs:
             self.poll.stop()
         if self.workspace is not None and self.path is None and self.view_job is None:
             self.workspace.discard_empty_tab(self)
@@ -4456,7 +4683,12 @@ class MainWindow(QMainWindow):
         available = self.path is not None and not (
             self.view_job or self.save_job or self.export_job or self.range_job or self.review_job
         )
-        self.review_action.setEnabled(available and self.dirty and self.distinct is None)
+        current_schema = getattr(self.model.edits, "schema", None)
+        saved_schema = getattr(self.saved_edits, "schema", None)
+        review_schema_safe = current_schema == saved_schema and not (current_schema and current_schema.changed)
+        self.review_action.setEnabled(available and self.dirty and self.distinct is None and review_schema_safe)
+        self.review_action.setToolTip("" if review_schema_safe else
+                                      "Cell-only review requires the original schema. Undo column changes or save and reopen the CSV.")
         self.save_action.setEnabled(available and self.dirty and not self.source_changed)
         self.save_as_action.setEnabled(available and not self.source_changed)
         self.reload_action.setEnabled(self.can_reload())
@@ -4497,6 +4729,10 @@ class MainWindow(QMainWindow):
             and self.review_job is None
             and (not self.source_changed or self.has_cell_editor())
         )
+        for operation, action in self.schema_actions.items():
+            action.setEnabled(self.can_edit_columns() and (
+                operation == "add" or (self.table.currentIndex().isValid()
+                                       and (operation != "delete" or len(self.source_headers) > 1))))
         self.update_edit_actions(refresh_record=not metadata_only)
         self.cancel_button.setEnabled(any(job is not None for job in jobs) or self.highlights.busy)
         self.open_button.setEnabled(
@@ -4514,7 +4750,10 @@ class MainWindow(QMainWindow):
         self.unique_button.setEnabled(self.path is not None and self.view_job is None)
         self.sql_button.setEnabled(
             self.path is not None and self.view_job is None and self.distinct is None
+            and self.source_headers == self.saved_sql_columns()
         )
+        self.sql_button.setToolTip("" if self.source_headers == self.saved_sql_columns() else
+                                   "Save column changes before previewing SQL for the saved CSV.")
         self.selection_button.setText("Back to CSV" if self.distinct is not None else "Selection…")
         self.export_button.setEnabled(
             self.path is not None
@@ -4603,10 +4842,22 @@ class MainWindow(QMainWindow):
         self.cancel_operations()
         self.highlights.close()
         self.poll.stop()
-        self.executor.shutdown(wait=False, cancel_futures=True)
+        if self.view_job is not None and self.schema_request is not None:
+            future = self.view_job[1]
+
+            def close_schema():
+                try:
+                    outcome = future.result()
+                except (CancelledError, OSError, ValueError, RuntimeError, duckdb.Error):
+                    return
+                self.discard_schema_outcome(outcome)
+
+            self.schema_cleanup_jobs.append(self.executor.submit(close_schema))
+        self.executor.shutdown(wait=False, cancel_futures=False)
         if self.view_job is not None:
+            schema_pending = self.schema_request is not None
             def close_view(future):
-                if not future.cancelled() and future.exception() is None:
+                if not schema_pending and not future.cancelled() and future.exception() is None:
                     outcome = future.result()
                     if outcome[2] is not None:
                         outcome[2].scratch.cleanup()
@@ -4644,6 +4895,7 @@ class MainWindow(QMainWindow):
         self.history.clear()
         self.pending_history = None
         self.export_edits = None
+        self.schema_request = None
         self.source_snapshot = None
 
 
@@ -4857,7 +5109,8 @@ class WorkspaceWindow(QWidget):
             if not destination.suffix:
                 destination = destination.with_suffix(".csvsession")
             try:
-                tabs = [(doc.path, doc.selection, doc.csv_format) for doc in documents]
+                tabs = [(doc.path, doc.selection, doc.csv_format, doc.session_column_headers(),
+                         doc.saved_column_names()) for doc in documents]
                 save_workspace_session(destination, tabs, documents.index(active))
             except (OSError, ValueError) as exc:
                 QMessageBox.critical(self, "Save workspace", str(exc))

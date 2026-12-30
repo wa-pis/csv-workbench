@@ -85,16 +85,17 @@ def validate_csv_values(path, selection, edits, *, cancel, fmt=None):
     unordered = replace(selection, visible_columns=None, column_order=(), sort_column=None,
                         descending=False, extra_sort=())
     with utf8_source(path, cancel, fmt) as source:
-        columns = core.source_columns(source, cancel, fmt)
+        physical_columns = core.source_columns(source, cancel, fmt)
+        columns = core.effective_columns(physical_columns, edits)
         if missing := {name for name, _, _ in rules}.difference(columns):
             raise ValueError(f'Unknown validation column: {min(missing)}')
-        if len(columns) > core.WIDE_CSV_COLUMNS:
+        if max(len(columns), len(physical_columns)) > core.WIDE_CSV_COLUMNS:
             from csv_workbench.wide import effective_rows, selection_matcher
 
             matches = selection_matcher(columns, unordered)
             indexed_rules = [(columns.index(name), kind, nullable) for name, kind, nullable in rules]
             row_count, errors = 0, [0] * len(rules)
-            with closing(effective_rows(source, columns, edits, cancel=cancel, fmt=fmt)) as rows:
+            with closing(effective_rows(source, physical_columns, edits, cancel=cancel, fmt=fmt)) as rows:
                 for _, row in rows:
                     cancel.check()
                     if matches(row):
@@ -106,7 +107,7 @@ def validate_csv_values(path, selection, edits, *, cancel, fmt=None):
             with cancel.connection() as connection:
                 sql, params = editable_query(
                     connection, source, unordered, edits, fmt, cancel=cancel,
-                    ordered=False, columns=columns,
+                    ordered=False, columns=physical_columns,
                 )
                 counts = ['count(*)'] + [
                     f'count(*) FILTER (WHERE {invalid_sql(quote_identifier(name), kind, nullable)})'

@@ -44,15 +44,21 @@ def _patch_rows(edits, cancel):
 
 def effective_rows(source, columns, edits, *, cancel, fmt):
     """Yield stable IDs and effective rows without retaining the source or patches."""
-    from csv_workbench.core import iter_csv_rows
+    from csv_workbench.core import effective_columns, iter_csv_rows
 
     cancel.check()
+    physical_columns = columns
+    columns = effective_columns(physical_columns, edits)
+    schema = getattr(edits, "schema", None)
     with closing(_patch_rows(edits, cancel)) as patches, closing(
-        iter_csv_rows(source, columns, cancel, fmt)
+        iter_csv_rows(source, physical_columns, cancel, fmt)
     ) as rows:
         patch = next(patches, None)
         for rid, values in enumerate(rows):
             cancel.check()
+            if schema is not None:
+                values = [values[column.source_index] if column.source_index is not None
+                          else column.default for column in schema.columns]
             while patch is not None and patch[0] < rid:
                 patch = next(patches, None)
             if patch is not None and patch[0] == rid:
@@ -69,7 +75,9 @@ def effective_rows(source, columns, edits, *, cancel, fmt):
             cancel.check()
             rid, changes = patch
             if rid >= NEW_ROW and -1 not in changes:
-                values = [None] * len(columns)
+                values = ([column.default if column.source_index is None else None
+                           for column in schema.columns] if schema is not None
+                          else [None] * len(columns))
                 for column, value in changes.items():
                     if 0 <= column < len(columns):
                         values[column] = value
@@ -175,10 +183,17 @@ def prepare_wide_result(
 ):
     import polars as pl
 
-    from csv_workbench.core import DiskResult, quote_identifier, write_distinct_result
+    from csv_workbench.core import (
+        DiskResult,
+        effective_columns,
+        quote_identifier,
+        write_distinct_result,
+    )
     from csv_workbench.sort_types import sort_terms
 
     cancel.check()
+    physical_columns = columns
+    columns = effective_columns(physical_columns, edits)
     indices = {name: index for index, name in enumerate(columns)}
 
     def index(name):
@@ -252,7 +267,7 @@ def prepare_wide_result(
                 payload_bytes = 0
 
             position = 0
-            with closing(effective_rows(source, columns, edits, cancel=cancel, fmt=fmt)) as rows:
+            with closing(effective_rows(source, physical_columns, edits, cancel=cancel, fmt=fmt)) as rows:
                 for rid, row in rows:
                     cancel.check()
                     if not matches(row):

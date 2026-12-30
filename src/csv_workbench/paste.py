@@ -331,7 +331,9 @@ def preview_paste(path, selection, edits, top, columns, data, *, next_row_id, fm
     sources = tuple((source, file_revision(source)) for source in dict.fromkeys((path, document)))
     before = _snapshot(edits, cancel)
     _allocator(next_row_id, 0, before, cancel)
-    source_columns = read_columns(path, fmt=fmt, cancel=cancel)
+    from csv_workbench.core import effective_columns
+
+    source_columns = effective_columns(read_columns(path, fmt=fmt, cancel=cancel), before)
     if missing := set(columns).difference(_visible_columns(source_columns, selection)):
         raise ValueError(f'Column is not visible in the current CSV view: {min(missing)}')
     indices = tuple(source_columns.index(name) for name in columns)

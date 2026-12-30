@@ -154,6 +154,22 @@ def review_changes(base_path, headers, saved_edits, current_edits, *, fmt=None, 
     if not headers:
         raise ValueError('Open a CSV before reviewing changes.')
     saved, current = saved_edits.copy(), current_edits.copy()
+    if saved.schema is not None or current.schema is not None:
+        # A schema-changing history can include deleted/noncontiguous identities.
+        # The existing cell-only review assumes one unchanged physical schema.
+        # Reject it explicitly rather than attributing an old value to a new field.
+        schema = current.schema
+        changed_binding = schema is not None and (
+            len(schema.columns) != len(schema.base_headers)
+            or any(column.id != index or column.source_index != index
+                   or column.name != schema.base_headers[index]
+                   for index, column in enumerate(schema.columns))
+        )
+        if saved.schema != current.schema or changed_binding:
+            raise ValueError(
+                'Cell changes review is unavailable after column schema edits. '
+                'Use Undo/Redo for column changes, or reopen the saved CSV to establish a new baseline.'
+            )
     revision = file_revision(source)
     scratch = TemporaryDirectory(prefix='csv-change-review-')
     plan = ChangeReview(scratch, source, headers, revision, saved, current, 0, 0, 0, 0)

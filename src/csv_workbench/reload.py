@@ -1,5 +1,7 @@
 """Prepare a replacement view without changing the open document or its edits."""
 
+from dataclasses import replace
+
 from csv_workbench.core import (
     WIDE_CSV_COLUMNS,
     Selection,
@@ -12,8 +14,56 @@ from csv_workbench.core import (
 )
 
 
-def prepare_reload(path, selection, fmt, *, cancel):
+def reload_selection(selection, edits, saved_edits):
+    """Rebind view settings to saved column identities after explicit Discard."""
+    from csv_workbench.schema import DocumentSchema
+
+    current = getattr(edits, 'schema', None)
+    saved = getattr(saved_edits, 'schema', None)
+    if current is None and saved is None:
+        return selection
+    if saved_edits is None:
+        raise ValueError("The saved column schema is unavailable. Save As before reloading.")
+    basis = current or saved
+    current = current or DocumentSchema.initial(basis.base_headers)
+    saved = saved or DocumentSchema.initial(basis.base_headers)
+    if current.base_headers != saved.base_headers:
+        raise ValueError("The saved column schema belongs to a different source.")
+    saved_names = {column.id: column.name for column in saved.columns}
+    names = {column.name: saved_names.get(column.id) for column in current.columns}
+
+    def rules(values):
+        return tuple((names[name], *values) for name, *values in values if names.get(name) is not None)
+
+    def fields(values):
+        return tuple(names[name] for name in values if names.get(name) is not None)
+
+    sort = rules(selection.sort_keys)
+    first, descending = sort[0] if sort else (None, False)
+    visible = None if selection.visible_columns is None else fields(selection.visible_columns)
+    return replace(
+        selection,
+        filters=rules(selection.filters), exact_filters=rules(selection.exact_filters),
+        value_filters=rules(selection.value_filters), operator_filters=rules(selection.operator_filters),
+        sort_column=first, descending=descending, extra_sort=sort[1:],
+        visible_columns=visible or None, column_order=fields(selection.column_order),
+        pinned_columns=fields(selection.pinned_columns), column_types=rules(selection.column_types),
+        sort_types=rules(selection.sort_types),
+    )
+
+
+def prepare_reload(path, selection, fmt, *, cancel, current_schema=None, saved_schema=None,
+                   discard_schema=False):
     cancel.check()
+    if current_schema is not None:
+        from csv_workbench.schema import DocumentSchema
+
+        saved = saved_schema or DocumentSchema.initial(current_schema.base_headers)
+        if current_schema.columns != saved.columns and not discard_schema:
+            raise ValueError(
+                "The document has unsaved column changes. "
+                "Save them or explicitly discard them before reloading."
+            )
     revision = file_revision(path)
     result = None
     try:

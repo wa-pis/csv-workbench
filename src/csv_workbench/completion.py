@@ -35,7 +35,7 @@ def complete_values(path, selection, edits, column, prefix, *, cancel, fmt=None,
     with utf8_source(path, cancel, fmt) as source:
         columns = core.source_columns(source, cancel, fmt)
         unordered = replace(selection, sort_column=None, descending=False, extra_sort=())
-        if len(columns) > core.WIDE_CSV_COLUMNS:
+        if max(len(columns), len(core.effective_columns(columns, edits))) > core.WIDE_CSV_COLUMNS:
             result = prepare_wide_result(
                 source, columns, replace(unordered, visible_columns=(column,)), edits,
                 cancel=cancel, fmt=fmt,
