@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "scope": "Versioned closure preparation only. Push/remote verification and automation deletion remain final external actions; no future acknowledgment claimed.",
+  "archive": "2026-12-30-release-v0-3-0",
+  "specs_applied": {
+    "desktop-distribution": {
+      "requirements_added": 3,
+      "scenarios_added": 6
+    }
+  },
+  "strict_validation": {
+    "active_specs_passed": 2,
+    "failed": 0
+  },
+  "local_markdown_file_links": 230,
+  "delivery_evidence_hashes_verified": 17,
+  "ruff": "scripts/upload_release_assets.py passed",
+  "diff_check": "passed",
+  "credential_scan": "passed",
+  "archived_uploader_manifest_resolution": "passed, exactly four packages and sums",
+  "candidate_source_unchanged": "git diff --exit-code dfe90fd4e5b9e193b1cc42709e5a0aa2d47cc521 -- src tests pyproject.toml uv.lock .github/workflows/desktop.yml scripts/build_desktop.py packaging returned zero with no diff",
+  "independent_closure_review": "transform_backend accepted actual public bytes/ranges/hashes/identities, fresh static four-package evidence, English text/limits and archive links; no material defects",
+  "checks_repeated": "Only closure/source-identity integrity checks; no repeated heavy benchmarks, full local suite or builds."
+}

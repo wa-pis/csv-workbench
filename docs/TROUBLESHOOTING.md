@@ -8,7 +8,7 @@
 
 ## Verify a downloaded package
 
-Download the archive for your OS and architecture from the [public v0.2.1 release](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.1). Compare its SHA-256 with [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/SHA256SUMS), then extract the entire archive. The standalone packages include Python and the required dependencies; you do not need to install Python separately.
+Download the archive for your OS and architecture from the [public v0.3.0 release](https://github.com/wa-pis/csv-workbench/releases/tag/v0.3.0). Compare its SHA-256 with [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/SHA256SUMS), then extract the entire archive. The standalone packages include Python and the required dependencies; you do not need to install Python separately.
 
 macOS 14 or later is required. The application is not notarized by Apple. Linux requires a desktop environment and Qt system libraries; the packages used on Ubuntu are listed in the [desktop workflow](../.github/workflows/desktop.yml).
 

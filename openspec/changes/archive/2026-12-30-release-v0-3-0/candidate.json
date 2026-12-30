@@ -113,15 +113,25 @@
       }
     }
   },
-  "status": "Exact candidate four-platform CI and original package bytes/static inspection accepted; exact tag and empty draft 503678445 created. Upload/publication/fresh public downloads pending.",
+  "status": "Public stable release verified: exact candidate CI, unchanged original archives, five complete anonymous public downloads, checksums, final release/tag/latest/asset identities and fresh static package checks all passed.",
   "tag": {
     "name": "v0.3.0",
     "source_commit": "dfe90fd4e5b9e193b1cc42709e5a0aa2d47cc521"
   },
   "draft": {
     "id": 503678445,
-    "draft": true,
+    "draft_at_creation": true,
     "prerelease": false,
     "target_commitish": "dfe90fd4e5b9e193b1cc42709e5a0aa2d47cc521"
-  }
+  },
+  "release": {
+    "id": 503678445,
+    "html_url": "https://github.com/wa-pis/csv-workbench/releases/tag/v0.3.0",
+    "tag_name": "v0.3.0",
+    "target_commitish": "dfe90fd4e5b9e193b1cc42709e5a0aa2d47cc521",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-30T09:19:40Z"
+  },
+  "public_verified_at_utc": "2026-12-30T10:02:18.733987+00:00"
 }

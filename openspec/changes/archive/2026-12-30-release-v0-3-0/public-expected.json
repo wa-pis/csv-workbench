@@ -1,0 +1,44 @@
+{
+  "repository": "wa-pis/csv-workbench",
+  "source_commit": "dfe90fd4e5b9e193b1cc42709e5a0aa2d47cc521",
+  "tag": "v0.3.0",
+  "release_id": 503678445,
+  "ci_run_id": 52713682823,
+  "assets": [
+    {
+      "id": 970652784,
+      "name": "csv-workbench-v0.3.0-linux-x64.tar.gz",
+      "bytes": 135452977,
+      "sha256": "86c64f190c526bcb92adb876f03ef6a92546d6a618c08363257b87793327c010",
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/csv-workbench-v0.3.0-linux-x64.tar.gz"
+    },
+    {
+      "id": 970652799,
+      "name": "csv-workbench-v0.3.0-macos-arm64.zip",
+      "bytes": 90530235,
+      "sha256": "c460dfd17e8968aaa9a1591497fd0ae5de489e0b9efff7c29de9ad3563ad56c2",
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/csv-workbench-v0.3.0-macos-arm64.zip"
+    },
+    {
+      "id": 970652794,
+      "name": "csv-workbench-v0.3.0-macos-x64.zip",
+      "bytes": 103151780,
+      "sha256": "72446beb21269b486845b731973e9f651eda4c246b4e701ca9011252fb4f8ab8",
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/csv-workbench-v0.3.0-macos-x64.zip"
+    },
+    {
+      "id": 970652789,
+      "name": "csv-workbench-v0.3.0-windows-x64.zip",
+      "bytes": 110437264,
+      "sha256": "08cffc8bb407c20a848188c560642d692580ce23a031a7f5cab4f30d28ed3d1f",
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/csv-workbench-v0.3.0-windows-x64.zip"
+    },
+    {
+      "id": 970652796,
+      "name": "SHA256SUMS",
+      "bytes": 411,
+      "sha256": "bc35d87f59830920345eefcff2a73aa00569df5ff9006af7f49e774be6d588b0",
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/SHA256SUMS"
+    }
+  ]
+}

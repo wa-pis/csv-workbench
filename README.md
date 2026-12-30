@@ -7,8 +7,8 @@ A desktop CSV and TSV editor for large files: open data as a table, find the row
 ## Features
 
 - **Open CSV/TSV.** Delimiter and encoding detection, format preview, custom delimiters, quote characters, headerless files, and format presets.
-- **Analyze the whole file.** AND/OR filters and value lists, multi-column sorting, unique values with frequencies, and search across the current result, including rows that have not been loaded yet.
-- **Edit data.** Cells, ranges, and rows; find and replace; value completion; a JSON/XML editor; Undo/Redo; and a review of unsaved changes. NULL and empty strings remain distinct.
+- **Analyze the whole file.** AND/OR operator filters and value lists, typed multi-column sorting, column profiles, unique values with frequencies, and search across the current result, including rows that have not been loaded yet.
+- **Edit data.** Cells, ranges, and rows; reviewed CSV/TSV paste; literal/regex find and replace; value transformations and completion; a JSON/XML editor; Undo/Redo; and a review of unsaved changes. NULL and empty strings remain distinct.
 - **SQL.** Run one `SELECT` against the entire saved CSV, open results in separate tabs, use completion and query history, and export the complete result.
 - **Work with the table.** Pin and hide columns, navigate with the keyboard, use a record panel, validate column types, and calculate selection aggregates.
 - **Work with several files.** Tabs, saved workspace layouts and settings, comparison of saved CSV files, protection for edits when a file changes externally, and crash recovery.
@@ -16,19 +16,20 @@ A desktop CSV and TSV editor for large files: open data as a table, find the row
 The table loads rows as you scroll. Heavy operations run in the background and can be cancelled while you continue switching between tabs.
 
 <a id="скачать-v021"></a>
+<a id="download-v030"></a>
 
-## Download v0.2.1
+## Download v0.3.0
 
-**The current public release is v0.2.1, published on December 15, 2026.** The standalone packages do not require a separate Python installation.
+**The current public release is v0.3.0, published on December 30, 2026.** The standalone packages do not require a separate Python installation.
 
-[GitHub Release v0.2.1](https://github.com/wa-pis/csv-workbench/releases/tag/v0.2.1) · [Release notes](docs/releases/v0.2.1.md) · [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/SHA256SUMS)
+[GitHub Release v0.3.0](https://github.com/wa-pis/csv-workbench/releases/tag/v0.3.0) · [Release notes](docs/releases/v0.3.0.md) · [SHA256SUMS](https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/SHA256SUMS)
 
 | Platform | Download | Launch |
 | --- | --- | --- |
-| Windows x64 | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-windows-x64.zip) | Extract the entire archive and run `csv-workbench.exe`. |
-| Linux x64 | [TAR.GZ](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-linux-x64.tar.gz) | Extract the archive and run `./csv-workbench` from the extracted directory. |
-| macOS Intel | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-macos-x64.zip) | Extract the ZIP and open `csv-workbench.app`. |
-| macOS Apple Silicon | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.2.1/csv-workbench-v0.2.1-macos-arm64.zip) | Extract the ZIP and open `csv-workbench.app`. |
+| Windows x64 | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/csv-workbench-v0.3.0-windows-x64.zip) | Extract the entire archive and run `csv-workbench.exe`. |
+| Linux x64 | [TAR.GZ](https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/csv-workbench-v0.3.0-linux-x64.tar.gz) | Extract the archive and run `./csv-workbench` from the extracted directory. |
+| macOS Intel | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/csv-workbench-v0.3.0-macos-x64.zip) | Extract the ZIP and open `csv-workbench.app`. |
+| macOS Apple Silicon | [ZIP](https://github.com/wa-pis/csv-workbench/releases/download/v0.3.0/csv-workbench-v0.3.0-macos-arm64.zip) | Extract the ZIP and open `csv-workbench.app`. |
 
 After downloading, compare the archive's SHA-256 with the published `SHA256SUMS`. See [troubleshooting](docs/TROUBLESHOOTING.md) for system requirements and launch help.
 
@@ -72,4 +73,4 @@ For CSV files with millions of rows, the application uses a bounded table buffer
 - [Troubleshooting](docs/TROUBLESHOOTING.md): launch issues, Qt, logs, and macOS Accessibility limitations.
 - [Development, testing, and standalone builds](docs/DEVELOPMENT.md).
 - [Roadmap](ROADMAP.md) and [OpenSpec specifications](openspec/).
-- [v0.2.1 release notes](docs/releases/v0.2.1.md) and [published package verification](docs/releases/v0.2.1-verification.md).
+- [v0.3.0 release notes](docs/releases/v0.3.0.md) and [published package verification](docs/releases/v0.3.0-verification.md).

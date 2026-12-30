@@ -1,0 +1,8 @@
+{
+  "helper": "build/release-v0.3.0/verify_public_downloads.py",
+  "before_sha256": "71d3c0626c02cb5e73b8d927cea273c4c3089e01daaf836bfadbeed2812f532e",
+  "before_bytes": 18623,
+  "scope": "Ignored helper correction; no network/public verification.",
+  "after_sha256": "287f43593ad43353e1a229713e5665508e738340d444048330dbfef08efb3078",
+  "after_bytes": 19080
+}

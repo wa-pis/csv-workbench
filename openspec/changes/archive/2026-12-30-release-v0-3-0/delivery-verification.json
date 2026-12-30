@@ -1,0 +1,108 @@
+{
+  "status": "passed",
+  "source_commit": "dfe90fd4e5b9e193b1cc42709e5a0aa2d47cc521",
+  "source_ci_run_id": 52713682823,
+  "release": {
+    "id": 503678445,
+    "html_url": "https://github.com/wa-pis/csv-workbench/releases/tag/v0.3.0",
+    "tag_name": "v0.3.0",
+    "target_commitish": "dfe90fd4e5b9e193b1cc42709e5a0aa2d47cc521",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-12-30T09:19:40Z"
+  },
+  "public_verified_at_utc": "2026-12-30T10:02:18.733987+00:00",
+  "all_five_downloads_authenticated": false,
+  "all_five_full_bytes_hashes_and_sums": true,
+  "public_metadata_rechecked": true,
+  "fresh_four_package_inspection_accepted": true,
+  "inspection_scope": "Static only; no app launch, native engine version, notarization or manual GUI/VoiceOver inference.",
+  "final_external_shutdown": "After final closure push and independent remote verification; actual service acknowledgment outside this versioned record.",
+  "evidence": [
+    {
+      "path": "candidate.json",
+      "bytes": 5362,
+      "sha256": "e471a0f71407114ed7292cc6a7e9700e9cc3e84a18ebe294b6df66154c166b80"
+    },
+    {
+      "path": "ci-provenance.json",
+      "bytes": 98405,
+      "sha256": "9daed34806b4d55a4bd93273ff0dc29b2129ff40b8399a9815b5b480d7fc9875"
+    },
+    {
+      "path": "package-provenance.json",
+      "bytes": 58240,
+      "sha256": "8d9d6a52933895026d6cf7c57f6894ba6a91d131ba66b5ac2d1695fa6f2924a8"
+    },
+    {
+      "path": "package-inspection.json",
+      "bytes": 30030,
+      "sha256": "5828b2dd3d6a40625d28f486219b32a427ac0b7e288c2a990688ab5f94ef94be"
+    },
+    {
+      "path": "checksum-provenance.json",
+      "bytes": 671,
+      "sha256": "a0cda31e5f5ccbac24bb3491169ac31ff5004f61010fd012d9893c1695849ba2"
+    },
+    {
+      "path": "draft-preflight.json",
+      "bytes": 127988,
+      "sha256": "f4f753bc0a0b8c74a62e1ee652f53fb62743fc9ff95c74aa8cdf7e8493c7ed63"
+    },
+    {
+      "path": "publication-preflight.json",
+      "bytes": 47573,
+      "sha256": "25f0a1fa2e5a0e11141ccbecd64bc986be8dc814e2d7684351472df42d228f5b"
+    },
+    {
+      "path": "publication-response.json",
+      "bytes": 15240,
+      "sha256": "8bfb55f4d6bd66aff7e8c0cb5d47fec5d382e34ceb80c857483007b527f62d05"
+    },
+    {
+      "path": "public-verification.json",
+      "bytes": 46870,
+      "sha256": "a618810f27b696a798ebbdacf30a5db04f35dd3c83563f0012254de599e2c291"
+    },
+    {
+      "path": "public-package-inspection.json",
+      "bytes": 30261,
+      "sha256": "a44a7fbf9546e55025297b94ff38671329d77b7c197da3df625597b107491fab"
+    },
+    {
+      "path": "public-independent-audit.json",
+      "bytes": 16911,
+      "sha256": "b32c4ba28831f4dafbc18678fe83ba17a688245740542431d02b83c4d0b5ba92"
+    },
+    {
+      "path": "public-verification-attempt-1.json",
+      "bytes": 1103,
+      "sha256": "16bc20834e7bc4ac74a0d87589a467f1fdcf1e58454a686f7d17950bcf8531e8"
+    },
+    {
+      "path": "public-api-rate-limit.json",
+      "bytes": 487,
+      "sha256": "5ab0f500c5faba2eb7f4d0bd47f0517d893b28e1b549386aa89917f97953b245"
+    },
+    {
+      "path": "uploader-guard-tests.json",
+      "bytes": 674,
+      "sha256": "1ba342a021b0bfc5c40b0206602ded401cbb5d498f1964182440a7a6dd5fd8c7"
+    },
+    {
+      "path": "uploader-review.json",
+      "bytes": 992,
+      "sha256": "5efc5a5aa6e83d87aea0cb1e55da3c8a0da097e408670c20a51c0f96db4a7f2f"
+    },
+    {
+      "path": "public-verifier-offline-audit.json",
+      "bytes": 10217,
+      "sha256": "3737f8359c2b74676da53734a08dffd75f121abd0f39f9adab96d34e9dfe3219"
+    },
+    {
+      "path": "public-verifier-audit-hashes.json",
+      "bytes": 361,
+      "sha256": "8e44c3a8770cf14f0c2d94b5d63c6b54f314e4ec8f4c3014c5299f62d254fc25"
+    }
+  ]
+}

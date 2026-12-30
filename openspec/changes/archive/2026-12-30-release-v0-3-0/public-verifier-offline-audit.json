@@ -1,0 +1,408 @@
+{
+  "scope": "OFFLINE SYNTHETIC/MOCKED ONLY. No public release/download verification.",
+  "network_forbidden": true,
+  "application_execution": false,
+  "helper_sha256": "287f43593ad43353e1a229713e5665508e738340d444048330dbfef08efb3078",
+  "helper_unchanged_during_audit": true,
+  "work_directory": "/Users/agrudin/dev/csv-workbench/build/release-v0.3.0/offline-public-audit-xcwljc1b",
+  "cases": [
+    {
+      "name": "valid pinned manifest/prepared sums",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "optional CI run ID absent",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "manifest rejects repository",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects tag",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects SHA",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects releasebool",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects assetbool",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects byteszero",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects duplicateID",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects duplicatename",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects URLquery",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects shortdigest",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects CIrunbool",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "manifest rejects CIrunstring",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "sum bytes mismatch",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "complete200 no length",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "complete200 length",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "complete206",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "interruption retry rolls back",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "clean EOF retry rolls back",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "download rejects shortEOF exhausted",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects oversize200",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects wronghash200",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects wronglength",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects invalidlength",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects encoding",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects 200withrange",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects 200afteroffset",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects badstatus",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects 206missingrange",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects 206wrongstart",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects 206wrongend",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects 206wrongtotal",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects 206shortbody",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "download rejects 206overbody",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "partial206 clean EOF retry rollback",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "valid metadata mock",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "metadata rejects latestID",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata rejects branch target",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata rejects draft",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata rejects prerelease",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata rejects tagSHA",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata rejects assetmissing",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata rejects duplicateID",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata rejects digest",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata rejects URL",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "annotated tag resolves exact SHA",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "redirect rejects http://github.com/a",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "redirect rejects https://evil.invalid/a",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "redirect rejects https://githubusercontent.com/a",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "redirect rejects https://u:p@github.com/a",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "redirect rejects https://github.com:444/a",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "allowed redirect retains host only",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "anonymous metadata transport200",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "metadata transport rejects206",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata transport rejects encoding",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata transport rejects oversized",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "metadata transport rejects invalidJSON",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "exception redaction ValueError",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "exception redaction URLError",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "exception redaction HTTPError",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "anonymous rejects Authorization",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "anonymous rejects Cookie",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "anonymous rejects Proxy-Authorization",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "anonymous rejects Cookie2",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "VerificationError"
+    },
+    {
+      "name": "complete synthetic main pre/post API and five downloads",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "initialization failure writes redacted failed report",
+      "passed": true,
+      "outcome": "accepted"
+    },
+    {
+      "name": "existing directory refused",
+      "passed": true,
+      "outcome": "rejected",
+      "error_type": "FileExistsError"
+    }
+  ],
+  "passed": 68,
+  "failed": 0,
+  "corrections": [
+    "Positive integer optional ci_run_id validation",
+    "HTTP initialization inside failed-report guard",
+    "Clean premature EOF retries with seek/truncate rollback"
+  ]
+}

@@ -1,0 +1,614 @@
+{
+  "recorded_at_utc": "2026-12-30T10:05:25.214461+00:00",
+  "status": "accepted",
+  "scope": "Independent read-only audit of the completed fresh public download evidence and streaming SHA-256 of all five fresh and all five prepared files; no requests, downloads, applications or tests run.",
+  "source_commit": "dfe90fd4e5b9e193b1cc42709e5a0aa2d47cc521",
+  "tag": "v0.3.0",
+  "release_id": 503678445,
+  "ci_run_id": 52713682823,
+  "public_verified_at_utc": "2026-12-30T10:02:18.733987+00:00",
+  "inputs": {
+    "expected": {
+      "path": "build/release-v0.3.0/public-expected.json",
+      "bytes": 1722,
+      "sha256": "d5f0f706861f7b21482c84e77df0e431a56229dd11e523078d8a1ad0c13a5a3c"
+    },
+    "public_report": {
+      "path": "build/release-v0.3.0/public-downloads-verified-2/public-verification.json",
+      "bytes": 46870,
+      "sha256": "a618810f27b696a798ebbdacf30a5db04f35dd3c83563f0012254de599e2c291"
+    },
+    "prepared_manifest": {
+      "path": "openspec/changes/release-v0-3-0/package-provenance.json",
+      "bytes": 58240,
+      "sha256": "8d9d6a52933895026d6cf7c57f6894ba6a91d131ba66b5ac2d1695fa6f2924a8"
+    },
+    "helper": {
+      "path": "build/release-v0.3.0/verify_public_downloads.py",
+      "bytes": 19080,
+      "sha256": "287f43593ad43353e1a229713e5665508e738340d444048330dbfef08efb3078"
+    },
+    "helper_offline_audit": {
+      "path": "build/release-v0.3.0/public-verifier-offline-audit.json",
+      "bytes": 10217,
+      "sha256": "3737f8359c2b74676da53734a08dffd75f121abd0f39f9adab96d34e9dfe3219"
+    }
+  },
+  "metadata_checks": [
+    {
+      "phase": "pre_download_metadata",
+      "checked_at_utc": "2026-12-30T09:33:07.864634+00:00",
+      "release_id": 503678445,
+      "published_at": "2026-12-30T09:19:40Z",
+      "exact_tag_target_latest_non_draft_non_prerelease_five_assets": true
+    },
+    {
+      "phase": "post_download_metadata",
+      "checked_at_utc": "2026-12-30T10:02:18.733966+00:00",
+      "release_id": 503678445,
+      "published_at": "2026-12-30T09:19:40Z",
+      "exact_tag_target_latest_non_draft_non_prerelease_five_assets": true
+    }
+  ],
+  "metadata_successful_requests": 10,
+  "metadata_transient_failed_attempts": 4,
+  "accepted_response_status_counts": {
+    "206": 56
+  },
+  "accepted_complete_bytes": 439572667,
+  "discarded_failed_body_bytes_observed": 1048576,
+  "transfer_error_counts": {
+    "URLError": 4,
+    "TimeoutError": 1
+  },
+  "assets": [
+    {
+      "asset_id": 970652784,
+      "name": "csv-workbench-v0.3.0-linux-x64.tar.gz",
+      "fresh": {
+        "path": "build/release-v0.3.0/public-downloads-verified-2/csv-workbench-v0.3.0-linux-x64.tar.gz",
+        "bytes": 135452977,
+        "sha256": "86c64f190c526bcb92adb876f03ef6a92546d6a618c08363257b87793327c010",
+        "device": 16777232,
+        "inode": 114461228,
+        "hard_links": 1,
+        "mtime_ns": 1798623811265637254
+      },
+      "prepared": {
+        "path": "build/release-v0.3.0/assets/csv-workbench-v0.3.0-linux-x64.tar.gz",
+        "bytes": 135452977,
+        "sha256": "86c64f190c526bcb92adb876f03ef6a92546d6a618c08363257b87793327c010",
+        "device": 16777232,
+        "inode": 114163144,
+        "hard_links": 1,
+        "mtime_ns": 1798621241526193637
+      },
+      "distinct_from_prepared_inode": true,
+      "manifest_and_report_match": true,
+      "accepted_206_ranges": [
+        {
+          "start": 0,
+          "end": 8388607,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 8388608,
+          "end": 16777215,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 16777216,
+          "end": 25165823,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 25165824,
+          "end": 33554431,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 33554432,
+          "end": 41943039,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 41943040,
+          "end": 50331647,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 50331648,
+          "end": 58720255,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 58720256,
+          "end": 67108863,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 67108864,
+          "end": 75497471,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 75497472,
+          "end": 83886079,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 83886080,
+          "end": 92274687,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 92274688,
+          "end": 100663295,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 100663296,
+          "end": 109051903,
+          "bytes": 8388608,
+          "attempt": 2
+        },
+        {
+          "start": 109051904,
+          "end": 117440511,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 117440512,
+          "end": 125829119,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 125829120,
+          "end": 134217727,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 134217728,
+          "end": 135452976,
+          "bytes": 1235249,
+          "attempt": 1
+        }
+      ],
+      "failed_attempts": [
+        {
+          "offset": 100663296,
+          "requested_end": 109051903,
+          "attempt": 1,
+          "error": "URLError",
+          "body_bytes_discarded": 0
+        }
+      ],
+      "contiguous_exact_total_without_duplicate_accounting": true
+    },
+    {
+      "asset_id": 970652799,
+      "name": "csv-workbench-v0.3.0-macos-arm64.zip",
+      "fresh": {
+        "path": "build/release-v0.3.0/public-downloads-verified-2/csv-workbench-v0.3.0-macos-arm64.zip",
+        "bytes": 90530235,
+        "sha256": "c460dfd17e8968aaa9a1591497fd0ae5de489e0b9efff7c29de9ad3563ad56c2",
+        "device": 16777232,
+        "inode": 114461485,
+        "hard_links": 1,
+        "mtime_ns": 1798624878961056982
+      },
+      "prepared": {
+        "path": "build/release-v0.3.0/assets/csv-workbench-v0.3.0-macos-arm64.zip",
+        "bytes": 90530235,
+        "sha256": "c460dfd17e8968aaa9a1591497fd0ae5de489e0b9efff7c29de9ad3563ad56c2",
+        "device": 16777232,
+        "inode": 114163159,
+        "hard_links": 1,
+        "mtime_ns": 1798621251413694726
+      },
+      "distinct_from_prepared_inode": true,
+      "manifest_and_report_match": true,
+      "accepted_206_ranges": [
+        {
+          "start": 0,
+          "end": 8388607,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 8388608,
+          "end": 16777215,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 16777216,
+          "end": 25165823,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 25165824,
+          "end": 33554431,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 33554432,
+          "end": 41943039,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 41943040,
+          "end": 50331647,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 50331648,
+          "end": 58720255,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 58720256,
+          "end": 67108863,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 67108864,
+          "end": 75497471,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 75497472,
+          "end": 83886079,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 83886080,
+          "end": 90530234,
+          "bytes": 6644155,
+          "attempt": 2
+        }
+      ],
+      "failed_attempts": [
+        {
+          "offset": 83886080,
+          "requested_end": 90530234,
+          "attempt": 1,
+          "error": "TimeoutError",
+          "body_bytes_discarded": 1048576
+        }
+      ],
+      "contiguous_exact_total_without_duplicate_accounting": true
+    },
+    {
+      "asset_id": 970652794,
+      "name": "csv-workbench-v0.3.0-macos-x64.zip",
+      "fresh": {
+        "path": "build/release-v0.3.0/public-downloads-verified-2/csv-workbench-v0.3.0-macos-x64.zip",
+        "bytes": 103151780,
+        "sha256": "72446beb21269b486845b731973e9f651eda4c246b4e701ca9011252fb4f8ab8",
+        "device": 16777232,
+        "inode": 114462344,
+        "hard_links": 1,
+        "mtime_ns": 1798624906063060184
+      },
+      "prepared": {
+        "path": "build/release-v0.3.0/assets/csv-workbench-v0.3.0-macos-x64.zip",
+        "bytes": 103151780,
+        "sha256": "72446beb21269b486845b731973e9f651eda4c246b4e701ca9011252fb4f8ab8",
+        "device": 16777232,
+        "inode": 114163153,
+        "hard_links": 1,
+        "mtime_ns": 1798621247534535986
+      },
+      "distinct_from_prepared_inode": true,
+      "manifest_and_report_match": true,
+      "accepted_206_ranges": [
+        {
+          "start": 0,
+          "end": 8388607,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 8388608,
+          "end": 16777215,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 16777216,
+          "end": 25165823,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 25165824,
+          "end": 33554431,
+          "bytes": 8388608,
+          "attempt": 2
+        },
+        {
+          "start": 33554432,
+          "end": 41943039,
+          "bytes": 8388608,
+          "attempt": 2
+        },
+        {
+          "start": 41943040,
+          "end": 50331647,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 50331648,
+          "end": 58720255,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 58720256,
+          "end": 67108863,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 67108864,
+          "end": 75497471,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 75497472,
+          "end": 83886079,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 83886080,
+          "end": 92274687,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 92274688,
+          "end": 100663295,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 100663296,
+          "end": 103151779,
+          "bytes": 2488484,
+          "attempt": 1
+        }
+      ],
+      "failed_attempts": [
+        {
+          "offset": 25165824,
+          "requested_end": 33554431,
+          "attempt": 1,
+          "error": "URLError",
+          "body_bytes_discarded": 0
+        },
+        {
+          "offset": 33554432,
+          "requested_end": 41943039,
+          "attempt": 1,
+          "error": "URLError",
+          "body_bytes_discarded": 0
+        }
+      ],
+      "contiguous_exact_total_without_duplicate_accounting": true
+    },
+    {
+      "asset_id": 970652789,
+      "name": "csv-workbench-v0.3.0-windows-x64.zip",
+      "fresh": {
+        "path": "build/release-v0.3.0/public-downloads-verified-2/csv-workbench-v0.3.0-windows-x64.zip",
+        "bytes": 110437264,
+        "sha256": "08cffc8bb407c20a848188c560642d692580ce23a031a7f5cab4f30d28ed3d1f",
+        "device": 16777232,
+        "inode": 114462383,
+        "hard_links": 1,
+        "mtime_ns": 1798624933077762517
+      },
+      "prepared": {
+        "path": "build/release-v0.3.0/assets/csv-workbench-v0.3.0-windows-x64.zip",
+        "bytes": 110437264,
+        "sha256": "08cffc8bb407c20a848188c560642d692580ce23a031a7f5cab4f30d28ed3d1f",
+        "device": 16777232,
+        "inode": 114163149,
+        "hard_links": 1,
+        "mtime_ns": 1798621245894033502
+      },
+      "distinct_from_prepared_inode": true,
+      "manifest_and_report_match": true,
+      "accepted_206_ranges": [
+        {
+          "start": 0,
+          "end": 8388607,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 8388608,
+          "end": 16777215,
+          "bytes": 8388608,
+          "attempt": 2
+        },
+        {
+          "start": 16777216,
+          "end": 25165823,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 25165824,
+          "end": 33554431,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 33554432,
+          "end": 41943039,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 41943040,
+          "end": 50331647,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 50331648,
+          "end": 58720255,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 58720256,
+          "end": 67108863,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 67108864,
+          "end": 75497471,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 75497472,
+          "end": 83886079,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 83886080,
+          "end": 92274687,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 92274688,
+          "end": 100663295,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 100663296,
+          "end": 109051903,
+          "bytes": 8388608,
+          "attempt": 1
+        },
+        {
+          "start": 109051904,
+          "end": 110437263,
+          "bytes": 1385360,
+          "attempt": 1
+        }
+      ],
+      "failed_attempts": [
+        {
+          "offset": 8388608,
+          "requested_end": 16777215,
+          "attempt": 1,
+          "error": "URLError",
+          "body_bytes_discarded": 0
+        }
+      ],
+      "contiguous_exact_total_without_duplicate_accounting": true
+    },
+    {
+      "asset_id": 970652796,
+      "name": "SHA256SUMS",
+      "fresh": {
+        "path": "build/release-v0.3.0/public-downloads-verified-2/SHA256SUMS",
+        "bytes": 411,
+        "sha256": "bc35d87f59830920345eefcff2a73aa00569df5ff9006af7f49e774be6d588b0",
+        "device": 16777232,
+        "inode": 114461225,
+        "hard_links": 1,
+        "mtime_ns": 1798623189057082271
+      },
+      "prepared": {
+        "path": "build/release-v0.3.0/assets/SHA256SUMS",
+        "bytes": 411,
+        "sha256": "bc35d87f59830920345eefcff2a73aa00569df5ff9006af7f49e774be6d588b0",
+        "device": 16777232,
+        "inode": 114164312,
+        "hard_links": 1,
+        "mtime_ns": 1798621428941795364
+      },
+      "distinct_from_prepared_inode": true,
+      "manifest_and_report_match": true,
+      "accepted_206_ranges": [
+        {
+          "start": 0,
+          "end": 410,
+          "bytes": 411,
+          "attempt": 1
+        }
+      ],
+      "failed_attempts": [],
+      "contiguous_exact_total_without_duplicate_accounting": true
+    }
+  ],
+  "checksum_file_byte_equal_prepared_and_exact_four_archive_lines": true,
+  "all_fresh_files_distinct_from_prepared_no_symlink_no_partials": true,
+  "retry_rollback_control_quotes": [
+    {
+      "line": 144,
+      "text": "        require(context.check_hostname and context.verify_mode == ssl.CERT_REQUIRED,"
+    },
+    {
+      "line": 147,
+      "text": "            urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context),"
+    },
+    {
+      "line": 296,
+      "text": "                            require(received <= wanted, \"Asset response exceeded accepted body size\")"
+    },
+    {
+      "line": 300,
+      "text": "                    offset += received"
+    },
+    {
+      "line": 309,
+      "text": "                    output.seek(offset)"
+    },
+    {
+      "line": 310,
+      "text": "                    output.truncate()"
+    }
+  ],
+  "limitations": [
+    "Recorded anonymous API evidence was audited locally; no new live API check was made by this auditor.",
+    "Five failed transfer attempts were excluded from accepted totals, including one ARM timeout after 1 MiB; observed discarded body bytes do not include network/protocol overhead.",
+    "Fresh archive architecture/version/signature static inspection is a separate root gate; no application launch, manual GUI, VoiceOver or notarization acceptance is inferred."
+  ]
+}

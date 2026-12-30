@@ -1,0 +1,36 @@
+{
+  "started_at_utc": "2026-12-30T09:20:12.451164+00:00",
+  "status": "failed",
+  "source_commit": "dfe90fd4e5b9e193b1cc42709e5a0aa2d47cc521",
+  "ci_run_id": 52713682823,
+  "expected_manifest_sha256": "d5f0f706861f7b21482c84e77df0e431a56229dd11e523078d8a1ad0c13a5a3c",
+  "ci_run_id_source": "Reviewed expected manifest; CI is not re-queried by this downloader",
+  "downloads_authenticated": false,
+  "public_assets": [],
+  "application_execution": false,
+  "static_archive_inspection": "Separate required inspector; not performed by this downloader",
+  "failed_at_utc": "2026-12-30T09:20:21.040501+00:00",
+  "error": "Anonymous metadata request failed: HTTPError 403",
+  "metadata_requests": [
+    {
+      "path": "/releases/503678445",
+      "attempt": 1,
+      "error": "HTTPError 403"
+    },
+    {
+      "path": "/releases/503678445",
+      "attempt": 2,
+      "error": "HTTPError 403"
+    },
+    {
+      "path": "/releases/503678445",
+      "attempt": 3,
+      "error": "HTTPError 403"
+    },
+    {
+      "path": "/releases/503678445",
+      "attempt": 4,
+      "error": "HTTPError 403"
+    }
+  ]
+}

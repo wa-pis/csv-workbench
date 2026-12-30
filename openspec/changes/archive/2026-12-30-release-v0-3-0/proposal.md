@@ -1,6 +1,6 @@
 ## Why
 
-The six approved v0.3 desktop data-tool stages are implemented, measured, closed in OpenSpec and pushed through `dc43a18969c72095d5e2dd6e5643ce7e9d2a4d5c`. The user authorized a public v0.3.0 release with four standalone packages. The current public release is still v0.2.1; release delivery must use one new versioned candidate and verified bytes.
+The six approved v0.3 desktop data-tool stages are implemented, measured, closed in OpenSpec and pushed through `dc43a18969c72095d5e2dd6e5643ce7e9d2a4d5c`. The user authorized a public v0.3.0 release with four standalone packages. At proposal time the public release was v0.2.1; release delivery requires one new versioned candidate and verified bytes.
 
 ## What Changes
 
@@ -22,4 +22,4 @@ None.
 
 ## Impact
 
-Version metadata, [release notes](../../../docs/releases/v0.3.0.md), release tooling/pins, README/roadmap/user documentation, GitHub tag/release and four standalone packages. Runtime feature work and 5/20-million-row measurements are already complete and are not repeated for a version-only change. No TUI, later backlog, VoiceOver or new manual acceptance is claimed. A discovered real candidate defect requires a regression, a new SHA and fresh required CI before publication.
+Version metadata, [release notes](../../../../docs/releases/v0.3.0.md), release tooling/pins, README/roadmap/user documentation, GitHub tag/release and four standalone packages. Runtime feature work and 5/20-million-row measurements are already complete and are not repeated for a version-only change. No TUI, later backlog, VoiceOver or new manual acceptance is claimed. A discovered real candidate defect requires a regression, a new SHA and fresh required CI before publication.

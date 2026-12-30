@@ -73,7 +73,7 @@ Right-click a cell → **Filter by** to add an exact **Equals this value** or **
 
 ### Filter with explicit operators
 
-Available in main / v0.3 development builds. Choose **F → Add condition…**, or add an operator condition in **Selection…**. Choose a column, its interpretation and an operator. This type applies only to that condition; it does not change validation rules, sorting types or the stored text.
+Choose **F → Add condition…**, or add an operator condition in **Selection…**. Choose a column, its interpretation and an operator. This type applies only to that condition; it does not change validation rules, sorting types or the stored text.
 
 | Condition type | Comparisons |
 | --- | --- |
@@ -92,7 +92,7 @@ Operator conditions join substring and exact conditions in the selected **AND / 
 
 ### Sort numbers, dates and booleans
 
-Available in main / v0.3 development builds; the published v0.2.1 packages retain text sorting.
+Available in v0.3.0. Text remains the default sorting mode.
 
 Right-click a column header → **Sort Values As** → **Text**, **Integer**, **Number**, **Date** or **Boolean**. Then click the sort arrow. Choosing a type for an unsorted column remembers the preference; changing the type of an active key recalculates the whole view in the background. **Selection… → Sort values as** changes the primary key's type. Alt/Option still adds other sort keys, each with its own type.
 
@@ -116,7 +116,7 @@ Under **F → Choose values…**, you can select several exact values in a colum
 
 ### Profile an entire column
 
-Available in main / v0.3 development builds. Right-click an ordinary or pinned CSV column header and choose **Column Profile…**, or use the current-column action in the **Edit** menu. The modeless panel analyzes the entire current filtered view, including unloaded rows, unsaved edits and added/deleted rows. It keeps every active filter, including filters on the profiled column. SQL and Unique result tabs use their existing analysis tools.
+Right-click an ordinary or pinned CSV column header and choose **Column Profile…**, or use the current-column action in the **Edit** menu. The modeless panel analyzes the entire current filtered view, including unloaded rows, unsaved edits and added/deleted rows. It keeps every active filter, including filters on the profiled column. SQL and Unique result tabs use their existing analysis tools.
 
 The panel follows that column's **Column Types / Validation…** rule, defaulting to Text with NULL allowed. It shows rows, NULL, empty strings, distinct non-NULL raw values and validation errors. The empty string counts as a distinct raw value; NULL does not. Validation errors can overlap NULL when NULL is disallowed and empty strings for non-text types, so these counts are not additive. “Valid nonempty” excludes both NULL and empty strings.
 
@@ -130,7 +130,7 @@ The [5/20-million-row profile report](../openspec/changes/archive/2026-12-30-pro
 
 ### Clean cell values with a preview
 
-Available in main / v0.3 development builds. Choose **Edit → Transform Cell Values…** or the same action from an ordinary or pinned CSV header. Choose visible columns across **all rows in the current view**, or use an existing full-view range. The initial all-row choice selects the current column. Ordinary buffered cell selection does not silently set row bounds. Filters, sorting, unsaved edits and added/deleted rows determine the original targets, including rows beyond the buffer; SQL and Unique results do not offer these document edits.
+Choose **Edit → Transform Cell Values…** or the same action from an ordinary or pinned CSV header. Choose visible columns across **all rows in the current view**, or use an existing full-view range. The initial all-row choice selects the current column. Ordinary buffered cell selection does not silently set row bounds. Filters, sorting, unsaved edits and added/deleted rows determine the original targets, including rows beyond the buffer; SQL and Unique results do not offer these document edits.
 
 Choose one operation:
 
@@ -210,7 +210,7 @@ In the cell editor, **Edit → Complete Value** or **Ctrl+Space** shows up to 10
 
 **Edit → Find…** (`⌘F` or `Ctrl+F`) highlights matching cells in visible columns. **Next** (or Enter) and **Previous** search the whole current result, including unloaded rows and unsaved edits. **Stop** cancels search; **Close** or Escape hides the panel. SQL-result tabs search the displayed values of the whole result; NULL never matches.
 
-The following options are part of main / v0.3 development builds; published v0.2.1 packages use case-insensitive literal search over all visible columns. **Match case** makes matching case-sensitive. **Whole word** accepts a match only when its outer neighbours are not Unicode letters, marks, numbers or underscores. **Columns: all visible** lets you choose a nonempty subset of visible columns; show a hidden column first to include it. Find and Replace share these controls. Options belong to each document and survive tab switching, but are not stored in session files. By default, search is literal and case-insensitive, using simple Unicode lowercase conversion rather than locale-dependent case folding.
+**Match case** makes matching case-sensitive. **Whole word** accepts a match only when its outer neighbours are not Unicode letters, marks, numbers or underscores. **Columns: all visible** lets you choose a nonempty subset of visible columns; show a hidden column first to include it. Find and Replace share these controls. Options belong to each document and survive tab switching, but are not stored in session files. By default, search is literal and case-insensitive, using simple Unicode lowercase conversion rather than locale-dependent case folding.
 
 Enable **Regex** to use [RE2 syntax](https://github.com/google/re2/wiki/Syntax). Capturing groups are supported; pattern backreferences, lookaround and recursion are rejected. RE2's `\b` uses ASCII word boundaries; the **Whole word** option uses the Unicode rule above. Inline RE2 flags can override the default case option. A zero-width match counts as a match, including in an empty string; matching then advances one Unicode code point and visits the final boundary once. For example, replacing `.*?` in `a` with `x` produces `xax`.
 

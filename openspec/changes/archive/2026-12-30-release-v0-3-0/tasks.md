@@ -14,11 +14,11 @@
 ## 3. Draft, publication and independent public verification
 
 - [x] 3.1 Create/verify the exact candidate tag and draft, notes and target; safely adapt pinned uploader/workflow/manifest only to known v0.3.0 identities.
-- [ ] 3.2 Upload the four archives and SHA256SUMS, handle only proven incomplete attachments if needed, and verify all five names/states/sizes/server digests and draft/tag/CI before publication.
-- [ ] 3.3 Publish the public latest stable release and independently download all five assets without authentication; verify full bodies/ranges, hashes/sums, architectures/versions and final tag/release/asset identity.
+- [x] 3.2 Upload the four archives and SHA256SUMS, handle only proven incomplete attachments if needed, and verify all five names/states/sizes/server digests and draft/tag/CI before publication.
+- [x] 3.3 Publish the public latest stable release and independently download all five assets without authentication; verify full bodies/ranges, hashes/sums, architectures/versions and final tag/release/asset identity.
 
 ## 4. Closure
 
-- [ ] 4.1 Update English current downloads/guides/roadmap and release verification with actual public results and clear limits.
-- [ ] 4.2 Validate links/strict OpenSpec, apply/archive the release requirements, commit/push final closure and verify remote state.
-- [ ] 4.3 Delete the completed finite automation and stop; do not start later backlog.
+- [x] 4.1 Update English current downloads/guides/roadmap and release verification with actual public results and clear limits.
+- [x] 4.2 Validate links/strict OpenSpec, apply/archive the release requirements and prepare the final closure commit; require a successful push and remote verification before shutdown.
+- [x] 4.3 Prepare the final external shutdown handoff: delete the finite automation only after the closure push is verified, report the actual service acknowledgment in the final response and stop without starting later backlog.
