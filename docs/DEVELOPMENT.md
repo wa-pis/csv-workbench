@@ -113,6 +113,10 @@ uv run --locked --extra desktop python scripts/benchmark_multitab.py wide-500000
 
 Scripts that use `resource` target macOS/Linux. Check the CSV schema against the relevant report section. Changes to large-data processing should include measurements of elapsed time, peak RSS, and temporary disk usage on 5 and 20 million rows. State the proportion of rows selected, data width, number of unique values, engine versions, and whether Qt is included in the measurement. DuckDB's memory budget is not a limit on the whole application's RSS.
 
+Clipboard paste has separate input limits: 4 MiB and 10,000 decoded cells. Its large-source measurements exercise whole-view target preparation and atomic disk-backed edits on 5/20-million-row files, not a clipboard containing millions of rows. Keep owned versus borrowed prepared-view cleanup explicit, verify original target identities independently, and include append refusal/approval, sparse all-NULL rows, one Undo/Redo and whole-document Save under a filter. Python 3.12's CSV reader does not distinguish quoted and bare empty fields by itself; clipboard parsing must retain the shared quote-aware NULL contract without mutating the process-global field-size limit in the threaded application.
+
+Byte-heavy values can exceed narrow-query memory even in a six-column CSV. Editable preparation and direct paging retry a genuine DuckDB allocation failure through the existing disk-payload/key-only-sort engine, retaining a native `WideResult`; consumers must not assume a narrow schema always returns Parquet. Edited CSV Save/export uses the equivalent atomic writer fallback. Release the failed connection/scratch before retrying, preserve the 512 MiB budget, and never retry unrelated errors. The first-page/revision handoff owns new results until success, including when a failed Future retains its traceback. `tests/test_editable_result_memory.py` and the native-result cases in `tests/test_paste_ui.py` cover these paths.
+
 <a id="изменения-через-openspec"></a>
 
 ## Changes through OpenSpec

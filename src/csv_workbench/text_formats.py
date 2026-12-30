@@ -9,12 +9,20 @@ import json
 def formatted_chunks(headers, rows, fmt):
     if fmt in ("TSV", "CSV"):
         output = io.StringIO(newline="")
-        writer = csv.writer(output, delimiter="\t" if fmt == "TSV" else ",")
+        delimiter = "\t" if fmt == "TSV" else ","
+        writer = csv.writer(output, delimiter=delimiter)
         for row in rows:
-            output.seek(0)
-            output.truncate()
-            writer.writerow(row)
-            yield output.getvalue()
+            fields = []
+            for value in row:
+                if value is None:
+                    fields.append("")
+                    continue
+                output.seek(0)
+                output.truncate()
+                # A single empty string is quoted, while NULL stays a bare field.
+                writer.writerow([value])
+                fields.append(output.getvalue()[:-2])
+            yield delimiter.join(fields) + "\r\n"
     elif fmt == "JSON":
         yield "["
         separator = ""

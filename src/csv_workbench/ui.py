@@ -1,7 +1,6 @@
 """Qt preview window."""
 
 import csv
-import io
 import json
 import sys
 from concurrent.futures import CancelledError, ThreadPoolExecutor
@@ -15,6 +14,7 @@ from PySide6.QtCore import (
     QEvent,
     QItemSelection,
     QItemSelectionModel,
+    QMimeData,
     QModelIndex,
     QPersistentModelIndex,
     QPoint,
@@ -99,6 +99,8 @@ from csv_workbench.edits import DiskBatch, DiskEdits
 from csv_workbench.filter_ops import parse_operator_filters
 from csv_workbench.keyboard_trace import trace_keyboard
 from csv_workbench.operator_filter_ui import OperatorFilterDialog, OperatorFilterRow
+from csv_workbench.paste import MIME_TYPE, encode_mime
+from csv_workbench.paste_ui import CLIPBOARD_BYTES, PastePreviewDialog
 from csv_workbench.presets import FormatPresets, export_format_presets, import_format_presets
 from csv_workbench.recent import (
     clear_recent_files,
@@ -635,6 +637,8 @@ class MainWindow(QMainWindow):
         self.aggregate_result = None
         self.range_job = None
         self.range_request = None
+        self.paste_dialog = None
+        self.pending_paste = None
         self.review_job = None
         self.review_request = None
         self.review_navigation = None
@@ -2431,53 +2435,84 @@ class MainWindow(QMainWindow):
         if not ranges:
             return
         top, bottom = min(r.top() for r in ranges), max(r.bottom() for r in ranges)
-        left, right = min(r.left() for r in ranges), max(r.right() for r in ranges)
-        if (bottom - top + 1) * (right - left + 1) > 10_000:
+        header = self.table.horizontalHeader()
+        if sum(r.width() * r.height() for r in ranges) > 10_000:
+            QMessageBox.warning(self, "Copy range", "Copy is limited to 10,000 cells.")
+            return
+        positions = [header.visualIndex(column) for span in ranges
+                     for column in range(span.left(), span.right() + 1)
+                     if not self.table.isColumnHidden(column)]
+        if not positions:
+            return
+        columns = [header.logicalIndex(position) for position in range(min(positions), max(positions) + 1)
+                   if not self.table.isColumnHidden(header.logicalIndex(position))]
+        if (bottom - top + 1) * len(columns) > 10_000:
             QMessageBox.warning(self, "Copy range", "Copy is limited to 10,000 cells.")
             return
         values = {
             (i.row(), i.column()): self.model.cell_value(i)
             for i in self.table.selectedIndexes()
         }
-        header = self.table.horizontalHeader()
-        columns = [header.logicalIndex(i) for i in range(header.count())
-                   if left <= header.logicalIndex(i) <= right]
-        rows = ([values.get((row, col), "") for col in columns]
-                for row in range(top, bottom + 1))
+        rows = [[values.get((row, col), "") for col in columns]
+                for row in range(top, bottom + 1)]
         try:
             text = clipboard_text([self.model.headers[col] for col in columns], rows, fmt)
+            internal = (encode_mime(tuple(tuple(None if value is None else str(value) for value in row)
+                                          for row in rows)) if fmt in ('CSV', 'TSV') else None)
         except ValueError as exc:
             QMessageBox.warning(self, "Copy range", str(exc))
             return
-        QApplication.clipboard().setText(text)
+        if internal is None:
+            QApplication.clipboard().setText(text)
+        else:
+            mime = QMimeData()
+            mime.setText(text)
+            mime.setData(MIME_TYPE, internal)
+            QApplication.clipboard().setMimeData(mime)
+
+    def paste_columns(self):
+        header = self.table.horizontalHeader()
+        return tuple(self.model.headers[column] for visual in range(header.count())
+                     if not self.table.isColumnHidden(column := header.logicalIndex(visual)))
 
     def paste_range(self):
         anchor = self.table.currentIndex()
-        if not self.model.editable or not anchor.isValid():
+        if (not self.model.editable or self.source_changed or self.paste_dialog is not None
+                or self.range_job or self.page_job or not self.model.headers
+                or (not anchor.isValid() and self.model.rowCount())):
             return
         try:
-            rows = list(
-                csv.reader(
-                    io.StringIO(QApplication.clipboard().text(), newline=""),
-                    delimiter="\t",
-                    strict=True,
-                )
-            )
-        except csv.Error as exc:
+            clipboard = QApplication.clipboard().mimeData()
+            internal = clipboard.data(MIME_TYPE) if clipboard.hasFormat(MIME_TYPE) else None
+            if internal is not None and internal.size() > CLIPBOARD_BYTES:
+                raise ValueError('Paste is limited to 4 MiB of clipboard data.')
+            text = clipboard.text() if internal is None else ''
+            if len(text) > CLIPBOARD_BYTES:
+                raise ValueError('Paste is limited to 4 MiB of UTF-8 clipboard text.')
+            columns = self.paste_columns()
+            top = self.model.offset + anchor.row() if anchor.isValid() else 0
+            start = columns.index(self.model.headers[anchor.column()]) if anchor.isValid() else 0
+            dialog = PastePreviewDialog(self, text, bytes(internal) if internal is not None else None,
+                                        top, columns[start:])
+            self.paste_dialog = dialog
+            dialog.finished.connect(lambda result: self.finish_paste_dialog(dialog, result))
+            dialog.show()
+            dialog.preview(suggest=True)
+        except (OSError, ValueError) as exc:
             QMessageBox.warning(self, "Paste range", str(exc))
-            return
-        if anchor.row() + len(rows) > self.model.rowCount() or any(
-            anchor.column() + len(row) > self.model.columnCount() for row in rows
-        ):
-            QMessageBox.warning(self, "Paste range", "The block does not fit in the loaded cells.")
-            return
-        self.edit_batch(
-            {
-                self.model.cell_key(self.model.index(anchor.row() + r, anchor.column() + c)): value
-                for r, row in enumerate(rows)
-                for c, value in enumerate(row)
-            }
-        )
+
+    def finish_paste_dialog(self, dialog, result):
+        try:
+            if result == QDialog.DialogCode.Accepted and dialog.accepted_result is not None:
+                dialog.unchanged()
+                self.apply_paste(*dialog.accepted_result)
+        except (OSError, ValueError, RuntimeError) as exc:
+            QMessageBox.warning(self, 'Paste not applied', str(exc))
+        finally:
+            dialog.shutdown_document()
+            dialog.deleteLater()
+            if self.paste_dialog is dialog:
+                self.paste_dialog = None
 
     def clear_cells(self):
         if self.model.virtual_range is not None:
@@ -3144,6 +3179,18 @@ class MainWindow(QMainWindow):
 
     def rollback_edit(self):
         self.pending_history = None
+        if self.pending_paste is not None:
+            state, self.pending_paste = self.pending_paste, None
+            self.model.edits = state['edits']
+            self.applied_edits = state['edits'].copy()
+            self.history[:] = state['history']
+            self.history_pos, self.clean_pos, self.next_row_id = state['positions']
+            if self.result is not state['result'] and self.result is not None:
+                self.result.scratch.cleanup()
+            self.result, self.has_more, self.identified = state['result'], state['more'], state['identified']
+            self.model.replace(state['headers'], state['rows'], state['offset'], state['row_ids'])
+            self.checkpoint_recovery()
+            return
         self.model.edits = self.applied_edits.copy()
         self.model.replace(
             self.model.headers, self.model.rows, self.model.offset, self.model.row_ids
@@ -3188,96 +3235,110 @@ class MainWindow(QMainWindow):
         )
 
         def read_view(*, cancel):
-            if reloading:
-                return prepare_reload(path, selection, fmt, cancel=cancel)
-            revision = file_revision(path)
-            if recovery is not None:
-                disk_recovery(recovery, cancel)
-                if revision != recovery.revision:
-                    raise ValueError("The source CSV changed; recovery was not applied.")
-                recovered_snapshot = None
-                try:
-                    if recovery.base is not None:
-                        recovered_snapshot = TemporaryDirectory(prefix="csv-history-")
-                        base = Path(recovered_snapshot.name) / "source.csv"
-                        with recovery.base.open("rb") as source, base.open("wb") as output:
-                            while chunk := source.read(1024 * 1024):
-                                cancel.check()
-                                output.write(chunk)
-                    else:
-                        base = path
-                    source_headers = read_columns(base, cancel=cancel, fmt=fmt)
-                    if source_headers != recovery.headers:
-                        raise ValueError("CSV columns do not match the recovery checkpoint.")
-                    if selection.sort_column or len(source_headers) > WIDE_CSV_COLUMNS:
-                        result = prepare_editable_result(
-                            base, selection, recovery.edits, cancel=cancel, fmt=fmt,
-                        )
-                        page = result.page(0, cancel=cancel)
-                    else:
-                        result = None
-                        page = read_editable_page(
-                            base, 0, selection, recovery.edits, cancel=cancel, fmt=fmt,
-                        )
-                    if file_revision(path) != revision:
-                        raise ValueError("The source CSV changed during recovery.")
-                    return revision, page, result, source_headers, recovered_snapshot
-                except BaseException:
-                    if recovered_snapshot is not None:
-                        recovered_snapshot.cleanup()
-                    raise
-            if not new_file and revision != self.revision:
-                raise ValueError("The source CSV changed. Reopen it before editing.")
-            base = Path(snapshot.name) / "source.csv" if snapshot else path
-            source_headers = None
-            if new_file and (selection.visible_columns is not None or selection.column_order):
-                source_headers = read_columns(path, cancel=cancel, fmt=fmt)
-            if distinct is not None and (edits or snapshot):
-                result = prepare_editable_result(
-                    base,
-                    replace(
-                        selection, visible_columns=(distinct,), sort_column=None, extra_sort=()
-                    ),
-                    edits,
-                    distinct=distinct,
-                    singletons=singletons,
-                    cancel=cancel,
-                    fmt=fmt,
-                )
-                return revision, result.page(0, cancel=cancel), result, source_headers
-            if distinct is not None:
-                result = prepare_result(
-                    path,
-                    selection,
-                    distinct=distinct,
-                    singletons=singletons,
-                    cancel=cancel,
-                    fmt=fmt,
-                )
-                return revision, result.page(0, cancel=cancel), result, source_headers
-            if selection.sort_column is not None:
-                result = prepare_editable_result(base, selection, edits, cancel=cancel, fmt=fmt)
-                page = result.page(0, cancel=cancel)
-                if file_revision(path) != revision:
+            # Own prepared results until the complete, validated page is handed off.
+            result = None
+            try:
+                if reloading:
+                    return prepare_reload(path, selection, fmt, cancel=cancel)
+                revision = file_revision(path)
+                if recovery is not None:
+                    disk_recovery(recovery, cancel)
+                    if revision != recovery.revision:
+                        raise ValueError("The source CSV changed; recovery was not applied.")
+                    recovered_snapshot = None
+                    try:
+                        if recovery.base is not None:
+                            recovered_snapshot = TemporaryDirectory(prefix="csv-history-")
+                            base = Path(recovered_snapshot.name) / "source.csv"
+                            with recovery.base.open("rb") as source, base.open("wb") as output:
+                                while chunk := source.read(1024 * 1024):
+                                    cancel.check()
+                                    output.write(chunk)
+                        else:
+                            base = path
+                        source_headers = read_columns(base, cancel=cancel, fmt=fmt)
+                        if source_headers != recovery.headers:
+                            raise ValueError("CSV columns do not match the recovery checkpoint.")
+                        if selection.sort_column or len(source_headers) > WIDE_CSV_COLUMNS:
+                            result = prepare_editable_result(
+                                base, selection, recovery.edits, cancel=cancel, fmt=fmt,
+                            )
+                            page = result.page(0, cancel=cancel)
+                        else:
+                            result = None
+                            page = read_editable_page(
+                                base, 0, selection, recovery.edits, cancel=cancel, fmt=fmt,
+                            )
+                        if file_revision(path) != revision:
+                            raise ValueError("The source CSV changed during recovery.")
+                        return revision, page, result, source_headers, recovered_snapshot
+                    except BaseException:
+                        if recovered_snapshot is not None:
+                            recovered_snapshot.cleanup()
+                        raise
+                if not new_file and revision != self.revision:
                     raise ValueError("The source CSV changed. Reopen it before editing.")
-                return revision, page, result, source_headers
-            if identified:
-                if new_file and source_headers is None:
-                    source_headers = read_columns(base, cancel=cancel, fmt=fmt)
-                if len(source_headers if source_headers is not None else self.source_headers) > WIDE_CSV_COLUMNS:
+                base = Path(snapshot.name) / "source.csv" if snapshot else path
+                source_headers = None
+                if new_file and (selection.visible_columns is not None or selection.column_order):
+                    source_headers = read_columns(path, cancel=cancel, fmt=fmt)
+                if distinct is not None and (edits or snapshot):
                     result = prepare_editable_result(
-                        base, selection, edits, cancel=cancel, fmt=fmt,
+                        base,
+                        replace(
+                            selection, visible_columns=(distinct,), sort_column=None, extra_sort=()
+                        ),
+                        edits,
+                        distinct=distinct,
+                        singletons=singletons,
+                        cancel=cancel,
+                        fmt=fmt,
                     )
                     page = result.page(0, cancel=cancel)
                     if file_revision(path) != revision:
                         raise ValueError("The source CSV changed. Reopen it before editing.")
                     return revision, page, result, source_headers
-                page = read_editable_page(base, 0, selection, edits, cancel=cancel, fmt=fmt)
-            else:
-                page = read_page(path, 0, selection, cancel=cancel, fmt=fmt)
-            if file_revision(path) != revision:
-                raise ValueError("The source CSV changed. Reopen it before editing.")
-            return revision, page, None, source_headers
+                if distinct is not None:
+                    result = prepare_result(
+                        path,
+                        selection,
+                        distinct=distinct,
+                        singletons=singletons,
+                        cancel=cancel,
+                        fmt=fmt,
+                    )
+                    page = result.page(0, cancel=cancel)
+                    if file_revision(path) != revision:
+                        raise ValueError("The source CSV changed. Reopen it before editing.")
+                    return revision, page, result, source_headers
+                if selection.sort_column is not None:
+                    result = prepare_editable_result(base, selection, edits, cancel=cancel, fmt=fmt)
+                    page = result.page(0, cancel=cancel)
+                    if file_revision(path) != revision:
+                        raise ValueError("The source CSV changed. Reopen it before editing.")
+                    return revision, page, result, source_headers
+                if identified:
+                    if new_file and source_headers is None:
+                        source_headers = read_columns(base, cancel=cancel, fmt=fmt)
+                    if len(source_headers if source_headers is not None else self.source_headers) > WIDE_CSV_COLUMNS:
+                        result = prepare_editable_result(
+                            base, selection, edits, cancel=cancel, fmt=fmt,
+                        )
+                        page = result.page(0, cancel=cancel)
+                        if file_revision(path) != revision:
+                            raise ValueError("The source CSV changed. Reopen it before editing.")
+                        return revision, page, result, source_headers
+                    page = read_editable_page(base, 0, selection, edits, cancel=cancel, fmt=fmt)
+                else:
+                    page = read_page(path, 0, selection, cancel=cancel, fmt=fmt)
+                if file_revision(path) != revision:
+                    raise ValueError("The source CSV changed. Reopen it before editing.")
+                return revision, page, None, source_headers
+
+            except BaseException:
+                if result is not None:
+                    result.scratch.cleanup()
+                raise
 
         record_target = None
         current = self.table.currentIndex()
@@ -3383,9 +3444,10 @@ class MainWindow(QMainWindow):
             self.next_row_id = state.next_row
             self.recovery_pending = False
             self.recovery_request = None
-        self.commit_history()
-        self.checkpoint_recovery()
-        self.applied_edits = self.model.edits.copy()
+        if self.pending_paste is None:
+            self.commit_history()
+            self.checkpoint_recovery()
+            self.applied_edits = self.model.edits.copy()
         self.model.column_types = ({name: (kind, nullable) for name, kind, nullable
                                     in selection.column_types} if distinct is None else {})
         self.model.source_columns = self.source_headers
@@ -3417,6 +3479,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(f"CSV Workbench — {path.name}")
         if new_file and not self.restoring_workspace:
             remember_file(self.settings, path, fmt)
+        if self.pending_paste is not None:
+            self.commit_history()
+            self.finish_paste()
 
     def load_at_edge(self, value: int):
         if self.adjusting or self.path is None or self.view_job or self.page_job or self.save_job:
@@ -3484,6 +3549,31 @@ class MainWindow(QMainWindow):
             return
         self.model.edits = batch.after.copy()
         self.refresh_after_edit(("edit", batch))
+
+    def apply_paste(self, batch, next_row_id):
+        if not self.model.editable or not len(batch):
+            return
+        self.pending_paste = {
+            'next': next_row_id, 'edits': self.model.edits.copy(), 'history': self.history.copy(),
+            'positions': (self.history_pos, self.clean_pos, self.next_row_id),
+            'headers': self.model.headers.copy(), 'rows': self.model.rows.copy(),
+            'offset': self.model.offset, 'row_ids': self.model.row_ids.copy(),
+            'result': self.result, 'more': self.has_more, 'identified': self.identified,
+        }
+        try:
+            self.apply_replacement(batch)
+            if self.view_job is None:
+                self.finish_paste()
+        except BaseException:
+            self.rollback_edit()
+            raise
+
+    def finish_paste(self):
+        if self.pending_paste is not None:
+            self.next_row_id = self.pending_paste['next']
+            self.applied_edits = self.model.edits.copy()
+            self.checkpoint_recovery()
+            self.pending_paste = None
 
     def open_replace(self):
         if not self.replace_action.isEnabled():
@@ -3921,6 +4011,14 @@ class MainWindow(QMainWindow):
                 continue
             token, future = job
             setattr(self, name, None)
+            if (name == 'range_job' and self.range_request is not None
+                    and self.range_request[0] == 'paste'):
+                if self.paste_dialog is not None:
+                    self.paste_dialog.collect(token, future)
+                else:
+                    PastePreviewDialog.discard_late(future)
+                    self.range_request = None
+                continue
             if name in ("export_job", "save_job") or (name == "range_job" and self.range_request[0] == "export"):
                 self.write_destination = None
             restoring = name == "view_job" and self.restoring_workspace
@@ -4075,8 +4173,10 @@ class MainWindow(QMainWindow):
             and self.table.currentIndex().isValid()
         )
         can_edit = self.model.editable and not self.source_changed
-        for action in (self.edit_action, self.complete_action, self.value_action, self.paste_action):
+        for action in (self.edit_action, self.complete_action, self.value_action):
             action.setEnabled(can_edit and current)
+        self.paste_action.setEnabled(can_edit and bool(self.model.headers)
+                                     and (current or not self.model.rowCount()) and self.page_job is None)
         selected = self.table.selectionModel().hasSelection() or self.model.virtual_range is not None
         for action in (self.clear_action, self.null_action, self.empty_action, self.clone_action, self.delete_action):
             action.setEnabled(can_edit and selected)
@@ -4229,6 +4329,8 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
 
     def shutdown_document(self):
+        if self.paste_dialog is not None:
+            self.paste_dialog.reject()
         self.source_poll.stop()
         self.recovery_poll.stop()
         if self.recovery_journal is not None:

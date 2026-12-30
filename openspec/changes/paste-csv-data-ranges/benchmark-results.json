@@ -1,0 +1,2372 @@
+{
+  "started_utc": "2026-12-30T01:13:41.118738+00:00",
+  "command": [
+    "scripts/benchmark_paste.py",
+    "--root",
+    "build/paste/full-fixed",
+    "--sizes",
+    "5000000",
+    "20000000",
+    "--cancel"
+  ],
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.13 (main, Jun 11 2026, 03:55:21) [Clang 22.1.3 ]",
+  "duckdb": "1.5.6",
+  "forced_wide_for_smoke": false,
+  "polars": "1.44.2",
+  "fixtures": [
+    {
+      "profile": "narrow",
+      "rows": 5000000,
+      "source": "build/typed-sort/typed-sort-narrow-5000000.csv",
+      "bytes": 255178802,
+      "sha256": "be523efff15b651d546aaddfc7a5ac35f2af9b370e35f0dff547df5c4fbdb041",
+      "generation_seconds_for_both_profiles": 11.312098624999635,
+      "payload_bytes": 0
+    },
+    {
+      "profile": "wide",
+      "rows": 5000000,
+      "source": "build/typed-sort/typed-sort-wide-5000000.csv",
+      "bytes": 1550178812,
+      "sha256": "cc6ed08944a75c576f6a1a4596f26ce4a7fedde8480319d0a7f981a62e48b46d",
+      "generation_seconds_for_both_profiles": 11.312391457999183,
+      "payload_bytes": 256
+    },
+    {
+      "profile": "narrow",
+      "rows": 20000000,
+      "source": "build/typed-sort/typed-sort-narrow-20000000.csv",
+      "bytes": 1034048615,
+      "sha256": "f15d14291554c372dfe59ae0beebbaf235e149a4a46b92646052623987b9702f",
+      "generation_seconds_for_both_profiles": 45.65050137500293,
+      "payload_bytes": 0
+    },
+    {
+      "profile": "wide",
+      "rows": 20000000,
+      "source": "build/typed-sort/typed-sort-wide-20000000.csv",
+      "bytes": 6214048625,
+      "sha256": "b2e9a010958c33118d743fea9aad21889c5d7f3e124e277f29cd444b9f461837",
+      "generation_seconds_for_both_profiles": 45.65072291600154,
+      "payload_bytes": 256
+    }
+  ],
+  "cases": {
+    "narrow-boundary": {
+      "profile": "narrow",
+      "cache": "borrowed",
+      "height": 2000,
+      "columns": [
+        "bucket",
+        "id",
+        "integer",
+        "number",
+        "date"
+      ],
+      "input": "tsv",
+      "append": false
+    },
+    "wide-boundary": {
+      "profile": "wide",
+      "cache": "owned",
+      "height": 2500,
+      "columns": [
+        "payload",
+        "bucket",
+        "integer",
+        "date"
+      ],
+      "input": "internal-mime",
+      "append": false
+    },
+    "narrow-final-append": {
+      "profile": "narrow",
+      "cache": "owned",
+      "height": 1999,
+      "columns": [
+        "bucket",
+        "id",
+        "integer",
+        "number",
+        "date"
+      ],
+      "input": "custom-with-header",
+      "append": true
+    },
+    "wide-final-append": {
+      "profile": "wide",
+      "cache": "borrowed",
+      "height": 2500,
+      "columns": [
+        "payload",
+        "bucket",
+        "integer",
+        "date"
+      ],
+      "input": "tsv",
+      "append": true
+    }
+  },
+  "provenance": {
+    "script_sha256": "9379cc2f0b42470aef10182229d6fcc81102842689a437a7b2cb20a8d1c8942a",
+    "fixture_generator_sha256": "b7bdf7b9c0c45de33615e2ccfaeffa2ce10d461e6bc7b8951defae062edde1b8",
+    "rss_harness_sha256": "43239af4b2bd8319e4da14c8db41f9162dbce85410e62e06e439b5a78e15e49d",
+    "runtime_source_sha256": {
+      "paste.py": "0d972c52ebc524f9ee156d7722835537efe301dab1121093ea2a2ff824a83042",
+      "core.py": "8455aab35a0958c3febc3ff2c6133762045851e3d7397ed2e805f0fc14195cfc",
+      "selection_range.py": "e26bcfb9c2caa4c298c45cec53a2ceb61e80895ee6bd33413008393a0f536740",
+      "edits.py": "a99a331bc413795518aba150647b71daa177d21b4155383877fe679cf5675d78",
+      "wide.py": "88e6f8d7de8232d8e9c70f3849b5b6f19e9c4d33017d5fda668c02e3e90ed1be",
+      "sort_types.py": "58bf7191a9c038ed0e4fe9b1368291c883042a0694504ce59ce32ab4fd066a1c",
+      "csv_cache.py": "72ada8ab4f0023a30c0aaa612464c3ab7f0d3a9a216086eb4031404c2f4651ae",
+      "csv_lines.py": "3c9ea65a327ef92bf09a792e548e2166bca7d2af557dbe7f7c4fe7ec9ad6c917",
+      "text_formats.py": "e9fbdb27343d28becdc074d783cfd3b6d0db55c03745da0c706e49dbca5135b8",
+      "filter_ops.py": "2f3e4c892d1f116210c5ba4084191ef99df2817d7e502e995eea9d8a10662e00"
+    },
+    "git_head": "410bf244f2c62f9014b712b3c8ee559727ded472",
+    "git_head_scope": "checkout base commit; exact runtime hashes identify any uncommitted stage files",
+    "script_sha256_at_end": "9379cc2f0b42470aef10182229d6fcc81102842689a437a7b2cb20a8d1c8942a",
+    "runtime_source_sha256_at_end": {
+      "paste.py": "0d972c52ebc524f9ee156d7722835537efe301dab1121093ea2a2ff824a83042",
+      "core.py": "8455aab35a0958c3febc3ff2c6133762045851e3d7397ed2e805f0fc14195cfc",
+      "selection_range.py": "e26bcfb9c2caa4c298c45cec53a2ceb61e80895ee6bd33413008393a0f536740",
+      "edits.py": "a99a331bc413795518aba150647b71daa177d21b4155383877fe679cf5675d78",
+      "wide.py": "88e6f8d7de8232d8e9c70f3849b5b6f19e9c4d33017d5fda668c02e3e90ed1be",
+      "sort_types.py": "58bf7191a9c038ed0e4fe9b1368291c883042a0694504ce59ce32ab4fd066a1c",
+      "csv_cache.py": "72ada8ab4f0023a30c0aaa612464c3ab7f0d3a9a216086eb4031404c2f4651ae",
+      "csv_lines.py": "3c9ea65a327ef92bf09a792e548e2166bca7d2af557dbe7f7c4fe7ec9ad6c917",
+      "text_formats.py": "e9fbdb27343d28becdc074d783cfd3b6d0db55c03745da0c706e49dbca5135b8",
+      "filter_ops.py": "2f3e4c892d1f116210c5ba4084191ef99df2817d7e502e995eea9d8a10662e00"
+    },
+    "code_unchanged_during_run": true
+  },
+  "overlays_by_rows_and_profile": {
+    "5000000-narrow": [
+      [
+        0,
+        1,
+        "10000000"
+      ],
+      [
+        1,
+        1,
+        "-20000000"
+      ],
+      [
+        1,
+        4,
+        "keep"
+      ],
+      [
+        2,
+        4,
+        "drop"
+      ],
+      [
+        3,
+        1,
+        "0007"
+      ],
+      [
+        3,
+        2,
+        "+7.000"
+      ],
+      [
+        3,
+        3,
+        "2001-01-01"
+      ],
+      [
+        3,
+        4,
+        "keep"
+      ],
+      [
+        4,
+        1,
+        "invalid-edited"
+      ],
+      [
+        4,
+        2,
+        null
+      ],
+      [
+        4,
+        3,
+        ""
+      ],
+      [
+        4999996,
+        -1,
+        null
+      ],
+      [
+        4999998,
+        2,
+        "-9.5e9"
+      ],
+      [
+        4999998,
+        3,
+        "2050-12-31"
+      ],
+      [
+        4999999,
+        1,
+        "-30000000"
+      ],
+      [
+        4999999,
+        2,
+        "1e10"
+      ],
+      [
+        4999999,
+        3,
+        "1990-01-01"
+      ],
+      [
+        4999999,
+        4,
+        "keep"
+      ],
+      [
+        4611686018427387909,
+        0,
+        "999999999999"
+      ],
+      [
+        4611686018427387909,
+        1,
+        "-0009"
+      ],
+      [
+        4611686018427387909,
+        2,
+        "+1.25"
+      ],
+      [
+        4611686018427387909,
+        3,
+        "2004-02-29"
+      ],
+      [
+        4611686018427387909,
+        4,
+        "keep"
+      ]
+    ],
+    "5000000-wide": [
+      [
+        0,
+        1,
+        "10000000"
+      ],
+      [
+        1,
+        1,
+        "-20000000"
+      ],
+      [
+        1,
+        4,
+        "keep"
+      ],
+      [
+        2,
+        4,
+        "drop"
+      ],
+      [
+        3,
+        1,
+        "0007"
+      ],
+      [
+        3,
+        2,
+        "+7.000"
+      ],
+      [
+        3,
+        3,
+        "2001-01-01"
+      ],
+      [
+        3,
+        4,
+        "keep"
+      ],
+      [
+        4,
+        1,
+        "invalid-edited"
+      ],
+      [
+        4,
+        2,
+        null
+      ],
+      [
+        4,
+        3,
+        ""
+      ],
+      [
+        4999996,
+        -1,
+        null
+      ],
+      [
+        4999998,
+        2,
+        "-9.5e9"
+      ],
+      [
+        4999998,
+        3,
+        "2050-12-31"
+      ],
+      [
+        4999999,
+        1,
+        "-30000000"
+      ],
+      [
+        4999999,
+        2,
+        "1e10"
+      ],
+      [
+        4999999,
+        3,
+        "1990-01-01"
+      ],
+      [
+        4999999,
+        4,
+        "keep"
+      ],
+      [
+        4611686018427387909,
+        0,
+        "999999999999"
+      ],
+      [
+        4611686018427387909,
+        1,
+        "-0009"
+      ],
+      [
+        4611686018427387909,
+        2,
+        "+1.25"
+      ],
+      [
+        4611686018427387909,
+        3,
+        "2004-02-29"
+      ],
+      [
+        4611686018427387909,
+        4,
+        "keep"
+      ],
+      [
+        4611686018427387909,
+        5,
+        "existing inserted \u0451\u0436\nrow"
+      ]
+    ],
+    "20000000-narrow": [
+      [
+        0,
+        1,
+        "10000000"
+      ],
+      [
+        1,
+        1,
+        "-20000000"
+      ],
+      [
+        1,
+        4,
+        "keep"
+      ],
+      [
+        2,
+        4,
+        "drop"
+      ],
+      [
+        3,
+        1,
+        "0007"
+      ],
+      [
+        3,
+        2,
+        "+7.000"
+      ],
+      [
+        3,
+        3,
+        "2001-01-01"
+      ],
+      [
+        3,
+        4,
+        "keep"
+      ],
+      [
+        4,
+        1,
+        "invalid-edited"
+      ],
+      [
+        4,
+        2,
+        null
+      ],
+      [
+        4,
+        3,
+        ""
+      ],
+      [
+        19999996,
+        -1,
+        null
+      ],
+      [
+        19999998,
+        2,
+        "-9.5e9"
+      ],
+      [
+        19999998,
+        3,
+        "2050-12-31"
+      ],
+      [
+        19999999,
+        1,
+        "-30000000"
+      ],
+      [
+        19999999,
+        2,
+        "1e10"
+      ],
+      [
+        19999999,
+        3,
+        "1990-01-01"
+      ],
+      [
+        19999999,
+        4,
+        "keep"
+      ],
+      [
+        4611686018427387909,
+        0,
+        "999999999999"
+      ],
+      [
+        4611686018427387909,
+        1,
+        "-0009"
+      ],
+      [
+        4611686018427387909,
+        2,
+        "+1.25"
+      ],
+      [
+        4611686018427387909,
+        3,
+        "2004-02-29"
+      ],
+      [
+        4611686018427387909,
+        4,
+        "keep"
+      ]
+    ],
+    "20000000-wide": [
+      [
+        0,
+        1,
+        "10000000"
+      ],
+      [
+        1,
+        1,
+        "-20000000"
+      ],
+      [
+        1,
+        4,
+        "keep"
+      ],
+      [
+        2,
+        4,
+        "drop"
+      ],
+      [
+        3,
+        1,
+        "0007"
+      ],
+      [
+        3,
+        2,
+        "+7.000"
+      ],
+      [
+        3,
+        3,
+        "2001-01-01"
+      ],
+      [
+        3,
+        4,
+        "keep"
+      ],
+      [
+        4,
+        1,
+        "invalid-edited"
+      ],
+      [
+        4,
+        2,
+        null
+      ],
+      [
+        4,
+        3,
+        ""
+      ],
+      [
+        19999996,
+        -1,
+        null
+      ],
+      [
+        19999998,
+        2,
+        "-9.5e9"
+      ],
+      [
+        19999998,
+        3,
+        "2050-12-31"
+      ],
+      [
+        19999999,
+        1,
+        "-30000000"
+      ],
+      [
+        19999999,
+        2,
+        "1e10"
+      ],
+      [
+        19999999,
+        3,
+        "1990-01-01"
+      ],
+      [
+        19999999,
+        4,
+        "keep"
+      ],
+      [
+        4611686018427387909,
+        0,
+        "999999999999"
+      ],
+      [
+        4611686018427387909,
+        1,
+        "-0009"
+      ],
+      [
+        4611686018427387909,
+        2,
+        "+1.25"
+      ],
+      [
+        4611686018427387909,
+        3,
+        "2004-02-29"
+      ],
+      [
+        4611686018427387909,
+        4,
+        "keep"
+      ],
+      [
+        4611686018427387909,
+        5,
+        "existing inserted \u0451\u0436\nrow"
+      ]
+    ]
+  },
+  "initial_next_row_id": 4611686018427388004,
+  "limits": {
+    "clipboard_bytes": 4194304,
+    "clipboard_cells": 10000,
+    "duckdb_memory_bytes": 536870912
+  },
+  "disk_preflight": {
+    "free_bytes": 210534400000,
+    "minimum_required_bytes": 19715887699
+  },
+  "method": "fresh non-Qt worker per workload; phase wall times and total pipeline; lifetime worker HWM and separately sampled simultaneous process-tree RSS; separate verifier excluded",
+  "nested_phase_rule": "prepare-owned-current-view is included in preview-with-owned-mapping; do not sum nested phase twice",
+  "disk_scope": "observed benchmark footprint: SQLite/WAL/cache, full prepared view retained for independent verification, bounded plan and complete Save As output; source excluded; hard links counted once; cancellation includes retry/navigation",
+  "owned_result_retention_caveat": "same-inode verifier retention keeps owned Parquet/SQLite result allocated after production cleanup through subsequent history/Save phases; raw footprint can overstate application-only disk peak",
+  "retention_adjusted_disk_proxy": "each disk sample additionally subtracts the owned retained Parquet/SQLite main inode after cleanup leaves st_nlink==1; both original links count once; borrowed cases use no subtraction; retained SQLite has no nonempty WAL/journal sidecars; sampling and metadata remain limitations",
+  "oracle": "all actual prepared raw rows/source IDs/order, complete independent bounded target/plan/preview/history and all saved source-order document rows in append cases",
+  "limitations": [
+    "six-column wide profile measures byte width (256-byte payload), not thousands of columns",
+    "clipboard contains at most 10,000 cells, not millions of cells",
+    "programmatic core operations, no native GUI/system clipboard check",
+    "sampling can miss process RSS/disk peaks between observations; retained verifier artifacts can overstate application-only disk use",
+    "Undo/Redo timings are immutable snapshot changes without GUI requery",
+    "saved CSV parsed with explicit DuckDB rules against an independent generator"
+  ],
+  "results": [
+    {
+      "rows": 5000000,
+      "case": "narrow-boundary",
+      "profile": "narrow",
+      "stages": [
+        {
+          "phase": "parse-complete-bounded-clipboard",
+          "seconds": 0.02617525000096066,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 53903360
+        },
+        {
+          "phase": "prepare-borrowed-current-view",
+          "seconds": 3.331454709004902,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 774438912
+        },
+        {
+          "phase": "preview-with-borrowed-cache",
+          "seconds": 0.0850090000021737,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 776650752
+        },
+        {
+          "phase": "prepare-one-sqlite-history-batch",
+          "seconds": 0.0387487499974668,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 777404416
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 5.840047379024327e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 777404416
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 6.249974831007421e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 777404416
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 3.7500285543501377e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 777404416
+        }
+      ],
+      "operation_pipeline_seconds": 3.4884896250005113,
+      "clipboard": {
+        "source": "tsv",
+        "utf8_bytes": 95138,
+        "sha256": "0dc3c59d574ba913d03415775cc157e72b39fa3bd5bb71b4d2c7d16774d5f046",
+        "delimiter": "\t",
+        "quote": "\"",
+        "header": false,
+        "data_rows": 2000,
+        "columns": [
+          "bucket",
+          "id",
+          "integer",
+          "number",
+          "date"
+        ],
+        "decoded_data_cells": 10000,
+        "decoded_header_cells": 0,
+        "external_record_endings": [
+          "CR",
+          "LF",
+          "CRLF"
+        ],
+        "all_null_data_row_zero_based": 3,
+        "vocabulary": [
+          null,
+          "",
+          "NULL",
+          "\u0451\u0436",
+          "two\\nlines",
+          "comma,quote\"",
+          "tab\\tvalue",
+          "CR\\rvalue",
+          "semi;pipe|quote'",
+          "+00017",
+          "drop"
+        ]
+      },
+      "cache_policy": "borrowed",
+      "prepared_storage": {
+        "kind": "parquet",
+        "filename": "view.parquet"
+      },
+      "native_wide_preparation": [],
+      "forced_wide_for_smoke": false,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 23
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10023
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 23
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10023
+        }
+      },
+      "history_batches": 1,
+      "append_refusal": null,
+      "accepted_next_row_id": 4611686018427388004,
+      "allocator_after_undo": 4611686018427388004,
+      "overwritten_rows": 2000,
+      "appended_rows": 0,
+      "changed_cells": 10000,
+      "target_count": 2000,
+      "source_revision_unchanged": true,
+      "worker_peak_process_rss_bytes": 777453568,
+      "owned_scratch_cleanup_verified": null,
+      "temporary_disk_retention_caveat": null,
+      "retained_view_method": "rename borrowed result after operation",
+      "sampled_peak_temporary_logical_bytes": 57556325,
+      "sampled_peak_temporary_allocated_bytes": 58015744,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 57556325,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 58015744,
+      "largest_excluded_retained_only_logical_bytes": 0,
+      "largest_excluded_retained_only_allocated_bytes": 0,
+      "retention_adjustment": "no retained-only owned result subtraction; proxy equals full footprint",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 779649024,
+      "rss_sample_count": 130,
+      "maximum_sampling_gap_ms": 31.29679199628299,
+      "process_inventory": [
+        {
+          "pid": 28836,
+          "birth": "1798593221.132379",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 779649024,
+          "first_seen_seconds": 62269.090283291,
+          "last_seen_seconds": 62272.714373625
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_actual_prepared_view_rows": 2500002,
+      "verified_target_rows": 2000,
+      "verified_plan_patch_entries": 10000,
+      "verified_active_history_entries": 10023,
+      "verified_saved_document_rows": 0,
+      "full_prepared_raw_rows_source_ids_order_verified": true,
+      "full_target_plan_preview_and_history_verified": true,
+      "full_source_order_save_verified": false,
+      "null_empty_text_null_and_hidden_sparse_columns_verified": true,
+      "verification_seconds": 9.25961437499791,
+      "verifier_peak_process_rss_bytes": 94093312,
+      "oracle": "independent deterministic fixture/clipboard generator; complete actual Parquet rows or native SQLite positions/source IDs/raw JSON cells; every plan target/patch/preview; independent SQLite history snapshots; complete saved raw CSV rows in source identity order"
+    },
+    {
+      "rows": 5000000,
+      "case": "wide-boundary",
+      "profile": "wide",
+      "stages": [
+        {
+          "phase": "parse-complete-bounded-clipboard",
+          "seconds": 0.01828120899881469,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 54280192
+        },
+        {
+          "phase": "prepare-owned-current-view",
+          "seconds": 64.4059868339973,
+          "included_in": "preview-with-owned-mapping",
+          "worker_lifetime_hwm_rss_bytes": 992952320
+        },
+        {
+          "phase": "preview-with-owned-mapping",
+          "seconds": 64.49289766600123,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 992952320
+        },
+        {
+          "phase": "prepare-one-sqlite-history-batch",
+          "seconds": 0.03856041699327761,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 992952320
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 8.749993867240846e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 992952320
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 6.67001586407423e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 992952320
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 3.33995558321476e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 992952320
+        }
+      ],
+      "operation_pipeline_seconds": 64.55508874999941,
+      "clipboard": {
+        "source": "internal-mime",
+        "utf8_bytes": 105916,
+        "sha256": "5d765bbcee5f76b968df4c9e47ef298744fe3d637548cd2d1b180f5f88d07b2e",
+        "delimiter": ",",
+        "quote": "\"",
+        "header": false,
+        "data_rows": 2500,
+        "columns": [
+          "payload",
+          "bucket",
+          "integer",
+          "date"
+        ],
+        "decoded_data_cells": 10000,
+        "decoded_header_cells": 0,
+        "external_record_endings": null,
+        "all_null_data_row_zero_based": 3,
+        "vocabulary": [
+          null,
+          "",
+          "NULL",
+          "\u0451\u0436",
+          "two\\nlines",
+          "comma,quote\"",
+          "tab\\tvalue",
+          "CR\\rvalue",
+          "semi;pipe|quote'",
+          "+00017",
+          "drop"
+        ]
+      },
+      "cache_policy": "owned",
+      "prepared_storage": {
+        "kind": "native-wide-sqlite",
+        "filename": "view.sqlite",
+        "headers": [
+          "payload",
+          "bucket",
+          "integer",
+          "date"
+        ],
+        "identified": true,
+        "rowidname": "__csv_source_row",
+        "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+      },
+      "native_wide_preparation": [
+        {
+          "elapsed_before_native_wide_entry_seconds": 1.922610582994821,
+          "native_wide_materialization_seconds": 62.48335645800398,
+          "interpretation": "elapsed before entry includes source/setup and any failed DuckDB attempt; not an isolated DuckDB timer",
+          "forced_schema_route_for_smoke": false
+        }
+      ],
+      "forced_wide_for_smoke": false,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 24
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10024
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 24
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10024
+        }
+      },
+      "history_batches": 1,
+      "append_refusal": null,
+      "accepted_next_row_id": 4611686018427388004,
+      "allocator_after_undo": 4611686018427388004,
+      "overwritten_rows": 2500,
+      "appended_rows": 0,
+      "changed_cells": 10000,
+      "target_count": 2500,
+      "source_revision_unchanged": true,
+      "worker_peak_process_rss_bytes": 992952320,
+      "owned_scratch_cleanup_verified": true,
+      "temporary_disk_retention_caveat": "owned Parquet/SQLite main inode stays allocated for independent verification after production cleanup; raw peaks can exceed application-only lifetime peaks; see adjusted proxy",
+      "retained_view_method": "same-inode hard link before owned cleanup",
+      "sampled_peak_temporary_logical_bytes": 826632762,
+      "sampled_peak_temporary_allocated_bytes": 838119424,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 826632762,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 838119424,
+      "largest_excluded_retained_only_logical_bytes": 820383744,
+      "largest_excluded_retained_only_allocated_bytes": 823062528,
+      "retention_adjustment": "application disk proxy: exclude owned view.parquet/view.sqlite main inode only once st_nlink==1 after production cleanup; preserve full raw footprint separately",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 992149504,
+      "rss_sample_count": 1975,
+      "maximum_sampling_gap_ms": 200.4173749955953,
+      "process_inventory": [
+        {
+          "pid": 28843,
+          "birth": "1798593234.230837",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 992149504,
+          "first_seen_seconds": 62282.189092208,
+          "last_seen_seconds": 62346.895967041
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_actual_prepared_view_rows": 2500002,
+      "verified_target_rows": 2500,
+      "verified_plan_patch_entries": 10000,
+      "verified_active_history_entries": 10024,
+      "verified_saved_document_rows": 0,
+      "full_prepared_raw_rows_source_ids_order_verified": true,
+      "full_target_plan_preview_and_history_verified": true,
+      "full_source_order_save_verified": false,
+      "null_empty_text_null_and_hidden_sparse_columns_verified": true,
+      "verification_seconds": 15.834445166001387,
+      "verifier_peak_process_rss_bytes": 77053952,
+      "oracle": "independent deterministic fixture/clipboard generator; complete actual Parquet rows or native SQLite positions/source IDs/raw JSON cells; every plan target/patch/preview; independent SQLite history snapshots; complete saved raw CSV rows in source identity order"
+    },
+    {
+      "rows": 5000000,
+      "case": "narrow-final-append",
+      "profile": "narrow",
+      "stages": [
+        {
+          "phase": "parse-complete-bounded-clipboard",
+          "seconds": 0.034085415994923096,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 54034432
+        },
+        {
+          "phase": "prepare-owned-current-view",
+          "seconds": 3.1416542920051143,
+          "included_in": "preview-with-owned-mapping",
+          "worker_lifetime_hwm_rss_bytes": 766558208
+        },
+        {
+          "phase": "preview-with-owned-mapping",
+          "seconds": 3.2378037500020582,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 768606208
+        },
+        {
+          "phase": "prepare-one-sqlite-history-batch",
+          "seconds": 0.03146362499683164,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 769114112
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 7.499984349124134e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 769114112
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 7.080016075633466e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 769114112
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 4.999965312890708e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 769114112
+        },
+        {
+          "phase": "save-entire-document-source-order",
+          "seconds": 30.22716316700098,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1506787328
+        }
+      ],
+      "operation_pipeline_seconds": 33.53920912499598,
+      "clipboard": {
+        "source": "custom-with-header",
+        "utf8_bytes": 95165,
+        "sha256": "f893dd02968f1abb50f63bf69072100dda47a1c5a1f0eb04a301149646c6256d",
+        "delimiter": ";",
+        "quote": "'",
+        "header": true,
+        "data_rows": 1999,
+        "columns": [
+          "bucket",
+          "id",
+          "integer",
+          "number",
+          "date"
+        ],
+        "decoded_data_cells": 9995,
+        "decoded_header_cells": 5,
+        "external_record_endings": [
+          "CR",
+          "LF",
+          "CRLF"
+        ],
+        "all_null_data_row_zero_based": 3,
+        "vocabulary": [
+          null,
+          "",
+          "NULL",
+          "\u0451\u0436",
+          "two\\nlines",
+          "comma,quote\"",
+          "tab\\tvalue",
+          "CR\\rvalue",
+          "semi;pipe|quote'",
+          "+00017",
+          "drop"
+        ]
+      },
+      "cache_policy": "owned",
+      "prepared_storage": {
+        "kind": "parquet",
+        "filename": "view.parquet"
+      },
+      "native_wide_preparation": [],
+      "forced_wide_for_smoke": false,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 23
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 9100
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 23
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 9100
+        }
+      },
+      "history_batches": 1,
+      "append_refusal": {
+        "message": "Approve appending the additional rows before applying the paste.",
+        "seconds": 2.295799640705809e-05,
+        "caller_snapshot_unchanged": true,
+        "allocator_unchanged": 4611686018427388004,
+        "sqlite_counts_unchanged": true
+      },
+      "accepted_next_row_id": 4611686018427390000,
+      "allocator_after_undo": 4611686018427390000,
+      "overwritten_rows": 3,
+      "appended_rows": 1996,
+      "changed_cells": 9995,
+      "target_count": 1999,
+      "source_revision_unchanged": true,
+      "worker_peak_process_rss_bytes": 1506787328,
+      "owned_scratch_cleanup_verified": true,
+      "temporary_disk_retention_caveat": "owned Parquet/SQLite main inode stays allocated for independent verification after production cleanup; raw peaks can exceed application-only lifetime peaks; see adjusted proxy",
+      "retained_view_method": "same-inode hard link before owned cleanup",
+      "sampled_peak_temporary_logical_bytes": 317735345,
+      "sampled_peak_temporary_allocated_bytes": 326504448,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 261489738,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 269824000,
+      "largest_excluded_retained_only_logical_bytes": 56245607,
+      "largest_excluded_retained_only_allocated_bytes": 56680448,
+      "retention_adjustment": "application disk proxy: exclude owned view.parquet/view.sqlite main inode only once st_nlink==1 after production cleanup; preserve full raw footprint separately",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 1505345536,
+      "rss_sample_count": 1137,
+      "maximum_sampling_gap_ms": 34.357374999672174,
+      "process_inventory": [
+        {
+          "pid": 29024,
+          "birth": "1798593314.991025",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 1505345536,
+          "first_seen_seconds": 62362.948939333,
+          "last_seen_seconds": 62396.652405583
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_actual_prepared_view_rows": 2500002,
+      "verified_target_rows": 1999,
+      "verified_plan_patch_entries": 9084,
+      "verified_active_history_entries": 9100,
+      "verified_saved_document_rows": 5001996,
+      "full_prepared_raw_rows_source_ids_order_verified": true,
+      "full_target_plan_preview_and_history_verified": true,
+      "full_source_order_save_verified": true,
+      "null_empty_text_null_and_hidden_sparse_columns_verified": true,
+      "verification_seconds": 25.409566834001453,
+      "verifier_peak_process_rss_bytes": 156303360,
+      "oracle": "independent deterministic fixture/clipboard generator; complete actual Parquet rows or native SQLite positions/source IDs/raw JSON cells; every plan target/patch/preview; independent SQLite history snapshots; complete saved raw CSV rows in source identity order"
+    },
+    {
+      "rows": 5000000,
+      "case": "wide-final-append",
+      "profile": "wide",
+      "stages": [
+        {
+          "phase": "parse-complete-bounded-clipboard",
+          "seconds": 0.03195224999944912,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 54198272
+        },
+        {
+          "phase": "prepare-borrowed-current-view",
+          "seconds": 64.80267900000035,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 951042048
+        },
+        {
+          "phase": "preview-with-borrowed-cache",
+          "seconds": 0.07748645800165832,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 951042048
+        },
+        {
+          "phase": "prepare-one-sqlite-history-batch",
+          "seconds": 0.0312793339980999,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 951042048
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 8.749993867240846e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 951042048
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 6.249974831007421e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 951042048
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 3.7500285543501377e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 951042048
+        },
+        {
+          "phase": "save-entire-document-source-order",
+          "seconds": 60.13526883300074,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1238728704
+        }
+      ],
+      "operation_pipeline_seconds": 125.08791729200311,
+      "clipboard": {
+        "source": "tsv",
+        "utf8_bytes": 95345,
+        "sha256": "6346a06e577e466855fd46c8133d837583433105cce3a52d34832582ae547e7b",
+        "delimiter": "\t",
+        "quote": "\"",
+        "header": false,
+        "data_rows": 2500,
+        "columns": [
+          "payload",
+          "bucket",
+          "integer",
+          "date"
+        ],
+        "decoded_data_cells": 10000,
+        "decoded_header_cells": 0,
+        "external_record_endings": [
+          "CR",
+          "LF",
+          "CRLF"
+        ],
+        "all_null_data_row_zero_based": 3,
+        "vocabulary": [
+          null,
+          "",
+          "NULL",
+          "\u0451\u0436",
+          "two\\nlines",
+          "comma,quote\"",
+          "tab\\tvalue",
+          "CR\\rvalue",
+          "semi;pipe|quote'",
+          "+00017",
+          "drop"
+        ]
+      },
+      "cache_policy": "borrowed",
+      "prepared_storage": {
+        "kind": "native-wide-sqlite",
+        "filename": "view.sqlite",
+        "headers": [
+          "payload",
+          "bucket",
+          "integer",
+          "date"
+        ],
+        "identified": true,
+        "rowidname": "__csv_source_row",
+        "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+      },
+      "native_wide_preparation": [
+        {
+          "elapsed_before_native_wide_entry_seconds": 2.0552451659968938,
+          "native_wide_materialization_seconds": 62.74740016699798,
+          "interpretation": "elapsed before entry includes source/setup and any failed DuckDB attempt; not an isolated DuckDB timer",
+          "forced_schema_route_for_smoke": false
+        }
+      ],
+      "forced_wide_for_smoke": false,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 24
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 9106
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 24
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 9106
+        }
+      },
+      "history_batches": 1,
+      "append_refusal": {
+        "message": "Approve appending the additional rows before applying the paste.",
+        "seconds": 1.8291000742465258e-05,
+        "caller_snapshot_unchanged": true,
+        "allocator_unchanged": 4611686018427388004,
+        "sqlite_counts_unchanged": true
+      },
+      "accepted_next_row_id": 4611686018427390501,
+      "allocator_after_undo": 4611686018427390501,
+      "overwritten_rows": 3,
+      "appended_rows": 2497,
+      "changed_cells": 9999,
+      "target_count": 2500,
+      "source_revision_unchanged": true,
+      "worker_peak_process_rss_bytes": 1238728704,
+      "owned_scratch_cleanup_verified": null,
+      "temporary_disk_retention_caveat": null,
+      "retained_view_method": "rename borrowed result after operation",
+      "sampled_peak_temporary_logical_bytes": 2376893260,
+      "sampled_peak_temporary_allocated_bytes": 2385313792,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 2376893260,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 2385313792,
+      "largest_excluded_retained_only_logical_bytes": 0,
+      "largest_excluded_retained_only_allocated_bytes": 0,
+      "retention_adjustment": "no retained-only owned result subtraction; proxy equals full footprint",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 1238712320,
+      "rss_sample_count": 4065,
+      "maximum_sampling_gap_ms": 41.80366700165905,
+      "process_inventory": [
+        {
+          "pid": 29195,
+          "birth": "1798593374.282002",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 1238712320,
+          "first_seen_seconds": 62422.239776833,
+          "last_seen_seconds": 62547.468567791
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_actual_prepared_view_rows": 2500002,
+      "verified_target_rows": 2500,
+      "verified_plan_patch_entries": 9088,
+      "verified_active_history_entries": 9106,
+      "verified_saved_document_rows": 5002497,
+      "full_prepared_raw_rows_source_ids_order_verified": true,
+      "full_target_plan_preview_and_history_verified": true,
+      "full_source_order_save_verified": true,
+      "null_empty_text_null_and_hidden_sparse_columns_verified": true,
+      "verification_seconds": 37.17428454200126,
+      "verifier_peak_process_rss_bytes": 166625280,
+      "oracle": "independent deterministic fixture/clipboard generator; complete actual Parquet rows or native SQLite positions/source IDs/raw JSON cells; every plan target/patch/preview; independent SQLite history snapshots; complete saved raw CSV rows in source identity order"
+    },
+    {
+      "rows": 5000000,
+      "case": "cancel-owned-mapping",
+      "profile": "wide",
+      "seconds_until_cancel": 64.83188208300271,
+      "cancel_seconds": 0.009898707998218015,
+      "proof": {
+        "prepared_storage_kind": "native-wide-sqlite",
+        "phase": "owned mapping after 200 actual prepared target rows",
+        "actual_selected_rows_consumed": 200
+      },
+      "cache_policy": "owned",
+      "caller_snapshot_unchanged": true,
+      "sqlite_transaction_rollback_verified": true,
+      "allocator_unchanged": 4611686018427388004,
+      "scratch_cleanup_verified": true,
+      "borrowed_cache_navigation_verified": false,
+      "navigation_and_actual_paste_retry_verified": true,
+      "forced_wide_for_smoke": false,
+      "borrowed_storage_kind": null,
+      "retry_target_count": 2500,
+      "retry_changed_cells": 10000,
+      "followup_seconds": 67.62871825000184,
+      "worker_peak_process_rss_bytes": 1139818496,
+      "sampled_peak_temporary_logical_bytes": 828848048,
+      "sampled_peak_temporary_allocated_bytes": 838119424,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 828848048,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 838119424,
+      "largest_excluded_retained_only_logical_bytes": 0,
+      "largest_excluded_retained_only_allocated_bytes": 0,
+      "retention_adjustment": "no retained-only owned result subtraction; proxy equals full footprint",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 1139802112,
+      "rss_sample_count": 4074,
+      "maximum_sampling_gap_ms": 54.835208000440616,
+      "process_inventory": [
+        {
+          "pid": 29329,
+          "birth": "1798593536.932659",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 1139802112,
+          "first_seen_seconds": 62584.889397083,
+          "last_seen_seconds": 62717.518199916
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    },
+    {
+      "rows": 5000000,
+      "case": "cancel-sqlite-write",
+      "profile": "narrow",
+      "seconds_until_cancel": 3.4472042080014944,
+      "cancel_seconds": 0.00011829199502244592,
+      "proof": {
+        "phase": "SQLite apply after actual first 2048-row INSERT",
+        "actual_inserted_patch_rows": 2048
+      },
+      "cache_policy": "borrowed",
+      "caller_snapshot_unchanged": true,
+      "sqlite_transaction_rollback_verified": true,
+      "allocator_unchanged": 4611686018427388004,
+      "scratch_cleanup_verified": true,
+      "borrowed_cache_navigation_verified": true,
+      "navigation_and_actual_paste_retry_verified": true,
+      "forced_wide_for_smoke": false,
+      "borrowed_storage_kind": "parquet",
+      "retry_target_count": 2000,
+      "retry_changed_cells": 10000,
+      "followup_seconds": 1.2838669169941568,
+      "worker_peak_process_rss_bytes": 736919552,
+      "sampled_peak_temporary_logical_bytes": 56956036,
+      "sampled_peak_temporary_allocated_bytes": 57446400,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 56956036,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 57446400,
+      "largest_excluded_retained_only_logical_bytes": 0,
+      "largest_excluded_retained_only_allocated_bytes": 0,
+      "retention_adjustment": "no retained-only owned result subtraction; proxy equals full footprint",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 736788480,
+      "rss_sample_count": 166,
+      "maximum_sampling_gap_ms": 30.978875001892447,
+      "process_inventory": [
+        {
+          "pid": 29466,
+          "birth": "1798593669.597789",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 736788480,
+          "first_seen_seconds": 62717.553772166,
+          "last_seen_seconds": 62722.498638916
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    },
+    {
+      "rows": 20000000,
+      "case": "narrow-boundary",
+      "profile": "narrow",
+      "stages": [
+        {
+          "phase": "parse-complete-bounded-clipboard",
+          "seconds": 0.031601208000211045,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 54018048
+        },
+        {
+          "phase": "prepare-borrowed-current-view",
+          "seconds": 160.5278864169959,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 2231631872
+        },
+        {
+          "phase": "preview-with-borrowed-cache",
+          "seconds": 0.05947520899644587,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 2231631872
+        },
+        {
+          "phase": "prepare-one-sqlite-history-batch",
+          "seconds": 0.020586124999681488,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 2231631872
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 4.169996827840805e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 2231631872
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 3.3299875212833285e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 2231631872
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 2.500019036233425e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 2231631872
+        }
+      ],
+      "operation_pipeline_seconds": 160.64738699999725,
+      "clipboard": {
+        "source": "tsv",
+        "utf8_bytes": 95138,
+        "sha256": "0dc3c59d574ba913d03415775cc157e72b39fa3bd5bb71b4d2c7d16774d5f046",
+        "delimiter": "\t",
+        "quote": "\"",
+        "header": false,
+        "data_rows": 2000,
+        "columns": [
+          "bucket",
+          "id",
+          "integer",
+          "number",
+          "date"
+        ],
+        "decoded_data_cells": 10000,
+        "decoded_header_cells": 0,
+        "external_record_endings": [
+          "CR",
+          "LF",
+          "CRLF"
+        ],
+        "all_null_data_row_zero_based": 3,
+        "vocabulary": [
+          null,
+          "",
+          "NULL",
+          "\u0451\u0436",
+          "two\\nlines",
+          "comma,quote\"",
+          "tab\\tvalue",
+          "CR\\rvalue",
+          "semi;pipe|quote'",
+          "+00017",
+          "drop"
+        ]
+      },
+      "cache_policy": "borrowed",
+      "prepared_storage": {
+        "kind": "native-wide-sqlite",
+        "filename": "view.sqlite",
+        "headers": [
+          "bucket",
+          "id",
+          "integer",
+          "number",
+          "date"
+        ],
+        "identified": true,
+        "rowidname": "__csv_source_row",
+        "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+      },
+      "native_wide_preparation": [
+        {
+          "elapsed_before_native_wide_entry_seconds": 3.6195706250000512,
+          "native_wide_materialization_seconds": 156.9082829580002,
+          "interpretation": "elapsed before entry includes source/setup and any failed DuckDB attempt; not an isolated DuckDB timer",
+          "forced_schema_route_for_smoke": false
+        }
+      ],
+      "forced_wide_for_smoke": false,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 23
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10023
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 23
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10023
+        }
+      },
+      "history_batches": 1,
+      "append_refusal": null,
+      "accepted_next_row_id": 4611686018427388004,
+      "allocator_after_undo": 4611686018427388004,
+      "overwritten_rows": 2000,
+      "appended_rows": 0,
+      "changed_cells": 10000,
+      "target_count": 2000,
+      "source_revision_unchanged": true,
+      "worker_peak_process_rss_bytes": 2231631872,
+      "owned_scratch_cleanup_verified": null,
+      "temporary_disk_retention_caveat": null,
+      "retained_view_method": "rename borrowed result after operation",
+      "sampled_peak_temporary_logical_bytes": 819634927,
+      "sampled_peak_temporary_allocated_bytes": 832077824,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 819634927,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 832077824,
+      "largest_excluded_retained_only_logical_bytes": 0,
+      "largest_excluded_retained_only_allocated_bytes": 0,
+      "retention_adjustment": "no retained-only owned result subtraction; proxy equals full footprint",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 2195570688,
+      "rss_sample_count": 4255,
+      "maximum_sampling_gap_ms": 193.72712499898626,
+      "process_inventory": [
+        {
+          "pid": 29468,
+          "birth": "1798593674.578040",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 2195570688,
+          "first_seen_seconds": 62722.533833166,
+          "last_seen_seconds": 62883.306692125
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_actual_prepared_view_rows": 10000002,
+      "verified_target_rows": 2000,
+      "verified_plan_patch_entries": 10000,
+      "verified_active_history_entries": 10023,
+      "verified_saved_document_rows": 0,
+      "full_prepared_raw_rows_source_ids_order_verified": true,
+      "full_target_plan_preview_and_history_verified": true,
+      "full_source_order_save_verified": false,
+      "null_empty_text_null_and_hidden_sparse_columns_verified": true,
+      "verification_seconds": 31.570504415998585,
+      "verifier_peak_process_rss_bytes": 71483392,
+      "oracle": "independent deterministic fixture/clipboard generator; complete actual Parquet rows or native SQLite positions/source IDs/raw JSON cells; every plan target/patch/preview; independent SQLite history snapshots; complete saved raw CSV rows in source identity order"
+    },
+    {
+      "rows": 20000000,
+      "case": "wide-boundary",
+      "profile": "wide",
+      "stages": [
+        {
+          "phase": "parse-complete-bounded-clipboard",
+          "seconds": 0.011104917000920977,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 54296576
+        },
+        {
+          "phase": "prepare-owned-current-view",
+          "seconds": 146.8558274579991,
+          "included_in": "preview-with-owned-mapping",
+          "worker_lifetime_hwm_rss_bytes": 959856640
+        },
+        {
+          "phase": "preview-with-owned-mapping",
+          "seconds": 146.92566737500601,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 959856640
+        },
+        {
+          "phase": "prepare-one-sqlite-history-batch",
+          "seconds": 0.021081165999930818,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 959856640
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 3.749955794773996e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 959856640
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 3.3299875212833285e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 959856640
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 1.66997779160738e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 959856640
+        }
+      ],
+      "operation_pipeline_seconds": 146.96101445900422,
+      "clipboard": {
+        "source": "internal-mime",
+        "utf8_bytes": 105916,
+        "sha256": "5d765bbcee5f76b968df4c9e47ef298744fe3d637548cd2d1b180f5f88d07b2e",
+        "delimiter": ",",
+        "quote": "\"",
+        "header": false,
+        "data_rows": 2500,
+        "columns": [
+          "payload",
+          "bucket",
+          "integer",
+          "date"
+        ],
+        "decoded_data_cells": 10000,
+        "decoded_header_cells": 0,
+        "external_record_endings": null,
+        "all_null_data_row_zero_based": 3,
+        "vocabulary": [
+          null,
+          "",
+          "NULL",
+          "\u0451\u0436",
+          "two\\nlines",
+          "comma,quote\"",
+          "tab\\tvalue",
+          "CR\\rvalue",
+          "semi;pipe|quote'",
+          "+00017",
+          "drop"
+        ]
+      },
+      "cache_policy": "owned",
+      "prepared_storage": {
+        "kind": "native-wide-sqlite",
+        "filename": "view.sqlite",
+        "headers": [
+          "payload",
+          "bucket",
+          "integer",
+          "date"
+        ],
+        "identified": true,
+        "rowidname": "__csv_source_row",
+        "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+      },
+      "native_wide_preparation": [
+        {
+          "elapsed_before_native_wide_entry_seconds": 1.2099445409985492,
+          "native_wide_materialization_seconds": 145.6458682500015,
+          "interpretation": "elapsed before entry includes source/setup and any failed DuckDB attempt; not an isolated DuckDB timer",
+          "forced_schema_route_for_smoke": false
+        }
+      ],
+      "forced_wide_for_smoke": false,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 24
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10024
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 24
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10024
+        }
+      },
+      "history_batches": 1,
+      "append_refusal": null,
+      "accepted_next_row_id": 4611686018427388004,
+      "allocator_after_undo": 4611686018427388004,
+      "overwritten_rows": 2500,
+      "appended_rows": 0,
+      "changed_cells": 10000,
+      "target_count": 2500,
+      "source_revision_unchanged": true,
+      "worker_peak_process_rss_bytes": 959856640,
+      "owned_scratch_cleanup_verified": true,
+      "temporary_disk_retention_caveat": "owned Parquet/SQLite main inode stays allocated for independent verification after production cleanup; raw peaks can exceed application-only lifetime peaks; see adjusted proxy",
+      "retained_view_method": "same-inode hard link before owned cleanup",
+      "sampled_peak_temporary_logical_bytes": 3341660950,
+      "sampled_peak_temporary_allocated_bytes": 3349446656,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 3341660950,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 3349446656,
+      "largest_excluded_retained_only_logical_bytes": 3293945856,
+      "largest_excluded_retained_only_allocated_bytes": 3305963520,
+      "retention_adjustment": "application disk proxy: exclude owned view.parquet/view.sqlite main inode only once st_nlink==1 after production cleanup; preserve full raw footprint separately",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 950190080,
+      "rss_sample_count": 4070,
+      "maximum_sampling_gap_ms": 52.69120899902191,
+      "process_inventory": [
+        {
+          "pid": 29773,
+          "birth": "1798594874.959378",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 950190080,
+          "first_seen_seconds": 62915.051196458,
+          "last_seen_seconds": 63062.093148083
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_actual_prepared_view_rows": 10000002,
+      "verified_target_rows": 2500,
+      "verified_plan_patch_entries": 10000,
+      "verified_active_history_entries": 10024,
+      "verified_saved_document_rows": 0,
+      "full_prepared_raw_rows_source_ids_order_verified": true,
+      "full_target_plan_preview_and_history_verified": true,
+      "full_source_order_save_verified": false,
+      "null_empty_text_null_and_hidden_sparse_columns_verified": true,
+      "verification_seconds": 36.84534320899547,
+      "verifier_peak_process_rss_bytes": 75726848,
+      "oracle": "independent deterministic fixture/clipboard generator; complete actual Parquet rows or native SQLite positions/source IDs/raw JSON cells; every plan target/patch/preview; independent SQLite history snapshots; complete saved raw CSV rows in source identity order"
+    },
+    {
+      "rows": 20000000,
+      "case": "narrow-final-append",
+      "profile": "narrow",
+      "stages": [
+        {
+          "phase": "parse-complete-bounded-clipboard",
+          "seconds": 0.017782000002625864,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 53968896
+        },
+        {
+          "phase": "prepare-owned-current-view",
+          "seconds": 108.44942533300491,
+          "included_in": "preview-with-owned-mapping",
+          "worker_lifetime_hwm_rss_bytes": 1928511488
+        },
+        {
+          "phase": "preview-with-owned-mapping",
+          "seconds": 108.66647379200003,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1928511488
+        },
+        {
+          "phase": "prepare-one-sqlite-history-batch",
+          "seconds": 0.08815104200039059,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1928511488
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 2.2500025806948543e-06,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1928511488
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 1.957996573764831e-06,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1928511488
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 1.2079981388524175e-06,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1928511488
+        },
+        {
+          "phase": "save-entire-document-source-order",
+          "seconds": 145.79372737499943,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 2049916928
+        }
+      ],
+      "operation_pipeline_seconds": 254.57194666699797,
+      "clipboard": {
+        "source": "custom-with-header",
+        "utf8_bytes": 95165,
+        "sha256": "f893dd02968f1abb50f63bf69072100dda47a1c5a1f0eb04a301149646c6256d",
+        "delimiter": ";",
+        "quote": "'",
+        "header": true,
+        "data_rows": 1999,
+        "columns": [
+          "bucket",
+          "id",
+          "integer",
+          "number",
+          "date"
+        ],
+        "decoded_data_cells": 9995,
+        "decoded_header_cells": 5,
+        "external_record_endings": [
+          "CR",
+          "LF",
+          "CRLF"
+        ],
+        "all_null_data_row_zero_based": 3,
+        "vocabulary": [
+          null,
+          "",
+          "NULL",
+          "\u0451\u0436",
+          "two\\nlines",
+          "comma,quote\"",
+          "tab\\tvalue",
+          "CR\\rvalue",
+          "semi;pipe|quote'",
+          "+00017",
+          "drop"
+        ]
+      },
+      "cache_policy": "owned",
+      "prepared_storage": {
+        "kind": "native-wide-sqlite",
+        "filename": "view.sqlite",
+        "headers": [
+          "bucket",
+          "id",
+          "integer",
+          "number",
+          "date"
+        ],
+        "identified": true,
+        "rowidname": "__csv_source_row",
+        "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+      },
+      "native_wide_preparation": [
+        {
+          "elapsed_before_native_wide_entry_seconds": 2.0919866660042317,
+          "native_wide_materialization_seconds": 106.35738766699797,
+          "interpretation": "elapsed before entry includes source/setup and any failed DuckDB attempt; not an isolated DuckDB timer",
+          "forced_schema_route_for_smoke": false
+        }
+      ],
+      "forced_wide_for_smoke": false,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 23
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 9100
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 23
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 9100
+        }
+      },
+      "history_batches": 1,
+      "append_refusal": {
+        "message": "Approve appending the additional rows before applying the paste.",
+        "seconds": 5.545900057768449e-05,
+        "caller_snapshot_unchanged": true,
+        "allocator_unchanged": 4611686018427388004,
+        "sqlite_counts_unchanged": true
+      },
+      "accepted_next_row_id": 4611686018427390000,
+      "allocator_after_undo": 4611686018427390000,
+      "overwritten_rows": 3,
+      "appended_rows": 1996,
+      "changed_cells": 9995,
+      "target_count": 1999,
+      "source_revision_unchanged": true,
+      "worker_peak_process_rss_bytes": 2049916928,
+      "owned_scratch_cleanup_verified": true,
+      "temporary_disk_retention_caveat": "owned Parquet/SQLite main inode stays allocated for independent verification after production cleanup; raw peaks can exceed application-only lifetime peaks; see adjusted proxy",
+      "retained_view_method": "same-inode hard link before owned cleanup",
+      "sampled_peak_temporary_logical_bytes": 1827976431,
+      "sampled_peak_temporary_allocated_bytes": 1846784000,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 1055360239,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 1058189312,
+      "largest_excluded_retained_only_logical_bytes": 772616192,
+      "largest_excluded_retained_only_allocated_bytes": 788594688,
+      "retention_adjustment": "application disk proxy: exclude owned view.parquet/view.sqlite main inode only once st_nlink==1 after production cleanup; preserve full raw footprint separately",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 2049916928,
+      "rss_sample_count": 7744,
+      "maximum_sampling_gap_ms": 100.6929580034921,
+      "process_inventory": [
+        {
+          "pid": 29872,
+          "birth": "1798595059.050059",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 2049916928,
+          "first_seen_seconds": 63099.141006166,
+          "last_seen_seconds": 63353.810231583
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_actual_prepared_view_rows": 10000002,
+      "verified_target_rows": 1999,
+      "verified_plan_patch_entries": 9084,
+      "verified_active_history_entries": 9100,
+      "verified_saved_document_rows": 20001996,
+      "full_prepared_raw_rows_source_ids_order_verified": true,
+      "full_target_plan_preview_and_history_verified": true,
+      "full_source_order_save_verified": true,
+      "null_empty_text_null_and_hidden_sparse_columns_verified": true,
+      "verification_seconds": 59.2203621669978,
+      "verifier_peak_process_rss_bytes": 151470080,
+      "oracle": "independent deterministic fixture/clipboard generator; complete actual Parquet rows or native SQLite positions/source IDs/raw JSON cells; every plan target/patch/preview; independent SQLite history snapshots; complete saved raw CSV rows in source identity order"
+    },
+    {
+      "rows": 20000000,
+      "case": "wide-final-append",
+      "profile": "wide",
+      "stages": [
+        {
+          "phase": "parse-complete-bounded-clipboard",
+          "seconds": 0.016936375002842396,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 54116352
+        },
+        {
+          "phase": "prepare-borrowed-current-view",
+          "seconds": 213.00218345800386,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1351106560
+        },
+        {
+          "phase": "preview-with-borrowed-cache",
+          "seconds": 0.0526026669977,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1351106560
+        },
+        {
+          "phase": "prepare-one-sqlite-history-batch",
+          "seconds": 0.015200125002593268,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1351106560
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 3.7500285543501377e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1351106560
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 2.500019036233425e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1351106560
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 2.079978003166616e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1351106560
+        },
+        {
+          "phase": "save-entire-document-source-order",
+          "seconds": 204.6236312500041,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 1585479680
+        }
+      ],
+      "operation_pipeline_seconds": 417.71541724999406,
+      "clipboard": {
+        "source": "tsv",
+        "utf8_bytes": 95345,
+        "sha256": "6346a06e577e466855fd46c8133d837583433105cce3a52d34832582ae547e7b",
+        "delimiter": "\t",
+        "quote": "\"",
+        "header": false,
+        "data_rows": 2500,
+        "columns": [
+          "payload",
+          "bucket",
+          "integer",
+          "date"
+        ],
+        "decoded_data_cells": 10000,
+        "decoded_header_cells": 0,
+        "external_record_endings": [
+          "CR",
+          "LF",
+          "CRLF"
+        ],
+        "all_null_data_row_zero_based": 3,
+        "vocabulary": [
+          null,
+          "",
+          "NULL",
+          "\u0451\u0436",
+          "two\\nlines",
+          "comma,quote\"",
+          "tab\\tvalue",
+          "CR\\rvalue",
+          "semi;pipe|quote'",
+          "+00017",
+          "drop"
+        ]
+      },
+      "cache_policy": "borrowed",
+      "prepared_storage": {
+        "kind": "native-wide-sqlite",
+        "filename": "view.sqlite",
+        "headers": [
+          "payload",
+          "bucket",
+          "integer",
+          "date"
+        ],
+        "identified": true,
+        "rowidname": "__csv_source_row",
+        "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+      },
+      "native_wide_preparation": [
+        {
+          "elapsed_before_native_wide_entry_seconds": 0.974214750000101,
+          "native_wide_materialization_seconds": 212.0279467090004,
+          "interpretation": "elapsed before entry includes source/setup and any failed DuckDB attempt; not an isolated DuckDB timer",
+          "forced_schema_route_for_smoke": false
+        }
+      ],
+      "forced_wide_for_smoke": false,
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 24
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 9106
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 24
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 9106
+        }
+      },
+      "history_batches": 1,
+      "append_refusal": {
+        "message": "Approve appending the additional rows before applying the paste.",
+        "seconds": 1.0333002137485892e-05,
+        "caller_snapshot_unchanged": true,
+        "allocator_unchanged": 4611686018427388004,
+        "sqlite_counts_unchanged": true
+      },
+      "accepted_next_row_id": 4611686018427390501,
+      "allocator_after_undo": 4611686018427390501,
+      "overwritten_rows": 3,
+      "appended_rows": 2497,
+      "changed_cells": 9999,
+      "target_count": 2500,
+      "source_revision_unchanged": true,
+      "worker_peak_process_rss_bytes": 1585479680,
+      "owned_scratch_cleanup_verified": null,
+      "temporary_disk_retention_caveat": null,
+      "retained_view_method": "rename borrowed result after operation",
+      "sampled_peak_temporary_logical_bytes": 9529325293,
+      "sampled_peak_temporary_allocated_bytes": 9547776000,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 9529325293,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 9547776000,
+      "largest_excluded_retained_only_logical_bytes": 0,
+      "largest_excluded_retained_only_allocated_bytes": 0,
+      "retention_adjustment": "no retained-only owned result subtraction; proxy equals full footprint",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 1585463296,
+      "rss_sample_count": 12033,
+      "maximum_sampling_gap_ms": 120.48845800018171,
+      "process_inventory": [
+        {
+          "pid": 30108,
+          "birth": "1798595373.074195",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 1585463296,
+          "first_seen_seconds": 63413.162146041,
+          "last_seen_seconds": 63830.939377375
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_actual_prepared_view_rows": 10000002,
+      "verified_target_rows": 2500,
+      "verified_plan_patch_entries": 9088,
+      "verified_active_history_entries": 9106,
+      "verified_saved_document_rows": 20002497,
+      "full_prepared_raw_rows_source_ids_order_verified": true,
+      "full_target_plan_preview_and_history_verified": true,
+      "full_source_order_save_verified": true,
+      "null_empty_text_null_and_hidden_sparse_columns_verified": true,
+      "verification_seconds": 141.81118425000022,
+      "verifier_peak_process_rss_bytes": 177733632,
+      "oracle": "independent deterministic fixture/clipboard generator; complete actual Parquet rows or native SQLite positions/source IDs/raw JSON cells; every plan target/patch/preview; independent SQLite history snapshots; complete saved raw CSV rows in source identity order"
+    },
+    {
+      "rows": 20000000,
+      "case": "cancel-owned-mapping",
+      "profile": "wide",
+      "seconds_until_cancel": 195.19957741600228,
+      "cancel_seconds": 0.0512672919940087,
+      "proof": {
+        "prepared_storage_kind": "native-wide-sqlite",
+        "phase": "owned mapping after 200 actual prepared target rows",
+        "actual_selected_rows_consumed": 200
+      },
+      "cache_policy": "owned",
+      "caller_snapshot_unchanged": true,
+      "sqlite_transaction_rollback_verified": true,
+      "allocator_unchanged": 4611686018427388004,
+      "scratch_cleanup_verified": true,
+      "borrowed_cache_navigation_verified": false,
+      "navigation_and_actual_paste_retry_verified": true,
+      "forced_wide_for_smoke": false,
+      "borrowed_storage_kind": null,
+      "retry_target_count": 2500,
+      "retry_changed_cells": 10000,
+      "followup_seconds": 256.04102483300085,
+      "worker_peak_process_rss_bytes": 1586331648,
+      "sampled_peak_temporary_logical_bytes": 3340935958,
+      "sampled_peak_temporary_allocated_bytes": 3349446656,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 3340935958,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 3349446656,
+      "largest_excluded_retained_only_logical_bytes": 0,
+      "largest_excluded_retained_only_allocated_bytes": 0,
+      "retention_adjustment": "no retained-only owned result subtraction; proxy equals full footprint",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 1586331648,
+      "rss_sample_count": 10258,
+      "maximum_sampling_gap_ms": 104.23945799993817,
+      "process_inventory": [
+        {
+          "pid": 30791,
+          "birth": "1798595932.995629",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 1586331648,
+          "first_seen_seconds": 63973.071099333,
+          "last_seen_seconds": 64424.47699225
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    },
+    {
+      "rows": 20000000,
+      "case": "cancel-sqlite-write",
+      "profile": "narrow",
+      "seconds_until_cancel": 134.60043808300543,
+      "cancel_seconds": 7.38749949960038e-05,
+      "proof": {
+        "phase": "SQLite apply after actual first 2048-row INSERT",
+        "actual_inserted_patch_rows": 2048
+      },
+      "cache_policy": "borrowed",
+      "caller_snapshot_unchanged": true,
+      "sqlite_transaction_rollback_verified": true,
+      "allocator_unchanged": 4611686018427388004,
+      "scratch_cleanup_verified": true,
+      "borrowed_cache_navigation_verified": true,
+      "navigation_and_actual_paste_retry_verified": true,
+      "forced_wide_for_smoke": false,
+      "borrowed_storage_kind": "native-wide-sqlite",
+      "retry_target_count": 2000,
+      "retry_changed_cells": 10000,
+      "followup_seconds": 3.4386870420057676,
+      "worker_peak_process_rss_bytes": 1673412608,
+      "sampled_peak_temporary_logical_bytes": 820810479,
+      "sampled_peak_temporary_allocated_bytes": 832077824,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 820810479,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 832077824,
+      "largest_excluded_retained_only_logical_bytes": 0,
+      "largest_excluded_retained_only_allocated_bytes": 0,
+      "retention_adjustment": "no retained-only owned result subtraction; proxy equals full footprint",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 1670791168,
+      "rss_sample_count": 3695,
+      "maximum_sampling_gap_ms": 55.51712500164285,
+      "process_inventory": [
+        {
+          "pid": 31380,
+          "birth": "1798596384.460021",
+          "parent_pid": 28832,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 1670791168,
+          "first_seen_seconds": 64424.531550958,
+          "last_seen_seconds": 64562.681967875
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    }
+  ],
+  "all_source_sha256_unchanged": true,
+  "finished_utc": "2026-12-30T02:08:47.147441+00:00"
+}

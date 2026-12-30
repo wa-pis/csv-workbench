@@ -611,11 +611,23 @@ def read_editable_page(path, offset, selection, edits, *, cancel, fmt=CsvFormat(
                 return result.page(offset, cancel=cancel, limit=limit)
             finally:
                 result.scratch.cleanup()
-        with cancel.connection() as connection:
-            sql, params = editable_query(
-                connection, source, selection, edits, fmt, cancel=cancel, columns=columns,
+        try:
+            with cancel.connection() as connection:
+                sql, params = editable_query(
+                    connection, source, selection, edits, fmt, cancel=cancel, columns=columns,
+                )
+                return query_page(connection, sql, params, offset, limit)
+        except duckdb.OutOfMemoryException:
+            cancel.check()
+            from csv_workbench.wide import prepare_wide_result
+
+            result = prepare_wide_result(
+                source, columns, selection, edits, cancel=cancel, fmt=fmt, identified=True,
             )
-            return query_page(connection, sql, params, offset, limit)
+            try:
+                return result.page(offset, cancel=cancel, limit=limit)
+            finally:
+                result.scratch.cleanup()
 
 
 @retry_csv_read
@@ -631,10 +643,23 @@ def prepare_editable_result(
                 source, columns, selection, edits, cancel=cancel, fmt=fmt,
                 identified=True, distinct=distinct, singletons=singletons,
             )
-        return prepare_narrow_editable_result(
-            source, selection, edits, columns, cancel=cancel,
-            distinct=distinct, singletons=singletons, fmt=fmt,
-        )
+        try:
+            return prepare_narrow_editable_result(
+                source, selection, edits, columns, cancel=cancel,
+                distinct=distinct, singletons=singletons, fmt=fmt,
+            )
+        except duckdb.OutOfMemoryException:
+            if distinct is not None:
+                raise
+            # Byte-wide columns can exhaust the budget even with a narrow schema.
+            # The failed attempt has already released its connection and scratch.
+            cancel.check()
+            from csv_workbench.wide import prepare_wide_result
+
+            return prepare_wide_result(
+                source, columns, selection, edits, cancel=cancel, fmt=fmt,
+                identified=True,
+            )
 
 
 def write_distinct_result(files, column, output, *, cancel, singletons=False):
@@ -995,14 +1020,23 @@ def export_edited_csv(
                     output, fmt, fmt if save else output_format, cancel,
                 )
             else:
-                with cancel.connection() as connection:
-                    sql, params = editable_query(
-                        connection, decoded, selection, edits, fmt,
-                        cancel=cancel, columns=columns,
-                    )
-                    count = write_csv_rows(
-                        connection.execute(sql, params), output,
-                        fmt if save else output_format, cancel, skip=1,
+                try:
+                    with cancel.connection() as connection:
+                        sql, params = editable_query(
+                            connection, decoded, selection, edits, fmt,
+                            cancel=cancel, columns=columns,
+                        )
+                        count = write_csv_rows(
+                            connection.execute(sql, params), output,
+                            fmt if save else output_format, cancel, skip=1,
+                        )
+                except duckdb.OutOfMemoryException:
+                    cancel.check()
+                    # Delete only this operation's unpublished partial output.
+                    output.unlink(missing_ok=True)
+                    count = write_wide_view(
+                        decoded, columns, selection, edits,
+                        output, fmt, fmt if save else output_format, cancel,
                     )
         if save and destination.exists():
             output.chmod(destination.stat().st_mode & 0o777)

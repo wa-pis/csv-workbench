@@ -1,0 +1,3 @@
+qt.qpa.fonts: Populating font family aliases took 26 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost.
+This plugin does not support propagateSizeHints()
+Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save

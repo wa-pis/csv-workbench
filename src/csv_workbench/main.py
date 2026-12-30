@@ -54,6 +54,7 @@ def _run(diagnostics) -> int:
         CsvFormat,
         Selection,
         export_csv,
+        file_revision,
         prepare_result,
         query_csv,
         read_page,
@@ -88,6 +89,9 @@ def _run(diagnostics) -> int:
     if diagnostics is not None:
         diagnostics.record('window_shown')
     if smoke:
+        from csv_workbench.core import save_csv
+        from csv_workbench.edits import NEW_ROW, DiskEdits
+        from csv_workbench.paste import PasteData, encode_mime, parse_clipboard, preview_paste
         from csv_workbench.search import frozen_smoke
 
         frozen_smoke()
@@ -110,6 +114,48 @@ def _run(diagnostics) -> int:
                 or target.read_text(encoding="utf-8") != "id\n002\n"
             ):
                 return 1
+            paste_source = source.with_name("paste.csv")
+            original = [("001", "outside", "keep"), ("002", "old", "secret")]
+            write_csv_records(["id", "note", "hidden"], original, paste_source,
+                              CsvFormat(), Cancellation())
+            before_bytes = paste_source.read_bytes()
+            edits = DiskEdits()
+            clipboard = PasteData((("ёж\nline", "002"), (None, "003")))
+            parsed = parse_clipboard("ignored", mime=encode_mime(clipboard))
+            plan = preview_paste(
+                paste_source,
+                Selection(filters=(("id", "002"),), sort_column="id", descending=True,
+                          visible_columns=("note", "id")),
+                edits, 0, ("note", "id"), parsed, next_row_id=NEW_ROW,
+            )
+            if plan.target_ids != (1, NEW_ROW) or plan.appended_rows != 1:
+                return 1
+            try:
+                plan.prepare(edits)
+            except ValueError as error:
+                if "Approve appending" not in str(error):
+                    raise
+            else:
+                return 1
+            batch, next_id = plan.prepare(edits, allow_append=True)
+            if len(batch) != 3 or next_id != NEW_ROW + 1 or edits:
+                return 1
+            saved = source.with_name("paste-saved.csv")
+            revision = file_revision(paste_source)
+            save_csv(paste_source, saved, batch.after, revision)
+            if read_page(saved, 0) != (
+                ["id", "note", "hidden"],
+                [("001", "outside", "keep"), ("002", "ёж\nline", "secret"), ("003", None, None)],
+                False,
+            ):
+                return 1
+            save_csv(paste_source, saved, batch.before, revision)
+            if read_page(saved, 0) != (["id", "note", "hidden"], original, False):
+                return 1
+            if paste_source.read_bytes() != before_bytes:
+                return 1
+            plan.close()
+            print("Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save", flush=True)
             columns = [f"n{index}" for index in range(4000)]
             rows = [(key, None, "", *(["ёж"] * 3997)) for key in ("a", "b")]
             write_csv_records(columns, rows, source, CsvFormat(), Cancellation())

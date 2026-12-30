@@ -19,6 +19,16 @@ def test_json_copy_preserves_unicode_and_null():
     ]
 
 
+@pytest.mark.parametrize("fmt,delimiter", [("CSV", ","), ("TSV", "\t")])
+def test_delimited_copy_quotes_empty_strings_and_keeps_null_bare(fmt, delimiter):
+    from csv_workbench.core import format_records
+
+    rows = [(None, '', 'NULL', f'ёж{delimiter}"\r\nnext')]
+    text = clipboard_text(['a', 'b', 'c', 'd'], rows, fmt)
+    assert text.startswith(delimiter + '""' + delimiter + 'NULL' + delimiter)
+    assert format_records((text, False), delimiter, nullable=True) == [list(rows[0])]
+
+
 def test_markdown_escapes_structure_and_raw_html():
     text = clipboard_text(["a|b"], [("x\\y|z\r\n<script>",), (None,)], "Markdown")
     assert text == "| a\\|b |\n| --- |\n| x\\\\y\\|z<br>&lt;script&gt; |\n|  |\n"

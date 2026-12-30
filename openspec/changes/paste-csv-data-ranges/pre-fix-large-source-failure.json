@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-30T00:56:39.684861+00:00",
+  "status": "pre-fix application memory failure; complete measurement matrix stopped",
+  "checkout_base_sha": "410bf244f2c62f9014b712b3c8ee559727ded472",
+  "provenance": {
+    "script_sha256": "77e77c54a03b4dad1b0a46cbc6a1ca595237e55ba9cb428ed32cff095503264a",
+    "fixture_generator_sha256": "b7bdf7b9c0c45de33615e2ccfaeffa2ce10d461e6bc7b8951defae062edde1b8",
+    "rss_harness_sha256": "43239af4b2bd8319e4da14c8db41f9162dbce85410e62e06e439b5a78e15e49d",
+    "runtime_source_sha256": {
+      "paste.py": "0d972c52ebc524f9ee156d7722835537efe301dab1121093ea2a2ff824a83042",
+      "core.py": "cad0f4a81cf0bc8c59fcc0e529a45f221cb8b1cbcdd3fadb8f3af7a9403e4e42",
+      "selection_range.py": "e26bcfb9c2caa4c298c45cec53a2ceb61e80895ee6bd33413008393a0f536740",
+      "edits.py": "a99a331bc413795518aba150647b71daa177d21b4155383877fe679cf5675d78",
+      "wide.py": "88e6f8d7de8232d8e9c70f3849b5b6f19e9c4d33017d5fda668c02e3e90ed1be",
+      "sort_types.py": "58bf7191a9c038ed0e4fe9b1368291c883042a0694504ce59ce32ab4fd066a1c",
+      "csv_cache.py": "72ada8ab4f0023a30c0aaa612464c3ab7f0d3a9a216086eb4031404c2f4651ae",
+      "csv_lines.py": "3c9ea65a327ef92bf09a792e548e2166bca7d2af557dbe7f7c4fe7ec9ad6c917",
+      "text_formats.py": "e9fbdb27343d28becdc074d783cfd3b6d0db55c03745da0c706e49dbca5135b8",
+      "filter_ops.py": "2f3e4c892d1f116210c5ba4084191ef99df2817d7e502e995eea9d8a10662e00"
+    },
+    "git_head": "410bf244f2c62f9014b712b3c8ee559727ded472",
+    "git_head_scope": "checkout base commit; exact runtime hashes identify any uncommitted stage files"
+  },
+  "started_utc": "2026-12-30T00:52:56.518477+00:00",
+  "fixtures": [
+    {
+      "profile": "narrow",
+      "rows": 5000000,
+      "source": "build/typed-sort/typed-sort-narrow-5000000.csv",
+      "bytes": 255178802,
+      "sha256": "be523efff15b651d546aaddfc7a5ac35f2af9b370e35f0dff547df5c4fbdb041",
+      "generation_seconds_for_both_profiles": 11.312098624999635,
+      "payload_bytes": 0
+    },
+    {
+      "profile": "wide",
+      "rows": 5000000,
+      "source": "build/typed-sort/typed-sort-wide-5000000.csv",
+      "bytes": 1550178812,
+      "sha256": "cc6ed08944a75c576f6a1a4596f26ce4a7fedde8480319d0a7f981a62e48b46d",
+      "generation_seconds_for_both_profiles": 11.312391457999183,
+      "payload_bytes": 256
+    },
+    {
+      "profile": "narrow",
+      "rows": 20000000,
+      "source": "build/typed-sort/typed-sort-narrow-20000000.csv",
+      "bytes": 1034048615,
+      "sha256": "f15d14291554c372dfe59ae0beebbaf235e149a4a46b92646052623987b9702f",
+      "generation_seconds_for_both_profiles": 45.65050137500293,
+      "payload_bytes": 0
+    },
+    {
+      "profile": "wide",
+      "rows": 20000000,
+      "source": "build/typed-sort/typed-sort-wide-20000000.csv",
+      "bytes": 6214048625,
+      "sha256": "b2e9a010958c33118d743fea9aad21889c5d7f3e124e277f29cd444b9f461837",
+      "generation_seconds_for_both_profiles": 45.65072291600154,
+      "payload_bytes": 256
+    }
+  ],
+  "completed_results": [
+    {
+      "rows": 5000000,
+      "case": "narrow-boundary",
+      "profile": "narrow",
+      "stages": [
+        {
+          "phase": "parse-complete-bounded-clipboard",
+          "seconds": 0.01999154200166231,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 53510144
+        },
+        {
+          "phase": "prepare-borrowed-current-view",
+          "seconds": 2.4788131669993163,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 738738176
+        },
+        {
+          "phase": "preview-with-borrowed-cache",
+          "seconds": 0.07448870799998986,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 741113856
+        },
+        {
+          "phase": "prepare-one-sqlite-history-batch",
+          "seconds": 0.03387483300321037,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 741949440
+        },
+        {
+          "phase": "publish-after",
+          "seconds": 5.420006345957518e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 741949440
+        },
+        {
+          "phase": "undo-one-batch",
+          "seconds": 5.420006345957518e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 741949440
+        },
+        {
+          "phase": "redo-one-batch",
+          "seconds": 3.7500285543501377e-07,
+          "included_in": null,
+          "worker_lifetime_hwm_rss_bytes": 741949440
+        }
+      ],
+      "operation_pipeline_seconds": 2.612637291997089,
+      "clipboard": {
+        "source": "tsv",
+        "utf8_bytes": 95138,
+        "sha256": "0dc3c59d574ba913d03415775cc157e72b39fa3bd5bb71b4d2c7d16774d5f046",
+        "delimiter": "\t",
+        "quote": "\"",
+        "header": false,
+        "data_rows": 2000,
+        "columns": [
+          "bucket",
+          "id",
+          "integer",
+          "number",
+          "date"
+        ],
+        "decoded_data_cells": 10000,
+        "decoded_header_cells": 0,
+        "external_record_endings": [
+          "CR",
+          "LF",
+          "CRLF"
+        ],
+        "all_null_data_row_zero_based": 3,
+        "vocabulary": [
+          null,
+          "",
+          "NULL",
+          "ёж",
+          "two\\nlines",
+          "comma,quote\"",
+          "tab\\tvalue",
+          "CR\\rvalue",
+          "semi;pipe|quote'",
+          "+00017",
+          "drop"
+        ]
+      },
+      "cache_policy": "borrowed",
+      "snapshots": {
+        "before": {
+          "versions": [
+            1
+          ],
+          "count": 23
+        },
+        "after": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10023
+        },
+        "undo": {
+          "versions": [
+            1
+          ],
+          "count": 23
+        },
+        "redo": {
+          "versions": [
+            1,
+            2
+          ],
+          "count": 10023
+        }
+      },
+      "history_batches": 1,
+      "append_refusal": null,
+      "accepted_next_row_id": 4611686018427388004,
+      "allocator_after_undo": 4611686018427388004,
+      "overwritten_rows": 2000,
+      "appended_rows": 0,
+      "changed_cells": 10000,
+      "target_count": 2000,
+      "source_revision_unchanged": true,
+      "worker_peak_process_rss_bytes": 741998592,
+      "owned_scratch_cleanup_verified": null,
+      "temporary_disk_retention_caveat": null,
+      "retained_view_method": "rename borrowed result after operation",
+      "sampled_peak_temporary_logical_bytes": 57556177,
+      "sampled_peak_temporary_allocated_bytes": 58015744,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 57556177,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 58015744,
+      "largest_excluded_retained_only_logical_bytes": 0,
+      "largest_excluded_retained_only_allocated_bytes": 0,
+      "retention_adjustment": "no retained-only owned Parquet subtraction; proxy equals full footprint",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 743653376,
+      "rss_sample_count": 93,
+      "maximum_sampling_gap_ms": 30.655082999146543,
+      "process_inventory": [
+        {
+          "pid": 26337,
+          "birth": "1798591976.527881",
+          "parent_pid": 26333,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 743653376,
+          "first_seen_seconds": 61024.492695625,
+          "last_seen_seconds": 61027.228566041
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded",
+      "verified_actual_prepared_view_rows": 2500002,
+      "verified_target_rows": 2000,
+      "verified_plan_patch_entries": 10000,
+      "verified_active_history_entries": 10023,
+      "verified_saved_document_rows": 0,
+      "full_prepared_raw_rows_source_ids_order_verified": true,
+      "full_target_plan_preview_and_history_verified": true,
+      "full_source_order_save_verified": false,
+      "null_empty_text_null_and_hidden_sparse_columns_verified": true,
+      "verification_seconds": 7.527465541999845,
+      "verifier_peak_process_rss_bytes": 88309760,
+      "oracle": "independent deterministic fixture/clipboard generator; complete actual Parquet rows; every plan target/patch/preview; independent SQLite snapshots; complete saved raw CSV rows in source identity order"
+    }
+  ],
+  "failed_case": {
+    "rows": 5000000,
+    "case": "wide-boundary",
+    "source_profile": "six columns with 256-byte payload; edited filtered integer-sorted view with inserted/deleted rows",
+    "engine_budget_bytes": 536870912,
+    "error": "DuckDB OutOfMemoryException: could not allocate 30.5 MiB (490.9 MiB/512.0 MiB used)",
+    "callsite": "core.prepare_narrow_editable_result COPY ordered editable_query to Parquet",
+    "metrics": {
+      "sampled_peak_temporary_logical_bytes": 8462292,
+      "sampled_peak_temporary_allocated_bytes": 8466432,
+      "sampled_peak_retention_adjusted_temporary_logical_bytes": 8462292,
+      "sampled_peak_retention_adjusted_temporary_allocated_bytes": 8466432,
+      "largest_excluded_retained_only_logical_bytes": 0,
+      "largest_excluded_retained_only_allocated_bytes": 0,
+      "retention_adjustment": "application disk proxy: exclude owned view.parquet only once st_nlink==1 after production cleanup; preserve full raw footprint separately",
+      "nominal_sampling_interval_ms": 20,
+      "rss_sampling_method": "macOS libproc proc_pidinfo/proc_listpids",
+      "sampled_peak_worker_and_descendant_rss_bytes": 684113920,
+      "rss_sample_count": 58,
+      "maximum_sampling_gap_ms": 30.578958001569845,
+      "process_inventory": [
+        {
+          "pid": 26340,
+          "birth": "1798591986.958441",
+          "parent_pid": 26333,
+          "role": "measurement-worker",
+          "sampled_peak_current_rss_bytes": 684113920,
+          "first_seen_seconds": 61034.9236745,
+          "last_seen_seconds": 61036.629895875
+        }
+      ],
+      "component_hwm_upper_bound_bytes": null,
+      "component_hwm_upper_bound_unavailable_reason": "service lifetime HWMs are not exposed, especially for terminated workers; sampled component maxima are not HWM upper bounds",
+      "rss_interpretation": "sampled simultaneous process-tree RSS lower bound; shared pages counted in each process; harness and verifier excluded"
+    },
+    "stderr": "Traceback (most recent call last):\n  File \"scripts/benchmark_paste.py\", line 691, in <module>\n    main()\n  File \"scripts/benchmark_paste.py\", line 617, in main\n    return ordinary_worker(args) if args.case in CASES else cancellation_worker(args)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"scripts/benchmark_paste.py\", line 241, in ordinary_worker\n    plan = phase(\"preview-with-owned-mapping\" if result is None else \"preview-with-borrowed-cache\",\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"scripts/benchmark_paste.py\", line 217, in phase\n    answer = action()\n             ^^^^^^^^\n  File \"scripts/benchmark_paste.py\", line 242, in <lambda>\n    lambda: paste.preview_paste(args.source, selection, edits, top, case[\"columns\"], data,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/csv_workbench/csv_lines.py\", line 138, in read\n    return operation(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/csv_workbench/paste.py\", line 343, in preview_paste\n    result = prepare_editable_result(path, view_selection, before, cancel=cancel, fmt=fmt)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"scripts/benchmark_paste.py\", line 223, in observe_prepare\n    prepared = phase(\"prepare-owned-current-view\", lambda: original_prepare(*values, **options),\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"scripts/benchmark_paste.py\", line 217, in phase\n    answer = action()\n             ^^^^^^^^\n  File \"scripts/benchmark_paste.py\", line 223, in <lambda>\n    prepared = phase(\"prepare-owned-current-view\", lambda: original_prepare(*values, **options),\n                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/csv_workbench/csv_lines.py\", line 131, in read\n    return operation(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/csv_workbench/core.py\", line 634, in prepare_editable_result\n    return prepare_narrow_editable_result(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/csv_workbench/core.py\", line 690, in prepare_narrow_editable_result\n    connection.execute(f\"COPY ({sql}) TO ? (FORMAT PARQUET)\", [str(values), *params])\n_duckdb.OutOfMemoryException: Out of Memory Error: could not allocate block of size 30.5 MiB (490.9 MiB/512.0 MiB used)\n\nPossible solutions:\n* Reducing the number of threads (SET threads=X)\n* Disabling insertion-order preservation (SET preserve_insertion_order=false)\n* Increasing the memory limit (SET memory_limit='...GB')\n\nSee also https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads\n",
+    "raw_ignored_directory": "build/paste/full/5000000-wide-boundary-i646ikes",
+    "raw_stderr_sha256": "4072b4ddcf2da69d9563b359a15e26dbceb8b50865b54a5e3af33ae3b9f2c8a5"
+  },
+  "limits": [
+    "One completed ordinary case only; no successful complete 5/20-million-row acceptance is claimed.",
+    "The process stopped before normal final source/code hash verification. Pre-run provenance and exact failing traceback are preserved.",
+    "Actual application failure, distinct from local Cocoa/XPC environment failure and CI runner capacity.",
+    "Fix must retain 512 MiB DuckDB budget, all fixtures and whole-view semantic oracles, followed by a newly frozen full run."
+  ],
+  "presentation_normalization": "Repository-absolute file paths are shown relative to the repository; raw ignored metadata/logs and their hashes remain unchanged."
+}

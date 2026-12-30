@@ -728,6 +728,10 @@ def test_range_and_row_history_survives_save(tmp_path, monkeypatch):
         assert app.clipboard().text().splitlines() == ["1\ta", "2\tb"]
         select(1, 1, 0, 0)
         window.paste_action.trigger()
+        finish("range_job")
+        assert window.paste_dialog.plan.changed_cells == 4
+        window.paste_dialog.apply_button.click()
+        finish("range_job")
         assert window.model.data(window.model.index(2, 1)) == "b"
         assert window.history_pos == 1
         window.undo_action.trigger()
@@ -758,6 +762,7 @@ def test_range_and_row_history_survives_save(tmp_path, monkeypatch):
         assert window.model.rows == [("1", "a"), ("1", "a"), (None, None)]
         assert not window.dirty
     finally:
+        app.clipboard().clear()
         monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.StandardButton.Yes)
         window.close()
         window.executor.shutdown(wait=True)

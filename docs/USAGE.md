@@ -120,7 +120,7 @@ Under **F → Choose values…**, you can select several exact values in a colum
 
 The **Edit** menu provides selection of a row, column, or loaded table, plus Extend/Shrink Selection. Expansion follows “column → row → table”; shrinking restores the original selection. Shortcuts are Option+↑/↓ on macOS and Ctrl+Alt+↑/↓ on Windows/Linux. Ordinary selection through these commands is limited to the buffer (up to 600 rows); its size appears at the bottom of the window. Shift+arrow keys do not extend selection beyond the buffer. For a range across the whole result, use **Select Range in All Rows…**, **Select Column in All Rows**, or `Ctrl/⌘+A`.
 
-**Edit → Select Range in All Rows…**, **Select Column in All Rows**, and `Ctrl/⌘+A` select a range across the whole current result regardless of the buffer. The bottom of the window shows the full selection dimensions; loaded selected cells are highlighted. **Aggregate Selection**, **Export Selected Range…**, **Fill Selected Range…**, and **Set NULL / Set Empty String** also process unloaded rows with filters, sorting, and edits. Calculation, export, and bulk edits can be cancelled; fill/clear add one Undo step. Scrolling preserves the range; changing the view or editing resets it. Use export for a full selection; clipboard copy, paste, row deletion, and row duplication remain operations on ordinary selections of loaded cells. **Reset Full Selection** returns to ordinary selection.
+**Edit → Select Range in All Rows…**, **Select Column in All Rows**, and `Ctrl/⌘+A` select a range across the whole current result regardless of the buffer. The bottom of the window shows the full selection dimensions; loaded selected cells are highlighted. **Aggregate Selection**, **Export Selected Range…**, **Fill Selected Range…**, and **Set NULL / Set Empty String** also process unloaded rows with filters, sorting, and edits. Calculation, export, and bulk edits can be cancelled; fill/clear add one Undo step. Scrolling preserves the range; changing the view or editing resets it. Use export for a full selection; clipboard copy, row deletion, and row duplication remain operations on ordinary selections of loaded cells. Paste starts at the current cell and can continue into unloaded rows after preview. **Reset Full Selection** returns to ordinary selection.
 
 The cell context menu contains editing, copy/paste, clearing, row operations, selection, filtering, and Undo/Redo. Right-clicking inside a range preserves the selection; outside it, the cell under the pointer is selected. Open the menu with the Menu key or Shift+F10, including from the inline cell editor: current input is committed before the menu opens and can be reverted with one Undo. Search fields and other input fields do not open the table menu. Unavailable actions are disabled, including in the unique-values view.
 
@@ -134,13 +134,25 @@ Press Enter/F2 or double-click a cell to edit it. Enter commits the edit as one 
 
 Filters and sorting are recalculated in the background; edits persist when the view changes.
 
-The **Edit** menu lets you copy and paste ranges through the clipboard (TSV), clear selected cells, and add, duplicate, or delete rows. Paste starts at the current cell and must fit within the loaded area. Added and duplicated rows go at the end of the original order; while filtering, they are visible only if they match the filter. Show all columns before duplicating rows. Each operation is reverted in full by one **Undo**.
+The **Edit** menu lets you copy and paste ranges, clear selected cells, and add, duplicate, or delete rows. Added and duplicated rows go at the end of the original order; while filtering, they are visible only if they match the filter. Show all columns before duplicating rows. Each operation is reverted in full by one **Undo**.
+
+### Paste CSV / TSV ranges
+
+Use `Ctrl/⌘+V` or **Edit → Paste range** to review a clipboard rectangle before applying it. For external text, choose the delimiter, quote character and whether the first record is a header; the default treats every record as data. Delimiter detection is a suggestion: review ambiguous data before applying. A header is discarded only when explicitly selected. The clipboard already contains Unicode text, so no file-encoding choice is needed.
+
+The preview shows the original target columns, changed cells and full overwrite/append counts. Paste follows the actual left-to-right visible column order, including pinned and reordered columns. Rows follow the complete current filtered/sorted view, including unsaved edits and rows outside the loaded buffer. Targets are frozen before changes, so changing a filter or sorting key during the paste does not redirect later rows. Extra clipboard columns are rejected; paste does not create columns.
+
+If the block exceeds the remaining view, explicitly approve appending the additional rows. Without approval, the entire block remains unapplied. Appends go at the end of the whole document and leave unmapped columns NULL; filtered-out source rows are never implicitly overwritten. The current filter or sorting may hide or reposition appended rows. An empty filtered view can accept appended rows starting at its first visible column.
+
+Paste accepts at most **4 MiB** of UTF-8 text or internal MIME and **10,000 decoded cells**, including a selected external header. It validates the complete input even though the preview retains at most 100 changed cells. Empty input, blank records, ragged rows and malformed quoting are rejected. Quoted multiline cells and mixed CR/LF/CRLF endings are supported. A bare empty field means NULL, a quoted empty field means an empty string, and the text `NULL` stays text. Internal CSV Workbench copy/paste carries versioned typed data so these distinctions survive exactly.
+
+Preview and application run in the background and can be cancelled. Changing the source, view, edits or target layout invalidates an obsolete preview. A successful paste creates one disk-backed **Undo/Redo** operation. **Save / Save As** persist the entire document, including hidden rows; **Export** remains limited to the current view. The source CSV changes only when explicitly saved.
 
 <a id="копирование-в-других-форматах"></a>
 
 ### Copy in other formats
 
-**Edit → Copy As** copies the selection as TSV, CSV, JSON, or Markdown in the current column order, including edits. JSON and Markdown include field names; Ctrl/⌘+C still copies TSV without a header. The limit is 10,000 cells and 4 MiB of UTF-8; exceeding it leaves the clipboard unchanged.
+**Edit → Copy As** copies the selection as TSV, CSV, JSON, or Markdown in the current column order, including edits. JSON and Markdown include field names; Ctrl/⌘+C still copies TSV without a header. CSV/TSV also carry internal typed clipboard data; plain text quotes empty strings explicitly while NULL remains a bare field. The limit is 10,000 cells and 4 MiB for each UTF-8 text/internal representation; exceeding it leaves the clipboard unchanged. JSON/Markdown Copy As retain their plain-text formats.
 
 <a id="редактор-text-json-и-xml"></a>
 
