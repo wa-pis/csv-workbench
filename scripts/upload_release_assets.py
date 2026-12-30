@@ -1,4 +1,4 @@
-"""Upload only the original, verified v0.2.1 CI archives to its existing draft."""
+"""Upload only the original, verified v0.3.0 CI archives to its existing draft."""
 
 import hashlib
 import json
@@ -12,45 +12,33 @@ import zipfile
 from pathlib import Path
 
 REPO = "wa-pis/csv-workbench"
-SHA = "7356f186178dbb8f7f306c097b0ec806970a75d7"
-RUN_ID = 49567698038
-RELEASE_ID = 483436907
-TAG = "v0.2.1"
+SHA = "dfe90fd4e5b9e193b1cc42709e5a0aa2d47cc521"
+RUN_ID = 52713682823
+RELEASE_ID = 503678445
+TAG = "v0.3.0"
 API = f"https://api.github.com/repos/{REPO}"
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATHS = (
-    ROOT / "openspec/changes/release-v0-2-1/package-provenance.json",
-    ROOT / "openspec/changes/archive/2026-12-15-release-v0-2-1/package-provenance.json",
+    ROOT / "openspec/changes/release-v0-3-0/package-provenance.json",
+    ROOT / "openspec/changes/archive/2026-12-30-release-v0-3-0/package-provenance.json",
 )
 # These hashes lock the reviewed release even if a future manifest is changed.
 # platform: artifact ID, wrapper bytes/hash, inner archive, release bytes/hash, architecture
 PACKAGES = {
-    "windows-x64": (
-        16895426253, 109284767,
-        "52f9b1dc36a083725eb87634eb44ee62c4cb29c590037e24b02dc2b1ced1dc9b",
-        "csv-workbench-Windows-AMD64.zip", 109804518,
-        "23a7b4f016af18de1d1fb768565c6ca63973820717c079e6de0441efd02e8141", "AMD64",
+    'windows-x64': (
+        18225329593, 109918181, '24ee3d746abe7efa6c31d4ea78d4f7310cf0a594c7da4db1cda830adfffa8589', 'csv-workbench-Windows-AMD64.zip', 110437264, '08cffc8bb407c20a848188c560642d692580ce23a031a7f5cab4f30d28ed3d1f', 'AMD64',
     ),
-    "linux-x64": (
-        16895670374, 133817163,
-        "5600b0edcd408d65f5506bfaf4edf62ec4ebeb40c4ace33dcf124cffdfb2df9f",
-        "csv-workbench-Linux-x86_64.tar.gz", 134720781,
-        "bc5df036fb054ead40dc8f092a48eae0cf4234dd6ae6c71497b6cbac619642c3", "x86_64",
+    'linux-x64': (
+        18224358904, 134559791, '0e5d00657f53731f24641d2c7673eed028c68777ddcb758ea34392e8a45a0b1c', 'csv-workbench-Linux-x86_64.tar.gz', 135452977, '86c64f190c526bcb92adb876f03ef6a92546d6a618c08363257b87793327c010', 'x86_64',
     ),
-    "macos-x64": (
-        16896036013, 101953787,
-        "057de37ae211f62748a52dd3d2fba2e23c17a55ad91c44d9386f9c7cc27d0742",
-        "csv-workbench-Darwin-x86_64.zip", 102475319,
-        "6546de6ae79bdd890a7fa92d0003075198c72c67a0ef0392accfe969fedc04b4", "x86_64",
+    'macos-x64': (
+        18224219855, 102628697, '341e41aae1fe18acbc1c46746920e83d6f97b74baed9e6952262726f7d1f981c', 'csv-workbench-Darwin-x86_64.zip', 103151780, '72446beb21269b486845b731973e9f651eda4c246b4e701ca9011252fb4f8ab8', 'x86_64',
     ),
-    "macos-arm64": (
-        16893843177, 89352283,
-        "d25225740dadfd72d41d69ad7ea24adf80396684bf6ea0150f92465d46eddf27",
-        "csv-workbench-Darwin-arm64.zip", 89901222,
-        "e0dc78c3fd61d2a4b869dd51a4ad252ec00a5188a15842cdf2983ad894807bad", "arm64",
+    'macos-arm64': (
+        18226581397, 89981137, '0368a3a2ceaa0ceb2118a770c43353d8126046a4c9af57cbafe4ca504d064744', 'csv-workbench-Darwin-arm64.zip', 90530235, 'c460dfd17e8968aaa9a1591497fd0ae5de489e0b9efff7c29de9ad3563ad56c2', 'arm64',
     ),
 }
-SUMS_HASH = "18212c135788fa604868ba4d3d486cf08fb05209d23a3bd120d611943496078e"
+SUMS_HASH = "bc35d87f59830920345eefcff2a73aa00569df5ff9006af7f49e774be6d588b0"
 
 
 class VerificationError(RuntimeError):
@@ -103,7 +91,7 @@ def load_manifest():
                 "Manifest package differs from the reviewed immutable record")
         evidence = package["static_evidence"]
         require(evidence["architecture"]["architecture"] == arch
-                and evidence["bundled_versions"]["csv_workbench"] == "0.2.1",
+                and evidence["bundled_versions"]["csv_workbench"] == "0.3.0",
                 "Manifest static architecture or version mismatch")
         expected[name] = (size, digest)
     sums = "".join(f"{digest}  {name}\n" for name, (_, digest) in sorted(expected.items())).encode()
@@ -189,7 +177,7 @@ def main():
     packages, expected, sums = load_manifest()
     verify_source()
     draft_assets(expected)
-    with tempfile.TemporaryDirectory(prefix="csv-release-v021-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="csv-release-v030-") as temporary:
         directory = Path(temporary)
         paths = {"SHA256SUMS": directory / "SHA256SUMS"}
         paths["SHA256SUMS"].write_bytes(sums)

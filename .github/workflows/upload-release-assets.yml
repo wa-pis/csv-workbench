@@ -1,4 +1,4 @@
-name: Upload verified v0.2.1 assets
+name: Upload verified v0.3.0 assets
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: upload-verified-v0.2.1-assets
+  group: upload-verified-v0.3.0-assets
   cancel-in-progress: false
 
 jobs:

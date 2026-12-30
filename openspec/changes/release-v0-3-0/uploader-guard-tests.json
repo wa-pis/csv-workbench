@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "cases": 12,
+  "results": [
+    "valid actual manifest and exact sums accepted",
+    "wrong source SHA rejected",
+    "wrong artifact identity rejected",
+    "wrong user archive hash rejected",
+    "wrong embedded version rejected",
+    "wrong sums hash rejected",
+    "exact five existing draft assets accepted",
+    "published release rejected",
+    "incomplete starter rejected",
+    "different server digest rejected",
+    "exact successful source CI and tag accepted",
+    "wrong CI SHA rejected"
+  ],
+  "scope": "Offline meaningful immutable pin, source/tag and draft/nooverwrite safety regressions; no network/write/upload/app execution."
+}

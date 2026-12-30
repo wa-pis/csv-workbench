@@ -1,0 +1,16 @@
+{
+  "status": "accepted",
+  "scope": "Independent read-only v0.3.0 pinned uploader/workflow audit; no network or uploads.",
+  "reviewer": "transform_backend",
+  "checks": [
+    "Exact candidate SHA, selected CI, actual existing draft identity",
+    "Four independent artifact IDs/wrapper byte+hash pins and inner names/bytes/hashes match download and package provenance",
+    "Prepared SHA256SUMS exact bytes/hash",
+    "No stale v0.2.1 pins",
+    "AST function/class behavior unchanged except reviewed version check and temporary prefix",
+    "Source/tag, manifest, artifact expiry/run, credential isolation, draft/nooverwrite/immediate prewrite and five server digest safeguards preserved",
+    "Workflow diff limited to title/concurrency; repository/main/manual guard and dispatch SHA checkout preserved"
+  ],
+  "uploader_sha256": "b203446bb3fdcf895767966e632d6dbb9f7280aafe7e4f54aafef0551f7db3c9",
+  "workflow_sha256": "38e746f7f4e3f92f1c3d8bcaaf57c8f2cf9bd3d9312642635c05d6c061f88623"
+}
