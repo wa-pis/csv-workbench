@@ -10,7 +10,7 @@ This document collects historical performance profiles of the desktop applicatio
 
 | Profile | Report | Coverage |
 | --- | --- | --- |
-| Previewed whole-view clipboard paste | [2026-12-30 report](openspec/changes/paste-csv-data-ranges/benchmarks.md) | Bounded CSV/TSV/MIME clipboard on 5/20-million-row edited views; actual complete Parquet/SQLite targets, append refusal/whole-file Save, disk Undo, RSS/disk and active mapping/INSERT cancellation. |
+| Previewed whole-view clipboard paste | [2026-12-30 report](openspec/changes/archive/2026-12-30-paste-csv-data-ranges/benchmarks.md) | Bounded CSV/TSV/MIME clipboard on 5/20-million-row edited views; actual complete Parquet/SQLite targets, append refusal/whole-file Save, disk Undo, RSS/disk and active mapping/INSERT cancellation. |
 | Configurable find and replacement with edits | [5/20-million-row report](openspec/changes/archive/2026-12-30-extend-csv-find-and-replace/benchmarks.md) | Case-sensitive literals, Unicode whole words, scoped RE2/captures, full prepared views and change/history oracles, worker/service RSS and active cancellation. |
 | Typed operator filters with edits | [2026-12-29 report](openspec/changes/archive/2026-12-30-filter-csv-with-operators/benchmarks.md) | 5/20 million rows, AND/OR, ranges, sorted views, low-cardinality frequencies, full export and active cancellation; complete independent oracles. |
 | Typed sorting with edits | [2026-12-29 report](openspec/changes/archive/2026-12-29-sort-csv-by-value-type/benchmarks.md) | 5/20 million rows, integer/number/date and multiple keys, complete independent oracles and active cancellation. |

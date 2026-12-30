@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented and locally verified on top of `410bf244f2c62f9014b712b3c8ee559727ded472`. All twelve post-fix large-source workloads passed complete independent oracles and final source/code integrity checks. Exact implementation-SHA four-platform standalone CI is the remaining delivery gate; this change is not yet archived. The preceding extended-search stage is closed.
+Closed December 30, 2026. All twelve post-fix large-source workloads passed complete independent oracles and source/code integrity checks. Production implementation `cefc668d9b58c29d092a0433e01d1b670aadccbc` and subsequent test-only portability/determinism corrections are committed and pushed. [Exact final-SHA CI](https://github.com/wa-pis/csv-workbench/actions/runs/52664633465), attempt 1, passed all four platforms for `7d15252af6b6efa90b45043a35eb12eee7d517fe`, including source/frozen Cocoa on both Macs. [Self-contained CI evidence](ci-summary.json) records jobs, steps, artifact metadata, log hashes/excerpts and evidence limits. The historical local Cocoa environment failure remains separate from successful native CI.
 
 ## Acceptance gates
 
@@ -65,6 +65,23 @@ The regression now captures actual destination mode bits immediately after the r
 The original Intel job also exposed a pre-existing search-test race: generating 100,001 real native matches hit the valid two-second batch watchdog before the separate candidate-count guard. It reported **1,777 passed, 1 failed in 441.57 s**. The [failure excerpt](ci-intel-quota-failure.txt) records both expected and actual errors. This requires deterministic quota-boundary tests independent of native throughput; the production two-second watchdog and its stalled-worker tests must remain unchanged.
 
 Quota checks now use small child-local limits through a real spawned RE2 service, proving exact boundary acceptance, specific quota errors and child cleanup. Two additional lazy-pattern tests verify the complete default **100,000-candidate / 8 MiB UTF-8 output** boundaries directly without racing native per-match conversion against the watchdog. Parent/production constants and actual stalled-child/cancellation tests remain unchanged. The search module passed **52 tests in 2.92 s**; the broader search/consumer/packaging/replacement gate passed **125 tests in 8.10 s**. Runtime and measurement hashes still match the completed matrix. Final delivery must use the new test commit's exact SHA.
+
+## Final exact-SHA standalone gate
+
+Run **52664633465**, attempt **1**, completed successfully at **2026-12-30 02:46:40 UTC**. Every checkout, job and unexpired uploaded artifact references the exact final SHA above; no platform is borrowed from the preceding successful `c3c78f6` run. Neither production code nor the measured harness changed after the complete resource matrix.
+
+| Platform | Full source suite | Standalone artifact |
+| --- | --- | --- |
+| Windows x64 | 1,778 passed, 2 skipped; 302.85 s | [Windows X64](https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18205127510) |
+| Linux x64 | 1,779 passed, 1 skipped; 160.26 s | [Linux X64](https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18203629595) |
+| macOS Intel | 1,780 passed; 260.65 s | [macOS X64](https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18203894309) |
+| macOS Apple Silicon | 1,780 passed; 190.77 s | [macOS ARM64](https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18204118999) |
+
+All builds execute the mandatory checked frozen `--smoke-test` before packaging, including real spawned RE2 checks and clipboard MIME/whole-view/append/history/Save assertions. Linux and both Macs explicitly log the clipboard success marker. The Windows windowed executable has no captured stdout marker: successful execution there is an inference from the checked synchronous build command and its source ordering, not a claimed observed marker.
+
+Both Mac source Cocoa subprocess tests passed. Both frozen Cocoa logs show a busy native worker actually cancelled and reach `table-cleanup-end`. Installed and bundled RE2 binaries match `x86_64` / `arm64`, with minimum macOS 14.0. Bundle version **0.2.1** and strict deep code-signature verification passed on both Macs; this does not assert notarization. Artifact upload digests and API metadata agree, with expiration **March 30, 2027**. Inner archive names follow the checked build script; these intermediate packages were not independently downloaded/unpacked. Fresh downloaded-package checks are required at release.
+
+The obsolete first implementation run was intentionally cancelled only after its three started jobs finished, leaving an obsolete queued ARM job with no runner. This was not a capacity retry. The intermediate test correction then passed all four; the final deterministic correction independently passed all four in the run above. No production watchdog, native check, assertion or platform gate was weakened.
 
 ## Evidence boundaries
 

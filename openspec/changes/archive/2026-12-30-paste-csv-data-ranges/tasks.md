@@ -19,5 +19,5 @@
 - [x] 3.1 Measure 5/20-million-row narrow/byte-wide preparation and paste with bounded clipboards, full independent oracles, time/RSS/temp disk and active cancellations.
 - [x] 3.2 Update English guide, benchmark index, verification and roadmap with actual results and limitations.
 - [x] 3.3 Run focused/full tests, required checks and strict OpenSpec; keep local environment failures separate.
-- [ ] 3.4 Commit/push implementation and measurements; verify exact-SHA standalone CI/artifacts on Windows, Linux and both Macs with source/frozen Cocoa.
-- [ ] 3.5 Record final evidence, apply/archive OpenSpec and push closure before starting column profiles.
+- [x] 3.4 Commit/push implementation and measurements; verify exact-SHA standalone CI/artifacts on Windows, Linux and both Macs with source/frozen Cocoa.
+- [x] 3.5 Record final evidence, apply/archive OpenSpec and push closure before starting column profiles.

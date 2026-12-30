@@ -1,0 +1,1085 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-30T02:55:09.140899+00:00",
+  "source_sha": "7d15252af6b6efa90b45043a35eb12eee7d517fe",
+  "production_implementation_sha": "cefc668d9b58c29d092a0433e01d1b670aadccbc",
+  "test_correction_shas": [
+    "c3c78f6b1afb681a34064d39f81ca0d4062afa29",
+    "7d15252af6b6efa90b45043a35eb12eee7d517fe"
+  ],
+  "run": {
+    "id": 52664633465,
+    "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52664633465",
+    "run_attempt": 1,
+    "run_number": 125,
+    "head_sha": "7d15252af6b6efa90b45043a35eb12eee7d517fe",
+    "head_branch": "main",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-30T02:39:50Z",
+    "updated_at": "2026-12-30T02:46:40Z",
+    "path": ".github/workflows/desktop.yml"
+  },
+  "platforms": [
+    {
+      "platform": "Windows x64",
+      "job": {
+        "id": 162981108904,
+        "name": "build (windows-2025)",
+        "head_sha": "7d15252af6b6efa90b45043a35eb12eee7d517fe",
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-30T02:39:53Z",
+        "completed_at": "2026-12-30T02:46:40Z",
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/job/162981108904",
+        "runner_id": 1000068561,
+        "runner_name": "GitHub Actions 1000068561",
+        "runner_group_name": "GitHub Actions",
+        "labels": [
+          "windows-2025"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-30T02:39:54Z",
+            "completed_at": "2026-12-30T02:39:55Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-30T02:39:55Z",
+            "completed_at": "2026-12-30T02:40:01Z"
+          },
+          {
+            "name": "Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-30T02:40:01Z",
+            "completed_at": "2026-12-30T02:40:08Z"
+          },
+          {
+            "name": "Install Linux Qt libraries",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 4,
+            "started_at": "2026-12-30T02:40:08Z",
+            "completed_at": "2026-12-30T02:40:08Z"
+          },
+          {
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-30T02:40:08Z",
+            "completed_at": "2026-12-30T02:40:12Z"
+          },
+          {
+            "name": "Install macOS 14 compatible dependencies",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6,
+            "started_at": "2026-12-30T02:40:12Z",
+            "completed_at": "2026-12-30T02:40:12Z"
+          },
+          {
+            "name": "Test desktop and shared backend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-30T02:40:12Z",
+            "completed_at": "2026-12-30T02:45:17Z"
+          },
+          {
+            "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-30T02:45:17Z",
+            "completed_at": "2026-12-30T02:46:30Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-30T02:46:30Z",
+            "completed_at": "2026-12-30T02:46:35Z"
+          },
+          {
+            "name": "Post Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-30T02:46:35Z",
+            "completed_at": "2026-12-30T02:46:35Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-30T02:46:35Z",
+            "completed_at": "2026-12-30T02:46:38Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-30T02:46:38Z",
+            "completed_at": "2026-12-30T02:46:38Z"
+          }
+        ]
+      },
+      "pytest": {
+        "passed": 1778,
+        "skipped": 2,
+        "seconds": 302.85
+      },
+      "artifact": {
+        "id": 18205127510,
+        "node_id": "MDg6QXJ0aWZhY3QxODIwNTEyNzUxMA==",
+        "name": "csv-workbench-Windows-X64",
+        "size_in_bytes": 109858713,
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18205127510",
+        "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18205127510/zip",
+        "expired": false,
+        "digest": "sha256:a824c04337f58a307ee2f02dfa6ff6e19edd4569ab46983ec6d5dc222dfc36a9",
+        "created_at": "2026-12-30T02:46:35Z",
+        "updated_at": "2026-12-30T02:46:35Z",
+        "expires_at": "2027-03-30T02:39:50Z",
+        "workflow_run": {
+          "id": 52664633465,
+          "repository_id": 1457643723,
+          "head_repository_id": 1457643723,
+          "head_branch": "main",
+          "head_sha": "7d15252af6b6efa90b45043a35eb12eee7d517fe"
+        },
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18205127510",
+        "expected_inner_archive_from_build_source": "csv-workbench-Windows-AMD64.zip"
+      },
+      "log": {
+        "ignored_path": "build/paste/final-ci-windows.log",
+        "sha256": "70469d311ad8341df956ee7369b3599aab944d17252d6ef75d6faa39a42cd688",
+        "bytes": 45966,
+        "lines": 472
+      },
+      "observed_quotes": {
+        "checkout": [
+          {
+            "line_number": 80,
+            "quote": "2026-12-30T02:39:59.3180837Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7d15252af6b6efa90b45043a35eb12eee7d517fe:refs/remotes/origin/main"
+          },
+          {
+            "line_number": 82,
+            "quote": "2026-12-30T02:40:00.5411485Z  * [new ref]         7d15252af6b6efa90b45043a35eb12eee7d517fe -> origin/main"
+          },
+          {
+            "line_number": 94,
+            "quote": "2026-12-30T02:40:01.0092390Z 7d15252af6b6efa90b45043a35eb12eee7d517fe"
+          }
+        ],
+        "pytest": [
+          {
+            "line_number": 210,
+            "quote": "2026-12-30T02:40:19.1739091Z collected 1780 items"
+          },
+          {
+            "line_number": 309,
+            "quote": "2026-12-30T02:45:16.9599805Z ================= 1778 passed, 2 skipped in 302.85s (0:05:02) ================="
+          }
+        ],
+        "dependency": [
+          {
+            "line_number": 180,
+            "quote": "2026-12-30T02:40:12.2021396Z  + csv-workbench==0.2.1 (from file:///D:/a/csv-workbench/csv-workbench)"
+          },
+          {
+            "line_number": 182,
+            "quote": "2026-12-30T02:40:12.2023795Z  + google-re2==1.1.20251105"
+          },
+          {
+            "line_number": 319,
+            "quote": "2026-12-30T02:45:18.7636942Z 734 INFO: Python: 3.12.10"
+          },
+          {
+            "line_number": 320,
+            "quote": "2026-12-30T02:45:18.7899908Z 759 INFO: Platform: Windows-2025Server-10.0.26100-SP0"
+          },
+          {
+            "line_number": 395,
+            "quote": "2026-12-30T02:46:09.7337707Z 51704 INFO: Bootloader D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\bootloader\\Windows-64bit-intel\\runw.exe"
+          }
+        ],
+        "clipboard_marker": [],
+        "source_cocoa_test": [
+          {
+            "line_number": 213,
+            "quote": "2026-12-30T02:40:22.1477146Z tests\\test_accessibility_smoke_diagnostics.py ...............            [  1%]"
+          }
+        ],
+        "frozen_cocoa": [],
+        "macos_re2_version_signature": [],
+        "artifact": [
+          {
+            "line_number": 448,
+            "quote": "2026-12-30T02:46:35.3231491Z SHA256 digest of uploaded artifact zip is a824c04337f58a307ee2f02dfa6ff6e19edd4569ab46983ec6d5dc222dfc36a9"
+          },
+          {
+            "line_number": 450,
+            "quote": "2026-12-30T02:46:35.7004132Z Artifact csv-workbench-Windows-X64.zip successfully finalized. Artifact ID 18205127510"
+          },
+          {
+            "line_number": 451,
+            "quote": "2026-12-30T02:46:35.7005671Z Artifact csv-workbench-Windows-X64 has been successfully uploaded! Final size is 109858713 bytes. Artifact ID is 18205127510"
+          },
+          {
+            "line_number": 452,
+            "quote": "2026-12-30T02:46:35.7022230Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18205127510"
+          }
+        ]
+      },
+      "ordinary_frozen_smoke": {
+        "mandatory_checked_subprocess": true,
+        "timeout_seconds": 60,
+        "explicit_clipboard_marker_observed": false,
+        "evidence_interpretation": "Windows windowed executable has no captured stdout. Mandatory checked smoke completion is inferred from build source ordering and successful build before archive/upload."
+      }
+    },
+    {
+      "platform": "Linux x64",
+      "job": {
+        "id": 162981108753,
+        "name": "build (ubuntu-24.04)",
+        "head_sha": "7d15252af6b6efa90b45043a35eb12eee7d517fe",
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-30T02:39:53Z",
+        "completed_at": "2026-12-30T02:44:00Z",
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/job/162981108753",
+        "runner_id": 1000068560,
+        "runner_name": "GitHub Actions 1000068560",
+        "runner_group_name": "GitHub Actions",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-30T02:39:54Z",
+            "completed_at": "2026-12-30T02:39:55Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-30T02:39:55Z",
+            "completed_at": "2026-12-30T02:39:56Z"
+          },
+          {
+            "name": "Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-30T02:39:56Z",
+            "completed_at": "2026-12-30T02:40:01Z"
+          },
+          {
+            "name": "Install Linux Qt libraries",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-30T02:40:01Z",
+            "completed_at": "2026-12-30T02:40:14Z"
+          },
+          {
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-30T02:40:14Z",
+            "completed_at": "2026-12-30T02:40:15Z"
+          },
+          {
+            "name": "Install macOS 14 compatible dependencies",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6,
+            "started_at": "2026-12-30T02:40:15Z",
+            "completed_at": "2026-12-30T02:40:15Z"
+          },
+          {
+            "name": "Test desktop and shared backend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-30T02:40:15Z",
+            "completed_at": "2026-12-30T02:42:57Z"
+          },
+          {
+            "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-30T02:42:57Z",
+            "completed_at": "2026-12-30T02:43:52Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-30T02:43:52Z",
+            "completed_at": "2026-12-30T02:43:56Z"
+          },
+          {
+            "name": "Post Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-30T02:43:56Z",
+            "completed_at": "2026-12-30T02:43:57Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-30T02:43:57Z",
+            "completed_at": "2026-12-30T02:43:57Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-30T02:43:57Z",
+            "completed_at": "2026-12-30T02:43:57Z"
+          }
+        ]
+      },
+      "pytest": {
+        "passed": 1779,
+        "skipped": 1,
+        "seconds": 160.26
+      },
+      "artifact": {
+        "id": 18203629595,
+        "node_id": "MDg6QXJ0aWZhY3QxODIwMzYyOTU5NQ==",
+        "name": "csv-workbench-Linux-X64",
+        "size_in_bytes": 134484972,
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18203629595",
+        "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18203629595/zip",
+        "expired": false,
+        "digest": "sha256:ccab630266b6183cf5fd9e03bbf99849fd40ed3245cab873672c63a77f5337bd",
+        "created_at": "2026-12-30T02:43:56Z",
+        "updated_at": "2026-12-30T02:43:56Z",
+        "expires_at": "2027-03-30T02:39:50Z",
+        "workflow_run": {
+          "id": 52664633465,
+          "repository_id": 1457643723,
+          "head_repository_id": 1457643723,
+          "head_branch": "main",
+          "head_sha": "7d15252af6b6efa90b45043a35eb12eee7d517fe"
+        },
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18203629595",
+        "expected_inner_archive_from_build_source": "csv-workbench-Linux-x86_64.tar.gz"
+      },
+      "log": {
+        "ignored_path": "build/paste/final-ci-linux.log",
+        "sha256": "ba5a131225acf589d3b8a8789979b637f1a9fe227a5014cf60ffce50fa7250ee",
+        "bytes": 58187,
+        "lines": 600
+      },
+      "observed_quotes": {
+        "checkout": [
+          {
+            "line_number": 93,
+            "quote": "2026-12-30T02:39:55.8445913Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7d15252af6b6efa90b45043a35eb12eee7d517fe:refs/remotes/origin/main"
+          },
+          {
+            "line_number": 95,
+            "quote": "2026-12-30T02:39:56.3458191Z  * [new ref]         7d15252af6b6efa90b45043a35eb12eee7d517fe -> origin/main"
+          },
+          {
+            "line_number": 107,
+            "quote": "2026-12-30T02:39:56.4178630Z 7d15252af6b6efa90b45043a35eb12eee7d517fe"
+          }
+        ],
+        "pytest": [
+          {
+            "line_number": 332,
+            "quote": "2026-12-30T02:40:19.7087977Z collected 1780 items"
+          },
+          {
+            "line_number": 431,
+            "quote": "2026-12-30T02:42:56.7805237Z ================= 1779 passed, 1 skipped in 160.26s (0:02:40) =================="
+          }
+        ],
+        "dependency": [
+          {
+            "line_number": 306,
+            "quote": "2026-12-30T02:40:15.9161187Z  + csv-workbench==0.2.1 (from file:///home/runner/work/csv-workbench/csv-workbench)"
+          },
+          {
+            "line_number": 308,
+            "quote": "2026-12-30T02:40:15.9162090Z  + google-re2==1.1.20251105"
+          },
+          {
+            "line_number": 439,
+            "quote": "2026-12-30T02:42:57.3877452Z 95 INFO: Python: 3.12.3"
+          },
+          {
+            "line_number": 440,
+            "quote": "2026-12-30T02:42:57.3890302Z 96 INFO: Platform: Linux-7.0.0-1020-azure-x86_64-with-glibc2.39"
+          },
+          {
+            "line_number": 524,
+            "quote": "2026-12-30T02:43:09.5030114Z 12210 INFO: Bootloader /home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/bootloader/Linux-64bit-intel/run"
+          }
+        ],
+        "clipboard_marker": [
+          {
+            "line_number": 537,
+            "quote": "2026-12-30T02:43:10.9125447Z Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save"
+          }
+        ],
+        "source_cocoa_test": [
+          {
+            "line_number": 335,
+            "quote": "2026-12-30T02:40:21.6181211Z tests/test_accessibility_smoke_diagnostics.py ...............            [  1%]"
+          }
+        ],
+        "frozen_cocoa": [],
+        "macos_re2_version_signature": [],
+        "artifact": [
+          {
+            "line_number": 576,
+            "quote": "2026-12-30T02:43:56.5163621Z SHA256 digest of uploaded artifact zip is ccab630266b6183cf5fd9e03bbf99849fd40ed3245cab873672c63a77f5337bd"
+          },
+          {
+            "line_number": 578,
+            "quote": "2026-12-30T02:43:56.8786454Z Artifact csv-workbench-Linux-X64.zip successfully finalized. Artifact ID 18203629595"
+          },
+          {
+            "line_number": 579,
+            "quote": "2026-12-30T02:43:56.8787406Z Artifact csv-workbench-Linux-X64 has been successfully uploaded! Final size is 134484972 bytes. Artifact ID is 18203629595"
+          },
+          {
+            "line_number": 580,
+            "quote": "2026-12-30T02:43:56.8794639Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18203629595"
+          }
+        ]
+      },
+      "ordinary_frozen_smoke": {
+        "mandatory_checked_subprocess": true,
+        "timeout_seconds": 60,
+        "explicit_clipboard_marker_observed": true,
+        "evidence_interpretation": "Explicit clipboard assertion marker observed; complete mandatory checked smoke inferred from build success."
+      }
+    },
+    {
+      "platform": "macOS Intel",
+      "job": {
+        "id": 162981109066,
+        "name": "build (macos-15-intel)",
+        "head_sha": "7d15252af6b6efa90b45043a35eb12eee7d517fe",
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-30T02:39:58Z",
+        "completed_at": "2026-12-30T02:45:58Z",
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/job/162981109066",
+        "runner_id": 1000068562,
+        "runner_name": "GitHub Actions 1000068562",
+        "runner_group_name": "GitHub Actions",
+        "labels": [
+          "macos-15-intel"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-30T02:39:58Z",
+            "completed_at": "2026-12-30T02:40:00Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-30T02:40:00Z",
+            "completed_at": "2026-12-30T02:40:02Z"
+          },
+          {
+            "name": "Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-30T02:40:02Z",
+            "completed_at": "2026-12-30T02:40:05Z"
+          },
+          {
+            "name": "Install Linux Qt libraries",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 4,
+            "started_at": "2026-12-30T02:40:05Z",
+            "completed_at": "2026-12-30T02:40:05Z"
+          },
+          {
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 5,
+            "started_at": "2026-12-30T02:40:05Z",
+            "completed_at": "2026-12-30T02:40:05Z"
+          },
+          {
+            "name": "Install macOS 14 compatible dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-30T02:40:05Z",
+            "completed_at": "2026-12-30T02:40:10Z"
+          },
+          {
+            "name": "Test desktop and shared backend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-30T02:40:10Z",
+            "completed_at": "2026-12-30T02:44:33Z"
+          },
+          {
+            "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-30T02:44:33Z",
+            "completed_at": "2026-12-30T02:45:46Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-30T02:45:46Z",
+            "completed_at": "2026-12-30T02:45:52Z"
+          },
+          {
+            "name": "Post Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-30T02:45:52Z",
+            "completed_at": "2026-12-30T02:45:52Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-30T02:45:52Z",
+            "completed_at": "2026-12-30T02:45:54Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-30T02:45:54Z",
+            "completed_at": "2026-12-30T02:45:55Z"
+          }
+        ]
+      },
+      "pytest": {
+        "passed": 1780,
+        "skipped": 0,
+        "seconds": 260.65
+      },
+      "artifact": {
+        "id": 18203894309,
+        "node_id": "MDg6QXJ0aWZhY3QxODIwMzg5NDMwOQ==",
+        "name": "csv-workbench-macOS-X64",
+        "size_in_bytes": 102565772,
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18203894309",
+        "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18203894309/zip",
+        "expired": false,
+        "digest": "sha256:0a3ea66104921abe0479764876eb2b875caa50fa3ddc4c2666b495c2bb2f1d3e",
+        "created_at": "2026-12-30T02:45:52Z",
+        "updated_at": "2026-12-30T02:45:52Z",
+        "expires_at": "2027-03-30T02:39:50Z",
+        "workflow_run": {
+          "id": 52664633465,
+          "repository_id": 1457643723,
+          "head_repository_id": 1457643723,
+          "head_branch": "main",
+          "head_sha": "7d15252af6b6efa90b45043a35eb12eee7d517fe"
+        },
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18203894309",
+        "expected_inner_archive_from_build_source": "csv-workbench-Darwin-x86_64.zip"
+      },
+      "log": {
+        "ignored_path": "build/paste/final-ci-intel.log",
+        "sha256": "42978e6554af5c7df6f51f4242883850ae92e665630f9256490970d607573cbd",
+        "bytes": 189363,
+        "lines": 849
+      },
+      "observed_quotes": {
+        "checkout": [
+          {
+            "line_number": 94,
+            "quote": "2026-12-30T02:40:01.3091320Z [command]/usr/local/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7d15252af6b6efa90b45043a35eb12eee7d517fe:refs/remotes/origin/main"
+          },
+          {
+            "line_number": 96,
+            "quote": "2026-12-30T02:40:02.0801300Z  * [new ref]         7d15252af6b6efa90b45043a35eb12eee7d517fe -> origin/main"
+          },
+          {
+            "line_number": 108,
+            "quote": "2026-12-30T02:40:02.4381230Z 7d15252af6b6efa90b45043a35eb12eee7d517fe"
+          }
+        ],
+        "pytest": [
+          {
+            "line_number": 213,
+            "quote": "2026-12-30T02:40:18.9506040Z collected 1780 items"
+          },
+          {
+            "line_number": 312,
+            "quote": "2026-12-30T02:44:32.7524750Z ======================= 1780 passed in 260.65s (0:04:20) ======================="
+          }
+        ],
+        "dependency": [
+          {
+            "line_number": 186,
+            "quote": "2026-12-30T02:40:10.9096560Z  + csv-workbench==0.2.1 (from file:///Users/runner/work/csv-workbench/csv-workbench)"
+          },
+          {
+            "line_number": 188,
+            "quote": "2026-12-30T02:40:10.9098620Z  + google-re2==1.1.20251105"
+          },
+          {
+            "line_number": 320,
+            "quote": "2026-12-30T02:44:35.3400290Z 1977 INFO: Python: 3.12.10"
+          },
+          {
+            "line_number": 321,
+            "quote": "2026-12-30T02:44:35.4510620Z 2092 INFO: Platform: macOS-15.8.3-x86_64-i386-64bit"
+          },
+          {
+            "line_number": 388,
+            "quote": "2026-12-30T02:44:58.4251870Z 25052 INFO: EXE target arch: x86_64"
+          },
+          {
+            "line_number": 394,
+            "quote": "2026-12-30T02:44:58.5561990Z 25083 INFO: Bootloader /Users/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/bootloader/Darwin-64bit/runw"
+          }
+        ],
+        "clipboard_marker": [
+          {
+            "line_number": 419,
+            "quote": "2026-12-30T02:45:25.7395580Z Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save"
+          }
+        ],
+        "source_cocoa_test": [
+          {
+            "line_number": 216,
+            "quote": "2026-12-30T02:40:22.9967010Z tests/test_accessibility_smoke_diagnostics.py ...............            [  1%]"
+          }
+        ],
+        "frozen_cocoa": [
+          {
+            "line_number": 420,
+            "quote": "2026-12-30T02:45:27.6603810Z {\"accessibility_phase\": \"application-create-start\", \"elapsed_seconds\": 0.0001221329999907539}"
+          },
+          {
+            "line_number": 421,
+            "quote": "2026-12-30T02:45:27.8268690Z {\"accessibility_phase\": \"application-create-end\", \"elapsed_seconds\": 0.1659310670000309}"
+          },
+          {
+            "line_number": 504,
+            "quote": "2026-12-30T02:45:33.4971480Z {\"accessibility_phase\": \"worker-cancel-end\", \"elapsed_seconds\": 5.833966176999979, \"busy_native_worker_operations\": 1, \"busy_native_cancelled\": true}"
+          },
+          {
+            "line_number": 785,
+            "quote": "2026-12-30T02:45:36.9085670Z {\"accessibility_phase\": \"table-cleanup-end\", \"elapsed_seconds\": 9.243706186999987}"
+          }
+        ],
+        "macos_re2_version_signature": [
+          {
+            "line_number": 787,
+            "quote": "2026-12-30T02:45:46.7674540Z Verified RE2 x86_64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/re2/_re2.cpython-312-darwin.so"
+          },
+          {
+            "line_number": 788,
+            "quote": "2026-12-30T02:45:46.7676110Z Verified macOS bundle version 0.2.1 and code signature"
+          },
+          {
+            "line_number": 789,
+            "quote": "2026-12-30T02:45:46.7677640Z Verified RE2 x86_64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/dist/csv-workbench.app/Contents/Frameworks/re2/_re2.cpython-312-darwin.so"
+          }
+        ],
+        "artifact": [
+          {
+            "line_number": 824,
+            "quote": "2026-12-30T02:45:52.0977000Z SHA256 digest of uploaded artifact zip is 0a3ea66104921abe0479764876eb2b875caa50fa3ddc4c2666b495c2bb2f1d3e"
+          },
+          {
+            "line_number": 826,
+            "quote": "2026-12-30T02:45:52.4885590Z Artifact csv-workbench-macOS-X64.zip successfully finalized. Artifact ID 18203894309"
+          },
+          {
+            "line_number": 827,
+            "quote": "2026-12-30T02:45:52.4887150Z Artifact csv-workbench-macOS-X64 has been successfully uploaded! Final size is 102565772 bytes. Artifact ID is 18203894309"
+          },
+          {
+            "line_number": 828,
+            "quote": "2026-12-30T02:45:52.4901700Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18203894309"
+          }
+        ]
+      },
+      "ordinary_frozen_smoke": {
+        "mandatory_checked_subprocess": true,
+        "timeout_seconds": 60,
+        "explicit_clipboard_marker_observed": true,
+        "evidence_interpretation": "Explicit clipboard assertion marker observed; complete mandatory checked smoke inferred from build success."
+      }
+    },
+    {
+      "platform": "macOS Apple Silicon",
+      "job": {
+        "id": 162981109110,
+        "name": "build (macos-26)",
+        "head_sha": "7d15252af6b6efa90b45043a35eb12eee7d517fe",
+        "run_attempt": 1,
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-30T02:39:54Z",
+        "completed_at": "2026-12-30T02:44:35Z",
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/job/162981109110",
+        "runner_id": 1000068563,
+        "runner_name": "GitHub Actions 1000068563",
+        "runner_group_name": "GitHub Actions",
+        "labels": [
+          "macos-26"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-30T02:39:54Z",
+            "completed_at": "2026-12-30T02:39:56Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-30T02:39:56Z",
+            "completed_at": "2026-12-30T02:39:59Z"
+          },
+          {
+            "name": "Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-30T02:39:59Z",
+            "completed_at": "2026-12-30T02:40:02Z"
+          },
+          {
+            "name": "Install Linux Qt libraries",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 4,
+            "started_at": "2026-12-30T02:40:02Z",
+            "completed_at": "2026-12-30T02:40:02Z"
+          },
+          {
+            "name": "Install dependencies",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 5,
+            "started_at": "2026-12-30T02:40:02Z",
+            "completed_at": "2026-12-30T02:40:02Z"
+          },
+          {
+            "name": "Install macOS 14 compatible dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-30T02:40:02Z",
+            "completed_at": "2026-12-30T02:40:06Z"
+          },
+          {
+            "name": "Test desktop and shared backend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-30T02:40:06Z",
+            "completed_at": "2026-12-30T02:43:18Z"
+          },
+          {
+            "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-30T02:43:18Z",
+            "completed_at": "2026-12-30T02:44:19Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-30T02:44:19Z",
+            "completed_at": "2026-12-30T02:44:27Z"
+          },
+          {
+            "name": "Post Run astral-sh/setup-uv@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-30T02:44:27Z",
+            "completed_at": "2026-12-30T02:44:27Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-30T02:44:27Z",
+            "completed_at": "2026-12-30T02:44:28Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-30T02:44:28Z",
+            "completed_at": "2026-12-30T02:44:33Z"
+          }
+        ]
+      },
+      "pytest": {
+        "passed": 1780,
+        "skipped": 0,
+        "seconds": 190.77
+      },
+      "artifact": {
+        "id": 18204118999,
+        "node_id": "MDg6QXJ0aWZhY3QxODIwNDExODk5OQ==",
+        "name": "csv-workbench-macOS-ARM64",
+        "size_in_bytes": 89920923,
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18204118999",
+        "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18204118999/zip",
+        "expired": false,
+        "digest": "sha256:208f2cabf01b770a9f2160f779b3fbd92477833ebff31bf7b31b5d4185ff7468",
+        "created_at": "2026-12-30T02:44:27Z",
+        "updated_at": "2026-12-30T02:44:27Z",
+        "expires_at": "2027-03-30T02:39:50Z",
+        "workflow_run": {
+          "id": 52664633465,
+          "repository_id": 1457643723,
+          "head_repository_id": 1457643723,
+          "head_branch": "main",
+          "head_sha": "7d15252af6b6efa90b45043a35eb12eee7d517fe"
+        },
+        "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18204118999",
+        "expected_inner_archive_from_build_source": "csv-workbench-Darwin-arm64.zip"
+      },
+      "log": {
+        "ignored_path": "build/paste/final-ci-arm.log",
+        "sha256": "52d937ac12e616e2dde93b53c3c8d706064d36f303f707da87802cc67c215d62",
+        "bytes": 189414,
+        "lines": 847
+      },
+      "observed_quotes": {
+        "checkout": [
+          {
+            "line_number": 94,
+            "quote": "2026-12-30T02:39:58.5048450Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7d15252af6b6efa90b45043a35eb12eee7d517fe:refs/remotes/origin/main"
+          },
+          {
+            "line_number": 96,
+            "quote": "2026-12-30T02:39:59.5255740Z  * [new ref]         7d15252af6b6efa90b45043a35eb12eee7d517fe -> origin/main"
+          },
+          {
+            "line_number": 108,
+            "quote": "2026-12-30T02:39:59.7982860Z 7d15252af6b6efa90b45043a35eb12eee7d517fe"
+          }
+        ],
+        "pytest": [
+          {
+            "line_number": 213,
+            "quote": "2026-12-30T02:40:11.1422650Z collected 1780 items"
+          },
+          {
+            "line_number": 312,
+            "quote": "2026-12-30T02:43:18.1005250Z ======================= 1780 passed in 190.77s (0:03:10) ======================="
+          }
+        ],
+        "dependency": [
+          {
+            "line_number": 186,
+            "quote": "2026-12-30T02:40:06.2303920Z  + csv-workbench==0.2.1 (from file:///Users/runner/work/csv-workbench/csv-workbench)"
+          },
+          {
+            "line_number": 188,
+            "quote": "2026-12-30T02:40:06.2306200Z  + google-re2==1.1.20251105"
+          },
+          {
+            "line_number": 320,
+            "quote": "2026-12-30T02:43:22.8397490Z 3365 INFO: Python: 3.12.10"
+          },
+          {
+            "line_number": 321,
+            "quote": "2026-12-30T02:43:22.8651350Z 3391 INFO: Platform: macOS-26.7.3-arm64-arm-64bit"
+          },
+          {
+            "line_number": 388,
+            "quote": "2026-12-30T02:43:40.5755810Z 21093 INFO: EXE target arch: arm64"
+          },
+          {
+            "line_number": 394,
+            "quote": "2026-12-30T02:43:40.6293550Z 21128 INFO: Bootloader /Users/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/bootloader/Darwin-64bit/runw"
+          }
+        ],
+        "clipboard_marker": [
+          {
+            "line_number": 419,
+            "quote": "2026-12-30T02:44:00.7274900Z Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save"
+          }
+        ],
+        "source_cocoa_test": [
+          {
+            "line_number": 216,
+            "quote": "2026-12-30T02:40:12.9126670Z tests/test_accessibility_smoke_diagnostics.py ...............            [  1%]"
+          }
+        ],
+        "frozen_cocoa": [
+          {
+            "line_number": 420,
+            "quote": "2026-12-30T02:44:02.4072940Z {\"accessibility_phase\": \"application-create-start\", \"elapsed_seconds\": 7.716599998275342e-05}"
+          },
+          {
+            "line_number": 421,
+            "quote": "2026-12-30T02:44:02.8991470Z {\"accessibility_phase\": \"application-create-end\", \"elapsed_seconds\": 0.4971883329999969}"
+          },
+          {
+            "line_number": 504,
+            "quote": "2026-12-30T02:44:06.7046640Z {\"accessibility_phase\": \"worker-cancel-end\", \"elapsed_seconds\": 4.300029875000007, \"busy_native_worker_operations\": 1, \"busy_native_cancelled\": true}"
+          },
+          {
+            "line_number": 785,
+            "quote": "2026-12-30T02:44:08.2870180Z {\"accessibility_phase\": \"table-cleanup-end\", \"elapsed_seconds\": 5.833832625000014}"
+          }
+        ],
+        "macos_re2_version_signature": [
+          {
+            "line_number": 787,
+            "quote": "2026-12-30T02:44:19.3477870Z Verified RE2 arm64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/re2/_re2.cpython-312-darwin.so"
+          },
+          {
+            "line_number": 788,
+            "quote": "2026-12-30T02:44:19.3480560Z Verified macOS bundle version 0.2.1 and code signature"
+          },
+          {
+            "line_number": 789,
+            "quote": "2026-12-30T02:44:19.3483630Z Verified RE2 arm64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/dist/csv-workbench.app/Contents/Frameworks/re2/_re2.cpython-312-darwin.so"
+          }
+        ],
+        "artifact": [
+          {
+            "line_number": 822,
+            "quote": "2026-12-30T02:44:26.7814800Z SHA256 digest of uploaded artifact zip is 208f2cabf01b770a9f2160f779b3fbd92477833ebff31bf7b31b5d4185ff7468"
+          },
+          {
+            "line_number": 824,
+            "quote": "2026-12-30T02:44:27.1522650Z Artifact csv-workbench-macOS-ARM64.zip successfully finalized. Artifact ID 18204118999"
+          },
+          {
+            "line_number": 825,
+            "quote": "2026-12-30T02:44:27.1593740Z Artifact csv-workbench-macOS-ARM64 has been successfully uploaded! Final size is 89920923 bytes. Artifact ID is 18204118999"
+          },
+          {
+            "line_number": 826,
+            "quote": "2026-12-30T02:44:27.1595300Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52664633465/artifacts/18204118999"
+          }
+        ]
+      },
+      "ordinary_frozen_smoke": {
+        "mandatory_checked_subprocess": true,
+        "timeout_seconds": 60,
+        "explicit_clipboard_marker_observed": true,
+        "evidence_interpretation": "Explicit clipboard assertion marker observed; complete mandatory checked smoke inferred from build success."
+      }
+    }
+  ],
+  "checked_source_controls": [
+    {
+      "path": "scripts/build_desktop.py",
+      "sha256": "2666a2bc86dbcaf888abe9bb48abe5f2411429670dace5bdb11a3fe785c32c7c"
+    },
+    {
+      "path": "src/csv_workbench/main.py",
+      "sha256": "bab0213595d1a2dfa44124154189863cdf1bead3616b6b5a9fa73c10d7c60c78"
+    },
+    {
+      "path": "src/csv_workbench/search.py",
+      "sha256": "cadfb12eabd112c9b128d2dd9606b1fecc930e0aad049facb5d9edff1b0aa62e"
+    },
+    {
+      "path": "tests/test_accessibility_smoke_diagnostics.py",
+      "sha256": "c0a19f0e1b6fd08e4c37131a67b81dcffdfcb3a061cceb3c62d44c66ab5011ee"
+    },
+    {
+      "path": ".github/workflows/desktop.yml",
+      "sha256": "74797fefbb73d63be7a9d63a31973e7a4086b3bfbde1c9d3a556c5073db185cd"
+    }
+  ],
+  "shared_exact_sha_source_evidence": [
+    "Build synchronously checks frozen --smoke-test exit status before packaging/upload on all platforms. Real spawned RE2 Unicode/capture/cancel/reap checks precede clipboard assertions.",
+    "Clipboard smoke checks typed MIME, whole-view identities, append refusal/approval, sparse hidden NULL, one disk Undo and complete Save; marker follows successful assertions.",
+    "Source Cocoa is a passing macOS pytest subprocess test with stdout captured on success. Each frozen Cocoa invocation shows actual native cancellation and table-cleanup-end.",
+    "Mac build checks actual installed/bundled RE2 architecture/minimum macOS 14.0, bundle version 0.2.1 and strict deep signature. Not a notarization claim."
+  ],
+  "prior_runs": [
+    {
+      "id": 52661430280,
+      "sha": "cefc668d9b58c29d092a0433e01d1b670aadccbc",
+      "outcome": "Windows POSIX-mode assumption and Intel quota/deadline race failed; excerpts retained. Linux passed. After all started jobs finished, obsolete queued ARM with no runner intentionally cancelled, not a capacity retry."
+    },
+    {
+      "id": 52662770611,
+      "sha": "c3c78f6b1afb681a34064d39f81ca0d4062afa29",
+      "outcome": "All four succeeded; not borrowed as acceptance for final test correction."
+    }
+  ],
+  "limits": [
+    "Final attempt 1 succeeded on all four; no borrowed jobs, reruns, capacity retries or assertion weakening.",
+    "No manual desktop, OS clipboard interaction or VoiceOver acceptance. Local Cocoa no-screen/XPC failure is separate and retained.",
+    "Artifact metadata/upload digest match exact source SHA. Inner filenames are calculated by checked build source; intermediate artifacts not independently downloaded/unpacked.",
+    "Windows/Linux version/architecture supported by installed version, build platform/bootloader and checked source; downloaded-binary inspection belongs to release acceptance.",
+    "Artifact digest describes Actions wrapper archive, not public release package checksum.",
+    "Runtime/harness unchanged after measured production commit; later commits change tests/evidence only."
+  ]
+}
