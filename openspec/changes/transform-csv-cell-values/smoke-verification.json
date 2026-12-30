@@ -1,0 +1,811 @@
+{
+  "recorded_at": "2026-12-30T07:10:57.038402+00:00",
+  "scope": "Complete small correctness/oracle/cancellation route-parity summaries; no large-file performance inference. Raw reports retained under ignored build/transforms.",
+  "runs": {
+    "smoke-normal": {
+      "started_utc": "2026-12-30T05:26:34.916476+00:00",
+      "finished_utc": "2026-12-30T05:26:39.249923+00:00",
+      "command": [
+        "scripts/benchmark_transforms.py",
+        "--root",
+        "build/transforms/smoke-normal",
+        "--sizes",
+        "10000",
+        "--cancel"
+      ],
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "python": "3.12.13 (main, Jun 11 2026, 03:55:21) [Clang 22.1.3 ]",
+      "duckdb": "1.5.6",
+      "polars": "1.44.2",
+      "forced_wide_for_smoke": false,
+      "provenance": {
+        "code_sha256_before": {
+          "scripts/benchmark_transforms.py": "38cb243fb5590f70ac4c8762f2800553172850a3691a79ba10ef547cff999929",
+          "scripts/benchmark_typed_sort.py": "b7bdf7b9c0c45de33615e2ccfaeffa2ce10d461e6bc7b8951defae062edde1b8",
+          "scripts/benchmark_search.py": "43239af4b2bd8319e4da14c8db41f9162dbce85410e62e06e439b5a78e15e49d",
+          "scripts/benchmark_paste.py": "9379cc2f0b42470aef10182229d6fcc81102842689a437a7b2cb20a8d1c8942a",
+          "src/csv_workbench/__init__.py": "1df8d53aba539e667ec551426125665f9d045da050789b5e5071be3c3ea242cf",
+          "src/csv_workbench/accessibility.py": "f463f86dbf166386b3a42fb6bf466730fa151718cd195033cd7c66813e5bb6f6",
+          "src/csv_workbench/accessibility_smoke.py": "dea043a6c5eda4a636b7f75c91a03642b323136ff5d432303761f5c4fa95dd10",
+          "src/csv_workbench/aggregate.py": "39bb4a4b02ee3139bcfa3168201d49cc4ed50ed59acf2d881d0f7d603be48e03",
+          "src/csv_workbench/app_diagnostics.py": "8b507c9cc0a6f2780b0521901884e157dd42a1268f812da5d4ba6b9f571cc193",
+          "src/csv_workbench/change_review.py": "717bd1337fb38f2ce14c8bb5952f8e9b8c2663146bc4d3a4691a1b2371e865e6",
+          "src/csv_workbench/change_review_ui.py": "50bf4761dab516dc54ffe9dd731bce8d6849f7d8fbfa78f612946f00bdc8cc6a",
+          "src/csv_workbench/column_profile.py": "9ddadc3b85d89f8b7a69993804ecb72fb896db48be87000a3a394189225db108",
+          "src/csv_workbench/column_values.py": "3c17b381ad4adbc07c368fdb1524b494e5b3abed28902c4bf1d9d4bdc75d5158",
+          "src/csv_workbench/column_values_ui.py": "4d4d25e6a99fe4ffa7176434f6492570869c9d741c07aec604140339e5f145b8",
+          "src/csv_workbench/compare.py": "d34d58701c30cbbb7c676ff6fa25f6d116ec9d36672fe57cfb2679a28b7a0149",
+          "src/csv_workbench/completion.py": "9153d4b81515f9b9afa952c20c8eff24214fae806434e8a3effe3e7d0a6cf11a",
+          "src/csv_workbench/completion_ui.py": "c3774014b4b4418aaba27890b945e80c9a67956dff49b9403c5336fa6c946210",
+          "src/csv_workbench/core.py": "8455aab35a0958c3febc3ff2c6133762045851e3d7397ed2e805f0fc14195cfc",
+          "src/csv_workbench/csv_cache.py": "72ada8ab4f0023a30c0aaa612464c3ab7f0d3a9a216086eb4031404c2f4651ae",
+          "src/csv_workbench/csv_lines.py": "3c9ea65a327ef92bf09a792e548e2166bca7d2af557dbe7f7c4fe7ec9ad6c917",
+          "src/csv_workbench/edits.py": "a99a331bc413795518aba150647b71daa177d21b4155383877fe679cf5675d78",
+          "src/csv_workbench/filter_ops.py": "2f3e4c892d1f116210c5ba4084191ef99df2817d7e502e995eea9d8a10662e00",
+          "src/csv_workbench/keyboard_trace.py": "11d4d3dbdf990eaf8bf86b1b41d0b8974306d55981de4857ad352e0a294417da",
+          "src/csv_workbench/main.py": "10c5078b1d7b9368195ed1c3291de12379d5d4e2f0bebfddac0e6aecd2ebd972",
+          "src/csv_workbench/operator_filter_ui.py": "7c26890c367d10df85457e2af3780bfda10ab538f2631f16f1f9ab23eb8c2be7",
+          "src/csv_workbench/paste.py": "0d972c52ebc524f9ee156d7722835537efe301dab1121093ea2a2ff824a83042",
+          "src/csv_workbench/paste_ui.py": "fb6b8bbfa44795a9aebf8326316fa6447230dfe671efe6ac1f5a2095e2143552",
+          "src/csv_workbench/presets.py": "c2d8a3b9d353617b27ccff73a0e7a3bad44620b330eeb8da7f4f63d700eaf194",
+          "src/csv_workbench/profile_numbers.py": "df651aa0992f56e3f1d5a2f93d24418bc3beb132c72e98247dc4e4cd5b7123ad",
+          "src/csv_workbench/profile_ui.py": "8b7aee5bffa9d2f3c0d448077e44be9ec90bd8485af5ea452bc90606124a1f40",
+          "src/csv_workbench/recent.py": "9ab4cfc76bcda51c8863dbf03664cf5947c0e9d52c5c530953f1d77e3e82e148",
+          "src/csv_workbench/record_ui.py": "557a9f84561892a42b99b663564c09b8a1f655ad495b3bdce9f4abdd8b6207ea",
+          "src/csv_workbench/recovery.py": "f5a4282a8024a58017781539cacae45d0d0551b30e065b367cab00ef329ce0db",
+          "src/csv_workbench/reload.py": "f285f1067c01a4d9cc4cfb4c45ace4dd08e2bf722a21b80e5fbc527faadc1629",
+          "src/csv_workbench/replace.py": "a999ac8eb45ab1ed940beb4d31aedf210573a3d4e941f177cc215124f1245f01",
+          "src/csv_workbench/search.py": "cadfb12eabd112c9b128d2dd9606b1fecc930e0aad049facb5d9edff1b0aa62e",
+          "src/csv_workbench/search_ui.py": "8810e4c1f8d5d311542047a5dbc0fe6c4cedbc214497ff13d35e68c9d1ae1edc",
+          "src/csv_workbench/search_worker.py": "897223aca54d887b0ae2eb784c7b73d679484155f882fa5b65f392ffa339751f",
+          "src/csv_workbench/selection_range.py": "e26bcfb9c2caa4c298c45cec53a2ceb61e80895ee6bd33413008393a0f536740",
+          "src/csv_workbench/session.py": "5129ef0e50ae1cf85b52d446a73b0c04f6e5ebaf83136d9edee8d75b343b6ab5",
+          "src/csv_workbench/sort_types.py": "58bf7191a9c038ed0e4fe9b1368291c883042a0694504ce59ce32ab4fd066a1c",
+          "src/csv_workbench/sql_completion.py": "faac155f0eb4d75e4dfcd8698d3f947073a64cbdbab6f99d836182a70015d8f7",
+          "src/csv_workbench/sql_editor_ui.py": "b6749ef1854dc86c2e9364b85862dadecc825605fe5d13731daed5549fc0512b",
+          "src/csv_workbench/sql_history.py": "d8d28877bbbba92c5eab5b4fc9135771f1dd9370b57393376c4e4195e43d7a00",
+          "src/csv_workbench/sql_results.py": "3da0281b7fb3067954305e68aa7b8d4351b688bf73d8f67b70910ec954db64c2",
+          "src/csv_workbench/sql_results_ui.py": "24f373a7e972afc97e5656828c755176c3cc19331a2071dcb3aa395d2c4ad599",
+          "src/csv_workbench/sql_sort.py": "b5c99ee0e6cbfce76aea42e75a2211fc8dd800423cdb7b38052dc7f95f5e3f95",
+          "src/csv_workbench/sql_source.py": "1cbbcd9e4c3c829a7453edc01fb3ccab788ab942147a0ad6e97a15b6045bc3d1",
+          "src/csv_workbench/structured_value.py": "e3eec03a9e861824a66640a1f06ac3772e5019bedef22ad670ff101bf0fb329e",
+          "src/csv_workbench/structured_value_ui.py": "b99d73225df155278988ac5174c64e516be2c78397dc8c45b8c3f55e37fbbb54",
+          "src/csv_workbench/text_formats.py": "e9fbdb27343d28becdc074d783cfd3b6d0db55c03745da0c706e49dbca5135b8",
+          "src/csv_workbench/transform_ui.py": "6343d05ec3b987dc90e7072e82c11e862cf2ea16b9563049f2e8bc652f9362c3",
+          "src/csv_workbench/transforms.py": "310a6e0969faf4844beb858bdeab1e93041d9c66608f5cc39162043d0ea7d342",
+          "src/csv_workbench/ui.py": "d37b2f67e94efb163d7d72d233426ab6bdaf981acd652da111883ba726e703fc",
+          "src/csv_workbench/validation.py": "ef4d3b79d547ebf6f61aacfc70114098f2e88d2d4264991741334bc3333f125e",
+          "src/csv_workbench/wide.py": "88e6f8d7de8232d8e9c70f3849b5b6f19e9c4d33017d5fda668c02e3e90ed1be"
+        },
+        "git_head": "87e469aa622cbd12c133e0cfc51f0e7e82ad02b5",
+        "git_head_scope": "checkout base commit; frozen runtime/harness/support hashes identify uncommitted implementation",
+        "code_sha256_after": {
+          "scripts/benchmark_transforms.py": "38cb243fb5590f70ac4c8762f2800553172850a3691a79ba10ef547cff999929",
+          "scripts/benchmark_typed_sort.py": "b7bdf7b9c0c45de33615e2ccfaeffa2ce10d461e6bc7b8951defae062edde1b8",
+          "scripts/benchmark_search.py": "43239af4b2bd8319e4da14c8db41f9162dbce85410e62e06e439b5a78e15e49d",
+          "scripts/benchmark_paste.py": "9379cc2f0b42470aef10182229d6fcc81102842689a437a7b2cb20a8d1c8942a",
+          "src/csv_workbench/__init__.py": "1df8d53aba539e667ec551426125665f9d045da050789b5e5071be3c3ea242cf",
+          "src/csv_workbench/accessibility.py": "f463f86dbf166386b3a42fb6bf466730fa151718cd195033cd7c66813e5bb6f6",
+          "src/csv_workbench/accessibility_smoke.py": "dea043a6c5eda4a636b7f75c91a03642b323136ff5d432303761f5c4fa95dd10",
+          "src/csv_workbench/aggregate.py": "39bb4a4b02ee3139bcfa3168201d49cc4ed50ed59acf2d881d0f7d603be48e03",
+          "src/csv_workbench/app_diagnostics.py": "8b507c9cc0a6f2780b0521901884e157dd42a1268f812da5d4ba6b9f571cc193",
+          "src/csv_workbench/change_review.py": "717bd1337fb38f2ce14c8bb5952f8e9b8c2663146bc4d3a4691a1b2371e865e6",
+          "src/csv_workbench/change_review_ui.py": "50bf4761dab516dc54ffe9dd731bce8d6849f7d8fbfa78f612946f00bdc8cc6a",
+          "src/csv_workbench/column_profile.py": "9ddadc3b85d89f8b7a69993804ecb72fb896db48be87000a3a394189225db108",
+          "src/csv_workbench/column_values.py": "3c17b381ad4adbc07c368fdb1524b494e5b3abed28902c4bf1d9d4bdc75d5158",
+          "src/csv_workbench/column_values_ui.py": "4d4d25e6a99fe4ffa7176434f6492570869c9d741c07aec604140339e5f145b8",
+          "src/csv_workbench/compare.py": "d34d58701c30cbbb7c676ff6fa25f6d116ec9d36672fe57cfb2679a28b7a0149",
+          "src/csv_workbench/completion.py": "9153d4b81515f9b9afa952c20c8eff24214fae806434e8a3effe3e7d0a6cf11a",
+          "src/csv_workbench/completion_ui.py": "c3774014b4b4418aaba27890b945e80c9a67956dff49b9403c5336fa6c946210",
+          "src/csv_workbench/core.py": "8455aab35a0958c3febc3ff2c6133762045851e3d7397ed2e805f0fc14195cfc",
+          "src/csv_workbench/csv_cache.py": "72ada8ab4f0023a30c0aaa612464c3ab7f0d3a9a216086eb4031404c2f4651ae",
+          "src/csv_workbench/csv_lines.py": "3c9ea65a327ef92bf09a792e548e2166bca7d2af557dbe7f7c4fe7ec9ad6c917",
+          "src/csv_workbench/edits.py": "a99a331bc413795518aba150647b71daa177d21b4155383877fe679cf5675d78",
+          "src/csv_workbench/filter_ops.py": "2f3e4c892d1f116210c5ba4084191ef99df2817d7e502e995eea9d8a10662e00",
+          "src/csv_workbench/keyboard_trace.py": "11d4d3dbdf990eaf8bf86b1b41d0b8974306d55981de4857ad352e0a294417da",
+          "src/csv_workbench/main.py": "10c5078b1d7b9368195ed1c3291de12379d5d4e2f0bebfddac0e6aecd2ebd972",
+          "src/csv_workbench/operator_filter_ui.py": "7c26890c367d10df85457e2af3780bfda10ab538f2631f16f1f9ab23eb8c2be7",
+          "src/csv_workbench/paste.py": "0d972c52ebc524f9ee156d7722835537efe301dab1121093ea2a2ff824a83042",
+          "src/csv_workbench/paste_ui.py": "fb6b8bbfa44795a9aebf8326316fa6447230dfe671efe6ac1f5a2095e2143552",
+          "src/csv_workbench/presets.py": "c2d8a3b9d353617b27ccff73a0e7a3bad44620b330eeb8da7f4f63d700eaf194",
+          "src/csv_workbench/profile_numbers.py": "df651aa0992f56e3f1d5a2f93d24418bc3beb132c72e98247dc4e4cd5b7123ad",
+          "src/csv_workbench/profile_ui.py": "8b7aee5bffa9d2f3c0d448077e44be9ec90bd8485af5ea452bc90606124a1f40",
+          "src/csv_workbench/recent.py": "9ab4cfc76bcda51c8863dbf03664cf5947c0e9d52c5c530953f1d77e3e82e148",
+          "src/csv_workbench/record_ui.py": "557a9f84561892a42b99b663564c09b8a1f655ad495b3bdce9f4abdd8b6207ea",
+          "src/csv_workbench/recovery.py": "f5a4282a8024a58017781539cacae45d0d0551b30e065b367cab00ef329ce0db",
+          "src/csv_workbench/reload.py": "f285f1067c01a4d9cc4cfb4c45ace4dd08e2bf722a21b80e5fbc527faadc1629",
+          "src/csv_workbench/replace.py": "a999ac8eb45ab1ed940beb4d31aedf210573a3d4e941f177cc215124f1245f01",
+          "src/csv_workbench/search.py": "cadfb12eabd112c9b128d2dd9606b1fecc930e0aad049facb5d9edff1b0aa62e",
+          "src/csv_workbench/search_ui.py": "8810e4c1f8d5d311542047a5dbc0fe6c4cedbc214497ff13d35e68c9d1ae1edc",
+          "src/csv_workbench/search_worker.py": "897223aca54d887b0ae2eb784c7b73d679484155f882fa5b65f392ffa339751f",
+          "src/csv_workbench/selection_range.py": "e26bcfb9c2caa4c298c45cec53a2ceb61e80895ee6bd33413008393a0f536740",
+          "src/csv_workbench/session.py": "5129ef0e50ae1cf85b52d446a73b0c04f6e5ebaf83136d9edee8d75b343b6ab5",
+          "src/csv_workbench/sort_types.py": "58bf7191a9c038ed0e4fe9b1368291c883042a0694504ce59ce32ab4fd066a1c",
+          "src/csv_workbench/sql_completion.py": "faac155f0eb4d75e4dfcd8698d3f947073a64cbdbab6f99d836182a70015d8f7",
+          "src/csv_workbench/sql_editor_ui.py": "b6749ef1854dc86c2e9364b85862dadecc825605fe5d13731daed5549fc0512b",
+          "src/csv_workbench/sql_history.py": "d8d28877bbbba92c5eab5b4fc9135771f1dd9370b57393376c4e4195e43d7a00",
+          "src/csv_workbench/sql_results.py": "3da0281b7fb3067954305e68aa7b8d4351b688bf73d8f67b70910ec954db64c2",
+          "src/csv_workbench/sql_results_ui.py": "24f373a7e972afc97e5656828c755176c3cc19331a2071dcb3aa395d2c4ad599",
+          "src/csv_workbench/sql_sort.py": "b5c99ee0e6cbfce76aea42e75a2211fc8dd800423cdb7b38052dc7f95f5e3f95",
+          "src/csv_workbench/sql_source.py": "1cbbcd9e4c3c829a7453edc01fb3ccab788ab942147a0ad6e97a15b6045bc3d1",
+          "src/csv_workbench/structured_value.py": "e3eec03a9e861824a66640a1f06ac3772e5019bedef22ad670ff101bf0fb329e",
+          "src/csv_workbench/structured_value_ui.py": "b99d73225df155278988ac5174c64e516be2c78397dc8c45b8c3f55e37fbbb54",
+          "src/csv_workbench/text_formats.py": "e9fbdb27343d28becdc074d783cfd3b6d0db55c03745da0c706e49dbca5135b8",
+          "src/csv_workbench/transform_ui.py": "6343d05ec3b987dc90e7072e82c11e862cf2ea16b9563049f2e8bc652f9362c3",
+          "src/csv_workbench/transforms.py": "310a6e0969faf4844beb858bdeab1e93041d9c66608f5cc39162043d0ea7d342",
+          "src/csv_workbench/ui.py": "d37b2f67e94efb163d7d72d233426ab6bdaf981acd652da111883ba726e703fc",
+          "src/csv_workbench/validation.py": "ef4d3b79d547ebf6f61aacfc70114098f2e88d2d4264991741334bc3333f125e",
+          "src/csv_workbench/wide.py": "88e6f8d7de8232d8e9c70f3849b5b6f19e9c4d33017d5fda668c02e3e90ed1be"
+        },
+        "code_unchanged_during_run": true
+      },
+      "raw_result_sha256": "e36b9b79ae045b669d8b56769ca6255203a00cc916869df43f967bc121ae0086",
+      "raw_result_path": "build/transforms/smoke-normal/results.json",
+      "all_full_source_and_manifest_sha256_unchanged": true,
+      "fixtures": [
+        {
+          "profile": "narrow",
+          "rows": 10000,
+          "bytes": 487075,
+          "sha256": "9fe884899959e8e7f27ef938627c474c14918b6ef54084e7a6031ebd7d3fb253",
+          "generation_seconds_for_both_profiles": 0.024337625000043772,
+          "payload_bytes": 0,
+          "manifest_sha256": "ef8cea062e93e5f2190ce9e0415cbea9172de042a975a7954d63f6f4eda08bd6",
+          "full_source_sha256_before": "9fe884899959e8e7f27ef938627c474c14918b6ef54084e7a6031ebd7d3fb253",
+          "full_source_sha256_after": "9fe884899959e8e7f27ef938627c474c14918b6ef54084e7a6031ebd7d3fb253",
+          "manifest_sha256_after": "ef8cea062e93e5f2190ce9e0415cbea9172de042a975a7954d63f6f4eda08bd6"
+        },
+        {
+          "profile": "wide",
+          "rows": 10000,
+          "bytes": 3077085,
+          "sha256": "e0000440098549b7447db141bc815841e509b0686bad263dae01dc6cc484966c",
+          "generation_seconds_for_both_profiles": 0.024485042013111524,
+          "payload_bytes": 256,
+          "manifest_sha256": "b27eaba3673c9f45692ae9a0f272be0f1a324e5501fc4f9f4093f09f676e76f3",
+          "full_source_sha256_before": "e0000440098549b7447db141bc815841e509b0686bad263dae01dc6cc484966c",
+          "full_source_sha256_after": "e0000440098549b7447db141bc815841e509b0686bad263dae01dc6cc484966c",
+          "manifest_sha256_after": "b27eaba3673c9f45692ae9a0f272be0f1a324e5501fc4f9f4093f09f676e76f3"
+        }
+      ],
+      "results": [
+        {
+          "rows": 10000,
+          "case": "narrow-upper-bucket",
+          "prepared_storage": {
+            "kind": "parquet",
+            "filename": "view.parquet"
+          },
+          "native_wide_preparation": [],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 5002,
+          "verified_complete_actual_staged_changes": 5002,
+          "verified_history_snapshot_entries": {
+            "before": 33,
+            "undo": 33,
+            "after": 5027,
+            "redo": 5027
+          },
+          "verified_preserved_original_physical_history_entries": 33,
+          "verified_actual_new_generation_patch_entries": 5002,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": false,
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        },
+        {
+          "rows": 10000,
+          "case": "narrow-null-to-empty",
+          "prepared_storage": {
+            "kind": "parquet",
+            "filename": "view.parquet"
+          },
+          "native_wide_preparation": [],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 5002,
+          "verified_complete_actual_staged_changes": 5,
+          "verified_history_snapshot_entries": {
+            "before": 33,
+            "undo": 33,
+            "after": 35,
+            "redo": 35
+          },
+          "verified_preserved_original_physical_history_entries": 33,
+          "verified_actual_new_generation_patch_entries": 5,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": false,
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        },
+        {
+          "rows": 10000,
+          "case": "wide-literal-suffix",
+          "prepared_storage": {
+            "kind": "parquet",
+            "filename": "view.parquet"
+          },
+          "native_wide_preparation": [],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 5002,
+          "verified_complete_actual_staged_changes": 5001,
+          "verified_history_snapshot_entries": {
+            "before": 39,
+            "undo": 39,
+            "after": 5035,
+            "redo": 5035
+          },
+          "verified_preserved_original_physical_history_entries": 39,
+          "verified_actual_new_generation_patch_entries": 5001,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": false,
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        },
+        {
+          "rows": 10000,
+          "case": "wide-range-strip",
+          "prepared_storage": {
+            "kind": "parquet",
+            "filename": "view.parquet"
+          },
+          "native_wide_preparation": [],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 4608,
+          "verified_complete_actual_staged_changes": 4,
+          "verified_history_snapshot_entries": {
+            "before": 39,
+            "undo": 39,
+            "after": 39,
+            "redo": 39
+          },
+          "verified_preserved_original_physical_history_entries": 39,
+          "verified_actual_new_generation_patch_entries": 4,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": false,
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        },
+        {
+          "rows": 10000,
+          "case": "cancel-target-scan",
+          "prepared_storage": {
+            "kind": "parquet",
+            "filename": "view.parquet"
+          },
+          "native_wide_preparation": [],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 5002,
+          "verified_complete_actual_staged_changes": 5001,
+          "verified_history_snapshot_entries": {
+            "before": 39,
+            "undo": 39,
+            "after": 5035,
+            "redo": 5035
+          },
+          "verified_preserved_original_physical_history_entries": 39,
+          "verified_actual_new_generation_patch_entries": 5001,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": true,
+          "cancellation": {
+            "seconds_until_cancel_request": 0.12904566699580755,
+            "coordinated_boundary_to_future_resolution_seconds": 0.0017163330048788339,
+            "latency_interpretation": "cooperative request at observed real-work boundary; not unpaused native query/COPY cancellation latency",
+            "proof": {
+              "phase": "target scan after actual transformed rows",
+              "actual_consumed_target_rows": 200
+            },
+            "retained_failed_future_during_cleanup_navigation_and_retry": true,
+            "caller_snapshot_unchanged": true,
+            "actual_SQLite_transaction_rollback_verified": true,
+            "owned_scratch_cleanup_verified_before_retry": true,
+            "source_stat_revision_unchanged_before_retry": true,
+            "navigation_verified": true,
+            "complete_real_retry_included_in_sampled_resources": true
+          },
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        },
+        {
+          "rows": 10000,
+          "case": "cancel-history-apply",
+          "prepared_storage": {
+            "kind": "parquet",
+            "filename": "view.parquet"
+          },
+          "native_wide_preparation": [],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 5002,
+          "verified_complete_actual_staged_changes": 5002,
+          "verified_history_snapshot_entries": {
+            "before": 33,
+            "undo": 33,
+            "after": 5027,
+            "redo": 5027
+          },
+          "verified_preserved_original_physical_history_entries": 33,
+          "verified_actual_new_generation_patch_entries": 5002,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": true,
+          "cancellation": {
+            "seconds_until_cancel_request": 0.1440452499955427,
+            "coordinated_boundary_to_future_resolution_seconds": 0.000789042009273544,
+            "latency_interpretation": "cooperative request at observed real-work boundary; not unpaused native query/COPY cancellation latency",
+            "proof": {
+              "phase": "SQLite application after real first 2048-input INSERT batch",
+              "actual_uncommitted_patch_population_increase": 2048,
+              "actual_consumed_change_inputs": 2048,
+              "writer_uses_caller_store": false
+            },
+            "retained_failed_future_during_cleanup_navigation_and_retry": true,
+            "caller_snapshot_unchanged": true,
+            "actual_SQLite_transaction_rollback_verified": true,
+            "owned_scratch_cleanup_verified_before_retry": true,
+            "source_stat_revision_unchanged_before_retry": true,
+            "navigation_verified": true,
+            "complete_real_retry_included_in_sampled_resources": true
+          },
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        }
+      ]
+    },
+    "smoke-forced": {
+      "started_utc": "2026-12-30T05:27:04.501284+00:00",
+      "finished_utc": "2026-12-30T05:27:09.638314+00:00",
+      "command": [
+        "scripts/benchmark_transforms.py",
+        "--root",
+        "build/transforms/smoke-forced",
+        "--sizes",
+        "10000",
+        "--cancel",
+        "--force-wide"
+      ],
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "python": "3.12.13 (main, Jun 11 2026, 03:55:21) [Clang 22.1.3 ]",
+      "duckdb": "1.5.6",
+      "polars": "1.44.2",
+      "forced_wide_for_smoke": true,
+      "provenance": {
+        "code_sha256_before": {
+          "scripts/benchmark_transforms.py": "38cb243fb5590f70ac4c8762f2800553172850a3691a79ba10ef547cff999929",
+          "scripts/benchmark_typed_sort.py": "b7bdf7b9c0c45de33615e2ccfaeffa2ce10d461e6bc7b8951defae062edde1b8",
+          "scripts/benchmark_search.py": "43239af4b2bd8319e4da14c8db41f9162dbce85410e62e06e439b5a78e15e49d",
+          "scripts/benchmark_paste.py": "9379cc2f0b42470aef10182229d6fcc81102842689a437a7b2cb20a8d1c8942a",
+          "src/csv_workbench/__init__.py": "1df8d53aba539e667ec551426125665f9d045da050789b5e5071be3c3ea242cf",
+          "src/csv_workbench/accessibility.py": "f463f86dbf166386b3a42fb6bf466730fa151718cd195033cd7c66813e5bb6f6",
+          "src/csv_workbench/accessibility_smoke.py": "dea043a6c5eda4a636b7f75c91a03642b323136ff5d432303761f5c4fa95dd10",
+          "src/csv_workbench/aggregate.py": "39bb4a4b02ee3139bcfa3168201d49cc4ed50ed59acf2d881d0f7d603be48e03",
+          "src/csv_workbench/app_diagnostics.py": "8b507c9cc0a6f2780b0521901884e157dd42a1268f812da5d4ba6b9f571cc193",
+          "src/csv_workbench/change_review.py": "717bd1337fb38f2ce14c8bb5952f8e9b8c2663146bc4d3a4691a1b2371e865e6",
+          "src/csv_workbench/change_review_ui.py": "50bf4761dab516dc54ffe9dd731bce8d6849f7d8fbfa78f612946f00bdc8cc6a",
+          "src/csv_workbench/column_profile.py": "9ddadc3b85d89f8b7a69993804ecb72fb896db48be87000a3a394189225db108",
+          "src/csv_workbench/column_values.py": "3c17b381ad4adbc07c368fdb1524b494e5b3abed28902c4bf1d9d4bdc75d5158",
+          "src/csv_workbench/column_values_ui.py": "4d4d25e6a99fe4ffa7176434f6492570869c9d741c07aec604140339e5f145b8",
+          "src/csv_workbench/compare.py": "d34d58701c30cbbb7c676ff6fa25f6d116ec9d36672fe57cfb2679a28b7a0149",
+          "src/csv_workbench/completion.py": "9153d4b81515f9b9afa952c20c8eff24214fae806434e8a3effe3e7d0a6cf11a",
+          "src/csv_workbench/completion_ui.py": "c3774014b4b4418aaba27890b945e80c9a67956dff49b9403c5336fa6c946210",
+          "src/csv_workbench/core.py": "8455aab35a0958c3febc3ff2c6133762045851e3d7397ed2e805f0fc14195cfc",
+          "src/csv_workbench/csv_cache.py": "72ada8ab4f0023a30c0aaa612464c3ab7f0d3a9a216086eb4031404c2f4651ae",
+          "src/csv_workbench/csv_lines.py": "3c9ea65a327ef92bf09a792e548e2166bca7d2af557dbe7f7c4fe7ec9ad6c917",
+          "src/csv_workbench/edits.py": "a99a331bc413795518aba150647b71daa177d21b4155383877fe679cf5675d78",
+          "src/csv_workbench/filter_ops.py": "2f3e4c892d1f116210c5ba4084191ef99df2817d7e502e995eea9d8a10662e00",
+          "src/csv_workbench/keyboard_trace.py": "11d4d3dbdf990eaf8bf86b1b41d0b8974306d55981de4857ad352e0a294417da",
+          "src/csv_workbench/main.py": "10c5078b1d7b9368195ed1c3291de12379d5d4e2f0bebfddac0e6aecd2ebd972",
+          "src/csv_workbench/operator_filter_ui.py": "7c26890c367d10df85457e2af3780bfda10ab538f2631f16f1f9ab23eb8c2be7",
+          "src/csv_workbench/paste.py": "0d972c52ebc524f9ee156d7722835537efe301dab1121093ea2a2ff824a83042",
+          "src/csv_workbench/paste_ui.py": "fb6b8bbfa44795a9aebf8326316fa6447230dfe671efe6ac1f5a2095e2143552",
+          "src/csv_workbench/presets.py": "c2d8a3b9d353617b27ccff73a0e7a3bad44620b330eeb8da7f4f63d700eaf194",
+          "src/csv_workbench/profile_numbers.py": "df651aa0992f56e3f1d5a2f93d24418bc3beb132c72e98247dc4e4cd5b7123ad",
+          "src/csv_workbench/profile_ui.py": "8b7aee5bffa9d2f3c0d448077e44be9ec90bd8485af5ea452bc90606124a1f40",
+          "src/csv_workbench/recent.py": "9ab4cfc76bcda51c8863dbf03664cf5947c0e9d52c5c530953f1d77e3e82e148",
+          "src/csv_workbench/record_ui.py": "557a9f84561892a42b99b663564c09b8a1f655ad495b3bdce9f4abdd8b6207ea",
+          "src/csv_workbench/recovery.py": "f5a4282a8024a58017781539cacae45d0d0551b30e065b367cab00ef329ce0db",
+          "src/csv_workbench/reload.py": "f285f1067c01a4d9cc4cfb4c45ace4dd08e2bf722a21b80e5fbc527faadc1629",
+          "src/csv_workbench/replace.py": "a999ac8eb45ab1ed940beb4d31aedf210573a3d4e941f177cc215124f1245f01",
+          "src/csv_workbench/search.py": "cadfb12eabd112c9b128d2dd9606b1fecc930e0aad049facb5d9edff1b0aa62e",
+          "src/csv_workbench/search_ui.py": "8810e4c1f8d5d311542047a5dbc0fe6c4cedbc214497ff13d35e68c9d1ae1edc",
+          "src/csv_workbench/search_worker.py": "897223aca54d887b0ae2eb784c7b73d679484155f882fa5b65f392ffa339751f",
+          "src/csv_workbench/selection_range.py": "e26bcfb9c2caa4c298c45cec53a2ceb61e80895ee6bd33413008393a0f536740",
+          "src/csv_workbench/session.py": "5129ef0e50ae1cf85b52d446a73b0c04f6e5ebaf83136d9edee8d75b343b6ab5",
+          "src/csv_workbench/sort_types.py": "58bf7191a9c038ed0e4fe9b1368291c883042a0694504ce59ce32ab4fd066a1c",
+          "src/csv_workbench/sql_completion.py": "faac155f0eb4d75e4dfcd8698d3f947073a64cbdbab6f99d836182a70015d8f7",
+          "src/csv_workbench/sql_editor_ui.py": "b6749ef1854dc86c2e9364b85862dadecc825605fe5d13731daed5549fc0512b",
+          "src/csv_workbench/sql_history.py": "d8d28877bbbba92c5eab5b4fc9135771f1dd9370b57393376c4e4195e43d7a00",
+          "src/csv_workbench/sql_results.py": "3da0281b7fb3067954305e68aa7b8d4351b688bf73d8f67b70910ec954db64c2",
+          "src/csv_workbench/sql_results_ui.py": "24f373a7e972afc97e5656828c755176c3cc19331a2071dcb3aa395d2c4ad599",
+          "src/csv_workbench/sql_sort.py": "b5c99ee0e6cbfce76aea42e75a2211fc8dd800423cdb7b38052dc7f95f5e3f95",
+          "src/csv_workbench/sql_source.py": "1cbbcd9e4c3c829a7453edc01fb3ccab788ab942147a0ad6e97a15b6045bc3d1",
+          "src/csv_workbench/structured_value.py": "e3eec03a9e861824a66640a1f06ac3772e5019bedef22ad670ff101bf0fb329e",
+          "src/csv_workbench/structured_value_ui.py": "b99d73225df155278988ac5174c64e516be2c78397dc8c45b8c3f55e37fbbb54",
+          "src/csv_workbench/text_formats.py": "e9fbdb27343d28becdc074d783cfd3b6d0db55c03745da0c706e49dbca5135b8",
+          "src/csv_workbench/transform_ui.py": "6343d05ec3b987dc90e7072e82c11e862cf2ea16b9563049f2e8bc652f9362c3",
+          "src/csv_workbench/transforms.py": "310a6e0969faf4844beb858bdeab1e93041d9c66608f5cc39162043d0ea7d342",
+          "src/csv_workbench/ui.py": "d37b2f67e94efb163d7d72d233426ab6bdaf981acd652da111883ba726e703fc",
+          "src/csv_workbench/validation.py": "ef4d3b79d547ebf6f61aacfc70114098f2e88d2d4264991741334bc3333f125e",
+          "src/csv_workbench/wide.py": "88e6f8d7de8232d8e9c70f3849b5b6f19e9c4d33017d5fda668c02e3e90ed1be"
+        },
+        "git_head": "87e469aa622cbd12c133e0cfc51f0e7e82ad02b5",
+        "git_head_scope": "checkout base commit; frozen runtime/harness/support hashes identify uncommitted implementation",
+        "code_sha256_after": {
+          "scripts/benchmark_transforms.py": "38cb243fb5590f70ac4c8762f2800553172850a3691a79ba10ef547cff999929",
+          "scripts/benchmark_typed_sort.py": "b7bdf7b9c0c45de33615e2ccfaeffa2ce10d461e6bc7b8951defae062edde1b8",
+          "scripts/benchmark_search.py": "43239af4b2bd8319e4da14c8db41f9162dbce85410e62e06e439b5a78e15e49d",
+          "scripts/benchmark_paste.py": "9379cc2f0b42470aef10182229d6fcc81102842689a437a7b2cb20a8d1c8942a",
+          "src/csv_workbench/__init__.py": "1df8d53aba539e667ec551426125665f9d045da050789b5e5071be3c3ea242cf",
+          "src/csv_workbench/accessibility.py": "f463f86dbf166386b3a42fb6bf466730fa151718cd195033cd7c66813e5bb6f6",
+          "src/csv_workbench/accessibility_smoke.py": "dea043a6c5eda4a636b7f75c91a03642b323136ff5d432303761f5c4fa95dd10",
+          "src/csv_workbench/aggregate.py": "39bb4a4b02ee3139bcfa3168201d49cc4ed50ed59acf2d881d0f7d603be48e03",
+          "src/csv_workbench/app_diagnostics.py": "8b507c9cc0a6f2780b0521901884e157dd42a1268f812da5d4ba6b9f571cc193",
+          "src/csv_workbench/change_review.py": "717bd1337fb38f2ce14c8bb5952f8e9b8c2663146bc4d3a4691a1b2371e865e6",
+          "src/csv_workbench/change_review_ui.py": "50bf4761dab516dc54ffe9dd731bce8d6849f7d8fbfa78f612946f00bdc8cc6a",
+          "src/csv_workbench/column_profile.py": "9ddadc3b85d89f8b7a69993804ecb72fb896db48be87000a3a394189225db108",
+          "src/csv_workbench/column_values.py": "3c17b381ad4adbc07c368fdb1524b494e5b3abed28902c4bf1d9d4bdc75d5158",
+          "src/csv_workbench/column_values_ui.py": "4d4d25e6a99fe4ffa7176434f6492570869c9d741c07aec604140339e5f145b8",
+          "src/csv_workbench/compare.py": "d34d58701c30cbbb7c676ff6fa25f6d116ec9d36672fe57cfb2679a28b7a0149",
+          "src/csv_workbench/completion.py": "9153d4b81515f9b9afa952c20c8eff24214fae806434e8a3effe3e7d0a6cf11a",
+          "src/csv_workbench/completion_ui.py": "c3774014b4b4418aaba27890b945e80c9a67956dff49b9403c5336fa6c946210",
+          "src/csv_workbench/core.py": "8455aab35a0958c3febc3ff2c6133762045851e3d7397ed2e805f0fc14195cfc",
+          "src/csv_workbench/csv_cache.py": "72ada8ab4f0023a30c0aaa612464c3ab7f0d3a9a216086eb4031404c2f4651ae",
+          "src/csv_workbench/csv_lines.py": "3c9ea65a327ef92bf09a792e548e2166bca7d2af557dbe7f7c4fe7ec9ad6c917",
+          "src/csv_workbench/edits.py": "a99a331bc413795518aba150647b71daa177d21b4155383877fe679cf5675d78",
+          "src/csv_workbench/filter_ops.py": "2f3e4c892d1f116210c5ba4084191ef99df2817d7e502e995eea9d8a10662e00",
+          "src/csv_workbench/keyboard_trace.py": "11d4d3dbdf990eaf8bf86b1b41d0b8974306d55981de4857ad352e0a294417da",
+          "src/csv_workbench/main.py": "10c5078b1d7b9368195ed1c3291de12379d5d4e2f0bebfddac0e6aecd2ebd972",
+          "src/csv_workbench/operator_filter_ui.py": "7c26890c367d10df85457e2af3780bfda10ab538f2631f16f1f9ab23eb8c2be7",
+          "src/csv_workbench/paste.py": "0d972c52ebc524f9ee156d7722835537efe301dab1121093ea2a2ff824a83042",
+          "src/csv_workbench/paste_ui.py": "fb6b8bbfa44795a9aebf8326316fa6447230dfe671efe6ac1f5a2095e2143552",
+          "src/csv_workbench/presets.py": "c2d8a3b9d353617b27ccff73a0e7a3bad44620b330eeb8da7f4f63d700eaf194",
+          "src/csv_workbench/profile_numbers.py": "df651aa0992f56e3f1d5a2f93d24418bc3beb132c72e98247dc4e4cd5b7123ad",
+          "src/csv_workbench/profile_ui.py": "8b7aee5bffa9d2f3c0d448077e44be9ec90bd8485af5ea452bc90606124a1f40",
+          "src/csv_workbench/recent.py": "9ab4cfc76bcda51c8863dbf03664cf5947c0e9d52c5c530953f1d77e3e82e148",
+          "src/csv_workbench/record_ui.py": "557a9f84561892a42b99b663564c09b8a1f655ad495b3bdce9f4abdd8b6207ea",
+          "src/csv_workbench/recovery.py": "f5a4282a8024a58017781539cacae45d0d0551b30e065b367cab00ef329ce0db",
+          "src/csv_workbench/reload.py": "f285f1067c01a4d9cc4cfb4c45ace4dd08e2bf722a21b80e5fbc527faadc1629",
+          "src/csv_workbench/replace.py": "a999ac8eb45ab1ed940beb4d31aedf210573a3d4e941f177cc215124f1245f01",
+          "src/csv_workbench/search.py": "cadfb12eabd112c9b128d2dd9606b1fecc930e0aad049facb5d9edff1b0aa62e",
+          "src/csv_workbench/search_ui.py": "8810e4c1f8d5d311542047a5dbc0fe6c4cedbc214497ff13d35e68c9d1ae1edc",
+          "src/csv_workbench/search_worker.py": "897223aca54d887b0ae2eb784c7b73d679484155f882fa5b65f392ffa339751f",
+          "src/csv_workbench/selection_range.py": "e26bcfb9c2caa4c298c45cec53a2ceb61e80895ee6bd33413008393a0f536740",
+          "src/csv_workbench/session.py": "5129ef0e50ae1cf85b52d446a73b0c04f6e5ebaf83136d9edee8d75b343b6ab5",
+          "src/csv_workbench/sort_types.py": "58bf7191a9c038ed0e4fe9b1368291c883042a0694504ce59ce32ab4fd066a1c",
+          "src/csv_workbench/sql_completion.py": "faac155f0eb4d75e4dfcd8698d3f947073a64cbdbab6f99d836182a70015d8f7",
+          "src/csv_workbench/sql_editor_ui.py": "b6749ef1854dc86c2e9364b85862dadecc825605fe5d13731daed5549fc0512b",
+          "src/csv_workbench/sql_history.py": "d8d28877bbbba92c5eab5b4fc9135771f1dd9370b57393376c4e4195e43d7a00",
+          "src/csv_workbench/sql_results.py": "3da0281b7fb3067954305e68aa7b8d4351b688bf73d8f67b70910ec954db64c2",
+          "src/csv_workbench/sql_results_ui.py": "24f373a7e972afc97e5656828c755176c3cc19331a2071dcb3aa395d2c4ad599",
+          "src/csv_workbench/sql_sort.py": "b5c99ee0e6cbfce76aea42e75a2211fc8dd800423cdb7b38052dc7f95f5e3f95",
+          "src/csv_workbench/sql_source.py": "1cbbcd9e4c3c829a7453edc01fb3ccab788ab942147a0ad6e97a15b6045bc3d1",
+          "src/csv_workbench/structured_value.py": "e3eec03a9e861824a66640a1f06ac3772e5019bedef22ad670ff101bf0fb329e",
+          "src/csv_workbench/structured_value_ui.py": "b99d73225df155278988ac5174c64e516be2c78397dc8c45b8c3f55e37fbbb54",
+          "src/csv_workbench/text_formats.py": "e9fbdb27343d28becdc074d783cfd3b6d0db55c03745da0c706e49dbca5135b8",
+          "src/csv_workbench/transform_ui.py": "6343d05ec3b987dc90e7072e82c11e862cf2ea16b9563049f2e8bc652f9362c3",
+          "src/csv_workbench/transforms.py": "310a6e0969faf4844beb858bdeab1e93041d9c66608f5cc39162043d0ea7d342",
+          "src/csv_workbench/ui.py": "d37b2f67e94efb163d7d72d233426ab6bdaf981acd652da111883ba726e703fc",
+          "src/csv_workbench/validation.py": "ef4d3b79d547ebf6f61aacfc70114098f2e88d2d4264991741334bc3333f125e",
+          "src/csv_workbench/wide.py": "88e6f8d7de8232d8e9c70f3849b5b6f19e9c4d33017d5fda668c02e3e90ed1be"
+        },
+        "code_unchanged_during_run": true
+      },
+      "raw_result_sha256": "df80c298d56703d38eaf9120a5d5573100ea7c08040a2da1bdd7e178483966f8",
+      "raw_result_path": "build/transforms/smoke-forced/results.json",
+      "all_full_source_and_manifest_sha256_unchanged": true,
+      "fixtures": [
+        {
+          "profile": "narrow",
+          "rows": 10000,
+          "bytes": 487075,
+          "sha256": "9fe884899959e8e7f27ef938627c474c14918b6ef54084e7a6031ebd7d3fb253",
+          "generation_seconds_for_both_profiles": 0.02378129100543447,
+          "payload_bytes": 0,
+          "manifest_sha256": "085be2183f66e86475afa13fcf5e04de2c0f5236a6293202ab979cd5380735d0",
+          "full_source_sha256_before": "9fe884899959e8e7f27ef938627c474c14918b6ef54084e7a6031ebd7d3fb253",
+          "full_source_sha256_after": "9fe884899959e8e7f27ef938627c474c14918b6ef54084e7a6031ebd7d3fb253",
+          "manifest_sha256_after": "085be2183f66e86475afa13fcf5e04de2c0f5236a6293202ab979cd5380735d0"
+        },
+        {
+          "profile": "wide",
+          "rows": 10000,
+          "bytes": 3077085,
+          "sha256": "e0000440098549b7447db141bc815841e509b0686bad263dae01dc6cc484966c",
+          "generation_seconds_for_both_profiles": 0.023929000002681278,
+          "payload_bytes": 256,
+          "manifest_sha256": "6b415dbd5b9de65327f6fd1fd56c6a7ee755f2ca0a301960aec3081ab5e766c6",
+          "full_source_sha256_before": "e0000440098549b7447db141bc815841e509b0686bad263dae01dc6cc484966c",
+          "full_source_sha256_after": "e0000440098549b7447db141bc815841e509b0686bad263dae01dc6cc484966c",
+          "manifest_sha256_after": "6b415dbd5b9de65327f6fd1fd56c6a7ee755f2ca0a301960aec3081ab5e766c6"
+        }
+      ],
+      "results": [
+        {
+          "rows": 10000,
+          "case": "narrow-upper-bucket",
+          "prepared_storage": {
+            "kind": "native-wide-sqlite",
+            "filename": "view.sqlite",
+            "headers": [
+              "bucket"
+            ],
+            "identified": true,
+            "rowidname": "__csv_source_row",
+            "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+          },
+          "native_wide_preparation": [
+            {
+              "elapsed_before_native_entry_seconds": 0.005584458995144814,
+              "native_wide_materialization_seconds": 0.0912669579993235,
+              "interpretation": "pre-entry elapsed includes setup and any failed DuckDB attempt; not an isolated failed-engine timer"
+            }
+          ],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 5002,
+          "verified_complete_actual_staged_changes": 5002,
+          "verified_history_snapshot_entries": {
+            "before": 33,
+            "undo": 33,
+            "after": 5027,
+            "redo": 5027
+          },
+          "verified_preserved_original_physical_history_entries": 33,
+          "verified_actual_new_generation_patch_entries": 5002,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": false,
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        },
+        {
+          "rows": 10000,
+          "case": "narrow-null-to-empty",
+          "prepared_storage": {
+            "kind": "native-wide-sqlite",
+            "filename": "view.sqlite",
+            "headers": [
+              "number",
+              "date"
+            ],
+            "identified": true,
+            "rowidname": "__csv_source_row",
+            "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+          },
+          "native_wide_preparation": [
+            {
+              "elapsed_before_native_entry_seconds": 0.005857916999957524,
+              "native_wide_materialization_seconds": 0.09566591700422578,
+              "interpretation": "pre-entry elapsed includes setup and any failed DuckDB attempt; not an isolated failed-engine timer"
+            }
+          ],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 5002,
+          "verified_complete_actual_staged_changes": 5,
+          "verified_history_snapshot_entries": {
+            "before": 33,
+            "undo": 33,
+            "after": 35,
+            "redo": 35
+          },
+          "verified_preserved_original_physical_history_entries": 33,
+          "verified_actual_new_generation_patch_entries": 5,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": false,
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        },
+        {
+          "rows": 10000,
+          "case": "wide-literal-suffix",
+          "prepared_storage": {
+            "kind": "native-wide-sqlite",
+            "filename": "view.sqlite",
+            "headers": [
+              "payload"
+            ],
+            "identified": true,
+            "rowidname": "__csv_source_row",
+            "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+          },
+          "native_wide_preparation": [
+            {
+              "elapsed_before_native_entry_seconds": 0.007471166012692265,
+              "native_wide_materialization_seconds": 0.1380027919949498,
+              "interpretation": "pre-entry elapsed includes setup and any failed DuckDB attempt; not an isolated failed-engine timer"
+            }
+          ],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 5002,
+          "verified_complete_actual_staged_changes": 5001,
+          "verified_history_snapshot_entries": {
+            "before": 39,
+            "undo": 39,
+            "after": 5035,
+            "redo": 5035
+          },
+          "verified_preserved_original_physical_history_entries": 39,
+          "verified_actual_new_generation_patch_entries": 5001,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": false,
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        },
+        {
+          "rows": 10000,
+          "case": "wide-range-strip",
+          "prepared_storage": {
+            "kind": "native-wide-sqlite",
+            "filename": "view.sqlite",
+            "headers": [
+              "payload",
+              "bucket"
+            ],
+            "identified": true,
+            "rowidname": "__csv_source_row",
+            "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+          },
+          "native_wide_preparation": [
+            {
+              "elapsed_before_native_entry_seconds": 0.008872666992829181,
+              "native_wide_materialization_seconds": 0.17423708300339058,
+              "interpretation": "pre-entry elapsed includes setup and any failed DuckDB attempt; not an isolated failed-engine timer"
+            }
+          ],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 4608,
+          "verified_complete_actual_staged_changes": 4,
+          "verified_history_snapshot_entries": {
+            "before": 39,
+            "undo": 39,
+            "after": 39,
+            "redo": 39
+          },
+          "verified_preserved_original_physical_history_entries": 39,
+          "verified_actual_new_generation_patch_entries": 4,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": false,
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        },
+        {
+          "rows": 10000,
+          "case": "cancel-target-scan",
+          "prepared_storage": {
+            "kind": "native-wide-sqlite",
+            "filename": "view.sqlite",
+            "headers": [
+              "payload"
+            ],
+            "identified": true,
+            "rowidname": "__csv_source_row",
+            "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+          },
+          "native_wide_preparation": [
+            {
+              "elapsed_before_native_entry_seconds": 0.010968832997605205,
+              "native_wide_materialization_seconds": 0.12373837499762885,
+              "interpretation": "pre-entry elapsed includes setup and any failed DuckDB attempt; not an isolated failed-engine timer"
+            }
+          ],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 5002,
+          "verified_complete_actual_staged_changes": 5001,
+          "verified_history_snapshot_entries": {
+            "before": 39,
+            "undo": 39,
+            "after": 5035,
+            "redo": 5035
+          },
+          "verified_preserved_original_physical_history_entries": 39,
+          "verified_actual_new_generation_patch_entries": 5001,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": true,
+          "cancellation": {
+            "seconds_until_cancel_request": 0.23420483400695957,
+            "coordinated_boundary_to_future_resolution_seconds": 0.0009577079908922315,
+            "latency_interpretation": "cooperative request at observed real-work boundary; not unpaused native query/COPY cancellation latency",
+            "proof": {
+              "phase": "target scan after actual transformed rows",
+              "actual_consumed_target_rows": 200
+            },
+            "retained_failed_future_during_cleanup_navigation_and_retry": true,
+            "caller_snapshot_unchanged": true,
+            "actual_SQLite_transaction_rollback_verified": true,
+            "owned_scratch_cleanup_verified_before_retry": true,
+            "source_stat_revision_unchanged_before_retry": true,
+            "navigation_verified": true,
+            "complete_real_retry_included_in_sampled_resources": true
+          },
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        },
+        {
+          "rows": 10000,
+          "case": "cancel-history-apply",
+          "prepared_storage": {
+            "kind": "native-wide-sqlite",
+            "filename": "view.sqlite",
+            "headers": [
+              "bucket"
+            ],
+            "identified": true,
+            "rowidname": "__csv_source_row",
+            "sqlite_sidecar_check": "no nonempty WAL/SHM/rollback journal at retention"
+          },
+          "native_wide_preparation": [
+            {
+              "elapsed_before_native_entry_seconds": 0.008519041002728045,
+              "native_wide_materialization_seconds": 0.07459033399936743,
+              "interpretation": "pre-entry elapsed includes setup and any failed DuckDB attempt; not an isolated failed-engine timer"
+            }
+          ],
+          "verified_actual_prepared_view_rows": 5002,
+          "verified_complete_actual_target_ids_and_order": 5002,
+          "verified_complete_actual_staged_changes": 5002,
+          "verified_history_snapshot_entries": {
+            "before": 33,
+            "undo": 33,
+            "after": 5027,
+            "redo": 5027
+          },
+          "verified_preserved_original_physical_history_entries": 33,
+          "verified_actual_new_generation_patch_entries": 5002,
+          "verified_whole_saved_document_rows": 10000,
+          "full_prepared_original_identity_raw_value_order_verified": true,
+          "full_original_target_and_actual_disk_plan_verified": true,
+          "full_actual_DiskEdits_generations_undo_redo_verified": true,
+          "full_source_order_saved_csv_NULL_empty_Unicode_verified": true,
+          "cancellation_retry_full_oracle_verified": true,
+          "cancellation": {
+            "seconds_until_cancel_request": 0.20361641599447466,
+            "coordinated_boundary_to_future_resolution_seconds": 0.0008933750068536028,
+            "latency_interpretation": "cooperative request at observed real-work boundary; not unpaused native query/COPY cancellation latency",
+            "proof": {
+              "phase": "SQLite application after real first 2048-input INSERT batch",
+              "actual_uncommitted_patch_population_increase": 2048,
+              "actual_consumed_change_inputs": 2048,
+              "writer_uses_caller_store": false
+            },
+            "retained_failed_future_during_cleanup_navigation_and_retry": true,
+            "caller_snapshot_unchanged": true,
+            "actual_SQLite_transaction_rollback_verified": true,
+            "owned_scratch_cleanup_verified_before_retry": true,
+            "source_stat_revision_unchanged_before_retry": true,
+            "navigation_verified": true,
+            "complete_real_retry_included_in_sampled_resources": true
+          },
+          "caller_physical_generation_and_patch_counts_unchanged": true
+        }
+      ]
+    }
+  }
+}

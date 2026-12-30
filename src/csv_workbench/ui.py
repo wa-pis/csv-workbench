@@ -143,6 +143,7 @@ from csv_workbench.sql_history import (
     remove_query,
 )
 from csv_workbench.text_formats import clipboard_text
+from csv_workbench.transform_ui import TransformDialog
 from csv_workbench.validation import TYPES, cell_error, parse_rules, validate_csv_values
 
 ROOT_INDEX = QModelIndex()
@@ -641,6 +642,7 @@ class MainWindow(QMainWindow):
         self.range_job = None
         self.range_request = None
         self.paste_dialog = None
+        self.transform_dialog = None
         self.pending_paste = None
         self.review_job = None
         self.review_request = None
@@ -749,6 +751,8 @@ class MainWindow(QMainWindow):
             self.copy_as_menu.addAction(fmt, lambda fmt=fmt: self.copy_range(fmt))
         self.paste_action = edit_menu.addAction("Paste range", self.paste_range)
         self.paste_action.setShortcut(QKeySequence.StandardKey.Paste)
+        self.transform_action = edit_menu.addAction('Transform Cell Values…', self.transform_values)
+        self.transform_action.setEnabled(False)
         self.clear_action = edit_menu.addAction("Clear cells", self.clear_cells)
         self.clear_action.setShortcut(QKeySequence.StandardKey.Delete)
         self.null_action = edit_menu.addAction('Set NULL', self.clear_cells)
@@ -1122,11 +1126,14 @@ class MainWindow(QMainWindow):
         menu = QMenu(self)
         pin = None
         profile = None
+        transform = None
         sort_types = {}
         if section >= 0:
             name = self.model.headers[section]
             profile = menu.addAction('Column Profile…')
             profile.setEnabled(self.profile_action.isEnabled())
+            transform = menu.addAction('Transform Cell Values…')
+            transform.setEnabled(self.transform_action.isEnabled())
             pinned = name in self.selection.pinned_columns
             pin = menu.addAction("Unpin Column" if pinned else "Pin Column Left")
             types = menu.addMenu('Sort Values As')
@@ -1147,6 +1154,8 @@ class MainWindow(QMainWindow):
         action = menu.exec(header.viewport().mapToGlobal(point))
         if profile is not None and action == profile:
             self.show_column_profile(name)
+        elif transform is not None and action == transform:
+            self.transform_values(name)
         elif pin is not None and action == pin:
             pins = self.selection.pinned_columns
             pins = tuple(column for column in pins if column != name) if pinned else (*pins, name)
@@ -1686,6 +1695,8 @@ class MainWindow(QMainWindow):
         self.completion_delegate.dismiss()
         self.highlights.cancel()
         self.column_profile.stop()
+        if self.transform_dialog is not None:
+            self.transform_dialog.stop()
         if self.column_values_dialog is not None:
             self.column_values_dialog.cancel_search()
         self.keyboard_target = None
@@ -2534,6 +2545,45 @@ class MainWindow(QMainWindow):
             if self.paste_dialog is dialog:
                 self.paste_dialog = None
 
+    def transform_values(self, column=None):
+        if (not self.transform_action.isEnabled() or self.transform_dialog is not None
+                or self.paste_dialog is not None):
+            return
+        if not isinstance(column, str):
+            current = self.table.currentIndex()
+            column = (self.model.headers[current.column()] if current.isValid()
+                      else self.paste_columns()[0])
+        try:
+            dialog = TransformDialog(self, column)
+            self.transform_dialog = dialog
+            dialog.finished.connect(lambda result: self.finish_transform_dialog(dialog, result))
+            dialog.show()
+            self.update_status()
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, 'Transform Cell Values', str(exc))
+
+    def finish_transform_dialog(self, dialog, result):
+        handed_off = False
+        try:
+            if result == QDialog.DialogCode.Accepted and dialog.accepted_result is not None:
+                dialog.unchanged()
+                if not self.model.editable:
+                    raise ValueError('The CSV is busy. Prepare a new transformation when it is ready.')
+                # Reuse the complete first-page publication/rollback handoff. The
+                # transform creates no rows and leaves the allocator unchanged.
+                self.apply_paste(dialog.accepted_result, self.next_row_id)
+                handed_off = True
+        except (OSError, ValueError, RuntimeError) as exc:
+            QMessageBox.warning(self, 'Transformation not applied', str(exc))
+        finally:
+            if not handed_off and hasattr(dialog.accepted_result, 'close'):
+                dialog.accepted_result.close()
+            dialog.shutdown_document()
+            dialog.deleteLater()
+            if self.transform_dialog is dialog:
+                self.transform_dialog = None
+            self.update_status()
+
     def clear_cells(self):
         if self.model.virtual_range is not None:
             self.start_range_job("fill", span=self.model.virtual_range, value=None)
@@ -3203,13 +3253,16 @@ class MainWindow(QMainWindow):
         if self.pending_paste is not None:
             state, self.pending_paste = self.pending_paste, None
             self.model.edits = state['edits']
-            self.applied_edits = state['edits'].copy()
+            self.applied_edits = state['applied']
+            self.saved_edits = state['saved']
             self.history[:] = state['history']
             self.history_pos, self.clean_pos, self.next_row_id = state['positions']
             if self.result is not state['result'] and self.result is not None:
                 self.result.scratch.cleanup()
             self.result, self.has_more, self.identified = state['result'], state['more'], state['identified']
             self.model.replace(state['headers'], state['rows'], state['offset'], state['row_ids'])
+            if hasattr(state.get('batch'), 'close'):
+                state['batch'].close()
             self.checkpoint_recovery()
             return
         self.model.edits = self.applied_edits.copy()
@@ -3578,13 +3631,30 @@ class MainWindow(QMainWindow):
         if not self.model.editable or not len(batch):
             return
         self.pending_paste = {
+            'batch': batch,
             'next': next_row_id, 'edits': self.model.edits.copy(), 'history': self.history.copy(),
+            'applied': self.applied_edits.copy(),
+            'saved': self.saved_edits.copy() if self.saved_edits is not None else None,
             'positions': (self.history_pos, self.clean_pos, self.next_row_id),
             'headers': self.model.headers.copy(), 'rows': self.model.rows.copy(),
             'offset': self.model.offset, 'row_ids': self.model.row_ids.copy(),
             'result': self.result, 'more': self.has_more, 'identified': self.identified,
         }
         try:
+            if hasattr(batch, 'remap'):
+                # A transformation clones every existing edit generation in its
+                # worker. Rebase only small snapshot descriptors on the GUI
+                # thread so recovery still backs up one complete edit store.
+                if not batch.matches_before(self.model.edits):
+                    raise ValueError('The edit snapshot changed. Prepare a new transformation.')
+                self.model.edits = batch.remap(self.model.edits)
+                self.applied_edits = batch.remap(self.applied_edits)
+                if self.saved_edits is not None:
+                    self.saved_edits = batch.remap(self.saved_edits)
+                self.history[:] = [
+                    DiskBatch(batch.remap(item.before), batch.remap(item.after), len(item))
+                    for item in self.history
+                ]
             self.apply_replacement(batch)
             if self.view_job is None:
                 self.finish_paste()
@@ -3597,6 +3667,9 @@ class MainWindow(QMainWindow):
             self.next_row_id = self.pending_paste['next']
             self.applied_edits = self.model.edits.copy()
             self.checkpoint_recovery()
+            batch = self.pending_paste['batch']
+            if hasattr(batch, 'accept'):
+                batch.accept()
             self.pending_paste = None
 
     def open_replace(self):
@@ -4046,6 +4119,14 @@ class MainWindow(QMainWindow):
                     PastePreviewDialog.discard_late(future)
                     self.range_request = None
                 continue
+            if (name == 'range_job' and self.range_request is not None
+                    and self.range_request[0] == 'transform'):
+                if self.transform_dialog is not None:
+                    self.transform_dialog.collect(token, future)
+                else:
+                    TransformDialog.discard_late(future)
+                    self.range_request = None
+                continue
             if name in ("export_job", "save_job") or (name == "range_job" and self.range_request[0] == "export"):
                 self.write_destination = None
             restoring = name == "view_job" and self.restoring_workspace
@@ -4204,6 +4285,11 @@ class MainWindow(QMainWindow):
             action.setEnabled(can_edit and current)
         self.paste_action.setEnabled(can_edit and bool(self.model.headers)
                                      and (current or not self.model.rowCount()) and self.page_job is None)
+        self.transform_action.setEnabled(
+            can_edit and self.distinct is None and bool(self.model.headers)
+            and self.page_job is None and self.transform_dialog is None
+            and self.paste_dialog is None
+        )
         selected = self.table.selectionModel().hasSelection() or self.model.virtual_range is not None
         for action in (self.clear_action, self.null_action, self.empty_action, self.clone_action, self.delete_action):
             action.setEnabled(can_edit and selected)
@@ -4215,6 +4301,8 @@ class MainWindow(QMainWindow):
 
     def update_status(self):
         self.column_profile.sync()
+        if self.transform_dialog is not None:
+            self.transform_dialog.update_actions()
         def progress_for(job, label):
             if job is None:
                 return ""
@@ -4360,6 +4448,8 @@ class MainWindow(QMainWindow):
 
     def shutdown_document(self):
         self.column_profile.shutdown()
+        if self.transform_dialog is not None:
+            self.transform_dialog.reject()
         if self.paste_dialog is not None:
             self.paste_dialog.reject()
         self.source_poll.stop()
@@ -4391,6 +4481,14 @@ class MainWindow(QMainWindow):
                 if not future.cancelled() and future.exception() is None:
                     future.result()[0].close()
             self.review_job[1].add_done_callback(close_review)
+        if self.pending_paste is not None:
+            state, self.pending_paste = self.pending_paste, None
+            batch = state.get('batch')
+            if hasattr(batch, 'close'):
+                if self.view_job is not None:
+                    self.view_job[1].add_done_callback(lambda _future, owned=batch: owned.close())
+                else:
+                    batch.close()
         for child in self.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly):
             if hasattr(child, "shutdown_document"):
                 child.shutdown_document()

@@ -1,0 +1,21 @@
+{
+  "normalization": "Decode UTF-8, replace the repository absolute prefix /Users/agrudin/dev/csv-workbench/ with <repo>/, trim trailing line whitespace, preserve every line and end with one newline. Raw ignored files remain unchanged.",
+  "logs": [
+    {
+      "raw_local_path": "build/transforms/gates/full-source.txt",
+      "published_path": "source-full.txt",
+      "raw_bytes": 4617,
+      "raw_sha256": "79f638e8ee59a42cc9a56dbc28bd07320c683e725a6469c47c00a2cfdc6888e8",
+      "published_bytes": 4582,
+      "published_sha256": "67d88bd41c1a825d565f1c5dcd3d5a021d102d1881ba9a4e8be11e682bde7994"
+    },
+    {
+      "raw_local_path": "build/transforms/gates/source-smoke.txt",
+      "published_path": "source-smoke.txt",
+      "raw_bytes": 544,
+      "raw_sha256": "71bf2331ccbd28a58efe4371f964a1b3fc83c9f334b9b93effa4e3c1ae91d54b",
+      "published_bytes": 543,
+      "published_sha256": "2c3a00ecd4ccac1af9aed5cf3bdfaf630e79b7501bda9de164182752715af243"
+    }
+  ]
+}

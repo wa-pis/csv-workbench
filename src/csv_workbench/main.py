@@ -96,6 +96,8 @@ def _run(diagnostics) -> int:
         from csv_workbench.edits import NEW_ROW, DiskEdits
         from csv_workbench.paste import PasteData, encode_mime, parse_clipboard, preview_paste
         from csv_workbench.search import frozen_smoke
+        from csv_workbench.selection_range import VirtualRange
+        from csv_workbench.transforms import TransformSpec, preview_transform
 
         frozen_smoke()
         app.processEvents()
@@ -181,6 +183,52 @@ def _run(diagnostics) -> int:
                   "exact arithmetic, filters and bounded distributions", flush=True)
             plan.close()
             print("Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save", flush=True)
+            transform_selection = Selection(
+                sort_column="id", descending=True, visible_columns=("note", "hidden"),
+            )
+            transform = preview_transform(
+                paste_source, transform_selection, batch.after, ("note",), TransformSpec("upper"),
+            )
+            try:
+                if transform.cells != 2 or transform.scanned_rows != 3:
+                    return 1
+                uppercase = transform.prepare(batch.after)
+            finally:
+                transform.close()
+            if (len(uppercase) != 2 or uppercase.before.versions != batch.after.versions
+                    or len(uppercase.before) != len(batch.after)):
+                return 1
+            transform = preview_transform(
+                paste_source, transform_selection, uppercase.after, ("hidden",),
+                TransformSpec("null-to-empty"), span=VirtualRange(0, 0, ("hidden",)),
+            )
+            try:
+                if transform.cells != 1 or transform.scanned_rows != 1:
+                    return 1
+                null_conversion = transform.prepare(uppercase.after)
+            finally:
+                transform.close()
+            expected_uppercase = [
+                ("001", "OUTSIDE", "keep"), ("002", "ЁЖ\nLINE", "secret"), ("003", None, None),
+            ]
+            expected_converted = [*expected_uppercase[:2], ("003", None, "")]
+            for snapshot, expected_rows in (
+                (uppercase.before, [
+                    ("001", "outside", "keep"), ("002", "ёж\nline", "secret"), ("003", None, None),
+                ]),
+                (null_conversion.after, expected_converted),
+                (null_conversion.before, expected_uppercase),
+                (null_conversion.after, expected_converted),
+            ):
+                save_csv(paste_source, saved, snapshot, revision)
+                if read_page(saved, 0) != (["id", "note", "hidden"], expected_rows, False):
+                    return 1
+            if paste_source.read_bytes() != before_bytes:
+                return 1
+            null_conversion.close()
+            uppercase.close()
+            print("Verified transformation smoke: original sorted targets, Unicode edits, "
+                  "virtual range, NULL/empty, disk history and whole-document Save", flush=True)
             columns = [f"n{index}" for index in range(4000)]
             rows = [(key, None, "", *(["ёж"] * 3997)) for key in ("a", "b")]
             write_csv_records(columns, rows, source, CsvFormat(), Cancellation())

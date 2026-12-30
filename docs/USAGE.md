@@ -128,6 +128,24 @@ Use **Stop** or the main **Cancel** button to stop queued or running work, and *
 
 The [5/20-million-row profile report](../openspec/changes/archive/2026-12-30-profile-csv-columns/benchmarks.md) records the tested inputs, exact-result checks and resource limits. High-cardinality profiles use temporary disk. The engine's 512 MiB connection budget does not cap total application memory; a maximum-width field can also affect transient parsing and comparison memory.
 
+### Clean cell values with a preview
+
+Available in main / v0.3 development builds. Choose **Edit → Transform Cell Values…** or the same action from an ordinary or pinned CSV header. Choose visible columns across **all rows in the current view**, or use an existing full-view range. The initial all-row choice selects the current column. Ordinary buffered cell selection does not silently set row bounds. Filters, sorting, unsaved edits and added/deleted rows determine the original targets, including rows beyond the buffer; SQL and Unique results do not offer these document edits.
+
+Choose one operation:
+
+- Trim leading/trailing Unicode whitespace, convert to uppercase or convert to lowercase. Text operations preserve NULL and follow Unicode case expansion without locale rules, case folding or normalization.
+- Add a literal prefix/suffix, or remove one matching literal prefix/suffix. Matching is case-sensitive; no regex or escape interpretation is applied. These operations require nonempty text limited to **64 KiB of UTF-8**.
+- Convert exactly an empty string to NULL, or convert exactly NULL to an empty string. Literal `NULL` text and other values are preserved.
+
+Choose **Preview** to calculate the complete changed-cell count. The table shows at most **100 changed cells** in original view order. Long column/value labels are explicitly truncated to **1,024 characters**, with their original lengths; full values determine changes. NULL and empty remain distinct. Choose **Apply** to make the complete transformation one disk-backed Undo/Redo operation. An unchanged result adds no history entry. Filters/sorting may hide or move changed rows afterward; they never retarget cells halfway through the operation.
+
+Use **Stop**, the main **Cancel** action or close the dialog to cancel queued/running work. Cancellation or an obsolete source/edit/view/target rejects the pending operation. Other tabs remain usable. Changes stay in the document until **Save / Save As**, which writes the whole CSV even with a filter active; **Export View** remains separate. Large previews/application use temporary disk, and maximum source-field width can affect transient memory.
+
+Preparing an application also copies the existing disk edit history into an owned snapshot so cancellation cannot leave unpublished changes in the document's database. Long existing histories can therefore add copying time and disk use. A successful application keeps all Undo/Redo and recovery state in the new snapshot; a rejected snapshot is discarded.
+
+The [5/20-million-row transformation report](../openspec/changes/transform-csv-cell-values/benchmarks.md) records complete-result checks, measured time/RAM/temporary disk and cancellation. Its history-copy fixture starts with a small prior history; it does not estimate copying millions of existing historical edits. The engine's 512 MiB connection budget does not cap total application memory.
+
 <a id="выделение-и-контекстное-меню"></a>
 
 ## Selection and context menu

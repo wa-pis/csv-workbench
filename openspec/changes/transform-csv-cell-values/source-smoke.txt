@@ -1,0 +1,5 @@
+qt.qpa.fonts: Populating font family aliases took 33 ms. Replace uses of missing font family "Sans Serif" with one that exists to avoid this cost.
+This plugin does not support propagateSizeHints()
+Verified column profile smoke: whole-view edits, hidden columns, NULL, exact arithmetic, filters and bounded distributions
+Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save
+Verified transformation smoke: original sorted targets, Unicode edits, virtual range, NULL/empty, disk history and whole-document Save

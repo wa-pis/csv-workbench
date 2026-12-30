@@ -1,0 +1,57 @@
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+..................................................................F..... [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+_____ test_native_table_accessibility_survives_selection_and_model_resets ______
+
+    @pytest.mark.skipif(sys.platform != 'darwin', reason='Cocoa accessibility is macOS-only')
+    def test_native_table_accessibility_survives_selection_and_model_resets():
+        result = subprocess.run(
+            [sys.executable, '-m', 'csv_workbench.main', '--accessibility-smoke-test'],
+            env={**os.environ, 'QT_QPA_PLATFORM': 'cocoa'},
+            capture_output=True, text=True, timeout=60, check=False,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: {"accessibility_phase": "application-create-start", "elapsed_seconds": 0.0001278749987250194}
+E         {"accessibility_phase": "application-create-end", "elapsed_seconds": 0.1569900000031339}
+E         {"accessibility_phase": "legacy-start", "elapsed_seconds": 0.15708687499864027, "pinned": false}
+E         PasteBoard: Error creating pasteboard: com.apple.pasteboard.clipboard [-4960]
+E         PasteBoard: Error creating pasteboard: com.apple.pasteboard.find [-4960]
+E         2026-12-30 09:25:10.797 python[43558:3569951] Connection Invalid error for service com.apple.hiservices-xpcservice.
+E         2026-12-30 09:25:10.797 python[43558:3569947] Error received in message reply handler: Connection invalid
+E         2026-12-30 09:25:10.814 python[43558:3569947] _LSModifyNotification(result->notificationID, keyCount, codesToSet, 0, NULL, NULL, NULL) returned error -50 on line 282 in NotificationTracker *createTrackerForMask(KeyMask, id, CFTypeRef)
+E         Cannot create window: no screens available
+E
+E       assert -6 == 0
+E        +  where -6 = CompletedProcess(args=['<repo>/.venv/bin/python', '-m', 'csv_workbench.main', '--accessibili...82 in NotificationTracker *createTrackerForMask(KeyMask, id, CFTypeRef)\nCannot create window: no screens available\n').returncode
+
+tests/test_macos_accessibility.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_macos_accessibility.py::test_native_table_accessibility_survives_selection_and_model_resets
+1 failed, 2041 passed in 101.78s (0:01:41)
