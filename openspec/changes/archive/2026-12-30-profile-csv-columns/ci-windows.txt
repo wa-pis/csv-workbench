@@ -1,0 +1,476 @@
+﻿2026-12-30T04:22:02.0399880Z Current runner version: '2.338.2'
+2026-12-30T04:22:02.0615884Z ##[group]Runner Image Provisioner
+2026-12-30T04:22:02.0616754Z Hosted Compute Agent
+2026-12-30T04:22:02.0617328Z Version: 20261207.648
+2026-12-30T04:22:02.0617896Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-30T04:22:02.0618606Z Build Date: 2026-12-07T12:11:09Z
+2026-12-30T04:22:02.0619241Z Worker ID: {b9dd3b6c-da93-45a9-969c-3385f01b3e1d}
+2026-12-30T04:22:02.0619899Z Region: centralus
+2026-12-30T04:22:02.0620430Z Cloud: Azure
+2026-12-30T04:22:02.0620900Z ##[endgroup]
+2026-12-30T04:22:02.0622231Z ##[group]Operating System
+2026-12-30T04:22:02.0622873Z Microsoft Windows Server 2025
+2026-12-30T04:22:02.0623505Z 10.0.26100
+2026-12-30T04:22:02.0623978Z Datacenter
+2026-12-30T04:22:02.0624453Z ##[endgroup]
+2026-12-30T04:22:02.0624947Z ##[group]Runner Image
+2026-12-30T04:22:02.0625515Z Image: windows-2025-vs2026
+2026-12-30T04:22:02.0626071Z Version: 20261213.340.1
+2026-12-30T04:22:02.0627996Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md
+2026-12-30T04:22:02.0629614Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261213.340
+2026-12-30T04:22:02.0630571Z ##[endgroup]
+2026-12-30T04:22:02.0631606Z ##[group]GITHUB_TOKEN Permissions
+2026-12-30T04:22:02.0633499Z Contents: read
+2026-12-30T04:22:02.0634094Z Metadata: read
+2026-12-30T04:22:02.0634621Z ##[endgroup]
+2026-12-30T04:22:02.0636933Z Secret source: Actions
+2026-12-30T04:22:02.0637821Z Cache mode: write
+2026-12-30T04:22:02.0638464Z Prepare workflow directory
+2026-12-30T04:22:02.1522709Z Prepare all required actions
+2026-12-30T04:22:02.1594423Z Getting action download info
+2026-12-30T04:22:02.5009477Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-30T04:22:02.6618111Z Download action repository 'astral-sh/setup-uv@v6' (SHA:d0cc045d04ccac9d8b7881df0226f9e82c39688e)
+2026-12-30T04:22:03.1427230Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-30T04:22:03.8056726Z Complete job name: build (windows-2025)
+2026-12-30T04:22:04.4420985Z ##[group]Run actions/checkout@v4
+2026-12-30T04:22:04.4422533Z with:
+2026-12-30T04:22:04.4423482Z   repository: wa-pis/csv-workbench
+2026-12-30T04:22:04.4431824Z   token: ***
+2026-12-30T04:22:04.4432793Z   ssh-strict: true
+2026-12-30T04:22:04.4433725Z   ssh-user: git
+2026-12-30T04:22:04.4434652Z   persist-credentials: true
+2026-12-30T04:22:04.4435667Z   clean: true
+2026-12-30T04:22:04.4436590Z   sparse-checkout-cone-mode: true
+2026-12-30T04:22:04.4437640Z   fetch-depth: 1
+2026-12-30T04:22:04.4438573Z   fetch-tags: false
+2026-12-30T04:22:04.4439507Z   show-progress: true
+2026-12-30T04:22:04.4440444Z   lfs: false
+2026-12-30T04:22:04.4441320Z   submodules: false
+2026-12-30T04:22:04.4442248Z   set-safe-directory: true
+2026-12-30T04:22:04.4443311Z   allow-unsafe-pr-checkout: false
+2026-12-30T04:22:04.4444761Z ##[endgroup]
+2026-12-30T04:22:04.6776623Z Syncing repository: wa-pis/csv-workbench
+2026-12-30T04:22:04.6780674Z ##[group]Getting Git version info
+2026-12-30T04:22:04.6782770Z Working directory is 'D:\a\csv-workbench\csv-workbench'
+2026-12-30T04:22:04.7993869Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-30T04:22:05.1709500Z git version 2.56.1.windows.2
+2026-12-30T04:22:05.1762655Z ##[endgroup]
+2026-12-30T04:22:05.1795263Z Temporarily overriding HOME='D:\a\_temp\02fd720f-c9a0-4a16-8c37-79790eb7526d' before making global git config changes
+2026-12-30T04:22:05.1798364Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T04:22:05.1801046Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\csv-workbench\csv-workbench
+2026-12-30T04:22:05.2735335Z Deleting the contents of 'D:\a\csv-workbench\csv-workbench'
+2026-12-30T04:22:05.2742632Z ##[group]Initializing the repository
+2026-12-30T04:22:05.2814060Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\csv-workbench\csv-workbench
+2026-12-30T04:22:05.3572778Z Initialized empty Git repository in D:/a/csv-workbench/csv-workbench/.git/
+2026-12-30T04:22:05.3627452Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/wa-pis/csv-workbench
+2026-12-30T04:22:05.4408165Z ##[endgroup]
+2026-12-30T04:22:05.4505006Z ##[group]Disabling automatic garbage collection
+2026-12-30T04:22:05.4507680Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-30T04:22:05.4873867Z ##[endgroup]
+2026-12-30T04:22:05.4875143Z ##[group]Setting up auth
+2026-12-30T04:22:05.4890943Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T04:22:05.5271612Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-30T04:22:07.0705415Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T04:22:07.1099574Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-30T04:22:07.7110378Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T04:22:07.7502651Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-30T04:22:08.3299254Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-30T04:22:08.3706274Z ##[endgroup]
+2026-12-30T04:22:08.3710779Z ##[group]Fetching the repository
+2026-12-30T04:22:08.3726241Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +08db4a7068c65aee51a8e6cb5363a8870eef2157:refs/remotes/origin/main
+2026-12-30T04:22:09.9301162Z From https://github.com/wa-pis/csv-workbench
+2026-12-30T04:22:09.9302049Z  * [new ref]         08db4a7068c65aee51a8e6cb5363a8870eef2157 -> origin/main
+2026-12-30T04:22:09.9342015Z ##[endgroup]
+2026-12-30T04:22:09.9342695Z ##[group]Determining the checkout info
+2026-12-30T04:22:09.9344516Z ##[endgroup]
+2026-12-30T04:22:09.9358831Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-30T04:22:09.9881266Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-30T04:22:10.0360108Z ##[group]Checking out the ref
+2026-12-30T04:22:10.0361031Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-30T04:22:10.3650585Z Switched to a new branch 'main'
+2026-12-30T04:22:10.3711476Z branch 'main' set up to track 'origin/main'.
+2026-12-30T04:22:10.3758618Z ##[endgroup]
+2026-12-30T04:22:10.4231264Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-30T04:22:10.4556087Z 08db4a7068c65aee51a8e6cb5363a8870eef2157
+2026-12-30T04:22:10.5060419Z ##[group]Run astral-sh/setup-uv@v6
+2026-12-30T04:22:10.5060772Z with:
+2026-12-30T04:22:10.5060984Z   activate-environment: false
+2026-12-30T04:22:10.5061297Z   working-directory: D:\a\csv-workbench\csv-workbench
+2026-12-30T04:22:10.5061625Z   server-url: https://github.com
+2026-12-30T04:22:10.5064490Z   github-token: ***
+2026-12-30T04:22:10.5064733Z   enable-cache: auto
+2026-12-30T04:22:10.5065320Z   cache-dependency-glob: **/*requirements*.txt
+**/*requirements*.in
+**/*constraints*.txt
+**/*constraints*.in
+**/pyproject.toml
+**/uv.lock
+**/*.py.lock
+
+2026-12-30T04:22:10.5065960Z   restore-cache: true
+2026-12-30T04:22:10.5066162Z   save-cache: true
+2026-12-30T04:22:10.5066357Z   prune-cache: true
+2026-12-30T04:22:10.5067349Z   ignore-nothing-to-cache: false
+2026-12-30T04:22:10.5067626Z   ignore-empty-workdir: false
+2026-12-30T04:22:10.5067874Z   add-problem-matchers: true
+2026-12-30T04:22:10.5068104Z ##[endgroup]
+2026-12-30T04:22:10.7370780Z (node:1896) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-30T04:22:10.7371532Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-30T04:22:10.7374001Z Trying to find version for uv in: D:\a\csv-workbench\csv-workbench\uv.toml
+2026-12-30T04:22:10.7375298Z Could not find file: D:\a\csv-workbench\csv-workbench\uv.toml
+2026-12-30T04:22:10.7375987Z Trying to find version for uv in: D:\a\csv-workbench\csv-workbench\pyproject.toml
+2026-12-30T04:22:10.7398354Z Could not determine uv version from uv.toml or pyproject.toml. Falling back to latest.
+2026-12-30T04:22:10.7400615Z Getting latest version from GitHub API...
+2026-12-30T04:22:11.0712635Z manifest-file not provided, reading from local file.
+2026-12-30T04:22:11.0805408Z manifest-file does not contain version 0.14.0, arch x86_64, platform pc-windows-msvc. Falling back to GitHub releases.
+2026-12-30T04:22:11.0815747Z Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip" ...
+2026-12-30T04:22:11.5791749Z [command]"C:\Program Files\PowerShell\7\pwsh.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Unrestricted -Command "$ErrorActionPreference = 'Stop' ; try { Add-Type -AssemblyName System.IO.Compression.ZipFile } catch { } ; try { [System.IO.Compression.ZipFile]::ExtractToDirectory('D:\a\_temp\3ae74c04-7c84-4ef9-910f-8272648fccaf.zip', 'D:\a\_temp\62011b81-2598-47ee-9f0f-742c984d16c3', $true) } catch { if (($_.Exception.GetType().FullName -eq 'System.Management.Automation.MethodException') -or ($_.Exception.GetType().FullName -eq 'System.Management.Automation.RuntimeException') ){ Expand-Archive -LiteralPath 'D:\a\_temp\3ae74c04-7c84-4ef9-910f-8272648fccaf.zip' -DestinationPath 'D:\a\_temp\62011b81-2598-47ee-9f0f-742c984d16c3' -Force } else { throw $_ } } ;"
+2026-12-30T04:22:12.1616030Z Set UV_TOOL_BIN_DIR to D:\a\_temp\uv-tool-bin-dir
+2026-12-30T04:22:12.1620374Z Added D:\a\_temp\uv-tool-bin-dir to the path
+2026-12-30T04:22:12.1627530Z Added C:\hostedtoolcache\windows\uv\0.14.0\x86_64 to the path
+2026-12-30T04:22:12.1630583Z Set UV_TOOL_DIR to D:\a\_temp\uv-tool-dir
+2026-12-30T04:22:12.1646423Z Set UV_CACHE_DIR to D:\a\_temp\setup-uv-cache
+2026-12-30T04:22:12.1646769Z Successfully installed uv version 0.14.0
+2026-12-30T04:22:12.1648229Z Searching files using cache dependency glob: D:\a\csv-workbench\csv-workbench\**\*requirements*.txt,D:\a\csv-workbench\csv-workbench\**\*requirements*.in,D:\a\csv-workbench\csv-workbench\**\*constraints*.txt,D:\a\csv-workbench\csv-workbench\**\*constraints*.in,D:\a\csv-workbench\csv-workbench\**\pyproject.toml,D:\a\csv-workbench\csv-workbench\**\uv.lock,D:\a\csv-workbench\csv-workbench\**\*.py.lock
+2026-12-30T04:22:12.5217605Z D:\a\csv-workbench\csv-workbench\pyproject.toml
+2026-12-30T04:22:12.5510551Z D:\a\csv-workbench\csv-workbench\uv.lock
+2026-12-30T04:22:12.5522021Z Found 2 files to hash.
+2026-12-30T04:22:13.6262381Z Trying to restore uv cache from GitHub Actions cache with key: setup-uv-1-x86_64-pc-windows-msvc-3.12.10-pruned-61663d17786b8f3220b618ecaad2875956ba7a8fe357720fe8b0aa4b68df8781
+2026-12-30T04:22:13.8874943Z Cache hit for: setup-uv-1-x86_64-pc-windows-msvc-3.12.10-pruned-61663d17786b8f3220b618ecaad2875956ba7a8fe357720fe8b0aa4b68df8781
+2026-12-30T04:22:13.8994813Z (node:1896) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-30T04:22:15.0903098Z Received 134217728 of 147043122 (91.3%), 121.4 MBs/sec
+2026-12-30T04:22:15.2160076Z Received 147043122 of 147043122 (100.0%), 118.8 MBs/sec
+2026-12-30T04:22:15.2163616Z Cache Size: ~140 MB (147043122 B)
+2026-12-30T04:22:15.2251226Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/57f14fd7-39e6-499e-b4cc-b16aa272b144/cache.tzst -P -C D:/a/csv-workbench/csv-workbench --force-local --use-compress-program "zstd -d"
+2026-12-30T04:22:16.8963790Z Cache restored successfully
+2026-12-30T04:22:16.9057588Z uv cache restored from GitHub Actions cache with key: setup-uv-1-x86_64-pc-windows-msvc-3.12.10-pruned-61663d17786b8f3220b618ecaad2875956ba7a8fe357720fe8b0aa4b68df8781
+2026-12-30T04:22:16.9468459Z ##[group]Run uv sync --locked --python 3.12 --extra desktop --extra dev --extra build
+2026-12-30T04:22:16.9469180Z uv sync --locked --python 3.12 --extra desktop --extra dev --extra build
+2026-12-30T04:22:16.9881463Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-30T04:22:16.9881895Z env:
+2026-12-30T04:22:16.9882147Z   UV_TOOL_BIN_DIR: D:\a\_temp\uv-tool-bin-dir
+2026-12-30T04:22:16.9882503Z   UV_TOOL_DIR: D:\a\_temp\uv-tool-dir
+2026-12-30T04:22:16.9882813Z   UV_CACHE_DIR: D:\a\_temp\setup-uv-cache
+2026-12-30T04:22:16.9883068Z ##[endgroup]
+2026-12-30T04:22:17.3090722Z Using CPython 3.12.10 interpreter at: C:\hostedtoolcache\windows\Python\3.12.10\x64\python3.exe
+2026-12-30T04:22:17.3092900Z Creating virtual environment at: .venv
+2026-12-30T04:22:17.3345676Z Resolved 24 packages in 1ms
+2026-12-30T04:22:17.3458623Z    Building csv-workbench @ file:///D:/a/csv-workbench/csv-workbench
+2026-12-30T04:22:17.5641492Z Downloading pygments (1.2MiB)
+2026-12-30T04:22:17.5656173Z Downloading pyinstaller (1.4MiB)
+2026-12-30T04:22:17.5656709Z Downloading polars-runtime-32 (48.9MiB)
+2026-12-30T04:22:17.5657238Z Downloading shiboken6 (1.2MiB)
+2026-12-30T04:22:17.5657692Z Downloading ruff (9.8MiB)
+2026-12-30T04:22:17.5658134Z Downloading duckdb (12.6MiB)
+2026-12-30T04:22:17.5658585Z Downloading pyside6-essentials (78.3MiB)
+2026-12-30T04:22:18.1613857Z  Downloaded shiboken6
+2026-12-30T04:22:18.3804306Z  Downloaded pygments
+2026-12-30T04:22:18.4130439Z  Downloaded pyinstaller
+2026-12-30T04:22:18.4774260Z  Downloaded ruff
+2026-12-30T04:22:18.6157403Z  Downloaded duckdb
+2026-12-30T04:22:19.4781140Z  Downloaded polars-runtime-32
+2026-12-30T04:22:19.5043518Z       Built csv-workbench @ file:///D:/a/csv-workbench/csv-workbench
+2026-12-30T04:22:20.3533757Z  Downloaded pyside6-essentials
+2026-12-30T04:22:20.3541805Z Prepared 21 packages in 3.01s
+2026-12-30T04:22:20.8471909Z Installed 21 packages in 492ms
+2026-12-30T04:22:20.8473376Z  + altgraph==0.17.5
+2026-12-30T04:22:20.8475024Z  + charset-normalizer==3.5.2
+2026-12-30T04:22:20.8476241Z  + colorama==0.4.6
+2026-12-30T04:22:20.8478637Z  + csv-workbench==0.2.1 (from file:///D:/a/csv-workbench/csv-workbench)
+2026-12-30T04:22:20.8479656Z  + duckdb==1.5.6
+2026-12-30T04:22:20.8481167Z  + google-re2==1.1.20251105
+2026-12-30T04:22:20.8482305Z  + iniconfig==2.3.1
+2026-12-30T04:22:20.8483817Z  + packaging==26.3
+2026-12-30T04:22:20.8484422Z  + pefile==2024.8.26
+2026-12-30T04:22:20.8486056Z  + pluggy==1.7.0
+2026-12-30T04:22:20.8487908Z  + polars==1.44.2
+2026-12-30T04:22:20.8489354Z  + polars-runtime-32==1.44.2
+2026-12-30T04:22:20.8489912Z  + pygments==2.21.0
+2026-12-30T04:22:20.8492004Z  + pyinstaller==6.22.3
+2026-12-30T04:22:20.8493344Z  + pyinstaller-hooks-contrib==2026.10
+2026-12-30T04:22:20.8495704Z  + pyside6-essentials==6.12.0
+2026-12-30T04:22:20.8497108Z  + pytest==9.2.0
+2026-12-30T04:22:20.8498459Z  + pywin32-ctypes==0.2.3
+2026-12-30T04:22:20.8499735Z  + ruff==0.17.5
+2026-12-30T04:22:20.8501045Z  + setuptools==84.2.1
+2026-12-30T04:22:20.8502347Z  + shiboken6==6.12.0
+2026-12-30T04:22:21.0148569Z ##[group]Run uv run --locked --no-sync --extra desktop --extra dev --extra build pytest -o faulthandler_timeout=90
+2026-12-30T04:22:21.0149435Z uv run --locked --no-sync --extra desktop --extra dev --extra build pytest -o faulthandler_timeout=90
+2026-12-30T04:22:21.0222462Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-30T04:22:21.0222819Z env:
+2026-12-30T04:22:21.0223210Z   UV_TOOL_BIN_DIR: D:\a\_temp\uv-tool-bin-dir
+2026-12-30T04:22:21.0223506Z   UV_TOOL_DIR: D:\a\_temp\uv-tool-dir
+2026-12-30T04:22:21.0223766Z   UV_CACHE_DIR: D:\a\_temp\setup-uv-cache
+2026-12-30T04:22:21.0224018Z ##[endgroup]
+2026-12-30T04:22:29.0316589Z ============================= test session starts =============================
+2026-12-30T04:22:29.0317625Z platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+2026-12-30T04:22:29.0318429Z rootdir: D:\a\csv-workbench\csv-workbench
+2026-12-30T04:22:29.0319070Z configfile: pyproject.toml
+2026-12-30T04:22:29.0319835Z collected 1906 items
+2026-12-30T04:22:29.0323228Z
+2026-12-30T04:22:33.5092844Z tests\test_accessibility.py .............                                [  0%]
+2026-12-30T04:22:34.3216336Z tests\test_accessibility_smoke_diagnostics.py ...............            [  1%]
+2026-12-30T04:22:34.3759620Z tests\test_aggregate.py ....                                             [  1%]
+2026-12-30T04:22:35.9812985Z tests\test_aggregate_ui.py ........                                      [  2%]
+2026-12-30T04:22:40.3030553Z tests\test_app_diagnostics.py ........................s.                 [  3%]
+2026-12-30T04:22:40.3578348Z tests\test_cancellation.py ..                                            [  3%]
+2026-12-30T04:22:45.7006711Z tests\test_change_review.py ..............................               [  5%]
+2026-12-30T04:22:47.4853540Z tests\test_change_review_integration.py ....                             [  5%]
+2026-12-30T04:22:55.4781924Z tests\test_column_profile.py ........................................... [  7%]
+2026-12-30T04:22:57.0942656Z ..........                                                               [  8%]
+2026-12-30T04:23:02.9882558Z tests\test_column_profile_ui.py .......................                  [  9%]
+2026-12-30T04:23:09.5990530Z tests\test_column_value_filters.py ..................................... [ 11%]
+2026-12-30T04:23:10.2297007Z ......                                                                   [ 11%]
+2026-12-30T04:23:10.5222416Z tests\test_column_value_persistence.py ................................. [ 13%]
+2026-12-30T04:23:11.0701835Z .........                                                                [ 13%]
+2026-12-30T04:23:15.6427499Z tests\test_column_values.py .....................                        [ 14%]
+2026-12-30T04:23:24.8522159Z tests\test_column_values_paging.py ....................                  [ 15%]
+2026-12-30T04:23:31.3551035Z tests\test_column_values_ui.py ..............                            [ 16%]
+2026-12-30T04:23:33.6599987Z tests\test_compare.py ...........................                        [ 18%]
+2026-12-30T04:23:34.6963692Z tests\test_completion.py .........                                       [ 18%]
+2026-12-30T04:23:37.2401544Z tests\test_completion_ui.py ...........                                  [ 19%]
+2026-12-30T04:23:37.6837666Z tests\test_core.py .......                                               [ 19%]
+2026-12-30T04:23:40.2096761Z tests\test_csv_cache.py ..........................                       [ 20%]
+2026-12-30T04:23:44.9637290Z tests\test_csv_format.py .....................................           [ 22%]
+2026-12-30T04:23:45.2266571Z tests\test_csv_normalization.py ........................................ [ 24%]
+2026-12-30T04:23:45.3650138Z ...................                                                      [ 25%]
+2026-12-30T04:23:45.4772646Z tests\test_desktop_entry.py ............                                 [ 26%]
+2026-12-30T04:23:45.5636434Z tests\test_desktop_packaging.py ........                                 [ 26%]
+2026-12-30T04:23:48.7718503Z tests\test_disk_edits.py .................                               [ 27%]
+2026-12-30T04:23:49.4247738Z tests\test_disk_result.py ........                                       [ 28%]
+2026-12-30T04:23:56.0453233Z tests\test_editable_result_memory.py ................................... [ 30%]
+2026-12-30T04:23:56.1315405Z ..                                                                       [ 30%]
+2026-12-30T04:23:56.6528311Z tests\test_edits.py .....                                                [ 30%]
+2026-12-30T04:23:58.6785576Z tests\test_encoding.py ......                                            [ 30%]
+2026-12-30T04:23:59.4372843Z tests\test_export.py ...................                                 [ 31%]
+2026-12-30T04:23:59.9053743Z tests\test_filter_ops.py ............................................... [ 34%]
+2026-12-30T04:24:02.0433462Z .....................................                                    [ 36%]
+2026-12-30T04:24:09.9090913Z tests\test_filter_ops_consumers.py ................................      [ 37%]
+2026-12-30T04:24:10.1427749Z tests\test_filter_ops_persistence.py .....................               [ 38%]
+2026-12-30T04:24:14.7967549Z tests\test_filter_ops_ui.py .............                                [ 39%]
+2026-12-30T04:24:15.2889852Z tests\test_find.py ...                                                   [ 39%]
+2026-12-30T04:24:20.0418896Z tests\test_grid_polish.py .......................                        [ 41%]
+2026-12-30T04:24:20.0951661Z tests\test_keyboard_trace.py ....                                        [ 41%]
+2026-12-30T04:24:20.0964141Z tests\test_macos_accessibility.py s                                      [ 41%]
+2026-12-30T04:24:22.7934994Z tests\test_mixed_csv_lines.py .....................                      [ 42%]
+2026-12-30T04:24:26.0890261Z tests\test_multi_filter.py .............                                 [ 43%]
+2026-12-30T04:24:26.3356451Z tests\test_multisort.py ...                                              [ 43%]
+2026-12-30T04:24:31.3041134Z tests\test_partitioned_distinct.py .........................             [ 44%]
+2026-12-30T04:24:39.1791836Z tests\test_paste.py .................................................... [ 47%]
+2026-12-30T04:24:41.4509070Z ...........                                                              [ 47%]
+2026-12-30T04:24:55.8974882Z tests\test_paste_ui.py .........................................         [ 50%]
+2026-12-30T04:24:56.2575610Z tests\test_presets.py .........                                          [ 50%]
+2026-12-30T04:24:56.5072469Z tests\test_profile_numbers.py .......................................... [ 52%]
+2026-12-30T04:24:56.5180981Z ........                                                                 [ 53%]
+2026-12-30T04:24:58.6610745Z tests\test_projection_edits_ui.py ......                                 [ 53%]
+2026-12-30T04:24:59.0473418Z tests\test_recent.py ....                                                [ 53%]
+2026-12-30T04:25:02.2900950Z tests\test_record_integration.py ........                                [ 54%]
+2026-12-30T04:25:02.3489325Z tests\test_record_ui.py .........                                        [ 54%]
+2026-12-30T04:25:02.8965962Z tests\test_recovery.py .................                                 [ 55%]
+2026-12-30T04:25:04.2934493Z tests\test_reload.py .......................                             [ 56%]
+2026-12-30T04:25:17.3087309Z tests\test_reload_ui.py .........................                        [ 57%]
+2026-12-30T04:25:18.4192090Z tests\test_replace.py ............                                       [ 58%]
+2026-12-30T04:25:25.2982460Z tests\test_review_recovery.py .......................                    [ 59%]
+2026-12-30T04:25:29.7489439Z tests\test_search.py ................................................... [ 62%]
+2026-12-30T04:25:29.7511677Z .                                                                        [ 62%]
+2026-12-30T04:25:39.0687354Z tests\test_search_consumers.py ........................                  [ 63%]
+2026-12-30T04:25:39.1039510Z tests\test_search_packaging.py ..........                                [ 64%]
+2026-12-30T04:25:46.0623315Z tests\test_search_ui.py ............................                     [ 65%]
+2026-12-30T04:25:54.2025282Z tests\test_selection_range.py .......................................... [ 67%]
+2026-12-30T04:25:55.0112552Z .                                                                        [ 67%]
+2026-12-30T04:25:55.0619656Z tests\test_session.py ........                                           [ 68%]
+2026-12-30T04:26:16.4209438Z tests\test_sql.py ..........................................             [ 70%]
+2026-12-30T04:26:16.4673849Z tests\test_sql_completion.py ........................................... [ 72%]
+2026-12-30T04:26:16.5289856Z ........................................................                 [ 75%]
+2026-12-30T04:26:16.6541255Z tests\test_sql_editor_ui.py .............................                [ 77%]
+2026-12-30T04:26:20.6861779Z tests\test_sql_history.py ...............                                [ 78%]
+2026-12-30T04:26:23.2220149Z tests\test_sql_query_dialog.py .........                                 [ 78%]
+2026-12-30T04:26:31.4765301Z tests\test_sql_results.py ..................................             [ 80%]
+2026-12-30T04:26:32.0653588Z tests\test_sql_results_ui.py ........                                    [ 80%]
+2026-12-30T04:26:34.1734108Z tests\test_sql_sort.py ................................................. [ 83%]
+2026-12-30T04:26:34.3958850Z .....                                                                    [ 83%]
+2026-12-30T04:26:34.4401241Z tests\test_structured_value.py ......................................... [ 85%]
+2026-12-30T04:26:34.4732692Z ..........                                                               [ 86%]
+2026-12-30T04:26:37.8017057Z tests\test_structured_value_integration.py ...............               [ 87%]
+2026-12-30T04:26:44.5831075Z tests\test_tabs.py ................                                      [ 87%]
+2026-12-30T04:26:44.5909479Z tests\test_text_formats.py .......                                       [ 88%]
+2026-12-30T04:26:52.5945301Z tests\test_typed_sort.py ............................................... [ 90%]
+2026-12-30T04:26:52.5956088Z                                                                          [ 90%]
+2026-12-30T04:26:52.7589671Z tests\test_typed_sort_persistence.py ..........                          [ 91%]
+2026-12-30T04:26:54.9655233Z tests\test_typed_sort_ui.py .....                                        [ 91%]
+2026-12-30T04:27:09.2230731Z tests\test_ui.py ..........................................              [ 93%]
+2026-12-30T04:27:10.4490874Z tests\test_validation.py .......................                         [ 94%]
+2026-12-30T04:27:11.5982286Z tests\test_validation_ui.py ......                                       [ 95%]
+2026-12-30T04:27:13.4480927Z tests\test_virtual_selection_ui.py .....                                 [ 95%]
+2026-12-30T04:27:15.3017342Z tests\test_wide_consumer_ui.py ..                                        [ 95%]
+2026-12-30T04:27:17.2150366Z tests\test_wide_consumers.py .......                                     [ 96%]
+2026-12-30T04:27:21.1700096Z tests\test_wide_operations.py ................                           [ 96%]
+2026-12-30T04:27:33.9602558Z tests\test_wide_preview.py ......................                        [ 98%]
+2026-12-30T04:27:35.5113755Z tests\test_wide_result.py .......................                        [ 99%]
+2026-12-30T04:27:36.6883132Z tests\test_wide_schema.py ..............                                 [ 99%]
+2026-12-30T04:27:37.5141285Z tests\test_wide_ui.py .                                                  [100%]
+2026-12-30T04:27:37.5141695Z
+2026-12-30T04:27:37.5142612Z ================= 1904 passed, 2 skipped in 314.39s (0:05:14) =================
+2026-12-30T04:27:38.1405523Z ##[group]Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py
+2026-12-30T04:27:38.1406417Z uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py
+2026-12-30T04:27:38.1488661Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-30T04:27:38.1489091Z env:
+2026-12-30T04:27:38.1489555Z   UV_TOOL_BIN_DIR: D:\a\_temp\uv-tool-bin-dir
+2026-12-30T04:27:38.1489902Z   UV_TOOL_DIR: D:\a\_temp\uv-tool-dir
+2026-12-30T04:27:38.1490264Z   UV_CACHE_DIR: D:\a\_temp\setup-uv-cache
+2026-12-30T04:27:38.1490582Z ##[endgroup]
+2026-12-30T04:27:39.0701635Z 405 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10
+2026-12-30T04:27:39.0704692Z 405 INFO: Python: 3.12.10
+2026-12-30T04:27:39.0924793Z 426 INFO: Platform: Windows-2025Server-10.0.26100-SP0
+2026-12-30T04:27:39.0925373Z 426 INFO: Python environment: D:\a\csv-workbench\csv-workbench\.venv
+2026-12-30T04:27:39.0930726Z 428 INFO: wrote D:\a\csv-workbench\csv-workbench\csv-workbench.spec
+2026-12-30T04:27:39.0976225Z 432 INFO: Module search paths (PYTHONPATH):
+2026-12-30T04:27:39.0976964Z ['D:\\a\\csv-workbench\\csv-workbench\\scripts',
+2026-12-30T04:27:39.0977579Z  'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python312.zip',
+2026-12-30T04:27:39.0978188Z  'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\DLLs',
+2026-12-30T04:27:39.0978748Z  'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib',
+2026-12-30T04:27:39.0979264Z  'C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64',
+2026-12-30T04:27:39.0979690Z  'D:\\a\\csv-workbench\\csv-workbench\\.venv',
+2026-12-30T04:27:39.0980117Z  'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages',
+2026-12-30T04:27:39.0980543Z  'D:\\a\\csv-workbench\\csv-workbench\\src',
+2026-12-30T04:27:39.0980891Z  'D:\\a\\csv-workbench\\csv-workbench\\src']
+2026-12-30T04:27:39.3424925Z 676 INFO: checking Analysis
+2026-12-30T04:27:39.3425731Z 676 INFO: Building Analysis because Analysis-00.toc is non existent
+2026-12-30T04:27:39.3426337Z 678 INFO: Looking for Python shared library...
+2026-12-30T04:27:39.3427576Z 678 INFO: Using Python shared library: C:\hostedtoolcache\windows\Python\3.12.10\x64\python312.dll
+2026-12-30T04:27:39.3428657Z 678 INFO: Running Analysis Analysis-00.toc
+2026-12-30T04:27:39.3429232Z 678 INFO: Target bytecode optimization level: 0
+2026-12-30T04:27:39.3429635Z 678 INFO: Initializing module dependency graph...
+2026-12-30T04:27:39.3437939Z 678 INFO: Initializing module graph hook caches...
+2026-12-30T04:27:39.3573265Z 692 INFO: Analyzing modules for base_library.zip ...
+2026-12-30T04:27:40.3185252Z 1654 INFO: Processing standard module hook 'hook-encodings.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:40.8421529Z 2177 INFO: Processing standard module hook 'hook-math.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:41.8346397Z 3169 INFO: Processing standard module hook 'hook-pickle.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:42.7150170Z 4050 INFO: Processing standard module hook 'hook-heapq.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:43.2713290Z 4605 INFO: Caching module dependency graph...
+2026-12-30T04:27:43.3084600Z 4643 INFO: Analyzing D:\a\csv-workbench\csv-workbench\src\csv_workbench\main.py
+2026-12-30T04:27:43.3477250Z 4683 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:43.5243451Z 4858 INFO: Processing standard module hook 'hook-xml.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:43.7710902Z 5106 INFO: Processing standard module hook 'hook-_ctypes.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:43.8485420Z 5183 INFO: Processing standard module hook 'hook-platform.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:43.8557673Z 5191 INFO: Processing standard module hook 'hook-PySide6.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:44.0306339Z 5365 INFO: Processing standard module hook 'hook-shiboken6.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:44.2013908Z 5536 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:46.4862471Z 7820 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:49.7837101Z 11118 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:27:52.8176784Z 14151 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:28:23.2860695Z 44620 INFO: Processing standard module hook 'hook-duckdb.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+2026-12-30T04:28:23.5716282Z 145 WARNING: Failed to collect submodules for 'duckdb.experimental' because importing 'duckdb.experimental' raised: ModuleNotFoundError: No module named 'typing_extensions'
+2026-12-30T04:28:23.6445795Z 44978 INFO: Processing standard module hook 'hook-sqlite3.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:28:24.1208679Z 45454 INFO: Processing standard module hook 'hook-zoneinfo.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+2026-12-30T04:28:24.1472755Z 45482 INFO: Processing standard module hook 'hook-sysconfig.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:28:24.3238133Z 45658 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+2026-12-30T04:28:24.3270911Z 45662 INFO: SetuptoolsInfo: initializing cached setuptools info...
+2026-12-30T04:28:26.9540778Z 48289 INFO: Processing standard module hook 'hook-difflib.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:28:27.1927784Z 48527 INFO: Processing standard module hook 'hook-charset_normalizer.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+2026-12-30T04:28:28.0152525Z 49349 INFO: Processing standard module hook 'hook-PySide6.QtTest.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:28:28.4472741Z 49783 INFO: Processing module hooks (post-graph stage)...
+2026-12-30T04:28:28.4943349Z 49828 INFO: Processing standard module hook 'hook-webbrowser.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:28:28.5094230Z 49844 WARNING: Hidden import "tzdata" not found!
+2026-12-30T04:28:28.5822820Z 49917 INFO: Performing binary vs. data reclassification (129 entries)
+2026-12-30T04:28:28.6062080Z 49941 INFO: Looking for ctypes DLLs
+2026-12-30T04:28:28.6171054Z 49951 WARNING: Ignoring /usr/lib/libobjc.A.dylib imported from D:\a\csv-workbench\csv-workbench\src\csv_workbench\accessibility_smoke.py - only basenames are supported with ctypes imports!
+2026-12-30T04:28:28.6216616Z 49957 INFO: Analyzing run-time hooks ...
+2026-12-30T04:28:28.6241609Z 49960 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+2026-12-30T04:28:28.6265719Z 49961 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+2026-12-30T04:28:28.6284858Z 49963 INFO: Including run-time hook 'pyi_rth_pyside6.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+2026-12-30T04:28:28.6302448Z 49965 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+2026-12-30T04:28:28.6321209Z 49967 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+2026-12-30T04:28:28.6349877Z 49969 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+2026-12-30T04:28:28.6461223Z 49980 INFO: Creating base_library.zip...
+2026-12-30T04:28:28.6670922Z 50002 INFO: Looking for dynamic libraries
+2026-12-30T04:28:29.2454121Z 50581 INFO: Extra DLL search directories (AddDllDirectory): ['D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\shiboken6', 'D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\google_re2.libs']
+2026-12-30T04:28:29.2456096Z 50581 INFO: Extra DLL search directories (PATH): ['D:\\a\\csv-workbench\\csv-workbench\\.venv\\Lib\\site-packages\\PySide6']
+2026-12-30T04:28:30.8085746Z 52143 INFO: Warnings written to D:\a\csv-workbench\csv-workbench\build\csv-workbench\warn-csv-workbench.txt
+2026-12-30T04:28:30.8622539Z 52196 INFO: Graph cross-reference written to D:\a\csv-workbench\csv-workbench\build\csv-workbench\xref-csv-workbench.html
+2026-12-30T04:28:30.8878902Z 52222 INFO: checking PYZ
+2026-12-30T04:28:30.8879794Z 52222 INFO: Building PYZ because PYZ-00.toc is non existent
+2026-12-30T04:28:30.8880857Z 52222 INFO: Building PYZ (ZlibArchive) D:\a\csv-workbench\csv-workbench\build\csv-workbench\PYZ-00.pyz
+2026-12-30T04:28:31.3715330Z 52707 INFO: Building PYZ (ZlibArchive) D:\a\csv-workbench\csv-workbench\build\csv-workbench\PYZ-00.pyz completed successfully.
+2026-12-30T04:28:31.3898165Z 52724 INFO: checking PKG
+2026-12-30T04:28:31.3898930Z 52724 INFO: Building PKG because PKG-00.toc is non existent
+2026-12-30T04:28:31.3899769Z 52724 INFO: Building PKG (CArchive) csv-workbench.pkg
+2026-12-30T04:28:31.4087705Z 52742 INFO: Building PKG (CArchive) csv-workbench.pkg completed successfully.
+2026-12-30T04:28:31.4095996Z 52744 INFO: Bootloader D:\a\csv-workbench\csv-workbench\.venv\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+2026-12-30T04:28:31.4097113Z 52744 INFO: checking EXE
+2026-12-30T04:28:31.4097730Z 52744 INFO: Building EXE because EXE-00.toc is non existent
+2026-12-30T04:28:31.4098564Z 52744 INFO: Building EXE from EXE-00.toc
+2026-12-30T04:28:31.4099456Z 52744 INFO: Copying bootloader EXE to D:\a\csv-workbench\csv-workbench\build\csv-workbench\csv-workbench.exe
+2026-12-30T04:28:31.4120505Z 52746 INFO: Copying icon to EXE
+2026-12-30T04:28:31.4140477Z 52749 INFO: Copying 0 resources to EXE
+2026-12-30T04:28:31.4141679Z 52749 INFO: Embedding manifest in EXE
+2026-12-30T04:28:31.4159185Z 52751 INFO: Appending PKG archive to EXE
+2026-12-30T04:28:31.4183908Z 52753 INFO: Fixing EXE headers
+2026-12-30T04:28:31.4938861Z 52828 INFO: Building EXE from EXE-00.toc completed successfully.
+2026-12-30T04:28:31.4969005Z 52832 INFO: checking COLLECT
+2026-12-30T04:28:31.4969771Z 52832 INFO: Building COLLECT because COLLECT-00.toc is non existent
+2026-12-30T04:28:31.4972445Z 52832 INFO: Building COLLECT COLLECT-00.toc
+2026-12-30T04:28:31.8206933Z 53155 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+2026-12-30T04:28:31.8269130Z 53161 INFO: Build complete! The results are available in: D:\a\csv-workbench\csv-workbench\dist
+2026-12-30T04:28:50.8273508Z ##[group]Run actions/upload-artifact@v4
+2026-12-30T04:28:50.8273954Z with:
+2026-12-30T04:28:50.8274226Z   name: csv-workbench-Windows-X64
+2026-12-30T04:28:50.8274664Z   path: dist/csv-workbench-*.zip
+dist/csv-workbench-*.tar.gz
+
+2026-12-30T04:28:50.8275075Z   if-no-files-found: error
+2026-12-30T04:28:50.8275373Z   compression-level: 6
+2026-12-30T04:28:50.8275900Z   overwrite: false
+2026-12-30T04:28:50.8276216Z   include-hidden-files: false
+2026-12-30T04:28:50.8276506Z env:
+2026-12-30T04:28:50.8276779Z   UV_TOOL_BIN_DIR: D:\a\_temp\uv-tool-bin-dir
+2026-12-30T04:28:50.8277130Z   UV_TOOL_DIR: D:\a\_temp\uv-tool-dir
+2026-12-30T04:28:50.8277485Z   UV_CACHE_DIR: D:\a\_temp\setup-uv-cache
+2026-12-30T04:28:50.8277800Z ##[endgroup]
+2026-12-30T04:28:51.0165693Z (node:8112) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-30T04:28:51.0166695Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-30T04:28:51.0231237Z With the provided path, there will be 1 file uploaded
+2026-12-30T04:28:51.0236679Z Artifact name is valid!
+2026-12-30T04:28:51.0238043Z Root directory input is valid!
+2026-12-30T04:28:51.3582175Z Beginning upload of artifact content to blob storage
+2026-12-30T04:28:51.6393331Z (node:8112) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-30T04:28:52.2882253Z Uploaded bytes 8388608
+2026-12-30T04:28:52.5198003Z Uploaded bytes 16777216
+2026-12-30T04:28:52.6958554Z Uploaded bytes 25165824
+2026-12-30T04:28:52.7474191Z Uploaded bytes 33554432
+2026-12-30T04:28:52.9935736Z Uploaded bytes 41943040
+2026-12-30T04:28:53.1939300Z Uploaded bytes 50331648
+2026-12-30T04:28:53.5504571Z Uploaded bytes 58720256
+2026-12-30T04:28:53.7450176Z Uploaded bytes 67108864
+2026-12-30T04:28:53.9686341Z Uploaded bytes 75497472
+2026-12-30T04:28:54.2763154Z Uploaded bytes 83886080
+2026-12-30T04:28:54.5106009Z Uploaded bytes 92274688
+2026-12-30T04:28:54.7772866Z Uploaded bytes 100663296
+2026-12-30T04:28:55.0285709Z Uploaded bytes 109051904
+2026-12-30T04:28:55.0823461Z Uploaded bytes 109892659
+2026-12-30T04:28:55.1277154Z Finished uploading artifact content to blob storage!
+2026-12-30T04:28:55.1282131Z SHA256 digest of uploaded artifact zip is 0bc15c3f548c2c3098a4441600b5d7b9a97cbccb23e56ef6c2e4d7afe1210f4a
+2026-12-30T04:28:55.1285287Z Finalizing artifact upload
+2026-12-30T04:28:55.4751400Z Artifact csv-workbench-Windows-X64.zip successfully finalized. Artifact ID 18211296204
+2026-12-30T04:28:55.4752820Z Artifact csv-workbench-Windows-X64 has been successfully uploaded! Final size is 109892659 bytes. Artifact ID is 18211296204
+2026-12-30T04:28:55.4768098Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/52678310622/artifacts/18211296204
+2026-12-30T04:28:55.5158125Z Post job cleanup.
+2026-12-30T04:28:55.6683334Z Cache hit occurred on key setup-uv-1-x86_64-pc-windows-msvc-3.12.10-pruned-61663d17786b8f3220b618ecaad2875956ba7a8fe357720fe8b0aa4b68df8781, not saving cache.
+2026-12-30T04:28:55.6685847Z (node:1988) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-30T04:28:55.6688667Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-30T04:28:55.6968594Z Post job cleanup.
+2026-12-30T04:28:55.9185518Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-30T04:28:55.9518522Z git version 2.56.1.windows.2
+2026-12-30T04:28:55.9586346Z Temporarily overriding HOME='D:\a\_temp\bae6e456-3cb0-412a-bddf-9b4e82b4d5d8' before making global git config changes
+2026-12-30T04:28:55.9587882Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T04:28:55.9597553Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\csv-workbench\csv-workbench
+2026-12-30T04:28:55.9966094Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T04:28:56.0337696Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-30T04:28:56.5857730Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T04:28:56.6186200Z http.https://github.com/.extraheader
+2026-12-30T04:28:56.6230743Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-30T04:28:56.6589160Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-30T04:28:57.1948809Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T04:28:57.2311467Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-30T04:28:57.8106359Z Cleaning up orphan processes
+2026-12-30T04:28:57.8612635Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4, astral-sh/setup-uv@v6. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

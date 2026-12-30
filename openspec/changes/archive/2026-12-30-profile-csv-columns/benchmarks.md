@@ -161,7 +161,7 @@ Final acceptance requires all 14 unique `(rows,case)` results with the productio
 
 ## Reproduction
 
-Run from the project root with the locked development environment and the four immutable large fixtures already present. Use a fresh output directory: the harness refuses to overwrite earlier `results.json` evidence. The script is [benchmark_column_profile.py](../../../scripts/benchmark_column_profile.py).
+Run from the project root with the locked development environment and the four immutable large fixtures already present. Use a fresh output directory: the harness refuses to overwrite earlier `results.json` evidence. The script is [benchmark_column_profile.py](../../../../scripts/benchmark_column_profile.py).
 
 ```sh
 PYTHONPATH=src .venv/bin/python scripts/benchmark_column_profile.py \

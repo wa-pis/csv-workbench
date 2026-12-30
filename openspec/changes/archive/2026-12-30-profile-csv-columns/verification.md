@@ -2,7 +2,7 @@
 
 ## Status
 
-The implementation, focused unit/Qt gates, full local integration run and all fourteen frozen-code 5/20-million-row resource cases are complete on top of closed paste-stage commit `0ae8b13`. Exact-SHA standalone delivery remains pending. The English proposal, design, tasks and requirement delta pass strict OpenSpec validation. This stage is not yet accepted or archived. The local native Cocoa environment failure is recorded separately from the required native CI gates.
+Closed December 30, 2026. The implementation, focused unit/Qt gates, full local integration run and all fourteen frozen-code 5/20-million-row resource cases are complete. Implementation `08db4a7068c65aee51a8e6cb5363a8870eef2157` is committed and pushed. [Exact-SHA standalone CI](https://github.com/wa-pis/csv-workbench/actions/runs/52678310622), attempt 1, passed all four platforms, including source/frozen Cocoa on both Macs. The English change is archived and its four requirements/eight scenarios are applied to the main specification. Final evidence is recorded below; the historical local native Cocoa environment failure remains separate from successful native CI.
 
 ## Acceptance gates
 
@@ -46,6 +46,21 @@ The sequential matrix exited **0** after all **14/14 unique cases**, from **2026
 Ordinary operation times ranged from **2.759 s to 75.735 s**. The 20M high-cardinality byte-wide ID profile used **848.48 MiB worker HWM**, **848.47 MiB sampled process-tree RSS**, and **298.98 / 316.68 MiB sampled logical / allocated temporary disk**. The 20M low-cardinality bucket used **216.98 MiB worker HWM**. The largest cancellation-lifecycle HWM was **907.31 MiB**, including navigation and a complete retry; it is not the memory cost of the cancelled phase alone. These sampled files and process measurements do not establish a total-memory ceiling or capture hidden/unlinked spill.
 
 Both unpaused native COPY cancellations rechecked an active future/connection/COPY, zero Python values and at least 64 KiB actual Parquet payload immediately before requesting cancellation: **83,146 bytes at 5M**, **66,459 bytes at 20M**. Request-to-failed-future completion took **1.828 / 2.109 ms**. The four cooperative scan/group cases cancelled after 200 real callbacks, with **0.386–51.359 ms boundary-coordinated completion latency**; they do not claim native-sort interruption. All six retained failed futures passed owned-scratch cleanup, unchanged inputs, navigation and fully verified retries. The report separates these latency and resource scopes, instrumentation overhead, sampled lower bounds and the byte-wide fixture's six-column limit.
+
+## Exact-SHA standalone delivery
+
+Run **52678310622**, attempt **1**, completed successfully at **2026-12-30 04:32:32 UTC**. Every job, checkout and unexpired uploaded artifact uses implementation SHA `08db4a7068c65aee51a8e6cb5363a8870eef2157`. No production, test or measured harness files changed between local acceptance and CI. The [self-contained CI summary](ci-summary.json) retains complete job/step/artifact metadata, full log hashes, timestamped line excerpts and evidence limits.
+
+| Platform | Complete source suite | Standalone artifact |
+| --- | --- | --- |
+| Windows x64 | 1,904 passed, 2 skipped; 314.39 s | [Windows X64](https://github.com/wa-pis/csv-workbench/actions/runs/52678310622/artifacts/18211296204) |
+| Linux x64 | 1,905 passed, 1 skipped; 124.59 s | [Linux X64](https://github.com/wa-pis/csv-workbench/actions/runs/52678310622/artifacts/18211340606) |
+| macOS Intel | 1,906 passed; 456.93 s | [macOS X64](https://github.com/wa-pis/csv-workbench/actions/runs/52678310622/artifacts/18211591413) |
+| macOS Apple Silicon | 1,906 passed; 165.83 s | [macOS ARM64](https://github.com/wa-pis/csv-workbench/actions/runs/52678310622/artifacts/18211056682) |
+
+The full source suite includes the profile backend, exact arithmetic and Qt lifecycle regressions. All four builds require the checked frozen `--smoke-test` before packaging/upload. Linux and both Macs explicitly log the column-profile marker covering hidden edited rows, NULL, exact arithmetic, retained filters and bounded distributions. Windows' windowed executable provides no captured profile marker: its successful mandatory execution follows from the checked synchronous build command and source ordering, rather than a claimed observed stdout marker. The unfrozen CLI marker remains local evidence.
+
+Both source Cocoa regressions passed. Both frozen Cocoa logs show one active native worker operation cancelled with `busy_native_cancelled=true`, then reach wide/fixture/table cleanup. Installed and bundled RE2 binaries match `x86_64` / `arm64` and minimum macOS **14.0**; both bundles pass version **0.2.1** and strict deep code-signature checks. This is not a notarization claim. Four positive-size unexpired Actions artifacts match upload IDs/digests and exact-SHA metadata. These intermediate packages were not independently downloaded/unpacked; inner archive names follow the checked build source, and Actions-wrapper digests are not release-package checksums. Fresh downloads are required for `release-v0-3-0`.
 
 ## Evidence boundaries
 

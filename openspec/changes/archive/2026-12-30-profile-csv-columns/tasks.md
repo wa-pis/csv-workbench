@@ -18,5 +18,5 @@
 - [x] 3.1 Freeze hashes and measure 5/20-million-row narrow/byte-wide high/low-cardinality profiles, complete independent result oracles, time/RSS/temp disk and active cancellation.
 - [x] 3.2 Update English guide, benchmark index, verification and roadmap with actual behavior, precision and resource limits.
 - [x] 3.3 Run relevant/full tests, source smoke, required checks and strict OpenSpec; separate local native-environment failures from CI.
-- [ ] 3.4 Commit/push and verify exact-SHA four-platform standalone CI, source/frozen Cocoa, version/architecture/signature and artifacts.
-- [ ] 3.5 Record final evidence, apply/archive OpenSpec and push closure before starting transformations.
+- [x] 3.4 Commit/push and verify exact-SHA four-platform standalone CI, source/frozen Cocoa, version/architecture/signature and artifacts.
+- [x] 3.5 Record final evidence, apply/archive OpenSpec and push closure before starting transformations.
