@@ -1,0 +1,60 @@
+{
+  "recorded_at": "2026-12-30T08:39:12.695932+00:00",
+  "base_sha": "dc43a18969c72095d5e2dd6e5643ce7e9d2a4d5c",
+  "scope": "Candidate preparation before commit; candidate SHA/CI/package/publication evidence follows separately. All six feature stages are closed and pushed.",
+  "version": "0.3.0",
+  "canonical_version_files": [
+    "pyproject.toml",
+    "src/csv_workbench/__init__.py",
+    "uv.lock"
+  ],
+  "only_source_test_control_changes_from_closed_delivery": {
+    "pyproject.toml": {
+      "previous_sha256": "f6a524a8c42c413a930e39a4012e4f1bbcd1de5ba919e5513ecf695f5b264156",
+      "candidate_sha256": "dd51fa3a009aeb66419738ebe5b16be1d6cd72143040491a3c0e828dab9cdba3"
+    },
+    "src/csv_workbench/__init__.py": {
+      "previous_sha256": "1df8d53aba539e667ec551426125665f9d045da050789b5e5071be3c3ea242cf",
+      "candidate_sha256": "56b5e91c3bb77ab933c25fd65eba883419bdc5691cc94cb9dc840e8f4e3674eb"
+    },
+    "uv.lock": {
+      "previous_sha256": "3fc7c612d8d42cc2a22ede3e04652585598692e2ea46b2a4af21c56ab66a2b60",
+      "candidate_sha256": "db1eeb7b492eb58486b776f55cea11e26f60336511998b8d1605d0b555373e52"
+    }
+  },
+  "all_other_161_delivery_manifest_files_unchanged": true,
+  "dependencies_engines_workflow_packaging_controls_unchanged": true,
+  "local_checks": {
+    "packaging_tests": "8 passed in0.06s",
+    "offline_lock": "Resolved24packages; exit0; existing environment not synchronized",
+    "ruff": "src/tests/scripts passed",
+    "openspec": "all3items strict passed",
+    "scope": "No new full local/native/resource run for version-only metadata; exact candidate full four-platform CI remains mandatory."
+  },
+  "tag_release_preflight": {
+    "tag": {
+      "endpoint": "repos/wa-pis/csv-workbench/git/ref/tags/v0.3.0",
+      "http_status": 404,
+      "body": {
+        "message": "Not Found",
+        "documentation_url": "https://docs.github.com/rest/git/refs#get-a-reference",
+        "status": "404"
+      }
+    },
+    "release": {
+      "endpoint": "repos/wa-pis/csv-workbench/releases/tags/v0.3.0",
+      "http_status": 404,
+      "body": {
+        "message": "Not Found",
+        "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name",
+        "status": "404"
+      }
+    }
+  },
+  "notes": "docs/releases/v0.3.0.md; current README public v0.2.1 downloads intentionally preserved until verified publication",
+  "limits": [
+    "No existing public tag moved",
+    "Old v0.2.1 uploader/workflow is not dispatched",
+    "No new manual GUI/system clipboard/VoiceOver/notarization or resource claim"
+  ]
+}

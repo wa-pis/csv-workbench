@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "csv-workbench"
-version = "0.2.1"
+version = "0.3.0"
 description = "Desktop editor for large CSV/TSV files with SQL, filters, sorting, unique values and undo/redo"
 readme = "README.md"
 requires-python = ">=3.12"
