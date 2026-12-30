@@ -62,6 +62,16 @@ Arrow keys, Tab/Shift+Tab, and Page Up/Down navigate across buffer boundaries by
 
 In the header context menu, **Pin Column Left** keeps a column at the left during horizontal scrolling; **Unpin Column** releases it. Pinning is saved in the session and does not affect export order. **Hide Column** hides a column, and **Manage Columns…** lets you find and show it again. Drag a header to reorder columns. The layout is saved in the session and used for export; Save keeps the file's original column order.
 
+### Manage columns
+
+On the v0.4 development branch, **Edit → Manage Columns…** lists all known fields, including hidden ones, with visibility and pin checkboxes. **Validation / NULL** shows the configured type and NULL policy; **Sort Values As** shows the separate sort interpretation. These are existing settings, not inferred types; use **Column Types / Validation…** or the header's **Sort Values As** menu to change them.
+
+Search by name, then press Enter or **Go to Column** to navigate at the current result row. A hidden target offers **Show and Go**, which reveals it when activated. Up/Down in the search field selects a result. **Move Up/Down** or **Alt+↑/↓** (Option on macOS) swaps the selected field with the previous/next matching field; fields outside the search keep their list positions. Pinned fields still appear as a left prefix in configured order, independently of export order.
+
+**Show Matching / Hide Matching** affects only names matching the current search; an empty search matches all fields. Hiding the final visible field is rejected without changing any of the attempted fields. Hidden pins remain remembered. Visibility, pins and order are staged until **Apply** or **Go**; **Cancel/Escape** discards them. These operations preserve filters, sorting, unsaved edits and the current result row; hiding the current field selects a nearby remaining one. Switching to another tab while an accepted background refresh runs does not move focus back.
+
+Searching, inspecting and staging uses only known column metadata, including on very wide files. Pinning and navigation to a visible field do not rebuild the data query. Applying changed projection/order may refresh the full sorted selection in the background; the existing **Cancel** control stops it and leaves the accepted view available. Layout is retained in sessions and recovery for unsaved edits, while Save keeps every source column and row regardless of visibility. Public v0.3.0 packages retain the older visibility-only dialog.
+
 <a id="текст-транспонирование-и-карточка-строки"></a>
 
 ### Text, transpose, and the record panel

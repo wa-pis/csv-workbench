@@ -63,9 +63,11 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from shiboken6 import isValid
 
 from csv_workbench.accessibility import AccessibleTableView
 from csv_workbench.aggregate import aggregate_selection
+from csv_workbench.column_manager_ui import ColumnManagerDialog
 from csv_workbench.column_values_ui import ColumnValuesDialog
 from csv_workbench.compare import compare_csv
 from csv_workbench.completion import complete_values
@@ -536,6 +538,7 @@ class CsvTable(AccessibleTableView):
         if not index.isValid() or not getattr(self, "pinned_sections", ()):
             return
         if index.column() in self.pinned_sections:
+            self.pinned.scrollTo(index, hint)
             bar.setValue(offset)
         elif (left := self.visualRect(index).left()) < self.pinned.width():
             bar.setValue(bar.value() + left - self.pinned.width())
@@ -1229,9 +1232,7 @@ class MainWindow(QMainWindow):
         elif pin is not None and action == pin:
             pins = self.selection.pinned_columns
             pins = tuple(column for column in pins if column != name) if pinned else (*pins, name)
-            self.selection = replace(self.selection, pinned_columns=pins)
-            self.table.set_pins(pins)
-            self.checkpoint_recovery()
+            self.apply_column_layout(replace(self.selection, pinned_columns=pins))
         elif action == hide:
             self.set_visible_columns(name for i, name in enumerate(self.model.headers) if i != section)
         elif action in sort_types:
@@ -1257,46 +1258,96 @@ class MainWindow(QMainWindow):
     def set_visible_columns(self, columns):
         visible = tuple(columns)
         if visible:
-            self.load_view(self.path, replace(
+            self.apply_column_layout(replace(
                 self.selection,
                 visible_columns=visible if len(visible) != len(self.source_headers) else None,
             ))
 
+    def apply_column_layout(self, selection, *, target_name=None):
+        """Apply layout only, retaining the current result ordinal and source edits."""
+        if not self.columns_action.isEnabled() or not self.source_headers:
+            return False
+        selection = replace(
+            self.selection, visible_columns=selection.visible_columns,
+            column_order=selection.column_order, pinned_columns=selection.pinned_columns,
+        )
+        ordered = selection.ordered_columns(self.source_headers)
+        visible = set(ordered if selection.visible_columns is None else selection.visible_columns)
+        if not visible or visible.difference(self.source_headers):
+            raise ValueError("Keep at least one known CSV column visible.")
+        if (len(set(selection.pinned_columns)) != len(selection.pinned_columns)
+                or set(selection.pinned_columns).difference(self.source_headers)):
+            raise ValueError("Invalid pinned columns.")
+        columns = [name for name in ordered if name in visible]
+        positions = {name: index for index, name in enumerate(ordered)}
+        current = self.table.currentIndex()
+        old_name = self.model.headers[current.column()] if current.isValid() else None
+        if target_name is None:
+            target_name = old_name if old_name in visible else min(
+                columns, key=lambda name: abs(positions[name] - positions.get(old_name, 0)),
+            )
+        if target_name not in visible:
+            raise ValueError("The target column must be visible.")
+        position = self.model.offset + (current.row() if current.isValid() else 0)
+        if columns != self.model.headers:
+            self.load_view(
+                self.path, selection,
+                layout_anchor=(self.model.offset, position, target_name),
+            )
+        else:
+            self.selection = selection
+            was_adjusting, self.adjusting = self.adjusting, True
+            try:
+                self.table.set_pins(selection.pinned_columns)
+                if self.model.rowCount():
+                    self.show_row(position - self.model.offset,
+                                  QAbstractItemView.ScrollHint.EnsureVisible,
+                                  columns.index(target_name))
+                else:
+                    self.reveal_empty_column(target_name)
+            finally:
+                self.adjusting = was_adjusting
+            self.checkpoint_recovery()
+            self.update_status()
+            self.focus_layout_table()
+        return True
+
+    def focus_layout_table(self):
+        if self.workspace is None or self.workspace.tabs.currentWidget() is self:
+            self.table.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def reveal_empty_column(self, name):
+        column = self.model.headers.index(name)
+        view = self.table.pinned if column in self.table.pinned_sections else self.table
+        header = view.horizontalHeader()
+        bar = view.horizontalScrollBar()
+        bar.setValue(header.sectionPosition(column) if view is self.table
+                     else header.visualIndex(column))
+
     def manage_columns(self):
         if not self.columns_action.isEnabled():
             return
-        dialog = QDialog(self)
-        dialog.setWindowTitle("Manage Columns")
-        layout = QVBoxLayout(dialog)
-        search = QLineEdit(placeholderText="Find columns")
-        layout.addWidget(search)
-        fields = QListWidget()
-        layout.addWidget(fields)
-        for name in self.selection.ordered_columns(self.source_headers):
-            item = QListWidgetItem(name, fields)
-            item.setCheckState(Qt.CheckState.Checked if name in self.model.headers else Qt.CheckState.Unchecked)
-        buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
-        layout.addWidget(buttons)
-        buttons.accepted.connect(dialog.accept)
-        buttons.rejected.connect(dialog.reject)
-
-        def selected():
-            return [fields.item(i).text() for i in range(fields.count())
-                    if fields.item(i).checkState() == Qt.CheckState.Checked]
-
-        def filter_columns(value):
-            for i in range(fields.count()):
-                item = fields.item(i)
-                item.setHidden(value.casefold() not in item.text().casefold())
-
-        search.textChanged.connect(filter_columns)
-        fields.itemChanged.connect(lambda: buttons.button(QDialogButtonBox.StandardButton.Ok)
-                                   .setEnabled(bool(selected())))
-        search.setFocus()
-        if dialog.exec():
-            self.set_visible_columns(selected())
+        path, revision, selection = self.path, self.revision, self.selection
+        headers = tuple(self.source_headers)
+        current = self.table.currentIndex()
+        name = self.model.headers[current.column()] if current.isValid() else None
+        dialog = ColumnManagerDialog(headers, selection, self, current_column=name)
+        try:
+            if not dialog.exec() or not isValid(self):
+                return
+            if (self.path != path or self.revision != revision or self.selection is not selection
+                    or tuple(self.source_headers) != headers or not self.columns_action.isEnabled()
+                    or (self.workspace is not None
+                        and self.workspace.tabs.currentWidget() is not self)):
+                return
+            if file_revision(path) != revision:
+                raise ValueError("The source CSV changed. Reopen Manage Columns after reloading.")
+            self.apply_column_layout(dialog.selection_result(), target_name=dialog.target_column)
+        except (OSError, ValueError) as error:
+            QMessageBox.warning(self, "Column layout not applied", str(error))
+        finally:
+            if isValid(dialog):
+                dialog.deleteLater()
 
     def apply_column_drag(self):
         header = self.table.horizontalHeader()
@@ -1315,7 +1366,7 @@ class MainWindow(QMainWindow):
             layout = tuple(next(reordered) if name in visible and name not in pins else name
                            for name in self.selection.ordered_columns(self.source_headers))
             if layout != tuple(self.selection.ordered_columns(self.source_headers)):
-                self.load_view(self.path, replace(self.selection, column_order=layout))
+                self.apply_column_layout(replace(self.selection, column_order=layout))
 
     def populate_recent_files(self):
         self.recent_menu.clear()
@@ -3352,6 +3403,7 @@ class MainWindow(QMainWindow):
         fmt=None,
         recovery=None,
         reloading=False,
+        layout_anchor=None,
     ):
         if (
             self.view_job is not None
@@ -3380,6 +3432,8 @@ class MainWindow(QMainWindow):
             selection != Selection() or self.structural(edits) or snapshot is not None
             or recovery is not None
         )
+        read_offset = layout_anchor[0] if layout_anchor is not None else 0
+        read_options = {"limit": BUFFER_ROWS} if layout_anchor is not None else {}
 
         def read_view(*, cancel):
             # Own prepared results until the complete, validated page is handed off.
@@ -3410,11 +3464,12 @@ class MainWindow(QMainWindow):
                             result = prepare_editable_result(
                                 base, selection, recovery.edits, cancel=cancel, fmt=fmt,
                             )
-                            page = result.page(0, cancel=cancel)
+                            page = result.page(read_offset, cancel=cancel, **read_options)
                         else:
                             result = None
                             page = read_editable_page(
-                                base, 0, selection, recovery.edits, cancel=cancel, fmt=fmt,
+                                base, read_offset, selection, recovery.edits,
+                                cancel=cancel, fmt=fmt, **read_options,
                             )
                         if file_revision(path) != revision:
                             raise ValueError("The source CSV changed during recovery.")
@@ -3441,7 +3496,7 @@ class MainWindow(QMainWindow):
                         cancel=cancel,
                         fmt=fmt,
                     )
-                    page = result.page(0, cancel=cancel)
+                    page = result.page(read_offset, cancel=cancel, **read_options)
                     if file_revision(path) != revision:
                         raise ValueError("The source CSV changed. Reopen it before editing.")
                     return revision, page, result, source_headers
@@ -3454,13 +3509,13 @@ class MainWindow(QMainWindow):
                         cancel=cancel,
                         fmt=fmt,
                     )
-                    page = result.page(0, cancel=cancel)
+                    page = result.page(read_offset, cancel=cancel, **read_options)
                     if file_revision(path) != revision:
                         raise ValueError("The source CSV changed. Reopen it before editing.")
                     return revision, page, result, source_headers
                 if selection.sort_column is not None:
                     result = prepare_editable_result(base, selection, edits, cancel=cancel, fmt=fmt)
-                    page = result.page(0, cancel=cancel)
+                    page = result.page(read_offset, cancel=cancel, **read_options)
                     if file_revision(path) != revision:
                         raise ValueError("The source CSV changed. Reopen it before editing.")
                     return revision, page, result, source_headers
@@ -3471,13 +3526,15 @@ class MainWindow(QMainWindow):
                         result = prepare_editable_result(
                             base, selection, edits, cancel=cancel, fmt=fmt,
                         )
-                        page = result.page(0, cancel=cancel)
+                        page = result.page(read_offset, cancel=cancel, **read_options)
                         if file_revision(path) != revision:
                             raise ValueError("The source CSV changed. Reopen it before editing.")
                         return revision, page, result, source_headers
-                    page = read_editable_page(base, 0, selection, edits, cancel=cancel, fmt=fmt)
+                    page = read_editable_page(base, read_offset, selection, edits,
+                                              cancel=cancel, fmt=fmt, **read_options)
                 else:
-                    page = read_page(path, 0, selection, cancel=cancel, fmt=fmt)
+                    page = read_page(path, read_offset, selection,
+                                     cancel=cancel, fmt=fmt, **read_options)
                 if file_revision(path) != revision:
                     raise ValueError("The source CSV changed. Reopen it before editing.")
                 return revision, page, None, source_headers
@@ -3489,11 +3546,14 @@ class MainWindow(QMainWindow):
 
         record_target = None
         current = self.table.currentIndex()
-        if self.record_panel is not None and current.isValid() and not new_file and distinct is None:
+        if (layout_anchor is None and self.record_panel is not None and current.isValid()
+                and not new_file and distinct is None):
             record_target = self.model.cell_key(current)[0], self.model.headers[current.column()]
 
         def read_with_record(*, cancel):
             outcome = read_view(cancel=cancel)
+            if layout_anchor is not None:
+                return *outcome, None, layout_anchor, True
             if record_target is None:
                 return outcome
             from csv_workbench.selection_range import locate_row
@@ -3537,7 +3597,8 @@ class MainWindow(QMainWindow):
         self.poll.start()
         self.update_status()
 
-    def apply_view(self, revision, page, result, source_headers, recovered_snapshot=None, record_target=None):
+    def apply_view(self, revision, page, result, source_headers, recovered_snapshot=None,
+                   record_target=None, layout_navigation=False):
         path, selection, new_file, distinct, identified, fmt = self.view_request
         if self.reloading_view:
             try:
@@ -3608,21 +3669,29 @@ class MainWindow(QMainWindow):
         self.identified = identified
         if identified:
             headers, rows, ids = self.split_row_ids(headers, rows)
-        self.model.replace(headers, rows, record_target[0] if record_target else 0, row_ids=ids)
-        self.search_controls.set_columns(headers)
-        self.table.set_pins(selection.pinned_columns if distinct is None else ())
-        for view in (self.table, self.table.pinned):
-            header = view.horizontalHeader()
-            header.controls_enabled = distinct is None
-            header.sort_keys = selection.sort_keys
-            header.filtered = self.model.filtered_columns
-            header.viewport().update()
-        self.table.scrollToTop()
-        self.has_more = has_more
-        if self.record_panel is not None and rows:
-            row, column = (record_target[1] - record_target[0],
-                           headers.index(record_target[2]) if record_target[2] in headers else 0) if record_target else (0, 0)
-            self.show_row(row, QAbstractItemView.ScrollHint.PositionAtCenter, column)
+        was_adjusting, self.adjusting = self.adjusting, True
+        try:
+            self.model.replace(headers, rows, record_target[0] if record_target else 0, row_ids=ids)
+            self.search_controls.set_columns(headers)
+            self.table.set_pins(selection.pinned_columns if distinct is None else ())
+            for view in (self.table, self.table.pinned):
+                header = view.horizontalHeader()
+                header.controls_enabled = distinct is None
+                header.sort_keys = selection.sort_keys
+                header.filtered = self.model.filtered_columns
+                header.viewport().update()
+            self.table.scrollToTop()
+            if rows and (record_target is not None or self.record_panel is not None):
+                row, column = (record_target[1] - record_target[0],
+                               headers.index(record_target[2]) if record_target[2] in headers else 0) if record_target else (0, 0)
+                self.show_row(row, QAbstractItemView.ScrollHint.PositionAtCenter, column)
+            elif layout_navigation and record_target is not None:
+                self.reveal_empty_column(record_target[2])
+            self.has_more = has_more
+        finally:
+            self.adjusting = was_adjusting
+        if layout_navigation:
+            self.focus_layout_table()
         self.setWindowTitle(f"CSV Workbench — {path.name}")
         if new_file and not self.restoring_workspace:
             remember_file(self.settings, path, fmt)
