@@ -157,7 +157,7 @@ def test_whole_view_tools_resolve_renamed_duplicate_and_removed_columns(tmp_path
     ) == (1, 1)
     output = tmp_path / "document.json"
     assert core.export_text(path, output, selection, "JSON", edits=edits) == 4
-    assert amount in output.read_text()
+    assert amount in output.read_text(encoding="utf-8")
 
 
 def test_replace_fill_paste_and_transform_keep_positional_facade(tmp_path, forced_wide):
@@ -215,18 +215,18 @@ def test_new_column_default_on_inserted_rows_is_consistent(tmp_path, forced_wide
 def test_source_schema_mismatch_and_cancel_cannot_publish_output(tmp_path, forced_wide):
     path = source(tmp_path)
     edits = document()
-    path.write_text("value,id,note\n2,0,x\n")
+    path.write_text("value,id,note\n2,0,x\n", encoding="utf-8")
     destination = tmp_path / "saved.csv"
-    destination.write_text("keep this destination")
+    destination.write_text("keep this destination", encoding="utf-8")
     with pytest.raises(ValueError, match="schema changed"):
         core.export_edited_csv(path, destination, edits, file_revision(path))
-    assert destination.read_text() == "keep this destination"
+    assert destination.read_text(encoding="utf-8") == "keep this destination"
     path = source(tmp_path)
     cancel = Cancellation()
     cancel.cancel()
     with pytest.raises(CancelledError):
         core.export_edited_csv(path, destination, edits, file_revision(path), cancel=cancel)
-    assert destination.read_text() == "keep this destination"
+    assert destination.read_text(encoding="utf-8") == "keep this destination"
 
 
 def test_cell_review_explicitly_rejects_schema_changes(tmp_path):

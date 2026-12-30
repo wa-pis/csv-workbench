@@ -113,6 +113,14 @@ opportunity. These results establish neither a 512 MiB whole-process cap nor a
 constant-memory bound for every CSV. The figures exclude an existing desktop
 process, other tabs, and concurrent operations.
 
+This is the backend Save to a distinct destination, using the unchanged source
+as its immutable baseline. On the first desktop Save / Save As with history,
+the UI also copies that original source to a retained history baseline before
+calling this backend. Its copying time and additional source-sized disk space,
+and later recovery-checkpoint backup costs, are excluded here. Existing
+baselines are reused on subsequent Saves; the complete desktop operation can
+therefore require more time and disk than this measured backend operation.
+
 ## Cancellation during real Save work
 
 Each large case starts a second Save over an existing sentinel destination.
