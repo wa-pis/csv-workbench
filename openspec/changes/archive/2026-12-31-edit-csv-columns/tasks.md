@@ -16,5 +16,5 @@
 
 - [x] 3.1 Measure time, peak RSS and temporary disk on 5/20 million rows and a thousands-column fixture with full-result oracles.
 - [x] 3.2 Update English guides/roadmap/report; run relevant/full tests, source smoke, Ruff and strict OpenSpec.
-- [ ] 3.3 Commit and push main; verify exact implementation-SHA four-platform CI.
-- [ ] 3.4 Record CI artifacts, apply/archive requirements and push closure.
+- [x] 3.3 Commit and push main; verify exact implementation-SHA four-platform CI.
+- [x] 3.4 Record CI artifacts, apply/archive requirements and push closure.

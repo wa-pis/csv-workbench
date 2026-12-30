@@ -13,6 +13,12 @@ single-column NULL preservation fix and the headerless `skip=0` row-identity
 fix. Its five runtime hashes and the benchmark script hash were checked again
 after the run and matched the working tree.
 
+The measured runner is retained in commit `ac3073f`. The closure changes only
+its default result destination to `build/schema-bench/results.json`, so a new
+run does not recreate an archived OpenSpec change. The measurement logic and
+the five runtime files are unchanged; the reproduction command below selects
+its result destination explicitly.
+
 ## Reproduction
 
 Run from the repository root with the project's installed dependencies:

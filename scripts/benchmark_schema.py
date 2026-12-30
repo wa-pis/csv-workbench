@@ -286,7 +286,7 @@ def main():
     parser.add_argument("--source", type=Path)
     parser.add_argument("--rows", type=int)
     parser.add_argument("--work", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("openspec/changes/edit-csv-columns/schema-results.json"))
+    parser.add_argument("--output", type=Path, default=Path("build/schema-bench/results.json"))
     args = parser.parse_args()
     if args.worker:
         return run_operation(args) if args.worker == "operation" else verify(args)
