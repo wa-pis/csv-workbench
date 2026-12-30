@@ -144,7 +144,7 @@ Use **Stop**, the main **Cancel** action or close the dialog to cancel queued/ru
 
 Preparing an application also copies the existing disk edit history into an owned snapshot so cancellation cannot leave unpublished changes in the document's database. Long existing histories can therefore add copying time and disk use. A successful application keeps all Undo/Redo and recovery state in the new snapshot; a rejected snapshot is discarded.
 
-The [5/20-million-row transformation report](../openspec/changes/transform-csv-cell-values/benchmarks.md) records complete-result checks, measured time/RAM/temporary disk and cancellation. Its history-copy fixture starts with a small prior history; it does not estimate copying millions of existing historical edits. The engine's 512 MiB connection budget does not cap total application memory.
+The [5/20-million-row transformation report](../openspec/changes/archive/2026-12-30-transform-csv-cell-values/benchmarks.md) records complete-result checks, measured time/RAM/temporary disk and cancellation. Its history-copy fixture starts with a small prior history; it does not estimate copying millions of existing historical edits. The engine's 512 MiB connection budget does not cap total application memory.
 
 <a id="выделение-и-контекстное-меню"></a>
 

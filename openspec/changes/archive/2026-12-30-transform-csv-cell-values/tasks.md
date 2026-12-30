@@ -14,8 +14,8 @@
 
 ## 3. Measurement, documentation and delivery
 
-- [ ] 3.1 Add mandatory source/frozen transform smoke and run focused/full tests, required checks and strict OpenSpec; separate local native environment failures.
+- [x] 3.1 Add mandatory source/frozen transform smoke and run focused/full tests, required checks and strict OpenSpec; separate local native environment failures.
 - [x] 3.2 Freeze code and measure 5/20-million-row narrow/byte-wide operations, complete independent identity/change/history/Save oracles, time/RSS/temp disk and active cancellation.
 - [x] 3.3 Update English guides, benchmark index, verification and roadmap with actual behavior, measurements and limits.
-- [ ] 3.4 Commit/push and verify exact-SHA four-platform standalone CI, source/frozen Cocoa, package metadata and artifacts.
-- [ ] 3.5 Record final evidence, apply/archive OpenSpec and push closure before starting the release.
+- [x] 3.4 Commit/push and verify exact-SHA four-platform standalone CI, source/frozen Cocoa, package metadata and artifacts.
+- [x] 3.5 Record final evidence, apply/archive OpenSpec and push closure before starting the release.
