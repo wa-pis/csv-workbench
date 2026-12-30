@@ -15,10 +15,12 @@ _read = ContextVar("csv_line_endings_read", default=None)
 
 def source_options(fmt):
     state = _read.get()
+    # Headerless leading blank records are NULL cells, never a preamble to
+    # discard during automatic CSV sniffing, with any accepted line ending.
+    skip = ", skip = 0" if not fmt.header else ""
     if state is None or not state["canonical"]:
-        return ""
-    # A headerless leading blank record is a NULL cell, not a preamble to sniff away.
-    return ", new_line = '\\n'" + (", skip = 0" if not fmt.header else "")
+        return skip
+    return ", new_line = '\\n'" + skip
 
 
 @contextmanager

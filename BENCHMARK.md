@@ -10,6 +10,7 @@ This document collects historical performance profiles of the desktop applicatio
 
 | Profile | Report | Coverage |
 | --- | --- | --- |
+| Editable document columns | [2026-12-30 report](openspec/changes/edit-csv-columns/benchmarks.md) | Sparse schema duplication/history, complete source-order Save on 5/20-million-row narrow and byte-wide CSVs, a separate 4,096-column fixture, full independent output/history oracles, RAM/disk and active Save cancellation. |
 | Cell transformations with previews | [2026-12-30 report](openspec/changes/archive/2026-12-30-transform-csv-cell-values/benchmarks.md) | Twelve edited/filtered 5/20-million-row narrow and byte-wide cases; full original identities, changed cells, physical disk history, Undo/Redo and whole-document Save; RSS/disk and actual scan/INSERT cancellation with complete retry. |
 | Whole-view column profiles | [2026-12-30 report](openspec/changes/archive/2026-12-30-profile-csv-columns/benchmarks.md) | All fourteen edited/filtered 5/20-million-row narrow and byte-wide cases; high/low-cardinality raw frequencies, exact typed statistics and bins, complete independent oracles, RSS/disk and active cancellation. |
 | Previewed whole-view clipboard paste | [2026-12-30 report](openspec/changes/archive/2026-12-30-paste-csv-data-ranges/benchmarks.md) | Bounded CSV/TSV/MIME clipboard on 5/20-million-row edited views; actual complete Parquet/SQLite targets, append refusal/whole-file Save, disk Undo, RSS/disk and active mapping/INSERT cancellation. |

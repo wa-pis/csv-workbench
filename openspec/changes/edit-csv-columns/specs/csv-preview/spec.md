@@ -22,7 +22,7 @@ Rename SHALL retain all named filters, sort keys, types and layouts by identity.
 - **THEN** schema, filters, edits and history remain unchanged
 
 ### Requirement: Recoverable cancellable column operations
-Schema work and view preparation SHALL run in the background with cancellation and bounded batches. Only complete validated candidates SHALL publish; cancellation, failure or stale source/context SHALL retain accepted state. Recovery SHALL preserve current/saved/history schemas and older schema-free checkpoints SHALL remain readable. Sessions SHALL not silently bind unsaved or externally incompatible schemas to saved files.
+Schema work and view preparation SHALL run in the background with cancellation and bounded batches. Only complete validated candidates SHALL publish; cancellation, failure or stale source/context SHALL retain accepted state. Recovery SHALL preserve current/saved/history schemas and read older schema-free checkpoints when row and column identities are unambiguous. An ambiguous legacy row mapping SHALL fail clearly while retaining the checkpoint, never redirecting edits. Sessions SHALL not silently bind unsaved or externally incompatible schemas to saved files.
 
 #### Scenario: Cancel a schema refresh
 - **WHEN** an in-progress schema operation or its resulting view refresh is cancelled
@@ -31,3 +31,7 @@ Schema work and view preparation SHALL run in the background with cancellation a
 #### Scenario: Recover schema history after Save
 - **WHEN** a schema edit is saved and another edit is checkpointed before a crash
 - **THEN** recovery restores the complete effective document and Undo across the Save boundary retains original field identities
+
+#### Scenario: Preserve an ambiguous legacy checkpoint
+- **WHEN** an older checkpoint cannot distinguish whether a leading blank record in a single-column headerless file was counted as a NULL row
+- **THEN** recovery explains the incompatible row mapping and retains the checkpoint without applying its patches

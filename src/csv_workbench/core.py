@@ -1307,7 +1307,12 @@ def iter_csv_rows(path, columns, cancel, fmt):
             for record in records:
                 cancel.check()
                 if not record:
-                    continue
+                    if len(columns) != 1 or header:
+                        continue
+                    # A blank record in a unary document is one unquoted NULL,
+                    # distinct from the explicitly quoted empty string. Preserve
+                    # it after a header and in headerless data too.
+                    record = [None]
                 if len(record) != len(columns):
                     if header:
                         raise ValueError("Wide CSV preview does not support a nonempty preamble.")

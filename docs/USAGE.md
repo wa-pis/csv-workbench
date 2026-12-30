@@ -227,7 +227,7 @@ Rename keeps filters, sort keys, types, visibility, order and pins bound to that
 
 Save / Save As writes the complete changed document schema and every row in source order, even with filters or hidden columns. Export follows the current view instead. Column values/history stay on disk; duplicating an unchanged source field shares its immutable baseline and copies sparse patches rather than loading the full column into memory.
 
-For files without a header, names are live/recovery aliases: Save preserves the headerless format and reopening regenerates names. To persist custom names in the CSV or a bound session, export with a header and reopen that file. Crash recovery retains aliases and schema history. Cell-only changes review is unavailable while column identities differ from the original schema; use Undo or Save and reopen before reviewing cell changes.
+For files without a header, names are live/recovery aliases: Save preserves the headerless format and reopening regenerates names. To persist custom names in the CSV or a bound session, export with a header and reopen that file; clear filters and show all columns first when exporting the whole document. Crash recovery retains aliases and schema history. Cell-only changes review is unavailable while column identities differ from the original schema; use Undo or Save and reopen before reviewing cell changes.
 
 ### Cell value completion
 
@@ -345,6 +345,8 @@ If another program changes the CSV or the file disappears, the tab shows a notif
 ## Crash recovery
 
 After a crash, the application offers to recover unsaved edits separately for each file: **Yes** restores them, **No** deletes the checkpoint, and **Cancel** keeps it for the next launch. Recovery includes cell and row edits, Undo/Redo, format, and view settings. The source CSV stays unchanged until an explicit **Save**. If the source file changed or is missing, the checkpoint is retained but not applied automatically.
+
+New checkpoints also preserve document-column changes and their history. A legacy checkpoint for a single-column headerless file beginning with a blank NULL record can have ambiguous row numbers; recovery reports the incompatibility and keeps that checkpoint rather than applying edits to a different row.
 
 The journal is in the `recovery` subdirectory of the application's system local-data directory. It is written in the background after committed edits; a crash before writing finishes may lose the latest changes. Ordinary edits do not copy the CSV. Structural history after Save may retain an additional baseline copy. A successful Save, Undo to a clean state, or closing with confirmed discard removes the checkpoint. Journal-write errors are shown explicitly; current edits remain in memory.
 

@@ -14,10 +14,12 @@ from uuid import uuid4
 
 from PySide6.QtCore import QLockFile
 
-from csv_workbench.core import NEW_ROW, CsvFormat, Selection, file_revision
+from csv_workbench.core import NEW_ROW, CsvFormat, Selection, detect_encoding, file_revision
 from csv_workbench.edits import MISSING, DiskBatch, DiskEdits, EditStore
 from csv_workbench.schema import DocumentSchema
 from csv_workbench.session import parse_session_tab, session_tab
+
+ROW_IDENTITY_VERSION = 2
 
 
 @dataclass
@@ -75,7 +77,7 @@ def read_checkpoint(directory):
     return parse_checkpoint(directory, data)
 
 
-def parse_checkpoint(directory, data):
+def parse_checkpoint(directory, data, *, physical_headers=None):
     if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
         raise ValueError("Unsupported recovery checkpoint.")
     source, selection, fmt = parse_session_tab(data)
@@ -128,10 +130,36 @@ def parse_checkpoint(directory, data):
         raise ValueError("The recovery base file changed.")
     if file_revision(source) != tuple(revision):
         raise ValueError("The source CSV changed; recovery was not applied.")
+    validate_row_identity(data, base or source, fmt,
+                          headers if physical_headers is None else physical_headers)
     return RecoveryState(
         source, selection, fmt, tuple(revision), headers, edits, history,
         position, clean, next_row, base,
     )
+
+
+def validate_row_identity(data, physical, fmt, headers):
+    if 'row_identity_version' in data:
+        version = data['row_identity_version']
+        if type(version) is not int or version != ROW_IDENTITY_VERSION:
+            raise ValueError("Unsupported recovery row identity version.")
+        return
+    if fmt.header or not isinstance(headers, list) or len(headers) != 1:
+        return
+    revision = file_revision(physical)
+    with physical.open(encoding=fmt.encoding or detect_encoding(physical), newline='') as source:
+        first = source.read(1)
+        if first == '\ufeff':
+            first = source.read(1)
+    if file_revision(physical) != revision:
+        raise ValueError("The recovery source changed while checking row identities.")
+    if first in ('\r', '\n'):
+        raise ValueError(
+            "Cannot safely restore this legacy recovery: its headerless one-column CSV "
+            "begins with a bare blank record. Older readers could skip that NULL row, "
+            "so stored row addresses may refer to different records. "
+            "The checkpoint has been kept; do not apply its edits automatically."
+        )
 
 
 def checkpoint_data(source, selection, fmt, revision, headers, edits, history, position, clean, next_row,
@@ -169,6 +197,7 @@ def checkpoint_data(source, selection, fmt, revision, headers, edits, history, p
             batches.append(entry)
         data = {
             "version": 3 if schemas else 2, **session_tab(source, selection, fmt),
+            "row_identity_version": ROW_IDENTITY_VERSION,
             "revision": list(revision), "headers": list(headers),
             "edits": descriptor(edits),
             "history": batches,
@@ -184,6 +213,7 @@ def checkpoint_data(source, selection, fmt, revision, headers, edits, history, p
         return data
     return {
         "version": 1, **session_tab(source, selection, fmt),
+        "row_identity_version": ROW_IDENTITY_VERSION,
         "revision": list(revision), "headers": list(headers),
         "edits": [[list(key), value] for key, value in edits.items()],
         "history": [[[list(key), encode_value(before), encode_value(after)]
@@ -195,7 +225,7 @@ def checkpoint_data(source, selection, fmt, revision, headers, edits, history, p
 def read_disk_checkpoint(directory, data):
     state = parse_checkpoint(directory, {
         **data, "version": 1, "edits": [], "history": [], "position": 0, "clean": 0,
-    })
+    }, physical_headers=data.get('base_headers') if data['version'] == 3 else data.get('headers'))
     base_headers = data.get('base_headers') if data['version'] == 3 else state.headers
     if (not isinstance(base_headers, list) or not base_headers
             or any(not isinstance(name, str) for name in base_headers)

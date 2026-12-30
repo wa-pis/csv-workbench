@@ -310,7 +310,7 @@ def main():
                              "support_sha256": {name: file_hash(Path(__file__).with_name(name))
                                                 for name in ("benchmark_search.py", "benchmark_typed_sort.py")},
                              "runtime_sha256": {name: file_hash(repository / "src/csv_workbench" / name)
-                                                for name in ("schema.py", "edits.py", "core.py", "wide.py")}},
+                                                for name in ("schema.py", "edits.py", "core.py", "wide.py", "csv_lines.py")}},
               "method": "fresh sequential workers; 20ms process-tree and disk samples, worker lifetime ru_maxrss; fixture/harness/verifier excluded; single observations, no whole-process cap claim",
               "results": []}
     for fixture in fixtures:

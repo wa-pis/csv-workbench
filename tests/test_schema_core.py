@@ -267,6 +267,43 @@ def test_schema_save_avoids_full_payload_query_collection(tmp_path, monkeypatch)
     assert csv_records(destination)[1] == ["3", None, "3"]
 
 
+@pytest.mark.parametrize("header", [True, False], ids=["header", "headerless"])
+def test_unary_schema_save_retains_null_blank_record_and_quoted_empty(
+    tmp_path, monkeypatch, forced_wide, header,
+):
+    monkeypatch.setattr(core, "WIDE_CSV_COLUMNS", 0 if forced_wide else 2048)
+    fmt = CsvFormat(header=header)
+    path = tmp_path / "unary.csv"
+    path.write_bytes((b'"a"\r\n' if header else b"") + b'\r\n""\r\n"x"\r\n')
+    headers = core.read_columns(path, fmt=fmt)
+    edits = DiskEdits().schema_change("rename", headers=headers, column=0,
+                                    name="renamed", cancel=Cancellation()).after
+    assert read(path, edits, fmt=fmt)[1] == [(0, None), (1, ""), (2, "x")]
+    destination = tmp_path / "saved.csv"
+    core.save_csv(path, destination, edits, file_revision(path), fmt=fmt)
+    assert destination.read_bytes() == ((b'"renamed"\r\n' if header else b"")
+                                        + b'\r\n""\r\n"x"\r\n')
+    _, rows, more = core.read_page(destination, 0, fmt=fmt)
+    assert rows == [(None,), ("",), ("x",)] and not more
+
+
+@pytest.mark.parametrize("header", [True, False], ids=["header", "headerless"])
+def test_delete_to_one_column_save_keeps_null_empty_and_all_rows(tmp_path, forced_wide, header):
+    fmt = CsvFormat(header=header)
+    path = tmp_path / "two.csv"
+    core.write_csv_records(["a", "b"], [(None, "one"), ("", "two"), ("x", "three")],
+                           path, fmt, Cancellation())
+    headers = core.read_columns(path, fmt=fmt)
+    edits = DiskEdits().schema_change("delete", headers=headers, column=1,
+                                    cancel=Cancellation()).after
+    destination = tmp_path / "saved.csv"
+    core.save_csv(path, destination, edits, file_revision(path), fmt=fmt)
+    assert destination.read_bytes() == ((b'"a"\r\n' if header else b"")
+                                        + b'\r\n""\r\n"x"\r\n')
+    _, rows, more = core.read_page(destination, 0, fmt=fmt)
+    assert rows == [(None,), ("",), ("x",)] and not more
+
+
 @pytest.mark.parametrize("fmt", [CsvFormat(delimiter=";"), CsvFormat(delimiter="\t", quote="'")])
 def test_schema_save_preserves_format_and_null_empty(tmp_path, forced_wide, fmt):
     path = source(tmp_path, fmt=fmt)
