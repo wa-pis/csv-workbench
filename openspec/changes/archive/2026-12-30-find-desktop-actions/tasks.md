@@ -14,5 +14,5 @@
 
 - [x] 3.1 Update English guide and roadmap with actual scope and evidence.
 - [x] 3.2 Run relevant/full tests, Ruff and strict OpenSpec; distinguish offscreen and native/frozen results.
-- [ ] 3.3 Commit and push main; verify exact implementation-SHA standalone CI on all four platforms.
-- [ ] 3.4 Record evidence, apply/archive OpenSpec and push closure.
+- [x] 3.3 Commit and push main; verify exact implementation-SHA standalone CI on all four platforms.
+- [x] 3.4 Record evidence, apply/archive OpenSpec and push closure.

@@ -24,4 +24,15 @@ The new tests cover Unicode casefolding, mnemonic/ellipsis normalization, paths,
 
 ## Delivery
 
-Implementation commit/push and exact-SHA four-platform standalone CI are pending. CI must retain its required source, frozen and native checks; the local native-environment failure does not waive them. No manual GUI or VoiceOver acceptance is claimed. Final CI evidence will be recorded before archiving this change.
+Implementation commit `9770f6be2ec83fbd797dea66d3161121a155e46a` was pushed to main. [Desktop builds run 52794226595](https://github.com/wa-pis/csv-workbench/actions/runs/52794226595) completed successfully for that exact SHA on all four platforms, on the first attempt.
+
+| Platform | Successful job | Standalone artifact |
+| --- | --- | --- |
+| Windows x64 | [163415066158](https://github.com/wa-pis/csv-workbench/actions/runs/52794226595/job/163415066158) | [csv-workbench-Windows-X64](https://github.com/wa-pis/csv-workbench/actions/runs/52794226595/artifacts/18259052279) — 109,929,862 bytes |
+| Linux x64 | [163415065205](https://github.com/wa-pis/csv-workbench/actions/runs/52794226595/job/163415065205) | [csv-workbench-Linux-X64](https://github.com/wa-pis/csv-workbench/actions/runs/52794226595/artifacts/18258942480) — 134,565,900 bytes |
+| macOS Intel | [163415065946](https://github.com/wa-pis/csv-workbench/actions/runs/52794226595/job/163415065946) | [csv-workbench-macOS-X64](https://github.com/wa-pis/csv-workbench/actions/runs/52794226595/artifacts/18260076261) — 102,643,853 bytes |
+| macOS Apple Silicon | [163415065873](https://github.com/wa-pis/csv-workbench/actions/runs/52794226595/job/163415065873) | [csv-workbench-macOS-ARM64](https://github.com/wa-pis/csv-workbench/actions/runs/52794226595/artifacts/18259699227) — 89,993,361 bytes |
+
+The artifact API confirms four nonexpired, nonempty artifacts with run ID 52794226595 and exact head SHA `9770f6be2ec83fbd797dea66d3161121a155e46a`. These are CI artifacts, not a new public release. The existing required pytest and standalone build gates passed, including source/frozen smoke and native Cocoa checks on the macOS runners. The local native-environment failure above is retained separately and did not waive any CI gate. No fresh package-download/manual GUI or VoiceOver acceptance is claimed.
+
+The accepted requirements are applied to the main specification and this change is archived. The documentation-only closure commit records this evidence without changing the tested implementation. Remaining v0.4 stages remain proposed; no new automation or next-stage implementation was started.

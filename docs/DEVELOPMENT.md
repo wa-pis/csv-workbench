@@ -32,6 +32,7 @@ sudo apt-get install -y libegl1 libxcb-cursor0 libxkbcommon-x11-0
 | --- | --- |
 | Startup and diagnostics | [`main.py`](../src/csv_workbench/main.py), [`app_diagnostics.py`](../src/csv_workbench/app_diagnostics.py) |
 | Window, table, and background operations | [`ui.py`](../src/csv_workbench/ui.py), [`accessibility.py`](../src/csv_workbench/accessibility.py) |
+| Desktop command discovery | [`desktop_actions.py`](../src/csv_workbench/desktop_actions.py), with tab integration in `ui.py` and `sql_results_ui.py` |
 | CSV formats, queries, and results on disk | [`core.py`](../src/csv_workbench/core.py), [`wide.py`](../src/csv_workbench/wide.py), [`csv_cache.py`](../src/csv_workbench/csv_cache.py) |
 | Edits, history, and recovery | [`edits.py`](../src/csv_workbench/edits.py), [`recovery.py`](../src/csv_workbench/recovery.py), [`reload.py`](../src/csv_workbench/reload.py) |
 | Search and replacement | [`search.py`](../src/csv_workbench/search.py), [`search_worker.py`](../src/csv_workbench/search_worker.py), [`search_ui.py`](../src/csv_workbench/search_ui.py), [`replace.py`](../src/csv_workbench/replace.py) |
@@ -40,6 +41,8 @@ sudo apt-get install -y libegl1 libxcb-cursor0 libxkbcommon-x11-0
 | Sessions and settings | [`session.py`](../src/csv_workbench/session.py), [`presets.py`](../src/csv_workbench/presets.py), [`recent.py`](../src/csv_workbench/recent.py) |
 
 The table reads a bounded window of data. Filters, sorting, unique-value queries, search, and export process the whole current result. Heavy tasks run in the background; cancellation and stale results are tested separately. Edits and history are stored on temporary disk. Save writes the whole document; export writes the selected view.
+
+Find Action reuses existing QAction/button objects and their enabled states. Its CSV availability refresh calls `update_status(metadata_only=True)` to skip record/profile data synchronization; never call tab activation or populate dynamic menus while matching command metadata. Keep the originating tab guard and live recheck when adding commands. The palette uses Qt's existing cell-editor focus-out commit policy and restores focus before dispatch.
 
 <a id="тесты-и-проверки"></a>
 
