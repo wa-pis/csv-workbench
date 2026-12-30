@@ -26,7 +26,7 @@ from PySide6.QtCore import (
     QTimer,
     Signal,
 )
-from PySide6.QtGui import QActionGroup, QBrush, QColor, QKeySequence, QShortcut
+from PySide6.QtGui import QAction, QActionGroup, QBrush, QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -58,6 +58,7 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
+    QToolButton,
     QToolTip,
     QVBoxLayout,
     QWidget,
@@ -95,6 +96,7 @@ from csv_workbench.core import (
     save_csv,
     selection_sql,
 )
+from csv_workbench.desktop_actions import ActionPalette, DesktopCommand, collect_menu_commands
 from csv_workbench.edits import DiskBatch, DiskEdits
 from csv_workbench.filter_ops import parse_operator_filters
 from csv_workbench.keyboard_trace import trace_keyboard
@@ -604,6 +606,7 @@ class MainWindow(QMainWindow):
     def __init__(self, workspace=None):
         super().__init__()
         self.workspace = workspace
+        self.action_palette = None
         self.setWindowTitle("CSV Workbench")
         self.resize(960, 640)
         self.path: Path | None = None
@@ -979,7 +982,74 @@ class MainWindow(QMainWindow):
         self.selection_status = QLabel()
         self.statusBar().addPermanentWidget(self.selection_status)
         self.highlights.state_changed.connect(self.update_status)
+        if workspace is None:
+            self.find_desktop_action = QAction("Find Action…", self)
+            self.find_desktop_action.setShortcut(QKeySequence("Ctrl+Shift+A"))
+            self.find_desktop_action.triggered.connect(self.find_desktop_actions)
+            self.addAction(self.find_desktop_action)
+        else:
+            self.find_desktop_action = workspace.find_action
+        edit_menu.addSeparator()
+        edit_menu.addAction(self.find_desktop_action)
         self.update_edit_actions()
+
+    def desktop_commands(self):
+        commands = collect_menu_commands(self.menuBar(), excluded=(self.find_desktop_action,))
+        commands.extend(DesktopCommand(button, "Toolbar") for button in (
+            self.selection_button, self.sql_button, self.query_button,
+            self.unique_button, self.export_button, self.cancel_button,
+        ))
+        for command in commands:
+            command.unavailable = lambda control=command.control: self.desktop_unavailable(control)
+        return commands
+
+    def desktop_unavailable(self, control):
+        """Explain disabled controls; existing controls alone authorize execution."""
+        if control is self.cancel_button:
+            return "There are no running operations to cancel."
+        if self.path is None:
+            return "Open a CSV/TSV file first."
+        if self.distinct is not None:
+            return "The Unique view is read-only. Use Back to CSV for this command."
+        if self.source_changed:
+            return "The source file changed externally. Resolve or reload it first."
+        if control is self.save_action and not self.dirty:
+            return "There are no unsaved changes."
+        if ((control is self.undo_action and self.history_pos == 0)
+                or (control is self.redo_action and self.history_pos == len(self.history))):
+            return "There is no history available in this direction."
+        if any(job is not None for job in self.jobs()):
+            return "Wait for the current operation to finish, or cancel it."
+        if control is self.validate_action and not self.selection.column_types:
+            return "Configure column types before validating the selection."
+        if control in (self.range_clear_action, self.range_export_action, self.range_fill_action):
+            return "Select a range in all rows first."
+        if not self.table.currentIndex().isValid():
+            return "Select a cell in the table first."
+        return "This command is disabled for the current selection or document state."
+
+    def find_desktop_actions(self):
+        if self.workspace is not None:
+            return self.workspace.find_desktop_actions()
+        if self.action_palette is not None and self.action_palette.isVisible():
+            self.action_palette.query.setFocus()
+            return self.action_palette
+        self.refresh_desktop_actions()
+        palette = ActionPalette(
+            self.desktop_commands(), owner=self, context=self.desktop_context(),
+            is_current=lambda: not self.isHidden(), refresh=self.refresh_desktop_actions, parent=self,
+        )
+        self.action_palette = palette
+        palette.finished.connect(lambda: setattr(self, "action_palette", None))
+        palette.show()
+        return palette
+
+    def desktop_context(self):
+        kind = "Unique" if self.distinct is not None else "CSV"
+        return f"{kind} — {self.path.name if self.path else 'New tab'}"
+
+    def refresh_desktop_actions(self):
+        self.update_status(metadata_only=True)
 
     def cycle_column_sort(self, section, append):
         if self.path is not None and self.view_job is None and self.distinct is None:
@@ -4244,7 +4314,7 @@ class MainWindow(QMainWindow):
         if self.workspace is not None and self.path is None and self.view_job is None:
             self.workspace.discard_empty_tab(self)
 
-    def update_edit_actions(self):
+    def update_edit_actions(self, *, refresh_record=True):
         current = self.table.currentIndex().isValid()
         self.cell_menu_action.setEnabled(self.path is not None and current)
         for action in self.selection_actions:
@@ -4294,15 +4364,17 @@ class MainWindow(QMainWindow):
         for action in (self.clear_action, self.null_action, self.empty_action, self.clone_action, self.delete_action):
             action.setEnabled(can_edit and selected)
         self.add_row_action.setEnabled(can_edit)
-        self.refresh_record_panel()
+        if refresh_record:
+            self.refresh_record_panel()
         if self.model.virtual_range is not None:
             for action in (self.paste_action, self.clone_action, self.delete_action):
                 action.setEnabled(False)
 
-    def update_status(self):
-        self.column_profile.sync()
-        if self.transform_dialog is not None:
-            self.transform_dialog.update_actions()
+    def update_status(self, *, metadata_only=False):
+        if not metadata_only:
+            self.column_profile.sync()
+            if self.transform_dialog is not None:
+                self.transform_dialog.update_actions()
         def progress_for(job, label):
             if job is None:
                 return ""
@@ -4356,7 +4428,7 @@ class MainWindow(QMainWindow):
             and self.review_job is None
             and (not self.source_changed or self.has_cell_editor())
         )
-        self.update_edit_actions()
+        self.update_edit_actions(refresh_record=not metadata_only)
         self.cancel_button.setEnabled(any(job is not None for job in jobs) or self.highlights.busy)
         self.open_button.setEnabled(
             self.view_job is None and self.query_job is None and self.save_job is None
@@ -4447,6 +4519,8 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
 
     def shutdown_document(self):
+        if self.action_palette is not None:
+            self.action_palette.reject()
         self.column_profile.shutdown()
         if self.transform_dialog is not None:
             self.transform_dialog.reject()
@@ -4516,17 +4590,21 @@ class WorkspaceWindow(QWidget):
         self.tabs.setStyleSheet("QTabWidget::tab-bar { alignment: left; }")
         self.tabs.setTabsClosable(True)
         self.tabs.setMovable(True)
+        self.action_palette = None
         self.restore_pending = None
         self.restore_progress = None
         self.tabs.tabCloseRequested.connect(self.close_tab)
+        self.tabs.currentChanged.connect(self.dismiss_action_palette)
         self.tabs.currentChanged.connect(self.activate_document)
-        for key, callback in (
-            (QKeySequence.StandardKey.AddTab, self.add_document_tab),
-            (QKeySequence.StandardKey.Close, lambda: self.close_tab(self.tabs.currentIndex())),
-            (QKeySequence.StandardKey.NextChild, lambda: self.switch_tab(1)),
-            (QKeySequence.StandardKey.PreviousChild, lambda: self.switch_tab(-1)),
+        self.workspace_actions = []
+        for label, key, callback in (
+            ("New Tab", QKeySequence.StandardKey.AddTab, self.add_document_tab),
+            ("Close Tab", QKeySequence.StandardKey.Close,
+             lambda: self.close_tab(self.tabs.currentIndex())),
+            ("Next Tab", QKeySequence.StandardKey.NextChild, lambda: self.switch_tab(1)),
+            ("Previous Tab", QKeySequence.StandardKey.PreviousChild, lambda: self.switch_tab(-1)),
         ):
-            shortcut = QShortcut(self)
+            action = QAction(label, self)
             keys = QKeySequence.keyBindings(key)
             if sys.platform == "darwin":
                 # Qt's Meta modifier is the physical Control key on macOS.
@@ -4534,12 +4612,51 @@ class WorkspaceWindow(QWidget):
                     keys.append(QKeySequence("Meta+Tab"))
                 elif key == QKeySequence.StandardKey.PreviousChild:
                     keys.extend((QKeySequence("Meta+Shift+Tab"), QKeySequence("Meta+Shift+Backtab")))
-            shortcut.setKeys(keys)
-            shortcut.activated.connect(callback)
+            action.setShortcuts(keys)
+            action.triggered.connect(callback)
+            self.addAction(action)
+            self.workspace_actions.append(action)
+        self.find_action = QAction("Find Action…", self)
+        self.find_action.setShortcut(QKeySequence("Ctrl+Shift+A"))
+        self.find_action.triggered.connect(self.find_desktop_actions)
+        self.addAction(self.find_action)
+        self.actions_menu = QMenu(self)
+        self.actions_menu.addAction(self.find_action)
+        self.actions_menu.addSeparator()
+        self.actions_menu.addActions(self.workspace_actions)
+        self.actions_button = QToolButton(self)
+        self.actions_button.setText("Actions")
+        self.actions_button.setMenu(self.actions_menu)
+        self.actions_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.tabs.setCornerWidget(self.actions_button, Qt.Corner.TopRightCorner)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.tabs)
         self.add_document_tab()
+
+    def dismiss_action_palette(self, *_):
+        if self.action_palette is not None:
+            self.action_palette.reject()
+
+    def find_desktop_actions(self):
+        if self.action_palette is not None and self.action_palette.isVisible():
+            self.action_palette.query.setFocus()
+            return self.action_palette
+        owner = self.tabs.currentWidget()
+        if owner is None:
+            return None
+        owner.refresh_desktop_actions()
+        commands = owner.desktop_commands()
+        commands.extend(DesktopCommand(action, "Workspace") for action in self.workspace_actions)
+        palette = ActionPalette(
+            commands, owner=owner, context=owner.desktop_context(), parent=self,
+            is_current=lambda: self.tabs.currentWidget() is owner and self.tabs.indexOf(owner) >= 0,
+            refresh=owner.refresh_desktop_actions,
+        )
+        self.action_palette = palette
+        palette.finished.connect(lambda: setattr(self, "action_palette", None))
+        palette.show()
+        return palette
 
     def offer_recovery(self):
         root = self.tabs.currentWidget().recovery_root
@@ -4737,6 +4854,7 @@ class WorkspaceWindow(QWidget):
             if error:
                 QMessageBox.critical(self, "Restore workspace", error)
             return
+        self.dismiss_action_palette()
         old_documents = self.tab_widgets()
         with QSignalBlocker(self.tabs):
             self.tabs.clear()
@@ -4828,6 +4946,7 @@ class WorkspaceWindow(QWidget):
         if not all(document.confirm_discard_edits() for document in documents):
             event.ignore()
             return
+        self.dismiss_action_palette()
         for document in documents:
             document.shutdown_document()
         self.heavy_executor.shutdown(wait=False, cancel_futures=True)

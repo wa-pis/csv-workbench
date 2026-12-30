@@ -6,6 +6,7 @@
 
 - [Opening files and formats](#opening-files-and-formats)
 - [Tabs and sessions](#tabs-and-sessions)
+- [Find Action](#find-action)
 - [Navigation](#navigation-and-table-layout), [selection](#selection-and-context-menu), and [filters](#filter-and-sort-the-whole-csv)
 - [Editing and Undo/Redo](#editing-and-undoredo), [find and replace](#find-and-replace)
 - [Types and NULL](#column-types-null-and-validation), [aggregates](#selection-aggregates)
@@ -38,6 +39,16 @@ Each new file opens in a separate tab. Switching tabs preserves filters, sorting
 The **Session** menu lets you save or open a `.csvsession` file. It stores the absolute CSV path, open format, and view settings. If the CSV is moved, the session cannot open it at the old path.
 
 **Session → Save workspace…** stores all open tabs in one `.csvsession`: their order, active tab, file formats, and each table's view settings. Drag tabs to reorder them. **Restore workspace…** replaces the current window after all files have opened successfully. Cancellation or an error leaves the current tabs open. Unsaved cell edits are not included in the session file; use **Save** or **Save As…** for them.
+
+## Find Action
+
+On the development branch for v0.4, press **Command+Shift+A** on macOS or **Ctrl+Shift+A** on Windows/Linux to find an application command. You can also choose **Actions → Find Action…** at the right of the tab bar, or **Edit → Find Action…** in a CSV tab. Public v0.3.0 packages do not include this feature.
+
+Type words from the command name or menu path, such as `Save As`, `Edit Undo` or `SQL`. Matching ignores case and supports Unicode. Results show the command's location and its native shortcut, when assigned. Up/Down selects a result; Enter, double-click or **Run** executes it once. Escape closes the palette and restores focus. Disabled commands remain visible with a reason and cannot run.
+
+The palette belongs to the tab that opened it. CSV and Unique views share their existing menus and toolbar availability; Unique remains read-only and offers **Back to CSV**. SQL result tabs offer their own Find, Go to Row, Export and Cancel commands, plus workspace tab actions. Switching or closing the originating tab dismisses its palette. Availability is checked again before execution, and normal Save/confirmation protections still apply.
+
+Command search reads only application metadata, even on a large CSV. It does not scan values or start a data operation until you run a command. Individual recent-file paths and ephemeral header/cell menu entries are outside this initial catalog; use their existing menus. Cell editors retain their normal focus-out behavior; searching does not write query text into a cell, and dismissing the palette does not undo a previously committed edit.
 
 <a id="навигация-и-представление-таблицы"></a>
 

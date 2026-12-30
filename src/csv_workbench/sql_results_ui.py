@@ -5,7 +5,7 @@ from pathlib import Path
 
 import duckdb
 from PySide6.QtCore import QSize, Qt, QTimer
-from PySide6.QtGui import QFontMetrics, QKeySequence, QShortcut
+from PySide6.QtGui import QAction, QFontMetrics, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 
 from csv_workbench.core import PAGE_SIZE, Cancellation
+from csv_workbench.desktop_actions import DesktopCommand
 from csv_workbench.search_ui import SearchControls, SearchHighlights, search_kwargs
 
 
@@ -67,12 +68,17 @@ class SQLResultTab(QWidget):
         layout.setContentsMargins(6, 3, 6, 3)
         toolbar = QHBoxLayout()
         layout.addLayout(toolbar)
-        go = QPushButton("Go to Row…")
-        go.clicked.connect(self.prompt_row)
-        toolbar.addWidget(go)
-        find = QPushButton("Find…")
-        find.clicked.connect(self.open_find)
-        toolbar.addWidget(find)
+        self.go_button = QPushButton("Go to Row…")
+        self.go_button.clicked.connect(self.prompt_row)
+        toolbar.addWidget(self.go_button)
+        self.find_action = QAction("Find…", self)
+        self.find_action.setShortcuts(QKeySequence.StandardKey.Find)
+        self.find_action.setShortcutContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self.find_action.triggered.connect(self.open_find)
+        self.addAction(self.find_action)
+        self.find_button = QPushButton("Find…")
+        self.find_button.clicked.connect(self.find_action.trigger)
+        toolbar.addWidget(self.find_button)
         self.export_format = QComboBox()
         self.export_format.addItems(["CSV", "JSON", "Markdown"])
         toolbar.addWidget(self.export_format)
@@ -112,8 +118,6 @@ class SQLResultTab(QWidget):
         self.status = QLabel()
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.status)
-        shortcut = QShortcut(QKeySequence.StandardKey.Find, self)
-        shortcut.activated.connect(self.open_find)
         self.poll = QTimer(self)
         self.poll.setInterval(50)
         self.poll.timeout.connect(self.collect_reads)
@@ -125,6 +129,23 @@ class SQLResultTab(QWidget):
         escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         escape.activated.connect(self.close_find)
         self.load_page(0)
+
+    def desktop_context(self):
+        return f"SQL — {self.source.name} (read-only)"
+
+    def refresh_desktop_actions(self):
+        self.update_status()
+
+    def desktop_commands(self):
+        commands = [DesktopCommand(self.find_action, "SQL Result")]
+        for button in (self.go_button, self.export_button, self.cancel_button):
+            command = DesktopCommand(button, "SQL Result")
+            command.unavailable = lambda button=button: (
+                "There are no running operations to cancel." if button is self.cancel_button
+                else "Wait for the current export to finish, or cancel it."
+            )
+            commands.append(command)
+        return commands
 
     def submit(self, name, operation, *args, heavy=False, **kwargs):
         if self.closed or name in self.tasks:

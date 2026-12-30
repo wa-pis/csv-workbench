@@ -10,7 +10,52 @@ The public release is **[v0.3.0](https://github.com/wa-pis/csv-workbench/release
 
 Implemented features include CSV/TSV opening and format configuration, a bounded table buffer, whole-file filtering and sorting, unique values with frequencies, search, SQL, editing with disk-backed Undo/Redo history, Save / Save As, view export, tabs and sessions. Large operations run in the background and can be cancelled. Detailed workflows are in the [user guide](docs/USAGE.md); development instructions are in [DEVELOPMENT.md](docs/DEVELOPMENT.md), and measurements and their limitations are in [BENCHMARK.md](BENCHMARK.md).
 
-The v0.3 desktop cycle is complete, including all six feature stages and the public release. Exact-candidate four-platform CI, all five fresh anonymous public downloads, checksums and package architecture/version checks passed. See the [release verification](docs/releases/v0.3.0-verification.md). Completed milestones remain in the history below; later desktop candidates are an unstarted backlog.
+The v0.3 desktop cycle is complete, including all six feature stages and the public release. Exact-candidate four-platform CI, all five fresh anonymous public downloads, checksums and package architecture/version checks passed. See the [release verification](docs/releases/v0.3.0-verification.md). The v0.4 desktop plan is below. Its first stage, `find-desktop-actions`, is implemented and awaiting exact-SHA CI; the remaining stages are proposed and no release automation is active. Completed milestones remain in the history below.
+
+## v0.4: desktop workflow and document structure — in progress
+
+Proposed target: **v0.4.0**. Make existing tools easier to find, navigate very wide files, edit the actual document columns, control value presentation and visualize the current view. The recommended order starts with two smaller usability improvements before the schema/history work. Each milestone becomes a separate English OpenSpec proposal/design/tasks/delta when implementation starts. These are planned scopes, not claims of implemented features or a release date.
+
+The baseline already has a searchable **Manage Columns** visibility dialog, header reordering/pinning, a record panel, a buffered selection-transpose viewer, column profiles and comparison of two saved CSVs using one unique nonempty key. Extend those workflows rather than introducing duplicate actions or treating them as missing.
+
+### Milestones
+
+| Order | OpenSpec change | User-visible result | Acceptance criteria and boundaries | Status |
+| --- | --- | --- | --- | --- |
+| 1 | `find-desktop-actions` | Find an application command by name, see its shortcut and run it from the keyboard. | Reuse the same actions and availability rules as menus and shortcuts. Include context for CSV, SQL and Unique tabs; unavailable actions explain why they cannot run. Enter executes once, Escape restores focus, and active cell editors follow the existing commit/cancel policy. Searching commands must not scan CSV data or start background operations. Use platform-appropriate shortcuts and meaningful Qt tests. | Implemented; 24 new unit/Qt tests. [Verification](openspec/changes/find-desktop-actions/verification.md) records local results and the native environment limitation. Exact-SHA four-platform CI pending. |
+| 2 | `extend-csv-column-manager` | Extend Manage Columns with jump-to-column, type/pin information, keyboard reordering and bulk show/hide of matching columns. | Preserve the existing search and visibility workflow. Enter navigates to the chosen column, revealing it explicitly when hidden; pinning/reordering use the existing layout actions. Preserve the current cell and layout across tabs, sessions and recovery. Test thousands of column names, pinned/hidden columns, Unicode and keyboard focus without fetching the whole file. These are layout changes, not changes to the saved CSV schema. | Proposed; follows stage 1. |
+| 3 | `edit-csv-columns` | Add, rename, duplicate and delete actual document columns, with Save, Undo/Redo and crash recovery. | Design stable column identities and schema revisions before changing numeric-index edit/history storage or name-based filters/layouts. Rename must retain edits and bindings; delete must preview dependent filters, types and layouts and require an explicit dependency policy. No silent rewriting of saved SQL text. Define headerless files, duplicate/invalid names, older session/recovery migration and external reload. Save writes the complete edited schema and all rows; export remains view-specific. Whole-column duplication and existing history stay disk-backed, cancellable and atomic, including unloaded rows. | Proposed; schema/history foundation is a required part of this stage. |
+| 4 | `format-csv-cell-display` | Per-column number/date presentation, decimal precision/grouping and bounded text wrapping. | Formatting changes presentation only: editing, ordinary copy, filters, sorting, Save and export retain raw values, leading zeros and NULL/empty distinctions. Reuse explicit type interpretation and display invalid values clearly. Persist preferences by column identity and migrate older sessions safely. Render only the bounded table buffer; capped wrapping must preserve navigation and scroll positions on large files. Test ordinary/pinned cells, typed edge cases and Undo/Redo integration with schema edits. | Proposed; follows stable column identities in stage 3. |
+| 5 | `visualize-csv-view` | A table/chart split with bar, line and histogram views, axis/group choices and PNG export. | Reuse profile/aggregate primitives over the complete current view with effective edits and unloaded rows. Keep at most 1,000 displayed groups/bins; excessive cardinality requires an explicit coarser grouping or labeled reduction. Never create one chart object per source row. Show NULL/empty/invalid exclusions and exact versus reduced results. Background preparation supports cancellation, cleanup and stale-result rejection; save chart settings in the session. Sampling-based scatter plots are deferred. | Proposed; follows stages 3–4 and reuses v0.3 profiles. |
+| 6 | `release-v0-4-0` | Publish the desktop cycle with English guides and four standalone packages. | Close stages 1–5 with their relevant tests and measurements. Pass exact-candidate Windows/Linux/macOS Intel/Apple Silicon CI and required source/frozen/native packaging gates. Verify original artifact provenance, versions/architectures, SHA256SUMS and all five fresh public downloads; update current downloads only after verification. Stop the finite release automation after closure push if one is enabled for this cycle. | Proposed; begins only after feature acceptance. |
+
+### Acceptance and resource plan
+
+- **Data and history:** retain whole-view correctness, original row identities, Unicode and NULL/empty parity. Schema edits use stable column identities and atomic disk-backed Undo/Redo; cancellation, errors or obsolete results must not publish partial schema/history changes. Recovery and older sessions must not redirect an edit to a different column.
+- **Safe persistence:** Save / Save As writes the complete edited document even when filtered. Display formatting and layout do not silently rewrite stored data. External reload must detect incompatible schema instead of discarding edits or bindings.
+- **Appropriate verification:** stages 1–2 need meaningful action/focus/layout tests and stress cases with thousands of columns, without repeating unrelated 20-million-row scans. Stage 4 needs raw-versus-display and bounded-scroll regressions. Data-heavy schema duplication/Save/history and chart aggregation need reproducible 5/20-million-row narrow/byte-wide measurements plus a separately described thousands-column fixture: elapsed time, peak process RSS, temporary disk, independent full-result oracles and cancellation during actual work.
+- **Delivery:** implement through OpenSpec, record evidence, commit/push each completed stage and verify exact implementation-SHA four-platform CI before archiving. Keep source/offscreen, frozen/native and manual acceptance distinct. The proposed cycle does not reopen TUI or VoiceOver work.
+
+### JetBrains references for the proposed cycle
+
+These are workflow references, checked against official documentation. Database schema operations are inspiration for our local-file design; they are not asserted to be supported by JetBrains CSV-grid editing.
+
+- [Find Action / Search Everywhere](https://www.jetbrains.com/help/datagrip/search-in-ide.html): keyboard lookup of commands. Our palette reuses existing application actions.
+- [Manage columns](https://www.jetbrains.com/help/datagrip/tables-view-data.html#manage-columns): column search/navigation and layout controls. Our current dialog already handles search/visibility; stage 2 fills the remaining interaction gaps.
+- [Column operations](https://www.jetbrains.com/help/datagrip/columns.html): database column modification. Stable local CSV schema/history migration is our own required design.
+- [Data editor presentation settings](https://www.jetbrains.com/help/datagrip/settings-tools-database-data-views.html): custom number and date presentation. Our contract explicitly protects raw CSV values.
+- [Charts in the data editor](https://www.jetbrains.com/help/datagrip/tables-view-data.html#visualize-data): chart/table split for DSV files and image export. Our full-view aggregation and rendering bounds are specific acceptance requirements for large files.
+
+### After v0.4 — unselected desktop candidates
+
+| Candidate | Scope and boundary |
+| --- | --- |
+| `derive-csv-columns` | Split/combine columns and materialize calculated values into new document columns, with preview and one disk-backed Undo. Depends on stable schema/history; define a bounded expression language instead of arbitrary Python execution. Existing SQL result tabs remain separate. |
+| `extend-csv-comparison` | Extend the existing single-key saved-file comparison with composite keys, explicit column mapping and cell-level differences. Define duplicate/NULL-key rules and snapshot semantics before including unsaved edits or filtered views. [JetBrains grid comparison](https://www.jetbrains.com/help/datagrip/compare-data.html) is a workflow reference; composite-key/full-CSV semantics are our adaptation. |
+| `transpose-csv-view` | Extend the existing buffered selection viewer into a navigable transposed view with bounded row/column windows. Keep the record panel and existing transpose action; do not turn millions of source rows into Qt columns. |
+| `split-csv-editor-views` | Two panes over one document with independent filters/scroll positions and shared edits/history. Define focus, selection and cancellation ownership before implementation. [JetBrains split editor](https://www.jetbrains.com/help/datagrip/using-code-editor.html#split-screen) is the interaction reference. |
+
+These candidates remain outside the proposed v0.4 release; no implementation or automation is scheduled for them.
 
 ## v0.3: desktop data tools — released
 
@@ -47,16 +92,9 @@ Regex search and replacement need a shared supported dialect across DuckDB and w
 
 Profile histograms render aggregated buckets only. High-cardinality values remain disk-backed, and millions of values must never become Qt widgets or chart points. Clipboard parsing and append behavior need an explicit preview/mapping contract, especially when filters or hidden columns are active.
 
-### Later desktop backlog — not part of v0.3
+### Follow-up desktop planning
 
-| Candidate OpenSpec change | Scope | Prerequisite or boundary |
-| --- | --- | --- |
-| `edit-csv-columns` | Add, rename, duplicate and delete real document columns, with Save, Undo/Redo and crash recovery. | First design stable column identities and schema snapshots. Edits currently use numeric column indices while filters, layouts and sessions use names. Rename/delete must never redirect existing edits or conditions; headerless files and external reload need explicit migration rules. |
-| `format-csv-cell-display` | Per-column number/date display formats, precision/grouping and bounded text wrapping, persisted in sessions. | Presentation must preserve raw values used by editing, copy, Save and export; displayed formatting must not change query semantics. |
-| `visualize-csv-view` | A split chart panel with grouped bar/line/scatter views and image export. | Build on bounded profile/aggregation results; require explicit sampling when individual points would exceed a documented limit. |
-| `find-desktop-actions` | Find Action by command name, with platform shortcuts and context-aware availability. | Reuse the same QActions as menus and shortcuts; opening/searching the palette must not scan CSV data. |
-
-These candidates have no implementation order or release commitment yet. Select the next finite cycle after v0.3 acceptance rather than starting them alongside its stages.
+The four former post-v0.3 candidates (Find Action, schema editing, display formats and charts) now have a recommended order and explicit boundaries in the proposed v0.4 cycle above. That proposal also extends the existing column manager. Implementation has not started.
 
 ### JetBrains references and scope
 
