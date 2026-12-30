@@ -28,4 +28,15 @@ No 5/20-million-row data-operation measurements were repeated: this stage concer
 
 ## Delivery
 
-Implementation commit/push and exact-SHA four-platform standalone CI are pending. CI must retain all required pytest, source/frozen smoke and native Cocoa gates; the local native-environment failure does not waive them. No manual GUI or VoiceOver acceptance is claimed. Final CI evidence will be recorded before applying/archiving this change. Public v0.3.0 packages and later proposed v0.4 stages remain unchanged; no automation was started.
+Implementation commit `c70eba352d09d6f1ce298072e333b0726dafb054` was pushed to main. [Desktop builds run 52823151243](https://github.com/wa-pis/csv-workbench/actions/runs/52823151243) completed successfully for that exact SHA on all four platforms, on the first attempt.
+
+| Platform | Successful job | Standalone artifact |
+| --- | --- | --- |
+| Windows x64 | [163513739220](https://github.com/wa-pis/csv-workbench/actions/runs/52823151243/job/163513739220) | [csv-workbench-Windows-X64](https://github.com/wa-pis/csv-workbench/actions/runs/52823151243/artifacts/18270109128) — 109,944,315 bytes |
+| Linux x64 | [163513738784](https://github.com/wa-pis/csv-workbench/actions/runs/52823151243/job/163513738784) | [csv-workbench-Linux-X64](https://github.com/wa-pis/csv-workbench/actions/runs/52823151243/artifacts/18271790280) — 134,584,401 bytes |
+| macOS Intel | [163513739001](https://github.com/wa-pis/csv-workbench/actions/runs/52823151243/job/163513739001) | [csv-workbench-macOS-X64](https://github.com/wa-pis/csv-workbench/actions/runs/52823151243/artifacts/18270534467) — 102,659,214 bytes |
+| macOS Apple Silicon | [163513739170](https://github.com/wa-pis/csv-workbench/actions/runs/52823151243/job/163513739170) | [csv-workbench-macOS-ARM64](https://github.com/wa-pis/csv-workbench/actions/runs/52823151243/artifacts/18270234287) — 90,007,986 bytes |
+
+The artifact API confirms four nonexpired, nonempty artifacts with run ID 52823151243 and exact head SHA `c70eba352d09d6f1ce298072e333b0726dafb054`. Required pytest and standalone build gates passed, including source/frozen smoke and native Cocoa checks on the macOS runners. The local native-environment failure above is retained separately and did not waive any CI gate. These are CI artifacts, not a new public release; no fresh package-download/manual GUI or VoiceOver acceptance is claimed.
+
+The accepted requirements are applied to the main specification and this change is archived. Post-archive strict validation passed both main specifications (2 passed, 0 failed), and `git diff --check` passed. The documentation-only closure commit records this evidence without changing the tested implementation. Public v0.3.0 packages and later proposed v0.4 stages remain unchanged; no automation or next-stage implementation was started.

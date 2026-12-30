@@ -15,5 +15,5 @@
 
 - [x] 3.1 Update English guides, roadmap and verification evidence.
 - [x] 3.2 Run relevant/full tests, source smoke, Ruff and strict OpenSpec; record environment limitations separately.
-- [ ] 3.3 Commit and push main; verify exact implementation-SHA standalone CI on all four platforms.
-- [ ] 3.4 Record CI evidence, apply/archive accepted requirements and push closure.
+- [x] 3.3 Commit and push main; verify exact implementation-SHA standalone CI on all four platforms.
+- [x] 3.4 Record CI evidence, apply/archive accepted requirements and push closure.
