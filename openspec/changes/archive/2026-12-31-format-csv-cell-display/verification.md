@@ -28,4 +28,15 @@ No 5/20-million-row scans were repeated: the roadmap assigns raw-versus-display 
 
 ## Delivery
 
-Implementation commit/push and exact-SHA Windows, Linux, macOS Intel and Apple Silicon CI are pending. Archive only after required pytest, standalone/source/frozen/native gates and all four original artifact checks pass. Charts and the v0.4 release remain proposed; no automation or next-stage implementation was started.
+Implementation/test commit `c69962119db17070f541eebfad028b268cfd8232` was committed and pushed to main. [Desktop builds run 52915297476](https://github.com/wa-pis/csv-workbench/actions/runs/52915297476) passed all four platforms on attempt 1, with no reruns or cancellations.
+
+| Platform | Successful job | Standalone artifact |
+| --- | --- | --- |
+| Windows x64 | [163822226442](https://github.com/wa-pis/csv-workbench/actions/runs/52915297476/job/163822226442) | [csv-workbench-Windows-X64](https://github.com/wa-pis/csv-workbench/actions/runs/52915297476/artifacts/18309637653) — 109,997,432 bytes |
+| Linux x64 | [163822226697](https://github.com/wa-pis/csv-workbench/actions/runs/52915297476/job/163822226697) | [csv-workbench-Linux-X64](https://github.com/wa-pis/csv-workbench/actions/runs/52915297476/artifacts/18310055351) — 134,636,115 bytes |
+| macOS Intel | [163822226813](https://github.com/wa-pis/csv-workbench/actions/runs/52915297476/job/163822226813) | [csv-workbench-macOS-X64](https://github.com/wa-pis/csv-workbench/actions/runs/52915297476/artifacts/18309896543) — 102,710,430 bytes |
+| macOS Apple Silicon | [163822226759](https://github.com/wa-pis/csv-workbench/actions/runs/52915297476/job/163822226759) | [csv-workbench-macOS-ARM64](https://github.com/wa-pis/csv-workbench/actions/runs/52915297476/artifacts/18308858519) — 90,062,082 bytes |
+
+The artifact API independently confirms exactly four nonempty, nonexpired artifacts bound to this run ID and full head SHA. Required pytest, standalone build and upload gates passed, including source/frozen smoke and native Cocoa checks on both macOS runners. The local no-screen native failure remains documented above and waived no CI gate. These are CI artifacts, not a public release or a fresh package-download/manual GUI or VoiceOver check. Charts and the v0.4 release remain proposed; no automation or next-stage implementation was started.
+
+All four added requirements are applied to the main specification, and this change is archived. Post-archive strict validation passed both main specifications (2 passed, 0 failed); Ruff and whitespace checks passed. Application source, tests, build scripts, workflow and dependency files are identical to the exact CI-tested `c699621`. The closure changes documentation/specifications only. Public v0.3.0 downloads and the remaining proposed v0.4 stages are unchanged.

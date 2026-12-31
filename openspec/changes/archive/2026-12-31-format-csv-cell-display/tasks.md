@@ -16,5 +16,5 @@
 
 - [x] 3.1 Update English guides, roadmap and verification evidence with presentation limits.
 - [x] 3.2 Run relevant/full tests, source smoke, Ruff and strict OpenSpec; distinguish offscreen/native/manual results.
-- [ ] 3.3 Commit and push main; verify exact implementation-SHA four-platform CI and standalone artifacts.
-- [ ] 3.4 Apply/archive accepted requirements and push closure after required CI gates pass.
+- [x] 3.3 Commit and push main; verify exact implementation-SHA four-platform CI and standalone artifacts.
+- [x] 3.4 Apply/archive accepted requirements and push closure after required CI gates pass.
