@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 
+from csv_workbench.chart_settings import chart_columns, chart_settings
 from csv_workbench.core import (
     WIDE_CSV_COLUMNS,
     Selection,
@@ -41,6 +42,12 @@ def reload_selection(selection, edits, saved_edits):
     sort = rules(selection.sort_keys)
     first, descending = sort[0] if sort else (None, False)
     visible = None if selection.visible_columns is None else fields(selection.visible_columns)
+    chart = chart_settings(selection.chart_settings)
+    if chart is not None:
+        if any(names.get(name) is None for name in chart_columns(selection.chart_settings)):
+            chart = None
+        else:
+            chart = replace(chart, x=names[chart.x], y=names[chart.y] if chart.y is not None else None)
     return replace(
         selection,
         filters=rules(selection.filters), exact_filters=rules(selection.exact_filters),
@@ -49,6 +56,7 @@ def reload_selection(selection, edits, saved_edits):
         visible_columns=visible or None, column_order=fields(selection.column_order),
         pinned_columns=fields(selection.pinned_columns), column_types=rules(selection.column_types),
         sort_types=rules(selection.sort_types), display_formats=rules(selection.display_formats),
+        chart_settings=chart if chart is not None else (),
     )
 
 
@@ -81,6 +89,7 @@ def prepare_reload(path, selection, fmt, *, cancel, current_schema=None, saved_s
         referenced.update(name for name, _, _ in selection.column_types)
         referenced.update(name for name, _ in selection.sort_types)
         referenced.update(name for name, *_ in selection.display_formats)
+        referenced.update(chart_columns(selection.chart_settings))
         if missing := referenced.difference(headers):
             raise ValueError(
                 "Cannot reload: CSV columns used by the current view are missing: "

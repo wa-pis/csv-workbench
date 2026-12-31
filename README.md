@@ -8,6 +8,7 @@ A desktop CSV and TSV editor for large files: open data as a table, find the row
 
 - **Open CSV/TSV.** Delimiter and encoding detection, format preview, custom delimiters, quote characters, headerless files, and format presets.
 - **Analyze the whole file.** AND/OR operator filters and value lists, typed multi-column sorting, column profiles, unique values with frequencies, and search across the current result, including rows that have not been loaded yet.
+- **Charts (v0.4 development).** Bar and line group aggregates and typed histograms over the whole current view, including edits; cancellable calculation and PNG export. See [chart workflows](docs/USAGE.md#visualize-the-current-view).
 - **Edit data.** Cells, ranges, and rows; reviewed CSV/TSV paste; literal/regex find and replace; value transformations and completion; a JSON/XML editor; Undo/Redo; and a review of unsaved changes. NULL and empty strings remain distinct.
 - **SQL.** Run one `SELECT` against the entire saved CSV, open results in separate tabs, use completion and query history, and export the complete result.
 - **Work with the table.** Pin and hide columns, navigate with the keyboard, use a record panel, validate column types, and calculate selection aggregates.

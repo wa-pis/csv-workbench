@@ -41,6 +41,7 @@ sudo apt-get install -y libegl1 libxcb-cursor0 libxkbcommon-x11-0
 | Whole-view column profiles | [`column_profile.py`](../src/csv_workbench/column_profile.py), [`profile_numbers.py`](../src/csv_workbench/profile_numbers.py), [`profile_ui.py`](../src/csv_workbench/profile_ui.py) |
 | SQL | [`sql_source.py`](../src/csv_workbench/sql_source.py), [`sql_results.py`](../src/csv_workbench/sql_results.py), [`sql_sort.py`](../src/csv_workbench/sql_sort.py), [`sql_completion.py`](../src/csv_workbench/sql_completion.py) |
 | Sessions and settings | [`session.py`](../src/csv_workbench/session.py), [`presets.py`](../src/csv_workbench/presets.py), [`recent.py`](../src/csv_workbench/recent.py) |
+| Whole-view charts | [`chart_settings.py`](../src/csv_workbench/chart_settings.py), [`charts.py`](../src/csv_workbench/charts.py), [`chart_ui.py`](../src/csv_workbench/chart_ui.py) |
 | Cell presentation | [`display_formats.py`](../src/csv_workbench/display_formats.py), [`display_ui.py`](../src/csv_workbench/display_ui.py) |
 
 The table reads a bounded window of data. Filters, sorting, unique-value queries, search, and export process the whole current result. Heavy tasks run in the background; cancellation and stale results are tested separately. Edits and history are stored on temporary disk. Save writes the whole document; export writes the selected view.
@@ -147,3 +148,9 @@ A functional stage has a proposal, design, tasks, and requirement deltas in `ope
 Current contracts: [CSV and table](../openspec/specs/csv-preview/spec.md), [desktop application distribution](../openspec/specs/desktop-distribution/spec.md). Current guides and active specifications are maintained in English. Historical manual-check reports and plans in `openspec/changes/archive/` retain their original language and describe the state of their respective commits.
 
 README and package-description changes do not require new CSV benchmarks. Before publishing a new version, verify the exact release commit, four standalone packages, and their checksums. Instructions and reports for previous releases are in [`docs/releases/`](releases/).
+
+## Whole-view chart integration
+
+Chart settings are canonical immutable Selection metadata with compare=False and saved-schema/identity guards. Backend preparation freezes filters/source/edit context, projects only required fields before spillable aggregation, and uses the wide effective-row fallback for thousands-column inputs. Histograms reuse full-column profiles. Return at most 1,000 immutable points; counts are exact, numeric group aggregates explicitly use approximate DOUBLE, and coordinates are only renderings. Default cardinality overflow is an error; explicit top-group reduction carries omitted counts.
+
+A per-document ChartController submits through the shared scheduler, rejects obsolete contexts and releases unpublished scratch data on cancellation/error. QPainter draws one bounded canvas without optional QtCharts dependencies. PNG export uses bounded QImage allocation and atomic QSaveFile publication, rechecks accepted context after the native file dialog and protects source files. Session restoration retains settings without starting a chart calculation. Chart settings and display formats never redirect data query identity or mark CSV data dirty.

@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+from csv_workbench.chart_settings import chart_columns, chart_settings
+
 
 def column_dependencies(selection, name):
     groups = {
@@ -11,6 +13,7 @@ def column_dependencies(selection, name):
         "validation types": selection.column_types,
         "sort types": selection.sort_types,
         "display formats": selection.display_formats,
+        "chart settings": tuple((value,) for value in chart_columns(selection.chart_settings)),
         "visible columns": tuple((value,) for value in (selection.visible_columns or ())),
         "column order": tuple((value,) for value in selection.column_order),
         "pinned columns": tuple((value,) for value in selection.pinned_columns),
@@ -42,6 +45,12 @@ def schema_selection(selection, operation, before_headers, after_headers, column
     if operation == "duplicate":
         display += tuple((after_headers[-1], *rule[1:]) for rule in selection.display_formats
                          if rule[0] == old)
+    chart = chart_settings(selection.chart_settings)
+    if chart is not None and operation == "rename":
+        chart = replace(chart, x=new if chart.x == old else chart.x,
+                        y=new if chart.y == old else chart.y)
+    elif operation == "delete" and old in chart_columns(selection.chart_settings):
+        chart = None
     return replace(
         selection, filters=rules(selection.filters), exact_filters=rules(selection.exact_filters),
         value_filters=rules(selection.value_filters), operator_filters=rules(selection.operator_filters),
@@ -49,4 +58,5 @@ def schema_selection(selection, operation, before_headers, after_headers, column
         extra_sort=keys[1:], visible_columns=visible, column_order=names(selection.column_order),
         pinned_columns=names(selection.pinned_columns), column_types=rules(selection.column_types),
         sort_types=rules(selection.sort_types), display_formats=display,
+        chart_settings=chart if chart is not None else (),
     )

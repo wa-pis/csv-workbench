@@ -67,6 +67,8 @@ from shiboken6 import isValid
 
 from csv_workbench.accessibility import AccessibleTableView
 from csv_workbench.aggregate import aggregate_selection
+from csv_workbench.chart_settings import parse_chart_settings
+from csv_workbench.chart_ui import ChartController
 from csv_workbench.column_bindings import column_dependencies, schema_selection
 from csv_workbench.column_manager_ui import ColumnManagerDialog
 from csv_workbench.column_values_ui import ColumnValuesDialog
@@ -163,7 +165,7 @@ from csv_workbench.validation import TYPES, cell_error, parse_rules, validate_cs
 
 ROOT_INDEX = QModelIndex()
 BUFFER_ROWS = PAGE_SIZE * 3
-JOB_NAMES = ("view_job", "count_job", "page_job", "find_job", "export_job", "query_job", "save_job", "text_job", "compare_job", "completion_job", "validation_job", "aggregate_job", "range_job", "review_job", "profile_job")
+JOB_NAMES = ("view_job", "count_job", "page_job", "find_job", "export_job", "query_job", "save_job", "text_job", "compare_job", "completion_job", "validation_job", "aggregate_job", "range_job", "review_job", "profile_job", "chart_job")
 FIND_COLORS = {
     Qt.ItemDataRole.BackgroundRole: QBrush(QColor("#ffe38a")),
     Qt.ItemDataRole.ForegroundRole: QBrush(QColor("#242424")),
@@ -677,6 +679,8 @@ class MainWindow(QMainWindow):
         self.aggregate_result = None
         self.profile_job = None
         self.column_profile = ColumnProfileController(self)
+        self.chart_job = None
+        self.csv_chart = ChartController(self)
         self.range_job = None
         self.range_request = None
         self.paste_dialog = None
@@ -790,6 +794,8 @@ class MainWindow(QMainWindow):
         self.validate_action = edit_menu.addAction('Validate Current Selection', self.start_validation)
         self.profile_action = edit_menu.addAction('Column Profile…', self.show_column_profile)
         self.profile_action.setEnabled(False)
+        self.chart_action = edit_menu.addAction('Visualize CSV View…', self.show_csv_chart)
+        self.chart_action.setEnabled(False)
         for action in (self.save_action, self.save_as_action, self.undo_action, self.redo_action):
             action.setEnabled(False)
         self.copy_action = edit_menu.addAction("Copy range", self.copy_range)
@@ -1241,6 +1247,7 @@ class MainWindow(QMainWindow):
         menu = QMenu(self)
         pin = None
         profile = None
+        chart = None
         transform = None
         display = None
         display_context = None
@@ -1249,6 +1256,8 @@ class MainWindow(QMainWindow):
             name = self.model.headers[section]
             profile = menu.addAction('Column Profile…')
             profile.setEnabled(self.profile_action.isEnabled())
+            chart = menu.addAction('Visualize CSV View…')
+            chart.setEnabled(self.chart_action.isEnabled())
             transform = menu.addAction('Transform Cell Values…')
             transform.setEnabled(self.transform_action.isEnabled())
             display = menu.addAction('Column Display Format…')
@@ -1281,6 +1290,8 @@ class MainWindow(QMainWindow):
         action = menu.exec(header.viewport().mapToGlobal(point))
         if profile is not None and action == profile:
             self.show_column_profile(name)
+        elif chart is not None and action == chart:
+            self.show_csv_chart(name)
         elif transform is not None and action == transform:
             self.transform_values(name)
         elif display is not None and action == display:
@@ -1411,6 +1422,7 @@ class MainWindow(QMainWindow):
                 raise
 
         self.column_profile.invalidate('Column schema changed. Refresh after the operation.')
+        self.csv_chart.invalidate('Column schema changed. Refresh the chart after the operation.')
         self.clear_virtual_range()
         self.invalidate_aggregate()
         self.invalidate_validation()
@@ -2060,6 +2072,7 @@ class MainWindow(QMainWindow):
         self.completion_delegate.dismiss()
         self.highlights.cancel()
         self.column_profile.stop()
+        self.csv_chart.stop()
         if self.transform_dialog is not None:
             self.transform_dialog.stop()
         if self.column_values_dialog is not None:
@@ -2096,6 +2109,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Save CSV", "The destination is open or being written in another tab.")
             return
         self.column_profile.invalidate('Saving CSV. Refresh after saving to calculate a current profile.')
+        self.csv_chart.invalidate('Saving CSV. Refresh the chart after saving.')
         self.reset_find()
         if self.page_job is not None:
             self.page_job[0].cancel()
@@ -2239,6 +2253,26 @@ class MainWindow(QMainWindow):
         buttons.rejected.connect(dialog.reject)
         layout.addWidget(buttons)
         dialog.exec()
+
+    def set_chart_settings(self, settings):
+        """Store chart metadata without changing the CSV query, edits or history."""
+        if not self.csv_chart.ready():
+            return False
+        settings = parse_chart_settings(settings)
+        selection = replace(self.selection, chart_settings=settings)
+        selection.validate_chart_columns(self.source_headers)
+        if settings != self.selection.chart_settings:
+            self.selection = selection
+            self.checkpoint_recovery()
+            self.update_status(metadata_only=True)
+        return True
+
+    def show_csv_chart(self, column=None):
+        if not isinstance(column, str):
+            current = self.table.currentIndex()
+            column = (self.model.headers[current.column()] if current.isValid()
+                      else self.source_headers[0] if self.source_headers else None)
+        self.csv_chart.show(column)
 
     def show_column_profile(self, column=None):
         if not isinstance(column, str):
@@ -3607,6 +3641,7 @@ class MainWindow(QMainWindow):
                                  if kind != 'text'),
                 operator_filters=operator_filters,
                 display_formats=current.display_formats,
+                chart_settings=current.chart_settings,
             )
             self.load_view(self.path, selection)
             dialog.accept()
@@ -3615,7 +3650,8 @@ class MainWindow(QMainWindow):
             self.load_view(self.path, Selection(pinned_columns=current.pinned_columns,
                                                 column_types=current.column_types,
                                                 sort_types=current.sort_types,
-                                                display_formats=current.display_formats))
+                                                display_formats=current.display_formats,
+                                                chart_settings=current.chart_settings))
             dialog.accept()
 
         buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(apply)
@@ -3650,6 +3686,7 @@ class MainWindow(QMainWindow):
 
     def refresh_after_edit(self, history):
         self.column_profile.invalidate('Edits changed. Refresh to calculate a current profile.')
+        self.csv_chart.invalidate('Edits changed. Refresh to calculate a current chart.')
         self.clear_virtual_range()
         self.invalidate_aggregate()
         self.invalidate_validation()
@@ -3721,6 +3758,7 @@ class MainWindow(QMainWindow):
         if (new_file or reloading or distinct is not None or path != self.path
                 or filter_state(selection) != filter_state(self.selection)):
             self.column_profile.invalidate(clear_cache=new_file)
+            self.csv_chart.invalidate()
         self.clear_virtual_range()
         self.invalidate_aggregate()
         self.invalidate_validation()
@@ -4564,6 +4602,9 @@ class MainWindow(QMainWindow):
             if name == 'profile_job':
                 self.column_profile.collect(token, future)
                 continue
+            if name == 'chart_job':
+                self.csv_chart.collect(token, future)
+                continue
             if (name == 'range_job' and self.range_request is not None
                     and self.range_request[0] == 'paste'):
                 if self.paste_dialog is not None:
@@ -4763,6 +4804,7 @@ class MainWindow(QMainWindow):
     def update_status(self, *, metadata_only=False):
         if not metadata_only:
             self.column_profile.sync()
+            self.csv_chart.sync()
             if self.transform_dialog is not None:
                 self.transform_dialog.update_actions()
         def progress_for(job, label):
@@ -4794,6 +4836,7 @@ class MainWindow(QMainWindow):
         self.compare_action.setEnabled(available and self.compare_job is None and self.distinct is None)
         can_manage_columns = available and self.distinct is None
         self.profile_action.setEnabled(self.column_profile.ready() and bool(self.model.headers))
+        self.chart_action.setEnabled(self.csv_chart.ready() and bool(self.source_headers))
         self.columns_action.setEnabled(can_manage_columns)
         self.column_types_action.setEnabled(can_manage_columns)
         self.display_formats_action.setEnabled(self.can_format_columns())
@@ -4872,6 +4915,7 @@ class MainWindow(QMainWindow):
                 (self.validation_job, "Validating selection"),
                 (self.aggregate_job, "Aggregating selection"),
                 (self.profile_job, "Profiling column"),
+                (self.chart_job, "Preparing chart"),
                 (self.range_job, "Processing full selection"),
                 (self.review_job, "Reviewing unsaved changes"),
                 (self.view_job, "Reading CSV"),
@@ -4925,6 +4969,7 @@ class MainWindow(QMainWindow):
         if self.action_palette is not None:
             self.action_palette.reject()
         self.column_profile.shutdown()
+        self.csv_chart.shutdown()
         if self.transform_dialog is not None:
             self.transform_dialog.reject()
         if self.paste_dialog is not None:

@@ -91,6 +91,9 @@ def _run(diagnostics) -> int:
     if smoke:
         from decimal import Decimal
 
+        from csv_workbench.chart_settings import ChartSettings
+        from csv_workbench.chart_ui import export_chart_png
+        from csv_workbench.charts import chart_csv_view
         from csv_workbench.column_profile import profile_csv_column
         from csv_workbench.core import save_csv
         from csv_workbench.display_formats import CellFormat
@@ -138,6 +141,27 @@ def _run(diagnostics) -> int:
                 or target.read_text(encoding="utf-8") != "id\n002\n"
             ):
                 return 1
+            chart_source = source.with_name('chart-input.csv')
+            chart_source.write_text('group,n,flag\na,1,keep\na,2,drop\nb,3,keep\n,4,keep\n"",5,keep\nb,bad,keep\n', encoding='utf-8')
+            chart_bytes = chart_source.read_bytes()
+            chart_edits = DiskEdits().updated([((5, 1), '9')], cancel=Cancellation())
+            chart_view = Selection(filters=(('flag', 'keep'),), visible_columns=('flag',))
+            chart = chart_csv_view(chart_source, chart_view, chart_edits,
+                                   ChartSettings(x='group', y='n', aggregate='sum'))
+            if (chart.rows, chart.included, chart.nulls, chart.empty) != (5, 3, 1, 1):
+                return 1
+            if [(point.label, point.value) for point in chart.points] != [('a', 1.0), ('b', 12.0)]:
+                return 1
+            histogram = chart_csv_view(chart_source, chart_view, chart_edits,
+                                       ChartSettings(kind='histogram', x='n', x_type='number'))
+            if histogram.included != 5 or sum(point.rows for point in histogram.points) != 5:
+                return 1
+            chart_png = source.with_name('chart.png')
+            export_chart_png(chart_png, chart)
+            if (chart_png.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n'
+                    or chart_source.read_bytes() != chart_bytes):
+                return 1
+            print('Verified chart smoke: full-view edits, exclusions, histogram and PNG export', flush=True)
             paste_source = source.with_name("paste.csv")
             original = [("001", "outside", "keep"), ("002", "old", "secret")]
             write_csv_records(["id", "note", "hidden"], original, paste_source,

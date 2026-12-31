@@ -215,6 +215,18 @@ Preview and application run in the background and can be cancelled. Changing the
 
 For long text or line breaks, press `Shift+Enter` (or **Edit → Open in Value Editor…**). The editor provides Text/JSON/XML modes with highlighting, **Validate**, and **Format**. Validation and formatting run explicitly; original JSON tokens and XML text are not converted automatically. Untouched text is preserved exactly, including CRLF; the NULL switch distinguishes a missing value from an empty string. Invalid JSON/XML can remain ordinary CSV text. Validation and formatting have a 1,000,000-character limit; this does not limit cell storage. Confirming changes the cell in one Undo operation; Escape closes the dialog without an edit.
 
+### Visualize the current view
+
+Available in the v0.4 development branch. Choose **Edit → Visualize CSV View…** or the same command in a column header's context menu. The modeless chart dock opens beside the table. Choose **Bar**, **Line** or **Histogram**, a group/X column and its interpretation, then **Calculate**. Opening or restoring settings does not start a scan automatically.
+
+Bar and line charts aggregate groups across the **entire filtered current CSV view**, including hidden/unloaded columns and unsaved cell/row/schema changes. Choose row **Count**, or **Sum / Average / Min / Max** of a numeric Y column. Distinct raw X strings remain separate groups: `01` and `1` do not silently merge. X interpretation validates and orders groups; line points are equally spaced categories, not proportional numeric/date intervals. Table sorting and number/date display formats do not alter calculations.
+
+NULL, empty and invalid X values are excluded and reported separately. For numeric aggregates, Y NULL/empty/invalid counts apply only to valid-X rows; the counters are disjoint. Counts are exact; numeric aggregates use **approximate DOUBLE arithmetic**, and graph coordinates use floating-point rendering. A nonfinite aggregate produces an error instead of a misleading chart. Raw values, CSV Save/export and Undo history remain unchanged.
+
+Charts display at most **1,000 groups**. Excessive cardinality is rejected by default: filter the view, choose a histogram, or explicitly enable **top 1,000 groups by count**. Reduced charts identify the omitted groups and rows; they are not complete distributions. Histograms require Integer, Number or Date and retain exact valid-row counts in at most **64 equal-frequency bins**, keeping duplicate typed values together. They are not equal-width numeric density plots. Long labels are explicit bounded previews; only a bounded subset of axis labels is drawn.
+
+**Cancel calculation** stops work; other tabs remain usable. Changing filters, edits, columns, source or chart controls invalidates obsolete results. Calculate again for the current state. **Export PNG…** exports an accepted current chart with its scope, exclusions and reduction/precision notes; failed publication preserves an existing destination. No CSV data is modified by charting. Settings are per document and persist in saved sessions/recovery; save schema changes before a session, as with other identity-bound preferences. Settings alone do not mark data dirty or create a recovery journal.
+
 ### Format cell display
 
 Available in the v0.4 development branch. Choose **Edit → Column Display Format…** or the same action in a column header's context menu. Select a column, review its loaded-cell raw/display preview, and use **Apply** to accept the staged preferences. **Reset** resets the selected column; **Cancel** keeps the existing settings.
