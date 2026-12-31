@@ -15,5 +15,5 @@
 
 - [x] 3.1 Measure time, process RAM and temporary disk at 5/20 million narrow/byte-wide rows with complete independent oracles, plus thousands-column and active cancellation checks.
 - [x] 3.2 Update English guides, roadmap and verification/benchmark reports; run full tests, smoke, Ruff, whitespace and strict OpenSpec checks.
-- [ ] 3.3 Commit and push main; verify exact implementation-SHA four-platform CI and original standalone artifacts.
-- [ ] 3.4 Apply/archive accepted requirements and push closure after required gates pass.
+- [x] 3.3 Commit and push main; verify exact implementation-SHA four-platform CI and original standalone artifacts.
+- [x] 3.4 Apply/archive accepted requirements and push closure after required gates pass.
