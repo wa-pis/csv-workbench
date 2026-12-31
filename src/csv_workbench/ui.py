@@ -72,7 +72,6 @@ from csv_workbench.column_manager_ui import ColumnManagerDialog
 from csv_workbench.column_values_ui import ColumnValuesDialog
 from csv_workbench.compare import compare_csv
 from csv_workbench.completion import complete_values
-from csv_workbench.completion_ui import CompletionDelegate
 from csv_workbench.core import (
     CSV_ENCODINGS,
     DELETED_COLUMN,
@@ -101,6 +100,15 @@ from csv_workbench.core import (
     selection_sql,
 )
 from csv_workbench.desktop_actions import ActionPalette, DesktopCommand, collect_menu_commands
+from csv_workbench.display_formats import (
+    MAX_LAYOUT_CHARS,
+    format_cell,
+    parse_display_formats,
+)
+from csv_workbench.display_formats import (
+    display_formats as compile_display_formats,
+)
+from csv_workbench.display_ui import DisplayDelegate, DisplayFormatDialog, DisplayLayout
 from csv_workbench.edits import DiskBatch, DiskEdits
 from csv_workbench.filter_ops import parse_operator_filters
 from csv_workbench.keyboard_trace import trace_keyboard
@@ -185,6 +193,7 @@ class PageModel(QAbstractTableModel):
         self.find_text = ""
         self.find_cells = frozenset()
         self.column_types = {}
+        self.display_formats = {}
         self.virtual_range = None
 
     def replace(self, headers: list[str], rows: list[tuple], offset: int = 0, row_ids=()) -> None:
@@ -223,13 +232,22 @@ class PageModel(QAbstractTableModel):
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid():
             return None
+        format_error = None
         if role in (Qt.ItemDataRole.BackgroundRole, Qt.ItemDataRole.ForegroundRole,
                     Qt.ItemDataRole.ToolTipRole):
             value = self.cell_value(index)
             rule = self.column_types.get(self.headers[index.column()], ('text', True))
             error = cell_error(value, *rule)
+            spec = self.display_formats.get(self.headers[index.column()])
+            displayed = format_cell(value, spec) if spec is not None else None
+            format_error = displayed.error if displayed is not None else None
             if role == Qt.ItemDataRole.ToolTipRole:
                 label = 'NULL (missing value)' if value is None else ('Empty string ("")' if value == '' else str(value))
+                if spec is not None:
+                    label = 'Raw: ' + label[:MAX_LAYOUT_CHARS] + ('…' if len(label) > MAX_LAYOUT_CHARS else '')
+                    label += '\nDisplay: ' + displayed.text[:MAX_LAYOUT_CHARS]
+                    if format_error:
+                        label += '\nDisplay format: ' + format_error
                 return f'{label}\n{error}' if error else label
             if error:
                 return QBrush(QColor('#ffd7d7' if role == Qt.ItemDataRole.BackgroundRole else '#8b0000'))
@@ -239,12 +257,18 @@ class PageModel(QAbstractTableModel):
                 and self.headers[index.column()] in span.columns):
             return QBrush(QColor("#d9eaff"))
         if role in FIND_COLORS:
-            return FIND_COLORS[role] if (self.offset + index.row(), index.column()) in self.find_cells else None
+            if (self.offset + index.row(), index.column()) in self.find_cells:
+                return FIND_COLORS[role]
+            if format_error:
+                return QBrush(QColor('#fff0ce' if role == Qt.ItemDataRole.BackgroundRole else '#775000'))
+            return None
         if role not in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole):
             return None
         value = self.cell_value(index)
         if role == Qt.ItemDataRole.EditRole:
             return "" if value is None else str(value)
+        if spec := self.display_formats.get(self.headers[index.column()]):
+            return format_cell(value, spec).text
         return "NULL" if value is None else ('""' if value == "" else str(value))
 
     def cell_value(self, index):
@@ -418,6 +442,11 @@ class CsvTable(AccessibleTableView):
         self.pinned.horizontalHeader().sectionResized.connect(
             lambda col, _, size: self.setColumnWidth(col, size)
         )
+        self.format_layout_active = False
+        self.display_layout = DisplayLayout(self)
+
+    def refresh_display_layout(self):
+        self.display_layout.refresh()
 
     def moveCursor(self, action, modifiers):
         current = self.currentIndex()
@@ -756,6 +785,8 @@ class MainWindow(QMainWindow):
             action.setEnabled(False)
             self.schema_actions[operation] = action
         self.column_types_action = edit_menu.addAction('Column Types / Validation…', self.configure_column_types)
+        self.display_formats_action = edit_menu.addAction('Column Display Format…', self.configure_display_formats)
+        self.display_formats_action.setEnabled(False)
         self.validate_action = edit_menu.addAction('Validate Current Selection', self.start_validation)
         self.profile_action = edit_menu.addAction('Column Profile…', self.show_column_profile)
         self.profile_action.setEnabled(False)
@@ -877,7 +908,7 @@ class MainWindow(QMainWindow):
         self.completion_delegates = []
         for view in (self.table, self.table.pinned):
             # Each view owns its delegate's commit/close signals.
-            delegate = CompletionDelegate(view)
+            delegate = DisplayDelegate(view)
             self.completion_delegates.append(delegate)
             view.setItemDelegate(delegate)
             delegate.editorOpened.connect(lambda d=delegate: self.activate_completion_delegate(d))
@@ -1211,6 +1242,8 @@ class MainWindow(QMainWindow):
         pin = None
         profile = None
         transform = None
+        display = None
+        display_context = None
         sort_types = {}
         if section >= 0:
             name = self.model.headers[section]
@@ -1218,6 +1251,9 @@ class MainWindow(QMainWindow):
             profile.setEnabled(self.profile_action.isEnabled())
             transform = menu.addAction('Transform Cell Values…')
             transform.setEnabled(self.transform_action.isEnabled())
+            display = menu.addAction('Column Display Format…')
+            display.setEnabled(self.display_formats_action.isEnabled())
+            display_context = self.schema_context()
             pinned = name in self.selection.pinned_columns
             pin = menu.addAction("Unpin Column" if pinned else "Pin Column Left")
             types = menu.addMenu('Sort Values As')
@@ -1247,6 +1283,12 @@ class MainWindow(QMainWindow):
             self.show_column_profile(name)
         elif transform is not None and action == transform:
             self.transform_values(name)
+        elif display is not None and action == display:
+            try:
+                if self.schema_context_valid(display_context, active=True):
+                    self.configure_display_formats(name)
+            except OSError:
+                pass
         elif pin is not None and action == pin:
             pins = self.selection.pinned_columns
             pins = tuple(column for column in pins if column != name) if pinned else (*pins, name)
@@ -2464,6 +2506,53 @@ class MainWindow(QMainWindow):
         self.checkpoint_recovery()
         self.update_status()
 
+    def can_format_columns(self):
+        return bool(self.path is not None and self.distinct is None and not self.source_changed
+                    and not self.view_job and not self.save_job and not self.export_job
+                    and not self.range_job and not self.review_job and not self.has_cell_editor())
+
+    def set_display_formats(self, rules):
+        """Change presentation metadata without querying or modifying CSV/history."""
+        if not self.can_format_columns():
+            return False
+        rules = parse_display_formats(rules)
+        if missing := {rule[0] for rule in rules}.difference(self.source_headers):
+            raise ValueError(f'Unknown display column: {min(missing)}')
+        if rules != self.selection.display_formats:
+            self.selection = replace(self.selection, display_formats=rules)
+            self.model.display_formats = compile_display_formats(rules)
+            self.table.refresh_display_layout()
+            self.checkpoint_recovery()
+            self.update_status(metadata_only=True)
+        return True
+
+    def configure_display_formats(self, column=None):
+        if not self.can_format_columns() or not self.source_headers:
+            return
+        if column is None:
+            current = self.table.currentIndex()
+            column = self.model.headers[current.column()] if current.isValid() else self.source_headers[0]
+        if column not in self.source_headers:
+            return
+        context = self.schema_context()
+
+        def sample(name):
+            current = self.table.currentIndex()
+            if not current.isValid() or name not in self.model.headers:
+                return False, None
+            return True, self.model.cell_value(self.model.index(current.row(), self.model.headers.index(name)))
+
+        dialog = DisplayFormatDialog(self.source_headers, self.selection.display_formats,
+                                     column=column, sample=sample, parent=self)
+        try:
+            if (dialog.exec() and self.can_format_columns()
+                    and self.schema_context_valid(context, active=True)):
+                self.set_display_formats(dialog.rules())
+        except (OSError, ValueError) as error:
+            QMessageBox.warning(self, 'Display format not changed', str(error))
+        finally:
+            dialog.deleteLater()
+
     def configure_column_types(self):
         if self.path is None or self.distinct is not None:
             return
@@ -3517,6 +3606,7 @@ class MainWindow(QMainWindow):
                 sort_types=tuple((name, kind) for name, kind in type_preferences.items()
                                  if kind != 'text'),
                 operator_filters=operator_filters,
+                display_formats=current.display_formats,
             )
             self.load_view(self.path, selection)
             dialog.accept()
@@ -3524,7 +3614,8 @@ class MainWindow(QMainWindow):
         def reset():
             self.load_view(self.path, Selection(pinned_columns=current.pinned_columns,
                                                 column_types=current.column_types,
-                                                sort_types=current.sort_types))
+                                                sort_types=current.sort_types,
+                                                display_formats=current.display_formats))
             dialog.accept()
 
         buttons.button(QDialogButtonBox.StandardButton.Apply).clicked.connect(apply)
@@ -3869,6 +3960,8 @@ class MainWindow(QMainWindow):
             self.applied_edits = self.model.edits.copy()
         self.model.column_types = ({name: (kind, nullable) for name, kind, nullable
                                     in selection.column_types} if distinct is None else {})
+        self.model.display_formats = (compile_display_formats(selection.display_formats)
+                                      if distinct is None else {})
         self.model.source_columns = self.source_headers
         self.model.source_view = distinct is None
         self.result, self.distinct = result, distinct
@@ -3911,7 +4004,8 @@ class MainWindow(QMainWindow):
             self.finish_paste()
 
     def load_at_edge(self, value: int):
-        if self.adjusting or self.path is None or self.view_job or self.page_job or self.save_job:
+        if (self.adjusting or self.table.format_layout_active or self.path is None
+                or self.view_job or self.page_job or self.save_job):
             return
         bar = self.table.verticalScrollBar()
         start = self.model.offset
@@ -4702,6 +4796,7 @@ class MainWindow(QMainWindow):
         self.profile_action.setEnabled(self.column_profile.ready() and bool(self.model.headers))
         self.columns_action.setEnabled(can_manage_columns)
         self.column_types_action.setEnabled(can_manage_columns)
+        self.display_formats_action.setEnabled(self.can_format_columns())
         self.validate_action.setEnabled(can_manage_columns and self.validation_job is None
                                         and bool(self.selection.column_types))
         self.table.horizontalHeader().setSectionsMovable(can_manage_columns)

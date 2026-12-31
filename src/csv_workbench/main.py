@@ -93,14 +93,33 @@ def _run(diagnostics) -> int:
 
         from csv_workbench.column_profile import profile_csv_column
         from csv_workbench.core import save_csv
+        from csv_workbench.display_formats import CellFormat
         from csv_workbench.edits import NEW_ROW, DiskEdits
         from csv_workbench.paste import PasteData, encode_mime, parse_clipboard, preview_paste
         from csv_workbench.search import frozen_smoke
         from csv_workbench.selection_range import VirtualRange
         from csv_workbench.transforms import TransformSpec, preview_transform
+        from csv_workbench.ui import PageModel
 
         frozen_smoke()
         app.processEvents()
+        presentation = PageModel()
+        presentation.replace(['amount', 'date'], [('001234.565', '2024-02-29'), (None, '')])
+        presentation.display_formats = {
+            'amount': CellFormat('number', 2, True),
+            'date': CellFormat('date', date_format='DD/MM/YYYY'),
+        }
+        from PySide6.QtCore import Qt
+
+        if (presentation.index(0, 0).data() != '1,234.56'
+                or presentation.index(0, 1).data() != '29/02/2024'
+                or presentation.index(0, 0).data(Qt.ItemDataRole.EditRole) != '001234.565'
+                or presentation.cell_value(presentation.index(0, 1)) != '2024-02-29'
+                or presentation.index(1, 0).data() != 'NULL'
+                or presentation.index(1, 1).data() != '""'
+                or presentation.edits):
+            return 1
+        print('Verified display smoke: exact decimals, dates, NULL/empty and unchanged raw values', flush=True)
         with TemporaryDirectory() as scratch:
             source = Path(scratch) / "input.csv"
             target = source.with_name("export.csv")

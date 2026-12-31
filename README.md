@@ -15,7 +15,7 @@ A desktop CSV and TSV editor for large files: open data as a table, find the row
 
 The table loads rows as you scroll. Heavy operations run in the background and can be cancelled while you continue switching between tabs.
 
-The v0.4 development branch adds Find Action, an extended column manager, and document-column add/rename/duplicate/delete with Undo/Redo, complete Save and crash recovery. These additions are described in the [user guide](docs/USAGE.md#edit-document-columns); the public downloads below remain v0.3.0.
+The v0.4 development branch adds Find Action, an extended column manager, document-column editing with Undo/Redo and recovery, and per-column number/date display formats with bounded text wrapping. These additions are described in the [user guide](docs/USAGE.md#format-cell-display); the public downloads below remain v0.3.0.
 
 <a id="скачать-v021"></a>
 <a id="download-v030"></a>

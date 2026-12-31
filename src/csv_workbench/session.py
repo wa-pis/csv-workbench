@@ -18,11 +18,19 @@ def session_tab(source, selection, fmt, schema_headers=None, saved_headers=None)
         saved = names if saved_headers is None else parse_schema_headers(list(saved_headers))
         if names != saved:
             raise ValueError("Save schema changes before saving a session.")
+        selection.validate_display_columns(names)
         validate_schema_binding(source, fmt, names)
         data["schema_headers"] = names
     elif saved_headers is not None:
         raise ValueError("Session schema binding requires the current column names.")
     return data
+
+
+def bound_session_tab(source, selection, fmt, schema_headers=None, saved_headers=None):
+    """Display preferences bind to a saved schema; recovery serializes separately."""
+    if selection.display_formats and schema_headers is None and saved_headers is None:
+        schema_headers = read_columns(source, fmt=fmt)
+    return session_tab(source, selection, fmt, schema_headers, saved_headers)
 
 
 def parse_schema_headers(value):
@@ -59,7 +67,7 @@ def save_session(destination: Path, source: Path, selection: Selection, fmt=None
                  schema_headers=None, saved_headers=None) -> None:
     write_session(
         destination,
-        {"version": 1, **session_tab(
+        {"version": 1, **bound_session_tab(
             source, selection, fmt or CsvFormat(), schema_headers, saved_headers,
         )},
         [source],
@@ -71,7 +79,7 @@ def save_workspace_session(destination, tabs, active):
         raise ValueError("Invalid active tab in workspace session.")
     write_session(
         destination,
-        {"version": 2, "active": active, "tabs": [session_tab(*tab) for tab in tabs]},
+        {"version": 2, "active": active, "tabs": [bound_session_tab(*tab) for tab in tabs]},
         [tab[0] for tab in tabs],
     )
 
@@ -87,19 +95,19 @@ def load_session(path: Path) -> tuple[Path, Selection, CsvFormat]:
     data = session_data(path)
     if data["version"] != 1:
         raise ValueError("Unsupported session format.")
-    return parse_session_tab(data)
+    return parse_bound_session_tab(data)
 
 
 def load_workspace_session(path):
     data = session_data(path)
     if data["version"] == 1:
-        return [parse_session_tab(data)], 0
+        return [parse_bound_session_tab(data)], 0
     if data["version"] != 2:
         raise ValueError("Unsupported session format.")
     tabs, active = data.get("tabs"), data.get("active")
     if not isinstance(tabs, list) or type(active) is not int or not 0 <= active < len(tabs):
         raise ValueError("Invalid tabs or active tab in workspace session.")
-    parsed = [parse_session_tab(tab) for tab in tabs]
+    parsed = [parse_bound_session_tab(tab) for tab in tabs]
     if len({tab[0].resolve() for tab in parsed}) != len(parsed):
         raise ValueError("Workspace session contains duplicate files.")
     return parsed, active
@@ -123,6 +131,13 @@ def parse_value_filters(groups):
         columns.add(column)
         result.append((column, tuple(values)))
     return tuple(result)
+
+
+def parse_bound_session_tab(data):
+    tab = parse_session_tab(data)
+    if tab[1].display_formats and "schema_headers" not in data:
+        raise ValueError("Display preferences require a saved column schema binding.")
+    return tab
 
 
 def parse_session_tab(data):
@@ -198,24 +213,25 @@ def parse_session_tab(data):
         settings.get("encoding"),
         settings.get("quote", '"'),
     )
-    if "schema_headers" in data:
-        validate_schema_binding(Path(source), fmt, parse_schema_headers(data["schema_headers"]))
-    return (
-        Path(source),
-        Selection(
-            tuple((column, value) for column, value in filters),
-            sort,
-            descending,
-            tuple(columns) if columns is not None else None,
-            match_any,
-            tuple((column, direction) for column, direction in extra),
-            tuple(column_order),
-            tuple(tuple(rule) for rule in exact_filters),
-            tuple(pinned),
-            parse_rules(selection.get("column_types", [])),
-            value_filters=parse_value_filters(selection.get("value_filters", [])),
-            sort_types=parse_sort_types(selection.get("sort_types", [])),
-            operator_filters=parse_operator_filters(selection.get("operator_filters", [])),
-        ),
-        fmt,
+    binding = parse_schema_headers(data["schema_headers"]) if "schema_headers" in data else None
+    if binding is not None:
+        validate_schema_binding(Path(source), fmt, binding)
+    parsed = Selection(
+        tuple((column, value) for column, value in filters),
+        sort,
+        descending,
+        tuple(columns) if columns is not None else None,
+        match_any,
+        tuple((column, direction) for column, direction in extra),
+        tuple(column_order),
+        tuple(tuple(rule) for rule in exact_filters),
+        tuple(pinned),
+        parse_rules(selection.get("column_types", [])),
+        value_filters=parse_value_filters(selection.get("value_filters", [])),
+        sort_types=parse_sort_types(selection.get("sort_types", [])),
+        operator_filters=parse_operator_filters(selection.get("operator_filters", [])),
+        display_formats=selection.get("display_formats", ()),
     )
+    if binding is not None:
+        parsed.validate_display_columns(binding)
+    return Path(source), parsed, fmt

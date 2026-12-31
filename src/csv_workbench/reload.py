@@ -48,7 +48,7 @@ def reload_selection(selection, edits, saved_edits):
         sort_column=first, descending=descending, extra_sort=sort[1:],
         visible_columns=visible or None, column_order=fields(selection.column_order),
         pinned_columns=fields(selection.pinned_columns), column_types=rules(selection.column_types),
-        sort_types=rules(selection.sort_types),
+        sort_types=rules(selection.sort_types), display_formats=rules(selection.display_formats),
     )
 
 
@@ -80,6 +80,7 @@ def prepare_reload(path, selection, fmt, *, cancel, current_schema=None, saved_s
         referenced.update(selection.pinned_columns)
         referenced.update(name for name, _, _ in selection.column_types)
         referenced.update(name for name, _ in selection.sort_types)
+        referenced.update(name for name, *_ in selection.display_formats)
         if missing := referenced.difference(headers):
             raise ValueError(
                 "Cannot reload: CSV columns used by the current view are missing: "

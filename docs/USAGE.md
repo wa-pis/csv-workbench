@@ -215,7 +215,22 @@ Preview and application run in the background and can be cancelled. Changing the
 
 For long text or line breaks, press `Shift+Enter` (or **Edit → Open in Value Editor…**). The editor provides Text/JSON/XML modes with highlighting, **Validate**, and **Format**. Validation and formatting run explicitly; original JSON tokens and XML text are not converted automatically. Untouched text is preserved exactly, including CRLF; the NULL switch distinguishes a missing value from an empty string. Invalid JSON/XML can remain ordinary CSV text. Validation and formatting have a 1,000,000-character limit; this does not limit cell storage. Confirming changes the cell in one Undo operation; Escape closes the dialog without an edit.
 
-<a id="автодополнение-значения-ячейки"></a>
+### Format cell display
+
+Available in the v0.4 development branch. Choose **Edit → Column Display Format…** or the same action in a column header's context menu. Select a column, review its loaded-cell raw/display preview, and use **Apply** to accept the staged preferences. **Reset** resets the selected column; **Cancel** keeps the existing settings.
+
+| Display as | Presentation |
+| --- | --- |
+| Raw text | Original text, including leading zeros. |
+| Integer | Explicit integer text, with optional comma thousands separators. |
+| Number | Fixed decimal places from 0 to 12, optional comma grouping and a decimal point. Rounding is exact decimal half to even: `001234.565` with two places and grouping displays `1,234.56`. |
+| Date | Strict `YYYY-MM-DD` source dates shown as `YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY` or `DD.MM.YYYY`. |
+
+These settings change presentation only. Editors, completion, ordinary copy and Copy As, search, filters, sorting, aggregates, Save and export use the complete original value. A tooltip shows raw and displayed text. Invalid values remain raw with a format explanation; validation rules retain their own error highlighting. NULL and empty strings keep their separate labels.
+
+**Wrap text** displays up to three lines. When a visible column wraps, the table uses a fixed three-line row height, including pinned columns; otherwise it stays compact. Long cells use an abbreviated painted preview while editing and copying retain the full value. Changing presentation keeps the current cell, selection and scroll anchor, subject to normal scrollbar limits at the start/end of the document. It does not scan the CSV or create a data Undo step.
+
+Preferences follow column identities through rename, duplicate and schema Undo/Redo. Deletion previews/removes the setting, and a new same-name field starts without the deleted field's preference. Sessions retain formats with validated saved-column bindings; save schema changes first. Recovery retains them alongside unsaved edits/history. Older sessions without formats use raw display.
 
 ### Edit document columns
 
@@ -228,6 +243,8 @@ Rename keeps filters, sort keys, types, visibility, order and pins bound to that
 Save / Save As writes the complete changed document schema and every row in source order, even with filters or hidden columns. Export follows the current view instead. Column values/history stay on disk; duplicating an unchanged source field shares its immutable baseline and copies sparse patches rather than loading the full column into memory.
 
 For files without a header, names are live/recovery aliases: Save preserves the headerless format and reopening regenerates names. To persist custom names in the CSV or a bound session, export with a header and reopen that file; clear filters and show all columns first when exporting the whole document. Crash recovery retains aliases and schema history. Cell-only changes review is unavailable while column identities differ from the original schema; use Undo or Save and reopen before reviewing cell changes.
+
+<a id="автодополнение-значения-ячейки"></a>
 
 ### Cell value completion
 

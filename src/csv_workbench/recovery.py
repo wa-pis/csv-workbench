@@ -132,6 +132,7 @@ def parse_checkpoint(directory, data, *, physical_headers=None):
         raise ValueError("The source CSV changed; recovery was not applied.")
     validate_row_identity(data, base or source, fmt,
                           headers if physical_headers is None else physical_headers)
+    selection.validate_display_columns(headers)
     return RecoveryState(
         source, selection, fmt, tuple(revision), headers, edits, history,
         position, clean, next_row, base,
@@ -334,7 +335,8 @@ def read_disk_checkpoint(directory, data):
 def validate_selection_columns(selection, headers):
     referenced = {name for name, *_ in selection.filters}
     for rules in (selection.exact_filters, selection.value_filters, selection.operator_filters,
-                  selection.sort_keys, selection.column_types, selection.sort_types):
+                  selection.sort_keys, selection.column_types, selection.sort_types,
+                  selection.display_formats):
         referenced.update(name for name, *_ in rules)
     referenced.update(selection.visible_columns or ())
     referenced.update(selection.column_order)

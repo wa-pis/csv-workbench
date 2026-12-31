@@ -10,6 +10,7 @@ def column_dependencies(selection, name):
         "sort keys": selection.sort_keys,
         "validation types": selection.column_types,
         "sort types": selection.sort_types,
+        "display formats": selection.display_formats,
         "visible columns": tuple((value,) for value in (selection.visible_columns or ())),
         "column order": tuple((value,) for value in selection.column_order),
         "pinned columns": tuple((value,) for value in selection.pinned_columns),
@@ -37,11 +38,15 @@ def schema_selection(selection, operation, before_headers, after_headers, column
             visible = (*visible, after_headers[-1])
         if not visible:
             visible = (after_headers[0],)
+    display = rules(selection.display_formats)
+    if operation == "duplicate":
+        display += tuple((after_headers[-1], *rule[1:]) for rule in selection.display_formats
+                         if rule[0] == old)
     return replace(
         selection, filters=rules(selection.filters), exact_filters=rules(selection.exact_filters),
         value_filters=rules(selection.value_filters), operator_filters=rules(selection.operator_filters),
         sort_column=keys[0][0] if keys else None, descending=keys[0][1] if keys else False,
         extra_sort=keys[1:], visible_columns=visible, column_order=names(selection.column_order),
         pinned_columns=names(selection.pinned_columns), column_types=rules(selection.column_types),
-        sort_types=rules(selection.sort_types),
+        sort_types=rules(selection.sort_types), display_formats=display,
     )

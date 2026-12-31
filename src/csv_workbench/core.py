@@ -186,13 +186,19 @@ class Selection:
 
     operator_filters: tuple[tuple[str, str, str, str | None, str | None], ...] = ()
 
+    display_formats: tuple[tuple[str, str, int, bool, str, bool], ...] = field(
+        default=(), compare=False,
+    )
+
     def __post_init__(self):
+        from csv_workbench.display_formats import parse_display_formats
         from csv_workbench.filter_ops import parse_operator_filters
         from csv_workbench.sort_types import parse_sort_types
         from csv_workbench.validation import parse_rules
 
         object.__setattr__(self, "sort_types", parse_sort_types(self.sort_types))
         object.__setattr__(self, "operator_filters", parse_operator_filters(self.operator_filters))
+        object.__setattr__(self, "display_formats", parse_display_formats(self.display_formats))
         parse_rules(self.column_types)
         if (
             not isinstance(self.value_filters, tuple)
@@ -208,6 +214,10 @@ class Selection:
             or any(len(set(values)) != len(values) for _, values in self.value_filters)
         ):
             raise ValueError("Invalid column value filters.")
+
+    def validate_display_columns(self, columns):
+        if missing := {name for name, *_ in self.display_formats}.difference(columns):
+            raise ValueError(f"Unknown display column: {min(missing)}")
 
     def ordered_columns(self, columns):
         if len(set(self.column_order)) != len(self.column_order):
