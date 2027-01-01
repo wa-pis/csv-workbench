@@ -14,5 +14,5 @@
 
 - [x] 3.1 Verify bounded navigation on large logical results without repeated CSV scans; add source/frozen smoke and retain exact evidence.
 - [x] 3.2 Update English guides/roadmap, clean generated CSVs and run full tests, Ruff, offline lock and strict OpenSpec checks.
-- [ ] 3.3 Commit/push implementation and verify exact-source standalone/source/native CI for Windows, Linux, macOS Intel and Apple Silicon.
-- [ ] 3.4 Apply/archive accepted requirements after gates pass, commit/push closure and report results.
+- [x] 3.3 Commit/push implementation and verify exact-source standalone/source/native CI for Windows, Linux, macOS Intel and Apple Silicon.
+- [x] 3.4 Apply/archive accepted requirements after gates pass, commit/push closure and report results.
