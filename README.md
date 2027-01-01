@@ -18,7 +18,7 @@ The table loads rows as you scroll. Heavy operations run in the background and c
 
 v0.4.0 adds Find Action, an extended column manager, document-column editing with Undo/Redo and recovery, per-column display formats, and full-view charts with PNG export. See the [release notes](docs/releases/v0.4.0.md) and [user guide](docs/USAGE.md).
 
-Development toward v0.5 adds [previewed split, combine and calculated document columns](docs/USAGE.md#derive-document-columns-v05-development) with disk-backed Undo/Redo. These changes are available from the source checkout; the public packages below remain v0.4.0.
+Development toward v0.5 adds [previewed split, combine and calculated document columns](docs/USAGE.md#derive-document-columns-v05-development) with disk-backed Undo/Redo. [Verification and 5/20-million-row measurements](openspec/changes/archive/2027-01-01-derive-csv-columns/verification.md) are complete. These changes are available from the source checkout; the public packages below remain v0.4.0.
 
 <a id="скачать-v021"></a>
 <a id="download-v030"></a>

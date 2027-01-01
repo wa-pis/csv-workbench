@@ -12,7 +12,7 @@
 
 ## 3. Measurement and delivery
 
-- [ ] 3.1 Measure split/combine/calculate on 5/20-million-row narrow and byte-wide CSVs with existing history, independent full-result oracles, time/RAM/disk, thousands-column and active cancellation/retry evidence.
-- [ ] 3.2 Update English usage/benchmark/roadmap/verification documents; run tests, smoke, Ruff, lock, whitespace and strict OpenSpec validation.
-- [ ] 3.3 Commit and push main; verify exact implementation-SHA standalone/source/native CI for Windows, Linux, macOS Intel and Apple Silicon.
-- [ ] 3.4 Apply/archive accepted requirements after gates pass; commit/push closure and report results.
+- [x] 3.1 Measure split/combine/calculate on 5/20-million-row narrow and byte-wide CSVs with existing history, independent full-result oracles, time/RAM/disk, thousands-column and active cancellation/retry evidence.
+- [x] 3.2 Update English usage/benchmark/roadmap/verification documents; run tests, smoke, Ruff, lock, whitespace and strict OpenSpec validation.
+- [x] 3.3 Commit and push main; verify exact implementation-SHA standalone/source/native CI for Windows, Linux, macOS Intel and Apple Silicon.
+- [x] 3.4 Apply/archive accepted requirements after gates pass; commit/push closure and report results.
