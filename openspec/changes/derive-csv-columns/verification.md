@@ -18,6 +18,23 @@ Focused regression coverage includes split remainder/missing/empty/NULL/Unicode;
 
 Source smoke includes all three recipes, effective edits, Unicode, NULL/empty, disk snapshots and complete Save. Ruff, lock, whitespace and strict OpenSpec checks pass. The final pilot benchmark verifies complete independent derived SQLite values, NULL defaults, preserved original schema bindings and historical generations; small full Save, 4,096-column data, active cancellation/retry and real filtered/sorted first-page refresh are verified independently.
 
+## Cancellation regression found by the large matrix
+
+All fifteen ordinary cases on `3d504f8` passed complete independent result/history/Save oracles and source integrity checks. The first large cancellation case then exposed an outstanding SQLite reader after cancellation: the retained failed Future kept a cursor alive after its connection closed, blocking a later WAL checkpoint for the 60-second busy timeout. Small pilots consumed their shorter history before cancellation and did not expose this boundary. The failed sampled case and source-integrity evidence are retained separately; it is not counted as a passing cancellation check.
+
+A small 100,000-patch reproducer confirms the outstanding reader without clearing traceback frames or forcing garbage collection. The correction explicitly closes the SQLite cursors before their connections exit in the history iterator and Parquet bridge. Two new 100,000-patch regressions retain the failed Futures and require immediate zero-busy-timeout checkpoints, later writes, complete reader/Parquet retries and final store removal. Both pass; the final focused cursor/derive/transform/schema/history gate passed 232 tests in 5.01 seconds with Ruff clean. Fresh exact-SHA CI, six observed-active cancellation/complete-retry cases and real post-Apply refresh checks remain pending. Pre-fix ordinary measurements will retain their own provenance; they will not be described as measurements of the corrected runtime.
+
 ## Resource verification and delivery
 
-Large measurements, implementation commit, four-platform CI and archive remain pending. The public release remains v0.4.0; remaining proposed v0.5 milestones and automation have not been started.
+Implementation/test/harness commit [`3d504f812bfedab2d98765f1d6b9efdf23906ae2`](https://github.com/wa-pis/csv-workbench/commit/3d504f812bfedab2d98765f1d6b9efdf23906ae2) was committed and pushed to main. [Desktop builds run 53119723324](https://github.com/wa-pis/csv-workbench/actions/runs/53119723324) passed all four platforms on attempt 1, without reruns or cancellations.
+
+| Platform | Successful job | Standalone artifact |
+| --- | --- | --- |
+| Windows x64 | [164492026972](https://github.com/wa-pis/csv-workbench/actions/runs/53119723324/job/164492026972) | [csv-workbench-Windows-X64](https://github.com/wa-pis/csv-workbench/actions/runs/53119723324/artifacts/18394540414) — 110,071,547 bytes |
+| Linux x64 | [164492027032](https://github.com/wa-pis/csv-workbench/actions/runs/53119723324/job/164492027032) | [csv-workbench-Linux-X64](https://github.com/wa-pis/csv-workbench/actions/runs/53119723324/artifacts/18393483796) — 134,709,062 bytes |
+| macOS Intel | [164492026943](https://github.com/wa-pis/csv-workbench/actions/runs/53119723324/job/164492026943) | [csv-workbench-macOS-X64](https://github.com/wa-pis/csv-workbench/actions/runs/53119723324/artifacts/18394091776) — 102,784,755 bytes |
+| macOS Apple Silicon | [164492026618](https://github.com/wa-pis/csv-workbench/actions/runs/53119723324/job/164492026618) | [csv-workbench-macOS-ARM64](https://github.com/wa-pis/csv-workbench/actions/runs/53119723324/artifacts/18394520592) — 90,131,736 bytes |
+
+Root independently checked the run/job/artifact APIs: exactly four nonempty, nonexpired artifacts bind to this run ID and full head SHA. Source pytest passed: Linux 2,761 passed/1 skipped, Windows 2,760 passed/2 skipped, and each macOS 2,762 passed. Packaging and upload gates passed, including frozen smoke on all platforms and native Cocoa checks on both Macs. The new derived-column smoke marker appears in Linux/macOS logs; Windows is a windowed executable without stdout and its checked packaged-smoke exit code is the evidence. No local native failure was waived. These are CI artifacts, not a public release or a fresh-download/manual GUI/VoiceOver acceptance claim.
+
+Large measurements and archive remain pending. The public release remains v0.4.0; remaining proposed v0.5 milestones and automation have not been started.

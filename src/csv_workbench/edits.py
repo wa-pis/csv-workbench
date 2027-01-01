@@ -112,11 +112,11 @@ class EditStore:
                 params = (json.dumps(versions),)
             if ordered:
                 sql += " ORDER BY rid,col"
-            cursor = db.execute(sql, params)
-            for row in cursor:
-                if cancel is not None:
-                    cancel.check()
-                yield row
+            with closing(db.execute(sql, params)) as cursor:
+                for row in cursor:
+                    if cancel is not None:
+                        cancel.check()
+                    yield row
 
 
 class DiskEdits(MutableMapping):
@@ -368,8 +368,9 @@ class DiskEdits(MutableMapping):
                 if not directory.exists():
                     with TemporaryDirectory(dir=self.store.scratch.name) as temporary:
                         root = Path(temporary)
-                        with self.store.connection(cancel) as db:
-                            cursor = db.execute('SELECT rid,col,val,missing FROM patches WHERE version=?', (version,))
+                        with self.store.connection(cancel) as db, closing(db.execute(
+                            'SELECT rid,col,val,missing FROM patches WHERE version=?', (version,),
+                        )) as cursor:
                             batches = bounded_patch_batches(cursor, maximum_rows=32768, value_index=2)
                             for part, batch in enumerate(batches):
                                 cancel.check()
