@@ -13,7 +13,7 @@
 
 ## 3. Resource evidence and delivery
 
-- [ ] 3.1 Measure time, process-tree RSS and observed temporary disk on 5/20M narrow/byte-wide composite-key cases and separate thousands-column input; independently verify full results/exports and active cancellation/retry.
-- [ ] 3.2 Clean generated CSV partners/outputs after verification; retain reusable canonical fixtures and reports. Update English guides, roadmap and verification evidence; run required checks.
-- [ ] 3.3 Commit and push implementation; verify exact-source standalone/source/native CI for Windows, Linux, macOS Intel and Apple Silicon.
-- [ ] 3.4 Apply/archive accepted requirements after gates pass, commit/push closure and report results.
+- [x] 3.1 Measure time, process-tree RSS and observed temporary disk on 5/20M narrow/byte-wide composite-key cases and separate thousands-column input; independently verify full results/exports and active cancellation/retry.
+- [x] 3.2 Clean generated CSV partners/outputs after verification; retain reusable canonical fixtures and reports. Update English guides, roadmap and verification evidence; run required checks.
+- [x] 3.3 Commit and push implementation; verify exact-source standalone/source/native CI for Windows, Linux, macOS Intel and Apple Silicon.
+- [x] 3.4 Apply/archive accepted requirements after gates pass, commit/push closure and report results.
