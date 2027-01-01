@@ -1,6 +1,6 @@
 {
-  "git_base": "578335801903c4e6fe4241d75939351fe843a1e0",
-  "scope": "Python source/tests/scripts and workflow/dependency files frozen after full tests and final navigation probe; documentation excluded.",
+  "git_base": "a6e6a1203680f934bf420e6f3a127a028158503d",
+  "scope": "Python source/tests/scripts and workflow/dependency files frozen after full tests, final navigation probe and the Windows test-fixture connection-close correction; documentation excluded.",
   "file_count": 212,
   "files_sha256": {
     ".github/workflows/desktop.yml": "74797fefbb73d63be7a9d63a31973e7a4086b3bfbde1c9d3a556c5073db185cd",
@@ -198,7 +198,7 @@
     "tests/test_text_formats.py": "cfe37d894a8bb10720e2f2898e82e1e088ed88a115a9c600d96242ae009a1b92",
     "tests/test_transform_ui.py": "9014b85564aac70fffb198627efc5479a9847b3fccab33ff713a0cba7f8d6174",
     "tests/test_transforms.py": "e8ebd1ae5ed15fb62226a6a7422a524c54530baf8870806561ca08d55195ade4",
-    "tests/test_transpose.py": "4c51fec99fe20ad8f0327ea786f411dc116cf4ec03c5abb5e6c36a787529c123",
+    "tests/test_transpose.py": "b864f8d838bddb0fed510a5945e57e47c281775eba415f09c9526109c7247fa9",
     "tests/test_transpose_ui.py": "54653d1adf501cda6d0a2e35b827f30eafa97de523b596fe74b18367a3f4263c",
     "tests/test_typed_sort.py": "ed750c5b650f864c79c7cd2380fd0921bfc2fd1aa0e6402a107b22e996768cd8",
     "tests/test_typed_sort_persistence.py": "2f8e38d1411ce43793c49099927db104cbc05e02a3cf42286b8f63bb05bf2456",

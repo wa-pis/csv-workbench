@@ -476,7 +476,7 @@ def test_large_logical_window_uses_indexed_range_and_bounded_sql_projection(tmp_
     path = Path(scratch.name) / "result.sqlite"
     columns = tuple(f"column_{index}" for index in range(4096))
     total = 20_000_000
-    with sqlite3.connect(path) as database:
+    with closing(sqlite3.connect(path)) as database, database:
         database.executescript("CREATE TABLE positions(pos INTEGER PRIMARY KEY,rid INTEGER);"
                                "CREATE TABLE rows(rid INTEGER PRIMARY KEY,cells TEXT);")
         for position in (0, total - 32, total - 1):
@@ -505,8 +505,11 @@ def test_large_logical_window_uses_indexed_range_and_bounded_sql_projection(tmp_
         assert "p.pos>=19999999" in query and "LIMIT 32" in query
         assert query.count("json_extract") == query.count("$[4095]") > 0
         assert "r.cells FROM" not in query
-        with sqlite3.connect(path) as database:
-            plan = " ".join(str(row) for row in database.execute("EXPLAIN QUERY PLAN " + query))
+        with (
+            closing(sqlite3.connect(path)) as database,
+            closing(database.execute("EXPLAIN QUERY PLAN " + query)) as cursor,
+        ):
+            plan = " ".join(str(row) for row in cursor)
         assert "SEARCH p USING INTEGER PRIMARY KEY (rowid>?)" in plan
     finally:
         result.close()

@@ -26,4 +26,6 @@ At the user's request, all disposable `build/` contents were removed during this
 
 ## Delivery
 
-A 212-file source/test/helper/workflow/dependency manifest is frozen after implementation and checks. Implementation commit/push and exact-source four-platform source/frozen/native CI remain pending; requirements will be archived only after those gates pass.
+A [212-file source/test/helper/workflow/dependency manifest](source-manifest.json) is frozen after implementation and checks. Code, tests, helper and evidence were committed and pushed to main as [`a6e6a1203680f934bf420e6f3a127a028158503d`](https://github.com/wa-pis/csv-workbench/commit/a6e6a1203680f934bf420e6f3a127a028158503d). The first [Desktop builds run 53180532595](https://github.com/wa-pis/csv-workbench/actions/runs/53180532595) passed Linux source/frozen checks and Intel source tests, but Windows found one new test fixture retaining an SQLite connection during cleanup (2,910 passed, 2 skipped, 1 failed). Transaction context management had committed without closing the fixture connection, causing WinError 32.
+
+Both fixture connections and the EXPLAIN cursor now close explicitly, with no production-code change or cleanup-error suppression. The corrected 33-test backend group passed again in 1.68 seconds; navigation/helper/runtime hashes are unchanged. The manifest includes this test-only correction. Exact corrected-source four-platform source/frozen/native CI remains required before requirements are archived.
