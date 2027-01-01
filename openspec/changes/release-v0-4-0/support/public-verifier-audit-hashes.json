@@ -1,0 +1,7 @@
+{
+  "scope": "Offline audit of the release-specific verifier only; no public verification.",
+  "before_sha256": "e24e535191dbf736cdd263012612c377f3bbc44be7f68826ed67641403c100f1",
+  "before_bytes": 19080,
+  "after_sha256": "e24e535191dbf736cdd263012612c377f3bbc44be7f68826ed67641403c100f1",
+  "after_bytes": 19080
+}

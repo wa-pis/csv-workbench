@@ -1,0 +1,26 @@
+{
+  "scope": "Static diff and parse audit. These checks do not contact GitHub or inspect actual packages.",
+  "changes": [
+    {
+      "file": "inspect_packages.py",
+      "release_literal_replacement_only": true,
+      "old_occurrences": 1,
+      "sha256": "395df54cd1358f66ee032579c2da3499325713f5d3adbeb5d47db57d94dc9a9b"
+    },
+    {
+      "file": "verify_public_downloads.py",
+      "release_literal_replacement_only": true,
+      "old_occurrences": 4,
+      "sha256": "e24e535191dbf736cdd263012612c377f3bbc44be7f68826ed67641403c100f1"
+    },
+    {
+      "file": "audit_public_downloads_offline.py",
+      "release_literal_replacement_only": true,
+      "old_occurrences": 0,
+      "sha256": "509c0a915b6c19ffd41b897ddf7c652bf0c6e38a41d597f2ec66ade25698ef95"
+    }
+  ],
+  "offline_cases_passed": 68,
+  "offline_cases_failed": 0,
+  "helper_byte_stability_verified": true
+}

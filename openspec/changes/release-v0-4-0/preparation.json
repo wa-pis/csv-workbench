@@ -1,0 +1,13 @@
+{
+  "version": "0.4.0",
+  "baseline": "bb2bcca3242f5e1c3e6e2486a41569d109f7ff59",
+  "runtime_changes": "Only project/runtime/lock version; dependencies, tests and build controls retained.",
+  "local_checks": {
+    "packaging": "8 passed in 0.03 seconds",
+    "lock": "uv lock --check --offline: 24 packages resolved",
+    "ruff": "src tests scripts passed",
+    "openspec": "3 passed, 0 failed",
+    "public_verifier_offline": "68 passed, 0 failed"
+  },
+  "limits": "No heavy benchmark or full suite repeated for version-only release. Exact-candidate CI is pending; no fresh native/manual/VoiceOver acceptance claimed."
+}
