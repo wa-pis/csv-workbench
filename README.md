@@ -20,6 +20,8 @@ v0.4.0 adds Find Action, an extended column manager, document-column editing wit
 
 Development toward v0.5 adds [previewed split, combine and calculated document columns](docs/USAGE.md#derive-document-columns-v05-development) with disk-backed Undo/Redo, and extended [saved-file comparison](docs/USAGE.md#compare-saved-csv-files) with composite keys, renamed/ignored field mappings and complete difference export. Both stages have completed four-platform CI and 5/20-million-row measurements: [derived-column verification](openspec/changes/archive/2027-01-01-derive-csv-columns/verification.md), [comparison verification and resource limits](openspec/changes/archive/2027-01-01-extend-csv-comparison/verification.md). These changes are available from the source checkout; the public packages below remain v0.4.0.
 
+The source checkout also includes [Transpose View](docs/USAGE.md#transpose-the-complete-current-view-v05-development): read-only navigation through the entire filtered/sorted edited selection with bounded record/field windows. Its OpenSpec verification is in progress; the original buffered Transpose Selection remains available.
+
 <a id="скачать-v021"></a>
 <a id="download-v030"></a>
 <a id="download-v040"></a>

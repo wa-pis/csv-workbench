@@ -82,6 +82,16 @@ The **Table / Text** switch shows the table or the saved file's original text. T
 
 **Edit → Transpose Selection…** opens the selected rectangular range transposed: fields vertically and records horizontally. This view is available for rows already loaded and is limited to 10,000 cells; it includes edits and does not change the source table.
 
+#### Transpose the complete current view (v0.5 development)
+
+From a source checkout, **Edit → Transpose View…** opens a separate read-only window over every row of the current CSV selection. It includes filters, typed sorting and unsaved cell, row and document-column edits, including rows not loaded in the ordinary table. Only visible fields appear, in table order with pinned fields first. Horizontal record labels and **View row** use positions in the current filtered/sorted result, starting at 1; vertical labels name fields. Opening, navigating and closing this viewer preserve the ordinary table's position, selection and settings.
+
+The first preparation runs in the background and can scan the whole effective selection and use temporary disk. After that, navigation reads an independent prepared snapshot. At most **32 records × 64 fields** are buffered for display. **Previous/Next 32 Rows** and **Previous/Next 64 Fields** move either axis. Enter a one-based **View row** and **Field**, then press **Go to Row / Field** to reach unloaded data directly. Arrow keys cross window boundaries; Home/End reach the first/last record in the current field, Ctrl/⌘+Home/End reach the first/last cell, and Page Up/Down move by a field window. Large row numbers are accepted without a 32-bit spin-box limit.
+
+Values are raw text previews: number/date display formats are not applied here. `NULL` and `""` distinguish missing values from empty strings; tooltips also identify literal `NULL` text. Each retained preview is capped at 4,096 Unicode characters, with shorter displayed text/tooltips and an explicit truncation notice. This changes presentation only. The physical Qt model and Accessibility exposure are bounded; complete column metadata and prepared disk storage still depend on the input.
+
+Document edits, Undo/Redo, filters, sorting and visible-column layout invalidate the old context and refresh once the document is ready. Make edits through the ordinary table or existing editors. External source changes pause the viewer until the document is safely reloaded. **Stop** cancels preparation/loading; **Refresh** retries. Closing cancels owned work and releases temporary storage after active readers finish. The viewer is transient and is unavailable for SQL and Unique result tabs. Public v0.4.0 packages retain the buffered-selection command.
+
 **Edit → Record View…** opens a side panel for the current row, with search by field names and values. Values can be edited with shared Undo/Redo; **Set NULL / Set Empty** distinguish missing and empty text. **Previous / Next** move between rows in the current result, including unloaded rows, while preserving filters and sorting. The panel follows the current record and shows only visible columns in table order, including pinned columns. A wide row uses a virtual table rather than one widget per field. The panel is read-only during loading and in the unique-values view.
 
 <a id="фильтры-и-сортировка-всего-csv"></a>

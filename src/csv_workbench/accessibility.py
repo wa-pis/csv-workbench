@@ -95,6 +95,9 @@ class CellAccessible(QAccessibleWidget):
         if kind == QAccessible.Text.Value:
             return str(cell.index.data(Qt.ItemDataRole.DisplayRole) or '')
         if kind == QAccessible.Text.Name:
+            name = cell.index.data(Qt.ItemDataRole.AccessibleTextRole)
+            if name is not None:
+                return str(name)
             model = cell.view.model()
             row = getattr(model, 'offset', 0) + cell.index.row() + 1
             column = model.headerData(cell.index.column(), Qt.Orientation.Horizontal)
@@ -203,6 +206,8 @@ class ViewAccessible(QAccessibleWidget):
     def text(self, kind):
         if kind in (QAccessible.Text.Name, QAccessible.Text.Description):
             view = self.widget()
+            if description := view.accessibleDescription():
+                return description
             model = view.model()
             selected = sum(r.width() * r.height() for r in view.selectionModel().selection())
             return (f'CSV visible cells; {model.rowCount()} buffered rows, '

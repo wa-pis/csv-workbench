@@ -162,11 +162,12 @@ from csv_workbench.sql_history import (
 )
 from csv_workbench.text_formats import clipboard_text
 from csv_workbench.transform_ui import TransformDialog
+from csv_workbench.transpose_ui import TransposeDialog
 from csv_workbench.validation import TYPES, cell_error, parse_rules, validate_csv_values
 
 ROOT_INDEX = QModelIndex()
 BUFFER_ROWS = PAGE_SIZE * 3
-JOB_NAMES = ("view_job", "count_job", "page_job", "find_job", "export_job", "query_job", "save_job", "text_job", "compare_job", "completion_job", "validation_job", "aggregate_job", "range_job", "review_job", "profile_job", "chart_job")
+JOB_NAMES = ("view_job", "count_job", "page_job", "find_job", "export_job", "query_job", "save_job", "text_job", "compare_job", "completion_job", "validation_job", "aggregate_job", "range_job", "review_job", "profile_job", "chart_job", "transpose_job")
 FIND_COLORS = {
     Qt.ItemDataRole.BackgroundRole: QBrush(QColor("#ffe38a")),
     Qt.ItemDataRole.ForegroundRole: QBrush(QColor("#242424")),
@@ -674,6 +675,8 @@ class MainWindow(QMainWindow):
         self.text_job = None
         self.compare_job = None
         self.comparison_dialog = None
+        self.transpose_job = None
+        self.transpose_dialog = None
         self.column_values_dialog = None
         self.completion_job = None
         self.completion_request = None
@@ -776,6 +779,7 @@ class MainWindow(QMainWindow):
         self.replace_action.setShortcuts(QKeySequence.StandardKey.Replace)
         self.review_action = edit_menu.addAction("Review Unsaved Changes…", self.start_changes_review)
         self.transpose_action = edit_menu.addAction("Transpose Selection…", self.transpose_selection)
+        self.transpose_view_action = edit_menu.addAction("Transpose View…", self.transpose_view)
         self.record_action = edit_menu.addAction("Record View…", self.show_record)
         self.edit_action = edit_menu.addAction("Edit Cell", self.edit_current_cell)
         self.edit_action.setShortcuts(['Return', 'Enter', 'F2'])
@@ -2132,6 +2136,8 @@ class MainWindow(QMainWindow):
         self.csv_chart.stop()
         if self.comparison_dialog is not None:
             self.comparison_dialog.stop()
+        if self.transpose_dialog is not None:
+            self.transpose_dialog.stop()
         if self.transform_dialog is not None:
             self.transform_dialog.stop()
         if self.derive_dialog is not None:
@@ -2279,6 +2285,27 @@ class MainWindow(QMainWindow):
 
         self.text_job = self.submit(read_text, heavy=False)
         self.poll.start()
+        self.update_status()
+
+    def transpose_view(self):
+        if self.transpose_dialog is not None:
+            self.transpose_dialog.show()
+            self.transpose_dialog.raise_()
+            self.transpose_dialog.activateWindow()
+            return self.transpose_dialog
+        if not self.transpose_view_action.isEnabled():
+            return None
+        dialog = self.transpose_dialog = TransposeDialog(self)
+        dialog.finished.connect(lambda: self.finish_transpose_dialog(dialog))
+        dialog.show()
+        dialog.refresh()
+        return dialog
+
+    def finish_transpose_dialog(self, dialog):
+        dialog.shutdown_document()
+        if self.transpose_dialog is dialog:
+            self.transpose_dialog = None
+        dialog.deleteLater()
         self.update_status()
 
     def transpose_selection(self):
@@ -4757,6 +4784,12 @@ class MainWindow(QMainWindow):
                 else:
                     ComparisonDialog.discard_late(future)
                 continue
+            if name == 'transpose_job':
+                if self.transpose_dialog is not None:
+                    self.transpose_dialog.collect(token, future)
+                else:
+                    TransposeDialog.discard_late(future)
+                continue
             if (name == 'range_job' and self.range_request is not None
                     and self.range_request[0] == 'paste'):
                 if self.paste_dialog is not None:
@@ -4935,6 +4968,10 @@ class MainWindow(QMainWindow):
             self.path is not None and self.distinct is None and self.view_job is None
             and self.table.selectionModel().hasSelection()
         )
+        self.transpose_view_action.setEnabled(
+            self.path is not None and self.distinct is None and not self.source_changed
+            and not any((self.view_job, self.save_job, self.range_job, self.review_job))
+        )
         self.record_action.setEnabled(
             self.path is not None and self.distinct is None and self.view_job is None
             and self.table.currentIndex().isValid()
@@ -4963,6 +5000,8 @@ class MainWindow(QMainWindow):
                 action.setEnabled(False)
 
     def update_status(self, *, metadata_only=False):
+        if self.transpose_dialog is not None:
+            self.transpose_dialog.sync()
         if not metadata_only:
             self.column_profile.sync()
             self.csv_chart.sync()
@@ -5089,6 +5128,7 @@ class MainWindow(QMainWindow):
                 (self.export_job, "Exporting CSV"),
                 (self.query_job, "Running SQL"),
                 (self.compare_job, "Comparing saved CSVs"),
+                (self.transpose_job, "Preparing transposed view"),
                 (self.save_job, "Saving CSV"),
             )
         )
@@ -5142,6 +5182,8 @@ class MainWindow(QMainWindow):
             self.derive_dialog.reject()
         if self.comparison_dialog is not None:
             self.comparison_dialog.reject()
+        if self.transpose_dialog is not None:
+            self.transpose_dialog.reject()
         if self.paste_dialog is not None:
             self.paste_dialog.reject()
         self.source_poll.stop()

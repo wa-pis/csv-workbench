@@ -103,9 +103,11 @@ def _run(diagnostics) -> int:
         from csv_workbench.search import frozen_smoke
         from csv_workbench.selection_range import VirtualRange
         from csv_workbench.transforms import TransformSpec, preview_transform
+        from csv_workbench.transpose_smoke import frozen_smoke as transpose_smoke
         from csv_workbench.ui import PageModel
 
         frozen_smoke()
+        transpose_smoke()
         app.processEvents()
         presentation = PageModel()
         presentation.replace(['amount', 'date'], [('001234.565', '2024-02-29'), (None, '')])
