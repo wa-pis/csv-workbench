@@ -379,7 +379,17 @@ SELECT category, count(*) AS frequency FROM populated GROUP BY category;
 
 ## Compare saved CSV files
 
-**File → Compare Saved CSV…** compares the current saved file with a second CSV/TSV using a selected key. The second file's format is configured separately. All saved rows are compared, without filters or unsaved edits. The files need the same column names and a unique, nonempty key; column order may differ. The window shows added, deleted, and changed record counts and before/after values. The result is stored on disk and read in pages; **Cancel** stops preparation.
+**File → Compare Saved CSV…** compares the current saved file with a second CSV/TSV. The second file's format is configured separately. All saved rows are compared, without table filters or unsaved edits. The public v0.4.0 package supports matching field names and one unique nonempty key; the extended workflow below is available in the v0.5 development checkout.
+
+Schema discovery runs in the background. Review the mapping before starting comparison: use **Map Key Pair**, **Map Value Pair**, **Ignore Before** and **Ignore After** to account for every field. Exact-name defaults can be changed to map renamed fields. Remove a mapping to make its fields available again; **Move Up/Down** changes the order of keys or values. A field cannot be bound twice. Ignored values may differ without producing a difference.
+
+Each field/mapping list has its own **Find** box and pages of up to 100 items. Search and paging change which items you see; every field still needs a mapping or an explicit ignore assignment before comparison can start.
+
+Choose one to sixteen key fields. Every complete tuple must be unique within each file, while individual components may repeat. For example, `(country, account_id)` can identify a record even when many records share `country`. NULL or empty key components are errors. Keys and compared values use exact raw text: `01` differs from `1`, case and Unicode normalization are preserved, and NULL differs from empty text and the literal text `NULL`. Display formats and validation types do not change equality.
+
+The read-only result shows complete Added, Removed and Changed counts, key components and paired before/after fields. Changed cells are marked. **Previous/Next Page** and **Previous/Next Difference** navigate every difference, including rows beyond the initial preview, in componentwise raw key order. Added/Removed status distinguishes an absent record from a present record containing NULL. The result represents saved snapshots; it does not apply or merge differences into the document.
+
+**Export All Differences…** writes every prepared difference, including unloaded pages, using the chosen delimiter, encoding, quote and header setting. Export reads the prepared snapshot, so later input changes do not change it. Sources, their aliases and private result storage cannot be overwritten. Cancellation or an error preserves an existing destination and removes partial output. Comparison, page reads and export run in the background; **Cancel Operation** or closing the viewer releases owned work and temporary storage after active readers finish. Source changes during preparation reject the result and require a fresh comparison.
 
 <a id="изменение-файла-другой-программой"></a>
 

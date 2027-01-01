@@ -1399,8 +1399,6 @@ def test_json_export_action_writes_unloaded_rows(tmp_path, monkeypatch):
 
 
 def test_compare_command_pages_through_saved_file_differences(tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QDialog, QPushButton, QTableView
-
     from csv_workbench.core import CsvFormat, Selection
 
     app = QApplication.instance() or QApplication(["csv-workbench-test", "-platform", "offscreen"])
@@ -1409,37 +1407,6 @@ def test_compare_command_pages_through_saved_file_differences(tmp_path, monkeypa
     right.write_text("id;note\n" + "".join(f"{i:04};new\n" for i in range(201)))
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(right), ""))
     monkeypatch.setattr(MainWindow, "configure_format", lambda *_: CsvFormat(";"))
-    monkeypatch.setattr(QInputDialog, "getItem", lambda *_: ("id", True))
-    inspected = []
-
-    class InspectDialog(QDialog):
-        def exec(self):
-            table = self.findChild(QTableView)
-            assert not table.model().editable
-            assert table.model().rows[0] == ("Changed", "0000", "old", "new")
-            next_button = next(b for b in self.findChildren(QPushButton) if b.text() == "Next")
-            previous = next(b for b in self.findChildren(QPushButton) if b.text() == "Previous")
-            next_button.click()
-            for _ in range(500):
-                QTest.qWait(10)
-                if table.model().offset == 200:
-                    break
-            assert table.model().rows == [("Changed", "0200", "old", "new")]
-            assert previous.isEnabled() and not next_button.isEnabled()
-            previous.click()
-            for _ in range(500):
-                QTest.qWait(10)
-                if table.model().offset == 0:
-                    break
-            assert table.model().rowCount() == 200
-            assert not previous.isEnabled() and next_button.isEnabled()
-            inspected.append(True)
-            next_button.click()
-            self.reject()
-            assert page_tokens[-1].cancelled
-            return 0
-
-    monkeypatch.setattr("csv_workbench.ui.QDialog", InspectDialog)
     window = MainWindow()
     page_tokens = []
     original_submit = window.submit
@@ -1459,7 +1426,26 @@ def test_compare_command_pages_through_saved_file_differences(tmp_path, monkeypa
         window.compare_action.trigger()
         window.compare_job[1].result(timeout=5)
         window.collect_reads()
-        assert inspected == [True]
+        dialog = window.comparison_dialog
+        assert dialog.compare_button.isEnabled() and dialog.result is None
+        dialog.compare_button.click()
+        window.compare_job[1].result(timeout=5)
+        window.collect_reads()
+        assert not dialog.model.editable
+        assert dialog.model.rows[0] == ("Changed", "0000", "old", "new")
+        dialog.next.click()
+        window.compare_job[1].result(timeout=5)
+        window.collect_reads()
+        assert dialog.model.rows == [("Changed", "0200", "old", "new")]
+        assert dialog.previous.isEnabled() and not dialog.next.isEnabled()
+        dialog.previous.click()
+        window.compare_job[1].result(timeout=5)
+        window.collect_reads()
+        assert dialog.model.rowCount() == 200
+        assert not dialog.previous.isEnabled() and dialog.next.isEnabled()
+        dialog.next.click()
+        dialog.reject()
+        assert page_tokens[-1].cancelled and window.comparison_dialog is None
         assert window.model.rowCount() == 0
         assert left.read_text().splitlines()[1] == "0000,old"
     finally:

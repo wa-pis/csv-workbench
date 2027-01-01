@@ -341,6 +341,58 @@ def _run(diagnostics) -> int:
                 return 1
             print('Verified derived-column smoke: split/combine/exact decimals, Unicode, '
                   'NULL/empty, effective edits, disk Undo/Redo and whole-document Save', flush=True)
+            from csv_workbench.compare import (
+                ColumnPair,
+                ComparisonSpec,
+                compare_csv,
+                export_comparison,
+            )
+
+            before = source.with_name('compare-before.csv')
+            after = source.with_name('compare-after.csv')
+            diff_output = source.with_name('comparison.tsv')
+            write_csv_records(
+                ['group', 'id', 'amount', 'ignored'],
+                [('same', '1', None, 'left'), ('same', '2', 'old', 'left'),
+                 ('other', '1', 'gone', 'left')], before, CsvFormat(), Cancellation(),
+            )
+            write_csv_records(
+                ['identifier', 'category', 'total', 'extra'],
+                [('1', 'same', '', 'right'), ('2', 'same', 'ёж', 'right'),
+                 ('3', 'same', 'new', 'right')], after, CsvFormat(), Cancellation(),
+            )
+            before_bytes, after_bytes = before.read_bytes(), after.read_bytes()
+            specification = ComparisonSpec(
+                (ColumnPair('group', 'category'), ColumnPair('id', 'identifier')),
+                (ColumnPair('amount', 'total'),), ('ignored',), ('extra',),
+            )
+            comparison, counts, comparison_page = compare_csv(before, after, spec=specification)
+            try:
+                expected_rows = [
+                    ('Removed', 'other', '1', 'gone', None),
+                    ('Changed', 'same', '1', None, ''),
+                    ('Changed', 'same', '2', 'old', 'ёж'),
+                    ('Added', 'same', '3', None, 'new'),
+                ]
+                if counts != {'Added': 1, 'Removed': 1, 'Changed': 2}:
+                    return 1
+                if comparison_page[1:] != (expected_rows, False):
+                    return 1
+                if comparison.changed_columns(expected_rows[2]) != (3, 4):
+                    return 1
+                export_format = CsvFormat('\t', True, 'utf-16', "'")
+                if export_comparison(comparison, diff_output, output_format=export_format) != 4:
+                    return 1
+                if read_page(diff_output, 0, fmt=export_format) != (
+                    comparison_page[0], expected_rows, False,
+                ):
+                    return 1
+                if (before.read_bytes(), after.read_bytes()) != (before_bytes, after_bytes):
+                    return 1
+            finally:
+                comparison.close()
+            print('Verified mapped comparison smoke: composite keys, renamed/ignored fields, '
+                  'NULL/empty, complete Unicode TSV export and unchanged inputs', flush=True)
             columns = [f"n{index}" for index in range(4000)]
             rows = [(key, None, "", *(["ёж"] * 3997)) for key in ("a", "b")]
             write_csv_records(columns, rows, source, CsvFormat(), Cancellation())

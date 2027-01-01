@@ -72,7 +72,7 @@ from csv_workbench.chart_ui import ChartController
 from csv_workbench.column_bindings import column_dependencies, schema_selection
 from csv_workbench.column_manager_ui import ColumnManagerDialog
 from csv_workbench.column_values_ui import ColumnValuesDialog
-from csv_workbench.compare import compare_csv
+from csv_workbench.compare_ui import ComparisonDialog, check_context, comparison_context
 from csv_workbench.completion import complete_values
 from csv_workbench.core import (
     CSV_ENCODINGS,
@@ -673,6 +673,7 @@ class MainWindow(QMainWindow):
         self.query_job = None
         self.text_job = None
         self.compare_job = None
+        self.comparison_dialog = None
         self.column_values_dialog = None
         self.completion_job = None
         self.completion_request = None
@@ -2129,6 +2130,8 @@ class MainWindow(QMainWindow):
         self.highlights.cancel()
         self.column_profile.stop()
         self.csv_chart.stop()
+        if self.comparison_dialog is not None:
+            self.comparison_dialog.stop()
         if self.transform_dialog is not None:
             self.transform_dialog.stop()
         if self.derive_dialog is not None:
@@ -3268,8 +3271,9 @@ class MainWindow(QMainWindow):
             self.update_status()
 
     def compare_saved_csv(self):
-        if self.path is None or self.compare_job is not None:
+        if self.path is None or self.compare_job is not None or self.comparison_dialog is not None:
             return
+        context = comparison_context(self)
         filename, _ = QFileDialog.getOpenFileName(
             self, "Compare saved files (filters and unsaved edits are ignored)", "",
             "CSV/TSV (*.csv *.tsv);;All files (*)",
@@ -3280,17 +3284,23 @@ class MainWindow(QMainWindow):
         fmt = self.configure_format(right)
         if fmt is None:
             return
-        key, accepted = QInputDialog.getItem(
-            self, "Compare saved files", "Unique nonempty key column:",
-            self.source_headers, 0, False,
-        )
-        if not accepted:
-            return
-        self.compare_sources = self.path, right
-        self.compare_job = self.submit(
-            compare_csv, self.path, right, key, left_format=self.csv_format, right_format=fmt,
-        )
-        self.poll.start()
+        try:
+            check_context(self, context)
+            if self.workspace is not None and self.workspace.tabs.currentWidget() is not self:
+                return
+            dialog = ComparisonDialog(self, right, fmt, context=context)
+            self.comparison_dialog = dialog
+            dialog.finished.connect(lambda: self.finish_comparison_dialog(dialog))
+            dialog.show()
+            self.update_status()
+        except (OSError, ValueError) as error:
+            QMessageBox.warning(self, 'Compare Saved CSV', str(error))
+
+    def finish_comparison_dialog(self, dialog):
+        dialog.shutdown_document()
+        if self.comparison_dialog is dialog:
+            self.comparison_dialog = None
+        dialog.deleteLater()
         self.update_status()
 
     def show_comparison(self, result, counts, page):
@@ -4741,6 +4751,12 @@ class MainWindow(QMainWindow):
             if name == 'chart_job':
                 self.csv_chart.collect(token, future)
                 continue
+            if name == 'compare_job':
+                if self.comparison_dialog is not None:
+                    self.comparison_dialog.collect(token, future)
+                else:
+                    ComparisonDialog.discard_late(future)
+                continue
             if (name == 'range_job' and self.range_request is not None
                     and self.range_request[0] == 'paste'):
                 if self.paste_dialog is not None:
@@ -4823,8 +4839,6 @@ class MainWindow(QMainWindow):
                         + ("Preview limited to the first 128 Ki characters." if truncated
                            else "Complete source text.")
                     )
-                elif name == "compare_job":
-                    self.show_comparison(*result)
                 elif name == "query_job":
                     self.show_query_result(result)
                 elif name == "save_job":
@@ -4956,6 +4970,8 @@ class MainWindow(QMainWindow):
                 self.transform_dialog.update_actions()
             if self.derive_dialog is not None:
                 self.derive_dialog.update_actions()
+            if self.comparison_dialog is not None:
+                self.comparison_dialog.update_actions()
         def progress_for(job, label):
             if job is None:
                 return ""
@@ -4982,7 +4998,8 @@ class MainWindow(QMainWindow):
         self.find_action.setEnabled(self.path is not None)
         self.replace_action.setEnabled(available and self.distinct is None and self.page_job is None)
         self.view_mode.setEnabled(available)
-        self.compare_action.setEnabled(available and self.compare_job is None and self.distinct is None)
+        self.compare_action.setEnabled(available and self.compare_job is None and self.distinct is None
+                                       and self.comparison_dialog is None)
         can_manage_columns = available and self.distinct is None
         self.profile_action.setEnabled(self.column_profile.ready() and bool(self.model.headers))
         self.chart_action.setEnabled(self.csv_chart.ready() and bool(self.source_headers))
@@ -5123,6 +5140,8 @@ class MainWindow(QMainWindow):
             self.transform_dialog.reject()
         if self.derive_dialog is not None:
             self.derive_dialog.reject()
+        if self.comparison_dialog is not None:
+            self.comparison_dialog.reject()
         if self.paste_dialog is not None:
             self.paste_dialog.reject()
         self.source_poll.stop()
