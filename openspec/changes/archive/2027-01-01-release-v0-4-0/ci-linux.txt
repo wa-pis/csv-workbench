@@ -1,0 +1,638 @@
+﻿2027-01-01T08:22:23.7311245Z Current runner version: '2.338.2'
+2027-01-01T08:22:23.7338481Z ##[group]Runner Image Provisioner
+2027-01-01T08:22:23.7339694Z Hosted Compute Agent
+2027-01-01T08:22:23.7340444Z Version: 20261111.635
+2027-01-01T08:22:23.7341207Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2027-01-01T08:22:23.7342233Z Build Date: 2026-11-11T01:49:01Z
+2027-01-01T08:22:23.7343411Z Worker ID: {dec64006-75bf-40ab-b80d-66716d8a2335}
+2027-01-01T08:22:23.7344382Z Region: eastus2
+2027-01-01T08:22:23.7345142Z Cloud: Azure
+2027-01-01T08:22:23.7345791Z ##[endgroup]
+2027-01-01T08:22:23.7347950Z ##[group]Operating System
+2027-01-01T08:22:23.7348823Z Ubuntu
+2027-01-01T08:22:23.7349882Z 24.04.5
+2027-01-01T08:22:23.7350619Z LTS
+2027-01-01T08:22:23.7351325Z ##[endgroup]
+2027-01-01T08:22:23.7352012Z ##[group]Runner Image
+2027-01-01T08:22:23.7353007Z Image: ubuntu-24.04
+2027-01-01T08:22:23.7353786Z Version: 20261129.29.1
+2027-01-01T08:22:23.7355346Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2027-01-01T08:22:23.7357350Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2027-01-01T08:22:23.7358578Z ##[endgroup]
+2027-01-01T08:22:23.7359966Z ##[group]GITHUB_TOKEN Permissions
+2027-01-01T08:22:23.7363259Z Contents: read
+2027-01-01T08:22:23.7364011Z Metadata: read
+2027-01-01T08:22:23.7364858Z ##[endgroup]
+2027-01-01T08:22:23.7367963Z Secret source: Actions
+2027-01-01T08:22:23.7369198Z Cache mode: write
+2027-01-01T08:22:23.7370317Z Prepare workflow directory
+2027-01-01T08:22:23.7701946Z Prepare all required actions
+2027-01-01T08:22:23.7769999Z Getting action download info
+2027-01-01T08:22:24.0825273Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2027-01-01T08:22:24.1906630Z Download action repository 'astral-sh/setup-uv@v6' (SHA:d0cc045d04ccac9d8b7881df0226f9e82c39688e)
+2027-01-01T08:22:24.5180077Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2027-01-01T08:22:24.8146961Z Complete job name: build (ubuntu-24.04)
+2027-01-01T08:22:24.9035888Z ##[group]Run actions/checkout@v4
+2027-01-01T08:22:24.9036922Z with:
+2027-01-01T08:22:24.9037607Z   repository: wa-pis/csv-workbench
+2027-01-01T08:22:24.9046308Z   token: ***
+2027-01-01T08:22:24.9046933Z   ssh-strict: true
+2027-01-01T08:22:24.9047562Z   ssh-user: git
+2027-01-01T08:22:24.9048178Z   persist-credentials: true
+2027-01-01T08:22:24.9048912Z   clean: true
+2027-01-01T08:22:24.9049538Z   sparse-checkout-cone-mode: true
+2027-01-01T08:22:24.9050341Z   fetch-depth: 1
+2027-01-01T08:22:24.9050936Z   fetch-tags: false
+2027-01-01T08:22:24.9051544Z   show-progress: true
+2027-01-01T08:22:24.9052198Z   lfs: false
+2027-01-01T08:22:24.9052901Z   submodules: false
+2027-01-01T08:22:24.9053546Z   set-safe-directory: true
+2027-01-01T08:22:24.9054323Z   allow-unsafe-pr-checkout: false
+2027-01-01T08:22:24.9055278Z ##[endgroup]
+2027-01-01T08:22:25.1674322Z Syncing repository: wa-pis/csv-workbench
+2027-01-01T08:22:25.1676798Z ##[group]Getting Git version info
+2027-01-01T08:22:25.1678079Z Working directory is '/home/runner/work/csv-workbench/csv-workbench'
+2027-01-01T08:22:25.1679548Z [command]/usr/bin/git version
+2027-01-01T08:22:25.1754048Z git version 2.56.1
+2027-01-01T08:22:25.1775162Z ##[endgroup]
+2027-01-01T08:22:25.1791452Z Temporarily overriding HOME='/home/runner/work/_temp/e3206b10-48ab-4dcd-a8a7-052c7e6096de' before making global git config changes
+2027-01-01T08:22:25.1793819Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-01T08:22:25.1796596Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/csv-workbench/csv-workbench
+2027-01-01T08:22:25.1868972Z Deleting the contents of '/home/runner/work/csv-workbench/csv-workbench'
+2027-01-01T08:22:25.1871997Z ##[group]Initializing the repository
+2027-01-01T08:22:25.1873906Z [command]/usr/bin/git init /home/runner/work/csv-workbench/csv-workbench
+2027-01-01T08:22:25.1975384Z hint: Using 'master' as the name for the initial branch. This default branch name
+2027-01-01T08:22:25.1976960Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2027-01-01T08:22:25.1978361Z hint: to use in all of your new repositories, which will suppress this warning,
+2027-01-01T08:22:25.1979351Z hint: call:
+2027-01-01T08:22:25.1980125Z hint:
+2027-01-01T08:22:25.1981373Z hint: 	git config --global init.defaultBranch <name>
+2027-01-01T08:22:25.1986074Z hint:
+2027-01-01T08:22:25.1999120Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2027-01-01T08:22:25.2001200Z hint: 'development'. The just-created branch can be renamed via this command:
+2027-01-01T08:22:25.2002047Z hint:
+2027-01-01T08:22:25.2003116Z hint: 	git branch -m <name>
+2027-01-01T08:22:25.2003860Z hint:
+2027-01-01T08:22:25.2004653Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2027-01-01T08:22:25.2006060Z Initialized empty Git repository in /home/runner/work/csv-workbench/csv-workbench/.git/
+2027-01-01T08:22:25.2020045Z [command]/usr/bin/git remote add origin https://github.com/wa-pis/csv-workbench
+2027-01-01T08:22:25.2078636Z ##[endgroup]
+2027-01-01T08:22:25.2079873Z ##[group]Disabling automatic garbage collection
+2027-01-01T08:22:25.2094726Z [command]/usr/bin/git config --local gc.auto 0
+2027-01-01T08:22:25.2136619Z ##[endgroup]
+2027-01-01T08:22:25.2137733Z ##[group]Setting up auth
+2027-01-01T08:22:25.2140385Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T08:22:25.2175006Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T08:22:25.2550025Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T08:22:25.2590351Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T08:22:25.2818249Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T08:22:25.2851662Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T08:22:25.3038583Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2027-01-01T08:22:25.3078970Z ##[endgroup]
+2027-01-01T08:22:25.3079846Z ##[group]Fetching the repository
+2027-01-01T08:22:25.3091046Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +041291bc22ba501d81d326e2c66866d2dd1b8930:refs/remotes/origin/main
+2027-01-01T08:22:25.8679686Z From https://github.com/wa-pis/csv-workbench
+2027-01-01T08:22:25.8680515Z  * [new ref]         041291bc22ba501d81d326e2c66866d2dd1b8930 -> origin/main
+2027-01-01T08:22:25.8683754Z ##[endgroup]
+2027-01-01T08:22:25.8684479Z ##[group]Determining the checkout info
+2027-01-01T08:22:25.8686547Z ##[endgroup]
+2027-01-01T08:22:25.8692019Z [command]/usr/bin/git sparse-checkout disable
+2027-01-01T08:22:25.8753568Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2027-01-01T08:22:25.8784590Z ##[group]Checking out the ref
+2027-01-01T08:22:25.8797088Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2027-01-01T08:22:25.9527875Z Switched to a new branch 'main'
+2027-01-01T08:22:25.9532855Z branch 'main' set up to track 'origin/main'.
+2027-01-01T08:22:25.9539917Z ##[endgroup]
+2027-01-01T08:22:25.9582712Z [command]/usr/bin/git log -1 --format=%H
+2027-01-01T08:22:25.9608547Z 041291bc22ba501d81d326e2c66866d2dd1b8930
+2027-01-01T08:22:25.9875230Z ##[group]Run astral-sh/setup-uv@v6
+2027-01-01T08:22:25.9875563Z with:
+2027-01-01T08:22:25.9875824Z   activate-environment: false
+2027-01-01T08:22:25.9876218Z   working-directory: /home/runner/work/csv-workbench/csv-workbench
+2027-01-01T08:22:25.9876785Z   server-url: https://github.com
+2027-01-01T08:22:25.9879302Z   github-token: ***
+2027-01-01T08:22:25.9879563Z   enable-cache: auto
+2027-01-01T08:22:25.9880158Z   cache-dependency-glob: **/*requirements*.txt
+**/*requirements*.in
+**/*constraints*.txt
+**/*constraints*.in
+**/pyproject.toml
+**/uv.lock
+**/*.py.lock
+
+2027-01-01T08:22:25.9880773Z   restore-cache: true
+2027-01-01T08:22:25.9881040Z   save-cache: true
+2027-01-01T08:22:25.9881306Z   prune-cache: true
+2027-01-01T08:22:25.9881579Z   ignore-nothing-to-cache: false
+2027-01-01T08:22:25.9881893Z   ignore-empty-workdir: false
+2027-01-01T08:22:25.9882192Z   add-problem-matchers: true
+2027-01-01T08:22:25.9882651Z ##[endgroup]
+2027-01-01T08:22:26.1854709Z (node:2256) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T08:22:26.1856508Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T08:22:26.1968522Z Trying to find version for uv in: /home/runner/work/csv-workbench/csv-workbench/uv.toml
+2027-01-01T08:22:26.1970346Z Could not find file: /home/runner/work/csv-workbench/csv-workbench/uv.toml
+2027-01-01T08:22:26.1971410Z Trying to find version for uv in: /home/runner/work/csv-workbench/csv-workbench/pyproject.toml
+2027-01-01T08:22:26.2006953Z Could not determine uv version from uv.toml or pyproject.toml. Falling back to latest.
+2027-01-01T08:22:26.2024603Z Getting latest version from GitHub API...
+2027-01-01T08:22:26.5002929Z manifest-file not provided, reading from local file.
+2027-01-01T08:22:26.5042225Z manifest-file does not contain version 0.14.0, arch x86_64, platform unknown-linux-gnu. Falling back to GitHub releases.
+2027-01-01T08:22:26.5044013Z Downloading uv from "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz" ...
+2027-01-01T08:22:26.7877831Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/013139ed-6918-4390-b8e0-c373f1b04bba -f /home/runner/work/_temp/3de64406-89ab-477c-bed4-e096bc0302b4
+2027-01-01T08:22:27.1899089Z Added /home/runner/.local/bin to the path
+2027-01-01T08:22:27.1902215Z Added /opt/hostedtoolcache/uv/0.14.0/x86_64 to the path
+2027-01-01T08:22:27.1924069Z Set UV_CACHE_DIR to /home/runner/work/_temp/setup-uv-cache
+2027-01-01T08:22:27.1924500Z Successfully installed uv version 0.14.0
+2027-01-01T08:22:27.1926149Z Searching files using cache dependency glob: /home/runner/work/csv-workbench/csv-workbench/**/*requirements*.txt,/home/runner/work/csv-workbench/csv-workbench/**/*requirements*.in,/home/runner/work/csv-workbench/csv-workbench/**/*constraints*.txt,/home/runner/work/csv-workbench/csv-workbench/**/*constraints*.in,/home/runner/work/csv-workbench/csv-workbench/**/pyproject.toml,/home/runner/work/csv-workbench/csv-workbench/**/uv.lock,/home/runner/work/csv-workbench/csv-workbench/**/*.py.lock
+2027-01-01T08:22:27.4675738Z /home/runner/work/csv-workbench/csv-workbench/pyproject.toml
+2027-01-01T08:22:27.4827090Z /home/runner/work/csv-workbench/csv-workbench/uv.lock
+2027-01-01T08:22:27.4834176Z Found 2 files to hash.
+2027-01-01T08:22:27.5525948Z Trying to restore uv cache from GitHub Actions cache with key: setup-uv-1-x86_64-unknown-linux-gnu-3.12.3-pruned-840c13143ff829b9334fe0c65143afd82c9660528ce9b12e55c8d32f2075efdb
+2027-01-01T08:22:27.6051137Z No GitHub Actions cache found for key: setup-uv-1-x86_64-unknown-linux-gnu-3.12.3-pruned-840c13143ff829b9334fe0c65143afd82c9660528ce9b12e55c8d32f2075efdb
+2027-01-01T08:22:27.6203123Z ##[group]Run sudo apt-get update
+2027-01-01T08:22:27.6203505Z [36;1msudo apt-get update[0m
+2027-01-01T08:22:27.6203893Z [36;1msudo apt-get install -y libegl1 libxcb-cursor0 libxkbcommon-x11-0[0m
+2027-01-01T08:22:27.6236315Z shell: /usr/bin/bash -e {0}
+2027-01-01T08:22:27.6236613Z env:
+2027-01-01T08:22:27.6236868Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2027-01-01T08:22:27.6237168Z ##[endgroup]
+2027-01-01T08:22:27.6939031Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2027-01-01T08:22:27.7367052Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2027-01-01T08:22:27.7455766Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2027-01-01T08:22:27.7499126Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2027-01-01T08:22:27.7548366Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2027-01-01T08:22:27.7560246Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2027-01-01T08:22:27.7956455Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [962 kB]
+2027-01-01T08:22:27.8204734Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [1040 kB]
+2027-01-01T08:22:27.8289708Z Get:9 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+2027-01-01T08:22:27.9183827Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1598 kB]
+2027-01-01T08:22:27.9259892Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [336 kB]
+2027-01-01T08:22:27.9293692Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1762 kB]
+2027-01-01T08:22:27.9393611Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [366 kB]
+2027-01-01T08:22:27.9423353Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2153 kB]
+2027-01-01T08:22:27.9513303Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [488 kB]
+2027-01-01T08:22:27.9535418Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.9 kB]
+2027-01-01T08:22:27.9541131Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.2 kB]
+2027-01-01T08:22:27.9754554Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [64.9 kB]
+2027-01-01T08:22:27.9759549Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [34.8 kB]
+2027-01-01T08:22:28.0642073Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1350 kB]
+2027-01-01T08:22:28.0724737Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [265 kB]
+2027-01-01T08:22:28.0741507Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1300 kB]
+2027-01-01T08:22:28.0806414Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [278 kB]
+2027-01-01T08:22:28.0825610Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2043 kB]
+2027-01-01T08:22:28.0921923Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [467 kB]
+2027-01-01T08:22:28.0945667Z Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [46.0 kB]
+2027-01-01T08:22:28.0953345Z Get:27 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.3 kB]
+2027-01-01T08:22:33.2224808Z Fetched 15.0 MB in 2s (9593 kB/s)
+2027-01-01T08:22:34.8443828Z Reading package lists...
+2027-01-01T08:22:34.8829670Z Reading package lists...
+2027-01-01T08:22:35.2338790Z Building dependency tree...
+2027-01-01T08:22:35.2344338Z Reading state information...
+2027-01-01T08:22:35.4006640Z The following additional packages will be installed:
+2027-01-01T08:22:35.4014220Z   libegl-mesa0 libxcb-image0 libxcb-render-util0 libxcb-util1 libxcb-xkb1
+2027-01-01T08:22:35.4208160Z The following NEW packages will be installed:
+2027-01-01T08:22:35.4211249Z   libegl-mesa0 libegl1 libxcb-cursor0 libxcb-image0 libxcb-render-util0
+2027-01-01T08:22:35.4214385Z   libxcb-util1 libxcb-xkb1 libxkbcommon-x11-0
+2027-01-01T08:22:35.4397352Z 0 upgraded, 8 newly installed, 0 to remove and 259 not upgraded.
+2027-01-01T08:22:35.4397800Z Need to get 235 kB of archives.
+2027-01-01T08:22:35.4398181Z After this operation, 891 kB of additional disk space will be used.
+2027-01-01T08:22:35.4398620Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2027-01-01T08:22:35.4658381Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libegl-mesa0 amd64 25.2.8-0ubuntu0.24.04.5 [117 kB]
+2027-01-01T08:22:35.4682522Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-xkb1 amd64 1.15-1ubuntu2 [32.3 kB]
+2027-01-01T08:22:35.4693950Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxkbcommon-x11-0 amd64 1.6.0-1build1 [14.5 kB]
+2027-01-01T08:22:35.4702067Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libegl1 amd64 1.7.0-1build1 [28.7 kB]
+2027-01-01T08:22:35.4710890Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-util1 amd64 0.4.0-1build3 [10.7 kB]
+2027-01-01T08:22:35.4725649Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-image0 amd64 0.4.0-2build1 [10.8 kB]
+2027-01-01T08:22:35.4734286Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libxcb-render-util0 amd64 0.3.9-1build4 [9608 B]
+2027-01-01T08:22:35.4746198Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 libxcb-cursor0 amd64 0.1.4-1build1 [10.7 kB]
+2027-01-01T08:22:35.7380601Z Fetched 235 kB in 0s (5177 kB/s)
+2027-01-01T08:22:35.7629857Z Selecting previously unselected package libegl-mesa0:amd64.
+2027-01-01T08:22:35.7877598Z (Reading database ...
+2027-01-01T08:22:35.7878201Z (Reading database ... 5%
+2027-01-01T08:22:35.7879001Z (Reading database ... 10%
+2027-01-01T08:22:35.7879414Z (Reading database ... 15%
+2027-01-01T08:22:35.7879658Z (Reading database ... 20%
+2027-01-01T08:22:35.7879925Z (Reading database ... 25%
+2027-01-01T08:22:35.7880172Z (Reading database ... 30%
+2027-01-01T08:22:35.7880858Z (Reading database ... 35%
+2027-01-01T08:22:35.7881186Z (Reading database ... 40%
+2027-01-01T08:22:35.7881505Z (Reading database ... 45%
+2027-01-01T08:22:35.7881835Z (Reading database ... 50%
+2027-01-01T08:22:35.7939119Z (Reading database ... 55%
+2027-01-01T08:22:35.9306870Z (Reading database ... 60%
+2027-01-01T08:22:36.0698355Z (Reading database ... 65%
+2027-01-01T08:22:36.1887494Z (Reading database ... 70%
+2027-01-01T08:22:36.3949605Z (Reading database ... 75%
+2027-01-01T08:22:36.5383929Z (Reading database ... 80%
+2027-01-01T08:22:36.6508126Z (Reading database ... 85%
+2027-01-01T08:22:36.7394414Z (Reading database ... 90%
+2027-01-01T08:22:36.8342814Z (Reading database ... 95%
+2027-01-01T08:22:36.8343263Z (Reading database ... 100%
+2027-01-01T08:22:36.8343640Z (Reading database ... 217194 files and directories currently installed.)
+2027-01-01T08:22:36.8389541Z Preparing to unpack .../0-libegl-mesa0_25.2.8-0ubuntu0.24.04.5_amd64.deb ...
+2027-01-01T08:22:36.8516515Z Unpacking libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+2027-01-01T08:22:37.1432135Z Selecting previously unselected package libxcb-xkb1:amd64.
+2027-01-01T08:22:37.1563627Z Preparing to unpack .../1-libxcb-xkb1_1.15-1ubuntu2_amd64.deb ...
+2027-01-01T08:22:37.1578481Z Unpacking libxcb-xkb1:amd64 (1.15-1ubuntu2) ...
+2027-01-01T08:22:37.1777272Z Selecting previously unselected package libxkbcommon-x11-0:amd64.
+2027-01-01T08:22:37.1909500Z Preparing to unpack .../2-libxkbcommon-x11-0_1.6.0-1build1_amd64.deb ...
+2027-01-01T08:22:37.1923485Z Unpacking libxkbcommon-x11-0:amd64 (1.6.0-1build1) ...
+2027-01-01T08:22:37.2125123Z Selecting previously unselected package libegl1:amd64.
+2027-01-01T08:22:37.2260344Z Preparing to unpack .../3-libegl1_1.7.0-1build1_amd64.deb ...
+2027-01-01T08:22:37.2271378Z Unpacking libegl1:amd64 (1.7.0-1build1) ...
+2027-01-01T08:22:37.2471726Z Selecting previously unselected package libxcb-util1:amd64.
+2027-01-01T08:22:37.2604193Z Preparing to unpack .../4-libxcb-util1_0.4.0-1build3_amd64.deb ...
+2027-01-01T08:22:37.2615595Z Unpacking libxcb-util1:amd64 (0.4.0-1build3) ...
+2027-01-01T08:22:37.2810246Z Selecting previously unselected package libxcb-image0:amd64.
+2027-01-01T08:22:37.2941037Z Preparing to unpack .../5-libxcb-image0_0.4.0-2build1_amd64.deb ...
+2027-01-01T08:22:37.2950250Z Unpacking libxcb-image0:amd64 (0.4.0-2build1) ...
+2027-01-01T08:22:37.3146996Z Selecting previously unselected package libxcb-render-util0:amd64.
+2027-01-01T08:22:37.3277102Z Preparing to unpack .../6-libxcb-render-util0_0.3.9-1build4_amd64.deb ...
+2027-01-01T08:22:37.3286603Z Unpacking libxcb-render-util0:amd64 (0.3.9-1build4) ...
+2027-01-01T08:22:37.3480741Z Selecting previously unselected package libxcb-cursor0:amd64.
+2027-01-01T08:22:37.3611269Z Preparing to unpack .../7-libxcb-cursor0_0.1.4-1build1_amd64.deb ...
+2027-01-01T08:22:37.3621442Z Unpacking libxcb-cursor0:amd64 (0.1.4-1build1) ...
+2027-01-01T08:22:37.4028815Z Setting up libxcb-render-util0:amd64 (0.3.9-1build4) ...
+2027-01-01T08:22:37.4058026Z Setting up libxcb-util1:amd64 (0.4.0-1build3) ...
+2027-01-01T08:22:37.4081169Z Setting up libxcb-xkb1:amd64 (1.15-1ubuntu2) ...
+2027-01-01T08:22:37.4104865Z Setting up libxcb-image0:amd64 (0.4.0-2build1) ...
+2027-01-01T08:22:37.4128583Z Setting up libegl-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...
+2027-01-01T08:22:37.4152080Z Setting up libxcb-cursor0:amd64 (0.1.4-1build1) ...
+2027-01-01T08:22:37.4174367Z Setting up libxkbcommon-x11-0:amd64 (1.6.0-1build1) ...
+2027-01-01T08:22:37.4198698Z Setting up libegl1:amd64 (1.7.0-1build1) ...
+2027-01-01T08:22:37.4226564Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2027-01-01T08:22:38.0362948Z
+2027-01-01T08:22:38.0364031Z Running kernel seems to be up-to-date.
+2027-01-01T08:22:38.0364468Z
+2027-01-01T08:22:38.0364661Z No services need to be restarted.
+2027-01-01T08:22:38.0364946Z
+2027-01-01T08:22:38.0365139Z No containers need to be restarted.
+2027-01-01T08:22:38.0365400Z
+2027-01-01T08:22:38.0365631Z No user sessions are running outdated binaries.
+2027-01-01T08:22:38.0365974Z
+2027-01-01T08:22:38.0366292Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2027-01-01T08:22:39.3093834Z ##[group]Run uv sync --locked --python 3.12 --extra desktop --extra dev --extra build
+2027-01-01T08:22:39.3094395Z [36;1muv sync --locked --python 3.12 --extra desktop --extra dev --extra build[0m
+2027-01-01T08:22:39.3122589Z shell: /usr/bin/bash -e {0}
+2027-01-01T08:22:39.3122936Z env:
+2027-01-01T08:22:39.3123216Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2027-01-01T08:22:39.3123730Z ##[endgroup]
+2027-01-01T08:22:39.3675381Z Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
+2027-01-01T08:22:39.3675784Z Creating virtual environment at: .venv
+2027-01-01T08:22:39.3696112Z Resolved 24 packages in 0.92ms
+2027-01-01T08:22:39.3742098Z    Building csv-workbench @ file:///home/runner/work/csv-workbench/csv-workbench
+2027-01-01T08:22:39.4458243Z Downloading ruff (10.1MiB)
+2027-01-01T08:22:39.4458704Z Downloading duckdb (20.6MiB)
+2027-01-01T08:22:39.4459037Z Downloading pygments (1.2MiB)
+2027-01-01T08:22:39.4459371Z Downloading polars-runtime-32 (47.6MiB)
+2027-01-01T08:22:39.4459896Z Downloading pyside6-essentials (80.4MiB)
+2027-01-01T08:22:39.6903063Z  Downloaded pygments
+2027-01-01T08:22:39.8621195Z  Downloaded ruff
+2027-01-01T08:22:39.9923915Z  Downloaded duckdb
+2027-01-01T08:22:40.0540445Z       Built csv-workbench @ file:///home/runner/work/csv-workbench/csv-workbench
+2027-01-01T08:22:40.2748113Z  Downloaded polars-runtime-32
+2027-01-01T08:22:40.6485179Z  Downloaded pyside6-essentials
+2027-01-01T08:22:40.6488159Z Prepared 18 packages in 1.27s
+2027-01-01T08:22:40.6833314Z Installed 18 packages in 34ms
+2027-01-01T08:22:40.6833994Z  + altgraph==0.17.5
+2027-01-01T08:22:40.6834593Z  + charset-normalizer==3.5.2
+2027-01-01T08:22:40.6835249Z  + csv-workbench==0.4.0 (from file:///home/runner/work/csv-workbench/csv-workbench)
+2027-01-01T08:22:40.6835846Z  + duckdb==1.5.6
+2027-01-01T08:22:40.6836188Z  + google-re2==1.1.20251105
+2027-01-01T08:22:40.6836527Z  + iniconfig==2.3.1
+2027-01-01T08:22:40.6836810Z  + packaging==26.3
+2027-01-01T08:22:40.6837015Z  + pluggy==1.7.0
+2027-01-01T08:22:40.6837245Z  + polars==1.44.2
+2027-01-01T08:22:40.6837459Z  + polars-runtime-32==1.44.2
+2027-01-01T08:22:40.6837679Z  + pygments==2.21.0
+2027-01-01T08:22:40.6837877Z  + pyinstaller==6.22.3
+2027-01-01T08:22:40.6838273Z  + pyinstaller-hooks-contrib==2026.10
+2027-01-01T08:22:40.6838775Z  + pyside6-essentials==6.12.0
+2027-01-01T08:22:40.6839001Z  + pytest==9.2.0
+2027-01-01T08:22:40.6839205Z  + ruff==0.17.5
+2027-01-01T08:22:40.6839405Z  + setuptools==84.2.1
+2027-01-01T08:22:40.6839617Z  + shiboken6==6.12.0
+2027-01-01T08:22:40.6965999Z ##[group]Run uv run --locked --no-sync --extra desktop --extra dev --extra build pytest -o faulthandler_timeout=90
+2027-01-01T08:22:40.6966685Z [36;1muv run --locked --no-sync --extra desktop --extra dev --extra build pytest -o faulthandler_timeout=90[0m
+2027-01-01T08:22:40.6994073Z shell: /usr/bin/bash -e {0}
+2027-01-01T08:22:40.6994335Z env:
+2027-01-01T08:22:40.6994590Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2027-01-01T08:22:40.6994884Z ##[endgroup]
+2027-01-01T08:22:45.7591917Z ============================= test session starts ==============================
+2027-01-01T08:22:45.7592777Z platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+2027-01-01T08:22:45.7593346Z rootdir: /home/runner/work/csv-workbench/csv-workbench
+2027-01-01T08:22:45.7593884Z configfile: pyproject.toml
+2027-01-01T08:22:45.7594241Z collected 2613 items
+2027-01-01T08:22:45.7594451Z
+2027-01-01T08:22:47.4577850Z tests/test_accessibility.py .............                                [  0%]
+2027-01-01T08:22:47.6079120Z tests/test_accessibility_smoke_diagnostics.py ...............            [  1%]
+2027-01-01T08:22:47.6182292Z tests/test_aggregate.py ....                                             [  1%]
+2027-01-01T08:22:48.2974047Z tests/test_aggregate_ui.py ........                                      [  1%]
+2027-01-01T08:22:51.3967086Z tests/test_app_diagnostics.py ..........................                 [  2%]
+2027-01-01T08:22:51.4339785Z tests/test_cancellation.py ..                                            [  2%]
+2027-01-01T08:22:54.5967854Z tests/test_change_review.py ..............................               [  3%]
+2027-01-01T08:22:55.4458801Z tests/test_change_review_integration.py ....                             [  3%]
+2027-01-01T08:22:55.8415001Z tests/test_chart_persistence.py ........................................ [  5%]
+2027-01-01T08:22:56.2335288Z ........................                                                 [  6%]
+2027-01-01T08:22:59.8513064Z tests/test_chart_ui.py ...................................               [  7%]
+2027-01-01T08:23:02.6472597Z tests/test_charts.py ................................................... [  9%]
+2027-01-01T08:23:02.7637771Z ..                                                                       [  9%]
+2027-01-01T08:23:05.2376807Z tests/test_column_layout_navigation.py ...............                   [ 10%]
+2027-01-01T08:23:06.1340246Z tests/test_column_manager_ui.py .....................                    [ 11%]
+2027-01-01T08:23:09.2197402Z tests/test_column_profile.py ........................................... [ 12%]
+2027-01-01T08:23:09.7745558Z ..........                                                               [ 13%]
+2027-01-01T08:23:12.9486673Z tests/test_column_profile_ui.py .......................                  [ 14%]
+2027-01-01T08:23:16.3865566Z tests/test_column_value_filters.py ..................................... [ 15%]
+2027-01-01T08:23:16.7281493Z ......                                                                   [ 15%]
+2027-01-01T08:23:16.7875425Z tests/test_column_value_persistence.py ................................. [ 16%]
+2027-01-01T08:23:16.8705612Z .........                                                                [ 17%]
+2027-01-01T08:23:19.5208399Z tests/test_column_values.py .....................                        [ 18%]
+2027-01-01T08:23:25.8564846Z tests/test_column_values_paging.py ....................                  [ 18%]
+2027-01-01T08:23:31.5921580Z tests/test_column_values_ui.py ..............                            [ 19%]
+2027-01-01T08:23:32.5452962Z tests/test_compare.py ...........................                        [ 20%]
+2027-01-01T08:23:33.1724095Z tests/test_completion.py .........                                       [ 20%]
+2027-01-01T08:23:34.5533500Z tests/test_completion_ui.py ...........                                  [ 21%]
+2027-01-01T08:23:34.8411576Z tests/test_core.py .......                                               [ 21%]
+2027-01-01T08:23:36.3606773Z tests/test_csv_cache.py ..........................                       [ 22%]
+2027-01-01T08:23:39.4777112Z tests/test_csv_format.py .....................................           [ 23%]
+2027-01-01T08:23:39.5329190Z tests/test_csv_normalization.py ........................................ [ 25%]
+2027-01-01T08:23:39.5587686Z ...................                                                      [ 26%]
+2027-01-01T08:23:39.6006067Z tests/test_desktop_actions.py ............                               [ 26%]
+2027-01-01T08:23:39.6650712Z tests/test_desktop_entry.py ............                                 [ 27%]
+2027-01-01T08:23:39.6881034Z tests/test_desktop_packaging.py ........                                 [ 27%]
+2027-01-01T08:23:41.3579074Z tests/test_disk_edits.py .................                               [ 27%]
+2027-01-01T08:23:41.7885987Z tests/test_disk_result.py ........                                       [ 28%]
+2027-01-01T08:23:41.8143664Z tests/test_display_formats.py .......................................... [ 29%]
+2027-01-01T08:23:41.8523084Z ......................................................................   [ 32%]
+2027-01-01T08:23:46.6519150Z tests/test_display_integration.py ....................                   [ 33%]
+2027-01-01T08:23:47.5392024Z tests/test_display_persistence.py ...................................... [ 34%]
+2027-01-01T08:23:47.5398361Z                                                                          [ 34%]
+2027-01-01T08:23:47.6154763Z tests/test_display_ui.py ............                                    [ 35%]
+2027-01-01T08:23:51.5766369Z tests/test_editable_result_memory.py ................................... [ 36%]
+2027-01-01T08:23:51.6259061Z ..                                                                       [ 36%]
+2027-01-01T08:23:51.9386945Z tests/test_edits.py .....                                                [ 36%]
+2027-01-01T08:23:53.2285854Z tests/test_encoding.py ......                                            [ 37%]
+2027-01-01T08:23:53.6981143Z tests/test_export.py ...................                                 [ 37%]
+2027-01-01T08:23:54.0201965Z tests/test_filter_ops.py ............................................... [ 39%]
+2027-01-01T08:23:55.1770919Z .....................................                                    [ 41%]
+2027-01-01T08:23:58.9506536Z tests/test_filter_ops_consumers.py ................................      [ 42%]
+2027-01-01T08:23:59.0516034Z tests/test_filter_ops_persistence.py .....................               [ 43%]
+2027-01-01T08:24:01.6535750Z tests/test_filter_ops_ui.py .............                                [ 43%]
+2027-01-01T08:24:01.9828391Z tests/test_find.py ...                                                   [ 43%]
+2027-01-01T08:24:03.4754015Z tests/test_find_actions_ui.py ............                               [ 44%]
+2027-01-01T08:24:05.7055974Z tests/test_grid_polish.py .......................                        [ 45%]
+2027-01-01T08:24:05.7126496Z tests/test_keyboard_trace.py ....                                        [ 45%]
+2027-01-01T08:24:05.7135229Z tests/test_macos_accessibility.py s                                      [ 45%]
+2027-01-01T08:24:07.1644865Z tests/test_mixed_csv_lines.py .....................                      [ 46%]
+2027-01-01T08:24:09.3212982Z tests/test_multi_filter.py .............                                 [ 46%]
+2027-01-01T08:24:09.4769369Z tests/test_multisort.py ...                                              [ 46%]
+2027-01-01T08:24:12.6337104Z tests/test_partitioned_distinct.py .........................             [ 47%]
+2027-01-01T08:24:16.5634746Z tests/test_paste.py .................................................... [ 49%]
+2027-01-01T08:24:17.6949344Z ...........                                                              [ 49%]
+2027-01-01T08:24:25.3148010Z tests/test_paste_ui.py .........................................         [ 51%]
+2027-01-01T08:24:25.3693973Z tests/test_presets.py .........                                          [ 51%]
+2027-01-01T08:24:25.5943655Z tests/test_profile_numbers.py .......................................... [ 53%]
+2027-01-01T08:24:25.6003798Z ........                                                                 [ 53%]
+2027-01-01T08:24:26.5162529Z tests/test_projection_edits_ui.py ......                                 [ 54%]
+2027-01-01T08:24:26.5721272Z tests/test_recent.py ....                                                [ 54%]
+2027-01-01T08:24:28.4490343Z tests/test_record_integration.py ........                                [ 54%]
+2027-01-01T08:24:28.4929102Z tests/test_record_ui.py .........                                        [ 54%]
+2027-01-01T08:24:28.7293180Z tests/test_recovery.py .................                                 [ 55%]
+2027-01-01T08:24:29.4282014Z tests/test_recovery_row_identity.py .................................... [ 56%]
+2027-01-01T08:24:29.4371874Z ..                                                                       [ 56%]
+2027-01-01T08:24:30.0095193Z tests/test_reload.py .......................                             [ 57%]
+2027-01-01T08:24:32.9527205Z tests/test_reload_ui.py .........................                        [ 58%]
+2027-01-01T08:24:33.2416181Z tests/test_replace.py ............                                       [ 59%]
+2027-01-01T08:24:33.6946771Z tests/test_review_recovery.py .......................                    [ 60%]
+2027-01-01T08:24:36.6330271Z tests/test_schema_core.py ............................                   [ 61%]
+2027-01-01T08:24:37.3573910Z tests/test_schema_edits.py ..........................................    [ 62%]
+2027-01-01T08:24:37.7600088Z tests/test_schema_recovery.py ................                           [ 63%]
+2027-01-01T08:24:37.8367060Z tests/test_schema_reload.py .......                                      [ 63%]
+2027-01-01T08:24:38.0231423Z tests/test_schema_sessions.py .................                          [ 64%]
+2027-01-01T08:24:43.2535098Z tests/test_schema_ui.py ....................                             [ 65%]
+2027-01-01T08:24:45.2803945Z tests/test_schema_ui_bindings.py .........                               [ 65%]
+2027-01-01T08:24:49.5466202Z tests/test_search.py ................................................... [ 67%]
+2027-01-01T08:24:49.5480758Z .                                                                        [ 67%]
+2027-01-01T08:24:56.9181030Z tests/test_search_consumers.py ........................                  [ 68%]
+2027-01-01T08:24:56.9325945Z tests/test_search_packaging.py ..........                                [ 68%]
+2027-01-01T08:25:01.2305135Z tests/test_search_ui.py ............................                     [ 69%]
+2027-01-01T08:25:05.1926254Z tests/test_selection_range.py .......................................... [ 71%]
+2027-01-01T08:25:05.6207558Z .                                                                        [ 71%]
+2027-01-01T08:25:05.6379311Z tests/test_session.py ........                                           [ 71%]
+2027-01-01T08:25:21.7331011Z tests/test_sql.py ..........................................             [ 73%]
+2027-01-01T08:25:21.7576863Z tests/test_sql_completion.py ........................................... [ 75%]
+2027-01-01T08:25:21.7916147Z ........................................................                 [ 77%]
+2027-01-01T08:25:21.8928174Z tests/test_sql_editor_ui.py .............................                [ 78%]
+2027-01-01T08:25:23.3728638Z tests/test_sql_history.py ...............                                [ 78%]
+2027-01-01T08:25:24.6085841Z tests/test_sql_query_dialog.py .........                                 [ 79%]
+2027-01-01T08:25:30.0834037Z tests/test_sql_results.py ..................................             [ 80%]
+2027-01-01T08:25:30.2955667Z tests/test_sql_results_ui.py ........                                    [ 80%]
+2027-01-01T08:25:31.4948575Z tests/test_sql_sort.py ................................................. [ 82%]
+2027-01-01T08:25:31.6172755Z .....                                                                    [ 82%]
+2027-01-01T08:25:31.6427126Z tests/test_structured_value.py ......................................... [ 84%]
+2027-01-01T08:25:31.6727201Z ..........                                                               [ 84%]
+2027-01-01T08:25:33.2240191Z tests/test_structured_value_integration.py ...............               [ 85%]
+2027-01-01T08:25:36.1395178Z tests/test_tabs.py ................                                      [ 85%]
+2027-01-01T08:25:36.1445152Z tests/test_text_formats.py .......                                       [ 86%]
+2027-01-01T08:25:46.8579028Z tests/test_transform_ui.py ............................................  [ 87%]
+2027-01-01T08:25:49.3013376Z tests/test_transforms.py ............................................... [ 89%]
+2027-01-01T08:25:53.2826071Z .............................................                            [ 91%]
+2027-01-01T08:25:57.1463968Z tests/test_typed_sort.py ............................................... [ 93%]
+2027-01-01T08:25:57.1470878Z                                                                          [ 93%]
+2027-01-01T08:25:57.2323834Z tests/test_typed_sort_persistence.py ..........                          [ 93%]
+2027-01-01T08:25:58.4898881Z tests/test_typed_sort_ui.py .....                                        [ 93%]
+2027-01-01T08:26:05.4651993Z tests/test_ui.py ..........................................              [ 95%]
+2027-01-01T08:26:06.2703316Z tests/test_validation.py .......................                         [ 96%]
+2027-01-01T08:26:06.8375304Z tests/test_validation_ui.py ......                                       [ 96%]
+2027-01-01T08:26:07.8630866Z tests/test_virtual_selection_ui.py .....                                 [ 96%]
+2027-01-01T08:26:08.8019643Z tests/test_wide_consumer_ui.py ..                                        [ 96%]
+2027-01-01T08:26:09.0639747Z tests/test_wide_consumers.py .......                                     [ 97%]
+2027-01-01T08:26:10.8659587Z tests/test_wide_operations.py ................                           [ 97%]
+2027-01-01T08:26:19.3710680Z tests/test_wide_preview.py ......................                        [ 98%]
+2027-01-01T08:26:19.9787807Z tests/test_wide_result.py .......................                        [ 99%]
+2027-01-01T08:26:20.6380651Z tests/test_wide_schema.py ..............                                 [ 99%]
+2027-01-01T08:26:20.9896099Z tests/test_wide_ui.py .                                                  [100%]
+2027-01-01T08:26:20.9896399Z
+2027-01-01T08:26:20.9896587Z ================= 2612 passed, 1 skipped in 219.60s (0:03:39) ==================
+2027-01-01T08:26:21.5155982Z ##[group]Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py
+2027-01-01T08:26:21.5156646Z [36;1muv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py[0m
+2027-01-01T08:26:21.5185037Z shell: /usr/bin/bash -e {0}
+2027-01-01T08:26:21.5185297Z env:
+2027-01-01T08:26:21.5185551Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2027-01-01T08:26:21.5185844Z ##[endgroup]
+2027-01-01T08:26:21.7094517Z 108 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10
+2027-01-01T08:26:21.7095111Z 108 INFO: Python: 3.12.3
+2027-01-01T08:26:21.7107064Z 110 INFO: Platform: Linux-7.0.0-1020-azure-x86_64-with-glibc2.39
+2027-01-01T08:26:21.7107870Z 110 INFO: Python environment: /home/runner/work/csv-workbench/csv-workbench/.venv
+2027-01-01T08:26:21.7109586Z 110 INFO: wrote /home/runner/work/csv-workbench/csv-workbench/csv-workbench.spec
+2027-01-01T08:26:21.8462928Z 245 INFO: UPX is available but is disabled on non-Windows due to known compatibility problems.
+2027-01-01T08:26:21.8470094Z 246 INFO: Module search paths (PYTHONPATH):
+2027-01-01T08:26:21.8471434Z ['/home/runner/work/csv-workbench/csv-workbench/scripts',
+2027-01-01T08:26:21.8471964Z  '/usr/lib/python312.zip',
+2027-01-01T08:26:21.8472494Z  '/usr/lib/python3.12',
+2027-01-01T08:26:21.8472854Z  '/usr/lib/python3.12/lib-dynload',
+2027-01-01T08:26:21.8473417Z  '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages',
+2027-01-01T08:26:21.8474034Z  '/home/runner/work/csv-workbench/csv-workbench/src',
+2027-01-01T08:26:21.8474360Z  '/home/runner/work/csv-workbench/csv-workbench/src']
+2027-01-01T08:26:21.9576955Z 356 INFO: checking Analysis
+2027-01-01T08:26:21.9577583Z 357 INFO: Building Analysis because Analysis-00.toc is non existent
+2027-01-01T08:26:21.9578223Z 357 INFO: Looking for Python shared library...
+2027-01-01T08:26:21.9698603Z 369 INFO: Using Python shared library: /lib/x86_64-linux-gnu/libpython3.12.so.1.0
+2027-01-01T08:26:21.9699293Z 369 INFO: Running Analysis Analysis-00.toc
+2027-01-01T08:26:21.9699769Z 369 INFO: Target bytecode optimization level: 0
+2027-01-01T08:26:21.9700206Z 369 INFO: Initializing module dependency graph...
+2027-01-01T08:26:21.9702816Z 369 INFO: Initializing module graph hook caches...
+2027-01-01T08:26:21.9759081Z 375 INFO: Analyzing modules for base_library.zip ...
+2027-01-01T08:26:22.6079026Z 1006 INFO: Processing standard module hook 'hook-encodings.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:22.9466959Z 1345 INFO: Processing standard module hook 'hook-math.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:23.7513683Z 2150 INFO: Processing standard module hook 'hook-pickle.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:24.4451397Z 2844 INFO: Processing standard module hook 'hook-heapq.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:24.8725403Z 3271 INFO: Caching module dependency graph...
+2027-01-01T08:26:24.9015731Z 3300 INFO: Analyzing /home/runner/work/csv-workbench/csv-workbench/src/csv_workbench/main.py
+2027-01-01T08:26:24.9413502Z 3340 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:25.0740920Z 3473 INFO: Processing standard module hook 'hook-xml.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:25.3052773Z 3704 INFO: Processing standard module hook 'hook-_ctypes.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:25.3678804Z 3766 INFO: Processing standard module hook 'hook-platform.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:25.3730007Z 3772 INFO: Processing standard module hook 'hook-PySide6.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:25.4850301Z 3884 INFO: Processing standard module hook 'hook-shiboken6.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:25.6227037Z 4021 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:26.3234136Z 4722 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:26.9585510Z 5357 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:27.6161463Z 6015 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:28.2579695Z 6657 INFO: Processing standard module hook 'hook-duckdb.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+2027-01-01T08:26:28.3955543Z 66 WARNING: Failed to collect submodules for 'duckdb.experimental' because importing 'duckdb.experimental' raised: ModuleNotFoundError: No module named 'typing_extensions'
+2027-01-01T08:26:28.4686843Z 6867 INFO: Processing standard module hook 'hook-sqlite3.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:28.7281287Z 7127 INFO: Processing standard module hook 'hook-zoneinfo.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+2027-01-01T08:26:28.7482056Z 7147 INFO: Processing standard module hook 'hook-sysconfig.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:28.8909724Z 7290 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks/pre_safe_import_module'
+2027-01-01T08:26:28.8933042Z 7292 INFO: SetuptoolsInfo: initializing cached setuptools info...
+2027-01-01T08:26:30.7283792Z 9127 INFO: Processing standard module hook 'hook-difflib.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:30.9324389Z 9331 INFO: Processing standard module hook 'hook-charset_normalizer.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/_pyinstaller_hooks_contrib/stdhooks'
+2027-01-01T08:26:31.7301158Z 10129 INFO: Processing standard module hook 'hook-PySide6.QtTest.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:31.8412099Z 10240 INFO: Processing module hooks (post-graph stage)...
+2027-01-01T08:26:31.8784253Z 10277 INFO: Processing standard module hook 'hook-webbrowser.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:31.9178585Z 10316 INFO: Processing standard module hook 'hook-PySide6.QtDBus.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:32.0927724Z 10491 INFO: Performing binary vs. data reclassification (158 entries)
+2027-01-01T08:26:32.1730410Z 10572 INFO: Looking for ctypes DLLs
+2027-01-01T08:26:32.2023404Z 10601 WARNING: Ignoring /usr/lib/libobjc.A.dylib imported from /home/runner/work/csv-workbench/csv-workbench/src/csv_workbench/accessibility_smoke.py - only basenames are supported with ctypes imports!
+2027-01-01T08:26:32.2058589Z 10605 INFO: Analyzing run-time hooks ...
+2027-01-01T08:26:32.2086563Z 10607 INFO: Including run-time hook 'pyi_rth_inspect.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+2027-01-01T08:26:32.2106230Z 10609 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+2027-01-01T08:26:32.2119659Z 10611 INFO: Including run-time hook 'pyi_rth_pyside6.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+2027-01-01T08:26:32.2132853Z 10612 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks/pre_find_module_path'
+2027-01-01T08:26:32.2143635Z 10613 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks'
+2027-01-01T08:26:32.2162951Z 10615 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+2027-01-01T08:26:32.2259721Z 10625 INFO: Creating base_library.zip...
+2027-01-01T08:26:32.2551427Z 10654 INFO: Looking for dynamic libraries
+2027-01-01T08:26:33.5671440Z 11966 WARNING: Library not found: could not resolve 'libxcb-icccm.so.4', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/plugins/platforms/libqxcb.so'.
+2027-01-01T08:26:33.5673965Z 11966 WARNING: Library not found: could not resolve 'libxcb-shape.so.0', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/plugins/platforms/libqxcb.so'.
+2027-01-01T08:26:33.5676309Z 11966 WARNING: Library not found: could not resolve 'libxcb-keysyms.so.1', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/plugins/platforms/libqxcb.so'.
+2027-01-01T08:26:33.5678847Z 11966 WARNING: Library not found: could not resolve 'libxcb-icccm.so.4', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/plugins/xcbglintegrations/libqxcb-egl-integration.so'.
+2027-01-01T08:26:33.5681366Z 11966 WARNING: Library not found: could not resolve 'libxcb-shape.so.0', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/plugins/xcbglintegrations/libqxcb-egl-integration.so'.
+2027-01-01T08:26:33.5684079Z 11966 WARNING: Library not found: could not resolve 'libxcb-keysyms.so.1', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/plugins/xcbglintegrations/libqxcb-egl-integration.so'.
+2027-01-01T08:26:33.5686811Z 11966 WARNING: Library not found: could not resolve 'libxcb-icccm.so.4', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/plugins/xcbglintegrations/libqxcb-glx-integration.so'.
+2027-01-01T08:26:33.5689388Z 11966 WARNING: Library not found: could not resolve 'libxcb-shape.so.0', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/plugins/xcbglintegrations/libqxcb-glx-integration.so'.
+2027-01-01T08:26:33.5691929Z 11966 WARNING: Library not found: could not resolve 'libxcb-keysyms.so.1', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/plugins/xcbglintegrations/libqxcb-glx-integration.so'.
+2027-01-01T08:26:33.5694596Z 11966 WARNING: Library not found: could not resolve 'libxcb-icccm.so.4', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/lib/libQt6XcbQpa.so.6'.
+2027-01-01T08:26:33.5697170Z 11966 WARNING: Library not found: could not resolve 'libxcb-shape.so.0', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/lib/libQt6XcbQpa.so.6'.
+2027-01-01T08:26:33.5699358Z 11966 WARNING: Library not found: could not resolve 'libxcb-keysyms.so.1', dependency of '/home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PySide6/Qt/lib/libQt6XcbQpa.so.6'.
+2027-01-01T08:26:33.5844167Z 11983 INFO: Warnings written to /home/runner/work/csv-workbench/csv-workbench/build/csv-workbench/warn-csv-workbench.txt
+2027-01-01T08:26:33.6082880Z 12007 INFO: Graph cross-reference written to /home/runner/work/csv-workbench/csv-workbench/build/csv-workbench/xref-csv-workbench.html
+2027-01-01T08:26:33.6235969Z 12022 INFO: checking PYZ
+2027-01-01T08:26:33.6236915Z 12022 INFO: Building PYZ because PYZ-00.toc is non existent
+2027-01-01T08:26:33.6238021Z 12022 INFO: Building PYZ (ZlibArchive) /home/runner/work/csv-workbench/csv-workbench/build/csv-workbench/PYZ-00.pyz
+2027-01-01T08:26:34.0238335Z 12422 INFO: Building PYZ (ZlibArchive) /home/runner/work/csv-workbench/csv-workbench/build/csv-workbench/PYZ-00.pyz completed successfully.
+2027-01-01T08:26:34.0361294Z 12435 INFO: checking PKG
+2027-01-01T08:26:34.0361997Z 12435 INFO: Building PKG because PKG-00.toc is non existent
+2027-01-01T08:26:34.0362822Z 12435 INFO: Building PKG (CArchive) csv-workbench.pkg
+2027-01-01T08:26:34.0521234Z 12451 INFO: Building PKG (CArchive) csv-workbench.pkg completed successfully.
+2027-01-01T08:26:34.0526037Z 12451 INFO: Bootloader /home/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/bootloader/Linux-64bit-intel/run
+2027-01-01T08:26:34.0527254Z 12451 INFO: checking EXE
+2027-01-01T08:26:34.0527855Z 12451 INFO: Building EXE because EXE-00.toc is non existent
+2027-01-01T08:26:34.0528540Z 12452 INFO: Building EXE from EXE-00.toc
+2027-01-01T08:26:34.0529556Z 12452 INFO: Copying bootloader EXE to /home/runner/work/csv-workbench/csv-workbench/build/csv-workbench/csv-workbench
+2027-01-01T08:26:34.0530468Z 12452 INFO: Appending PKG archive to custom ELF section in EXE
+2027-01-01T08:26:34.0802992Z 12479 INFO: Building EXE from EXE-00.toc completed successfully.
+2027-01-01T08:26:34.0827990Z 12482 INFO: checking COLLECT
+2027-01-01T08:26:34.0828693Z 12482 INFO: Building COLLECT because COLLECT-00.toc is non existent
+2027-01-01T08:26:34.0829544Z 12482 INFO: Building COLLECT COLLECT-00.toc
+2027-01-01T08:26:34.4488856Z 12847 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+2027-01-01T08:26:34.4521126Z 12851 INFO: Build complete! The results are available in: /home/runner/work/csv-workbench/csv-workbench/dist
+2027-01-01T08:26:34.8823980Z This plugin does not support propagateSizeHints()
+2027-01-01T08:26:35.2387862Z Verified display smoke: exact decimals, dates, NULL/empty and unchanged raw values
+2027-01-01T08:26:35.5823505Z Verified chart smoke: full-view edits, exclusions, histogram and PNG export
+2027-01-01T08:26:35.8403599Z Verified column profile smoke: whole-view edits, hidden columns, NULL, exact arithmetic, filters and bounded distributions
+2027-01-01T08:26:35.8404396Z Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save
+2027-01-01T08:26:35.9329004Z Verified document column smoke: stable identities, rename, frozen duplicate, delete/add, effective rows, Undo and whole-schema Save
+2027-01-01T08:26:36.3051952Z Verified transformation smoke: original sorted targets, Unicode edits, virtual range, NULL/empty, disk history and whole-document Save
+2027-01-01T08:27:24.1988265Z ##[group]Run actions/upload-artifact@v4
+2027-01-01T08:27:24.1988643Z with:
+2027-01-01T08:27:24.1988981Z   name: csv-workbench-Linux-X64
+2027-01-01T08:27:24.1989423Z   path: dist/csv-workbench-*.zip
+dist/csv-workbench-*.tar.gz
+
+2027-01-01T08:27:24.1989830Z   if-no-files-found: error
+2027-01-01T08:27:24.1990170Z   compression-level: 6
+2027-01-01T08:27:24.1990472Z   overwrite: false
+2027-01-01T08:27:24.1990752Z   include-hidden-files: false
+2027-01-01T08:27:24.1991121Z env:
+2027-01-01T08:27:24.1991434Z   UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+2027-01-01T08:27:24.1991817Z ##[endgroup]
+2027-01-01T08:27:24.3640146Z (node:18890) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T08:27:24.3640899Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T08:27:24.3725977Z With the provided path, there will be 1 file uploaded
+2027-01-01T08:27:24.3731432Z Artifact name is valid!
+2027-01-01T08:27:24.3732739Z Root directory input is valid!
+2027-01-01T08:27:24.5740785Z Beginning upload of artifact content to blob storage
+2027-01-01T08:27:24.8551864Z (node:18890) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2027-01-01T08:27:25.0142022Z Uploaded bytes 8388608
+2027-01-01T08:27:25.2593848Z Uploaded bytes 16777216
+2027-01-01T08:27:25.5939282Z Uploaded bytes 25165824
+2027-01-01T08:27:25.7760209Z Uploaded bytes 33554432
+2027-01-01T08:27:26.0581236Z Uploaded bytes 41943040
+2027-01-01T08:27:26.3232718Z Uploaded bytes 50331648
+2027-01-01T08:27:26.5820853Z Uploaded bytes 58720256
+2027-01-01T08:27:26.9042845Z Uploaded bytes 67108864
+2027-01-01T08:27:27.1056987Z Uploaded bytes 75497472
+2027-01-01T08:27:27.3889260Z Uploaded bytes 83886080
+2027-01-01T08:27:27.5398440Z Uploaded bytes 92274688
+2027-01-01T08:27:27.8109542Z Uploaded bytes 100663296
+2027-01-01T08:27:28.1011696Z Uploaded bytes 109051904
+2027-01-01T08:27:28.3330041Z Uploaded bytes 117440512
+2027-01-01T08:27:28.6942962Z Uploaded bytes 125829120
+2027-01-01T08:27:28.8801786Z Uploaded bytes 134217728
+2027-01-01T08:27:28.9260219Z Uploaded bytes 134674897
+2027-01-01T08:27:28.9417486Z Finished uploading artifact content to blob storage!
+2027-01-01T08:27:28.9420871Z SHA256 digest of uploaded artifact zip is 85a444b2fa2e4d79eb638ed9772ea636e527b771e2cb9c697b355ed2efa01a7a
+2027-01-01T08:27:28.9423723Z Finalizing artifact upload
+2027-01-01T08:27:29.2470241Z Artifact csv-workbench-Linux-X64.zip successfully finalized. Artifact ID 18390327877
+2027-01-01T08:27:29.2471125Z Artifact csv-workbench-Linux-X64 has been successfully uploaded! Final size is 134674897 bytes. Artifact ID is 18390327877
+2027-01-01T08:27:29.2478294Z Artifact download URL: https://github.com/wa-pis/csv-workbench/actions/runs/53112524478/artifacts/18390327877
+2027-01-01T08:27:29.2714853Z Post job cleanup.
+2027-01-01T08:27:29.3971762Z (node:18919) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T08:27:29.3974570Z Pruning cache...
+2027-01-01T08:27:29.3981434Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T08:27:29.4036155Z [command]/opt/hostedtoolcache/uv/0.14.0/x86_64/uv cache prune --ci
+2027-01-01T08:27:29.4120040Z Pruning cache at: /home/runner/work/_temp/setup-uv-cache
+2027-01-01T08:27:29.5036354Z Removed 5346 files (2.3MiB)
+2027-01-01T08:27:29.5064871Z Saving cache path: /home/runner/work/_temp/setup-uv-cache
+2027-01-01T08:27:29.5220397Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/csv-workbench/csv-workbench --files-from manifest.txt --use-compress-program zstdmt
+2027-01-01T08:27:30.8179656Z (node:18919) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2027-01-01T08:27:31.8061983Z Sent 89237743 of 156346607 (57.1%), 85.1 MBs/sec
+2027-01-01T08:27:31.9842086Z Sent 156346607 of 156346607 (100.0%), 126.6 MBs/sec
+2027-01-01T08:27:32.0401925Z cache saved with the key: setup-uv-1-x86_64-unknown-linux-gnu-3.12.3-pruned-840c13143ff829b9334fe0c65143afd82c9660528ce9b12e55c8d32f2075efdb
+2027-01-01T08:27:32.0566235Z Post job cleanup.
+2027-01-01T08:27:32.1413418Z [command]/usr/bin/git version
+2027-01-01T08:27:32.1457783Z git version 2.56.1
+2027-01-01T08:27:32.1498566Z Temporarily overriding HOME='/home/runner/work/_temp/d03c585d-4532-4b90-b4f0-606995955cf7' before making global git config changes
+2027-01-01T08:27:32.1499647Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-01T08:27:32.1504912Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/csv-workbench/csv-workbench
+2027-01-01T08:27:32.1546435Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T08:27:32.1579810Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T08:27:32.1796960Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T08:27:32.1825976Z http.https://github.com/.extraheader
+2027-01-01T08:27:32.1837044Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2027-01-01T08:27:32.5982730Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T08:27:32.6190933Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T08:27:32.6225708Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T08:27:32.6563040Z Cleaning up orphan processes
+2027-01-01T08:27:32.6864744Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4, astral-sh/setup-uv@v6. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

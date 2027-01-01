@@ -1,0 +1,367 @@
+{
+  "source_commit": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+  "run_id": 53112524478,
+  "run_attempt": 1,
+  "run_status": "completed",
+  "run_conclusion": "success",
+  "run_url": "https://github.com/wa-pis/csv-workbench/actions/runs/53112524478",
+  "all_four_source_build_smoke_upload_gates_passed": true,
+  "retry_or_ci_mutation_performed": false,
+  "platforms": [
+    {
+      "platform": "intel",
+      "job_id": 164469422958,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/53112524478/job/164469422958",
+      "pytest_summary": "2613 passed in 545.58s (0:09:05)",
+      "required_gates": {
+        "Test desktop and shared backend": "success",
+        "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py": "success",
+        "Run actions/upload-artifact@v4": "success"
+      },
+      "ordinary_frozen_smoke": "explicit markers",
+      "chart_png_marker_explicit": true,
+      "native": {
+        "source_cocoa": "passed, inferred from required source pytest and exact native-test code; successful source subprocess output is captured",
+        "frozen_cocoa": "explicit log evidence",
+        "walks": 16,
+        "editor_cycles": 9,
+        "focus_records": 303,
+        "worker_cancel": {
+          "accessibility_phase": "worker-cancel-end",
+          "elapsed_seconds": 11.706610686999966,
+          "busy_native_worker_operations": 2,
+          "busy_native_cancelled": true
+        },
+        "fixture_cleanup": true,
+        "table_cleanup": true,
+        "observer_stop": true,
+        "re2_installed_and_bundled_architecture": "x86_64",
+        "re2_minimum_os": "14.0",
+        "both_plist_versions": "0.4.0",
+        "deep_strict_codesign": "passed"
+      },
+      "artifact": {
+        "id": 18390558181,
+        "node_id": "MDg6QXJ0aWZhY3QxODM5MDU1ODE4MQ==",
+        "name": "csv-workbench-macOS-X64",
+        "size_in_bytes": 102746351,
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18390558181",
+        "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18390558181/zip",
+        "expired": false,
+        "digest": "sha256:0c7b194c5bcf2695cda6566a7daf07a8555ef2c42e63140a9cb48e1aea5ee1e0",
+        "created_at": "2027-01-01T08:33:52Z",
+        "updated_at": "2027-01-01T08:33:52Z",
+        "expires_at": "2027-04-01T08:22:20Z",
+        "workflow_run": {
+          "id": 53112524478,
+          "repository_id": 1457643723,
+          "head_repository_id": 1457643723,
+          "head_branch": "main",
+          "head_sha": "041291bc22ba501d81d326e2c66866d2dd1b8930"
+        }
+      },
+      "artifact_digest_log_verified": true,
+      "quoted_log_observations": [
+        "2027-01-01T08:31:53.8611290Z ======================= 2613 passed in 545.58s (0:09:05) =======================",
+        "2027-01-01T08:33:08.9419140Z Verified display smoke: exact decimals, dates, NULL/empty and unchanged raw values",
+        "2027-01-01T08:33:09.7439290Z Verified chart smoke: full-view edits, exclusions, histogram and PNG export",
+        "2027-01-01T08:33:10.2872700Z Verified column profile smoke: whole-view edits, hidden columns, NULL, exact arithmetic, filters and bounded distributions",
+        "2027-01-01T08:33:10.2876950Z Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save",
+        "2027-01-01T08:33:10.4923640Z Verified document column smoke: stable identities, rename, frozen duplicate, delete/add, effective rows, Undo and whole-schema Save",
+        "2027-01-01T08:33:11.3018740Z Verified transformation smoke: original sorted targets, Unicode edits, virtual range, NULL/empty, disk history and whole-document Save",
+        "2027-01-01T08:33:43.8029270Z Verified RE2 x86_64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/re2/_re2.cpython-312-darwin.so",
+        "2027-01-01T08:33:43.8031480Z Verified macOS bundle version 0.4.0 and code signature",
+        "2027-01-01T08:33:43.8033690Z Verified RE2 x86_64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/dist/csv-workbench.app/Contents/Frameworks/re2/_re2.cpython-312-darwin.so",
+        "2027-01-01T08:33:52.0275930Z SHA256 digest of uploaded artifact zip is 0c7b194c5bcf2695cda6566a7daf07a8555ef2c42e63140a9cb48e1aea5ee1e0",
+        "2027-01-01T08:33:52.5579490Z Artifact csv-workbench-macOS-X64.zip successfully finalized. Artifact ID 18390558181"
+      ],
+      "raw_log": {
+        "path": "build/release-v040/ci-audit/ci-intel.txt",
+        "bytes": 193869,
+        "sha256": "c57fe17664a06aa62ff90639a3c763d8ebd091ebc48104491f09f23fcff1a4ad",
+        "committed": false
+      },
+      "gh_log": {
+        "path": "build/release-v040/ci-audit/gh-ci-intel.txt",
+        "bytes": 270369,
+        "sha256": "b2ff5da9696c050c116a73783c7c366380b02360be22c160735b7ccfcf578f7f",
+        "committed": false
+      },
+      "published_log": {
+        "path": "ci-intel.txt",
+        "bytes": 193866,
+        "sha256": "63a69949bb09d24d30a94028a28781c41766b7fe71cca763b96c1e6cb7196714",
+        "normalization": "LF line endings; trailing spaces/tabs removed. Raw local bytes and original hashes retained separately."
+      }
+    },
+    {
+      "platform": "arm",
+      "job_id": 164469423173,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/53112524478/job/164469423173",
+      "pytest_summary": "2613 passed in 217.87s (0:03:37)",
+      "required_gates": {
+        "Test desktop and shared backend": "success",
+        "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py": "success",
+        "Run actions/upload-artifact@v4": "success"
+      },
+      "ordinary_frozen_smoke": "explicit markers",
+      "chart_png_marker_explicit": true,
+      "native": {
+        "source_cocoa": "passed, inferred from required source pytest and exact native-test code; successful source subprocess output is captured",
+        "frozen_cocoa": "explicit log evidence",
+        "walks": 16,
+        "editor_cycles": 9,
+        "focus_records": 303,
+        "worker_cancel": {
+          "accessibility_phase": "worker-cancel-end",
+          "elapsed_seconds": 14.01696154199999,
+          "busy_native_worker_operations": 1,
+          "busy_native_cancelled": true
+        },
+        "fixture_cleanup": true,
+        "table_cleanup": true,
+        "observer_stop": true,
+        "re2_installed_and_bundled_architecture": "arm64",
+        "re2_minimum_os": "14.0",
+        "both_plist_versions": "0.4.0",
+        "deep_strict_codesign": "passed"
+      },
+      "artifact": {
+        "id": 18390512629,
+        "node_id": "MDg6QXJ0aWZhY3QxODM5MDUxMjYyOQ==",
+        "name": "csv-workbench-macOS-ARM64",
+        "size_in_bytes": 90097447,
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18390512629",
+        "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18390512629/zip",
+        "expired": false,
+        "digest": "sha256:afbc655b386463a04dfda9094f2562f340eb78db74c81322b4852e55130c62e6",
+        "created_at": "2027-01-01T08:27:23Z",
+        "updated_at": "2027-01-01T08:27:23Z",
+        "expires_at": "2027-04-01T08:22:20Z",
+        "workflow_run": {
+          "id": 53112524478,
+          "repository_id": 1457643723,
+          "head_repository_id": 1457643723,
+          "head_branch": "main",
+          "head_sha": "041291bc22ba501d81d326e2c66866d2dd1b8930"
+        }
+      },
+      "artifact_digest_log_verified": true,
+      "quoted_log_observations": [
+        "2027-01-01T08:26:14.7631930Z ======================= 2613 passed in 217.87s (0:03:37) =======================",
+        "2027-01-01T08:26:51.1283160Z Verified display smoke: exact decimals, dates, NULL/empty and unchanged raw values",
+        "2027-01-01T08:26:51.6182330Z Verified chart smoke: full-view edits, exclusions, histogram and PNG export",
+        "2027-01-01T08:26:51.8878400Z Verified column profile smoke: whole-view edits, hidden columns, NULL, exact arithmetic, filters and bounded distributions",
+        "2027-01-01T08:26:51.8881010Z Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save",
+        "2027-01-01T08:26:51.9710610Z Verified document column smoke: stable identities, rename, frozen duplicate, delete/add, effective rows, Undo and whole-schema Save",
+        "2027-01-01T08:26:52.3239850Z Verified transformation smoke: original sorted targets, Unicode edits, virtual range, NULL/empty, disk history and whole-document Save",
+        "2027-01-01T08:27:18.7615270Z Verified RE2 arm64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/.venv/lib/python3.12/site-packages/re2/_re2.cpython-312-darwin.so",
+        "2027-01-01T08:27:18.7717670Z Verified macOS bundle version 0.4.0 and code signature",
+        "2027-01-01T08:27:18.7819710Z Verified RE2 arm64, minimum macOS 14.0: /Users/runner/work/csv-workbench/csv-workbench/dist/csv-workbench.app/Contents/Frameworks/re2/_re2.cpython-312-darwin.so",
+        "2027-01-01T08:27:23.0277750Z SHA256 digest of uploaded artifact zip is afbc655b386463a04dfda9094f2562f340eb78db74c81322b4852e55130c62e6",
+        "2027-01-01T08:27:23.3742450Z Artifact csv-workbench-macOS-ARM64.zip successfully finalized. Artifact ID 18390512629"
+      ],
+      "raw_log": {
+        "path": "build/release-v040/ci-audit/ci-arm.txt",
+        "bytes": 193898,
+        "sha256": "66c229b0c65ebe88630547fbb38749960a7a4c890217e7c29f1de3f0f028219d",
+        "committed": false
+      },
+      "gh_log": {
+        "path": "build/release-v040/ci-audit/gh-ci-arm.txt",
+        "bytes": 264974,
+        "sha256": "49fce821542d0dbb95d54d69275be9349ac2dea3793b0589647317abb4fb4224",
+        "committed": false
+      },
+      "published_log": {
+        "path": "ci-arm.txt",
+        "bytes": 193895,
+        "sha256": "188ee0c15f33b787cc0016fca87f82499cbbb0ffe8756d94ff2542bd92e07e67",
+        "normalization": "LF line endings; trailing spaces/tabs removed. Raw local bytes and original hashes retained separately."
+      }
+    },
+    {
+      "platform": "linux",
+      "job_id": 164469423182,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/53112524478/job/164469423182",
+      "pytest_summary": "2612 passed, 1 skipped in 219.60s (0:03:39)",
+      "required_gates": {
+        "Test desktop and shared backend": "success",
+        "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py": "success",
+        "Run actions/upload-artifact@v4": "success"
+      },
+      "ordinary_frozen_smoke": "explicit markers",
+      "chart_png_marker_explicit": true,
+      "native": null,
+      "artifact": {
+        "id": 18390327877,
+        "node_id": "MDg6QXJ0aWZhY3QxODM5MDMyNzg3Nw==",
+        "name": "csv-workbench-Linux-X64",
+        "size_in_bytes": 134674897,
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18390327877",
+        "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18390327877/zip",
+        "expired": false,
+        "digest": "sha256:85a444b2fa2e4d79eb638ed9772ea636e527b771e2cb9c697b355ed2efa01a7a",
+        "created_at": "2027-01-01T08:27:29Z",
+        "updated_at": "2027-01-01T08:27:29Z",
+        "expires_at": "2027-04-01T08:22:20Z",
+        "workflow_run": {
+          "id": 53112524478,
+          "repository_id": 1457643723,
+          "head_repository_id": 1457643723,
+          "head_branch": "main",
+          "head_sha": "041291bc22ba501d81d326e2c66866d2dd1b8930"
+        }
+      },
+      "artifact_digest_log_verified": true,
+      "quoted_log_observations": [
+        "2027-01-01T08:26:20.9896587Z ================= 2612 passed, 1 skipped in 219.60s (0:03:39) ==================",
+        "2027-01-01T08:26:35.2387862Z Verified display smoke: exact decimals, dates, NULL/empty and unchanged raw values",
+        "2027-01-01T08:26:35.5823505Z Verified chart smoke: full-view edits, exclusions, histogram and PNG export",
+        "2027-01-01T08:26:35.8403599Z Verified column profile smoke: whole-view edits, hidden columns, NULL, exact arithmetic, filters and bounded distributions",
+        "2027-01-01T08:26:35.8404396Z Verified clipboard smoke: MIME, whole-view targets, append approval, disk Undo and Save",
+        "2027-01-01T08:26:35.9329004Z Verified document column smoke: stable identities, rename, frozen duplicate, delete/add, effective rows, Undo and whole-schema Save",
+        "2027-01-01T08:26:36.3051952Z Verified transformation smoke: original sorted targets, Unicode edits, virtual range, NULL/empty, disk history and whole-document Save",
+        "2027-01-01T08:27:28.9420871Z SHA256 digest of uploaded artifact zip is 85a444b2fa2e4d79eb638ed9772ea636e527b771e2cb9c697b355ed2efa01a7a",
+        "2027-01-01T08:27:29.2470241Z Artifact csv-workbench-Linux-X64.zip successfully finalized. Artifact ID 18390327877"
+      ],
+      "raw_log": {
+        "path": "build/release-v040/ci-audit/ci-linux.txt",
+        "bytes": 62340,
+        "sha256": "a7f86873c8f39c8bb372628ec91b39f1ce281d2e0a97ccf28bdd492897ed0390",
+        "committed": false
+      },
+      "gh_log": {
+        "path": "build/release-v040/ci-audit/gh-ci-linux.txt",
+        "bytes": 100101,
+        "sha256": "42d5d99b2b95c159348f41c9a13c35bb9c9a7cad9966a76357050fcf2546cb80",
+        "committed": false
+      },
+      "published_log": {
+        "path": "ci-linux.txt",
+        "bytes": 62332,
+        "sha256": "8a8c175f9f293b6c837662d7944629582b06c300893df00f621b391cfe1cdad0",
+        "normalization": "LF line endings; trailing spaces/tabs removed. Raw local bytes and original hashes retained separately."
+      }
+    },
+    {
+      "platform": "windows",
+      "job_id": 164469423198,
+      "job_url": "https://github.com/wa-pis/csv-workbench/actions/runs/53112524478/job/164469423198",
+      "pytest_summary": "2611 passed, 2 skipped in 391.96s (0:06:31)",
+      "required_gates": {
+        "Test desktop and shared backend": "success",
+        "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py": "success",
+        "Run actions/upload-artifact@v4": "success"
+      },
+      "ordinary_frozen_smoke": "passed subprocess inferred from successful build source order; windowed executable omits stdout",
+      "chart_png_marker_explicit": false,
+      "native": null,
+      "artifact": {
+        "id": 18390603147,
+        "node_id": "MDg6QXJ0aWZhY3QxODM5MDYwMzE0Nw==",
+        "name": "csv-workbench-Windows-X64",
+        "size_in_bytes": 110032985,
+        "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18390603147",
+        "archive_download_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/artifacts/18390603147/zip",
+        "expired": false,
+        "digest": "sha256:fe6433890d23a1347b15dfa25d220727b7253cb3504b8bfffe45a98a0b75a442",
+        "created_at": "2027-01-01T08:30:21Z",
+        "updated_at": "2027-01-01T08:30:21Z",
+        "expires_at": "2027-04-01T08:22:20Z",
+        "workflow_run": {
+          "id": 53112524478,
+          "repository_id": 1457643723,
+          "head_repository_id": 1457643723,
+          "head_branch": "main",
+          "head_sha": "041291bc22ba501d81d326e2c66866d2dd1b8930"
+        }
+      },
+      "artifact_digest_log_verified": true,
+      "quoted_log_observations": [
+        "2027-01-01T08:29:07.8822675Z ================= 2611 passed, 2 skipped in 391.96s (0:06:31) =================",
+        "2027-01-01T08:30:21.0727948Z SHA256 digest of uploaded artifact zip is fe6433890d23a1347b15dfa25d220727b7253cb3504b8bfffe45a98a0b75a442",
+        "2027-01-01T08:30:21.4303160Z Artifact csv-workbench-Windows-X64.zip successfully finalized. Artifact ID 18390603147"
+      ],
+      "raw_log": {
+        "path": "build/release-v040/ci-audit/ci-windows.txt",
+        "bytes": 49440,
+        "sha256": "de573401f8b39054ea97ebaee5683c736e1c856332a76fb9744b31333abaa05e",
+        "committed": false
+      },
+      "gh_log": {
+        "path": "build/release-v040/ci-audit/gh-ci-windows.txt",
+        "bytes": 79653,
+        "sha256": "150081fbf49ee210690f2110feed8c0bf65d728cb22ad8ed03b7f0d9ce68bd93",
+        "committed": false
+      },
+      "published_log": {
+        "path": "ci-windows.txt",
+        "bytes": 48942,
+        "sha256": "9225304ea093bdf6fa4962eab113c0ae24e8e513ef1c529af1a484bc0933b5fd",
+        "normalization": "LF line endings; trailing spaces/tabs removed. Raw local bytes and original hashes retained separately."
+      }
+    }
+  ],
+  "source_controls": [
+    {
+      "path": ".github/workflows/desktop.yml",
+      "bytes": 1727,
+      "sha256": "74797fefbb73d63be7a9d63a31973e7a4086b3bfbde1c9d3a556c5073db185cd",
+      "current_matches_candidate": true
+    },
+    {
+      "path": "scripts/build_desktop.py",
+      "bytes": 4355,
+      "sha256": "2666a2bc86dbcaf888abe9bb48abe5f2411429670dace5bdb11a3fe785c32c7c",
+      "current_matches_candidate": true
+    },
+    {
+      "path": "scripts/csv-workbench-macos.spec",
+      "bytes": 628,
+      "sha256": "3875aed088fa4a5c5fac2c3747fbbfd9e6612f3b73e72f903642e2e8acb0bb4b",
+      "current_matches_candidate": true
+    },
+    {
+      "path": "tests/test_macos_accessibility.py",
+      "bytes": 609,
+      "sha256": "8d1634c70e7683e9e9099c9ea0c0b94880c08209286c6d25e29f4411d409b84a",
+      "current_matches_candidate": true
+    },
+    {
+      "path": "src/csv_workbench/accessibility_smoke.py",
+      "bytes": 22909,
+      "sha256": "dea043a6c5eda4a636b7f75c91a03642b323136ff5d432303761f5c4fa95dd10",
+      "current_matches_candidate": true
+    },
+    {
+      "path": "src/csv_workbench/main.py",
+      "bytes": 15152,
+      "sha256": "2a93220f01f072ab7c0b8946717f177621af59429b2af105b7d6ac86adbf4c05",
+      "current_matches_candidate": true
+    },
+    {
+      "path": "src/csv_workbench/__init__.py",
+      "bytes": 22,
+      "sha256": "e364931a8afff672985ee99f795e6d8b20ff33c55d71d757ec211ec6689b3c19",
+      "current_matches_candidate": true
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 1152,
+      "sha256": "7bb30b35abcc74fa31c1e3eb4ccec3f8a0d7fb597a9bdf862427ca63ada26d43",
+      "current_matches_candidate": true
+    },
+    {
+      "path": "uv.lock",
+      "bytes": 88661,
+      "sha256": "c875fca402fe7611dd74088de2a647b02d65cb5e30143ee82af0a1d6db3dbcdb",
+      "current_matches_candidate": true
+    }
+  ],
+  "limits": [
+    "Source successful native subprocess output is captured; its pass is inferred from exact test and complete passing pytest. Frozen native log markers are explicit.",
+    "Windows windowed ordinary smoke markers are absent; successful checked subprocess and archive/upload order establish completion.",
+    "This proves CI and Actions artifact metadata/log digests, not wrapper bodies, inner user archives, fresh public downloads, manual GUI, VoiceOver or notarization."
+  ]
+}

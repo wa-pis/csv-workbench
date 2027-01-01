@@ -1,0 +1,501 @@
+{
+  "total_count": 4,
+  "jobs": [
+    {
+      "id": 164469422958,
+      "run_id": 53112524478,
+      "workflow_name": "Desktop builds",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/53112524478",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVuHgy88AAAAmSyQ7bg",
+      "head_sha": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/jobs/164469422958",
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/53112524478/job/164469422958",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2027-01-01T08:22:20Z",
+      "started_at": "2027-01-01T08:22:24Z",
+      "completed_at": "2027-01-01T08:34:01Z",
+      "name": "build (macos-15-intel)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2027-01-01T08:22:25Z",
+          "completed_at": "2027-01-01T08:22:28Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2027-01-01T08:22:28Z",
+          "completed_at": "2027-01-01T08:22:31Z"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2027-01-01T08:22:31Z",
+          "completed_at": "2027-01-01T08:22:35Z"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2027-01-01T08:22:35Z",
+          "completed_at": "2027-01-01T08:22:35Z"
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2027-01-01T08:22:35Z",
+          "completed_at": "2027-01-01T08:22:35Z"
+        },
+        {
+          "name": "Install macOS 14 compatible dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2027-01-01T08:22:35Z",
+          "completed_at": "2027-01-01T08:22:46Z"
+        },
+        {
+          "name": "Test desktop and shared backend",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2027-01-01T08:22:46Z",
+          "completed_at": "2027-01-01T08:31:54Z"
+        },
+        {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2027-01-01T08:31:54Z",
+          "completed_at": "2027-01-01T08:33:44Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2027-01-01T08:33:44Z",
+          "completed_at": "2027-01-01T08:33:52Z"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2027-01-01T08:33:52Z",
+          "completed_at": "2027-01-01T08:33:56Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2027-01-01T08:33:56Z",
+          "completed_at": "2027-01-01T08:33:57Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2027-01-01T08:33:57Z",
+          "completed_at": "2027-01-01T08:33:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/wa-pis/csv-workbench/check-runs/164469422958",
+      "labels": [
+        "macos-15-intel"
+      ],
+      "runner_id": 1000070907,
+      "runner_name": "GitHub Actions 1000070907",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 164469423173,
+      "run_id": 53112524478,
+      "workflow_name": "Desktop builds",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/53112524478",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVuHgy88AAAAmSyQ8RQ",
+      "head_sha": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/jobs/164469423173",
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/53112524478/job/164469423173",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2027-01-01T08:22:20Z",
+      "started_at": "2027-01-01T08:22:24Z",
+      "completed_at": "2027-01-01T08:27:29Z",
+      "name": "build (macos-26)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2027-01-01T08:22:24Z",
+          "completed_at": "2027-01-01T08:22:26Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2027-01-01T08:22:26Z",
+          "completed_at": "2027-01-01T08:22:28Z"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2027-01-01T08:22:28Z",
+          "completed_at": "2027-01-01T08:22:31Z"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2027-01-01T08:22:31Z",
+          "completed_at": "2027-01-01T08:22:31Z"
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2027-01-01T08:22:31Z",
+          "completed_at": "2027-01-01T08:22:31Z"
+        },
+        {
+          "name": "Install macOS 14 compatible dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2027-01-01T08:22:31Z",
+          "completed_at": "2027-01-01T08:22:35Z"
+        },
+        {
+          "name": "Test desktop and shared backend",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2027-01-01T08:22:35Z",
+          "completed_at": "2027-01-01T08:26:15Z"
+        },
+        {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2027-01-01T08:26:15Z",
+          "completed_at": "2027-01-01T08:27:19Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2027-01-01T08:27:19Z",
+          "completed_at": "2027-01-01T08:27:23Z"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2027-01-01T08:27:23Z",
+          "completed_at": "2027-01-01T08:27:24Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2027-01-01T08:27:24Z",
+          "completed_at": "2027-01-01T08:27:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2027-01-01T08:27:25Z",
+          "completed_at": "2027-01-01T08:27:27Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/wa-pis/csv-workbench/check-runs/164469423173",
+      "labels": [
+        "macos-26"
+      ],
+      "runner_id": 1000070910,
+      "runner_name": "GitHub Actions 1000070910",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 164469423182,
+      "run_id": 53112524478,
+      "workflow_name": "Desktop builds",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/53112524478",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVuHgy88AAAAmSyQ8Tg",
+      "head_sha": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/jobs/164469423182",
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/53112524478/job/164469423182",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2027-01-01T08:22:20Z",
+      "started_at": "2027-01-01T08:22:23Z",
+      "completed_at": "2027-01-01T08:27:34Z",
+      "name": "build (ubuntu-24.04)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2027-01-01T08:22:23Z",
+          "completed_at": "2027-01-01T08:22:24Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2027-01-01T08:22:24Z",
+          "completed_at": "2027-01-01T08:22:25Z"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2027-01-01T08:22:25Z",
+          "completed_at": "2027-01-01T08:22:27Z"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2027-01-01T08:22:27Z",
+          "completed_at": "2027-01-01T08:22:39Z"
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2027-01-01T08:22:39Z",
+          "completed_at": "2027-01-01T08:22:40Z"
+        },
+        {
+          "name": "Install macOS 14 compatible dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2027-01-01T08:22:40Z",
+          "completed_at": "2027-01-01T08:22:40Z"
+        },
+        {
+          "name": "Test desktop and shared backend",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2027-01-01T08:22:40Z",
+          "completed_at": "2027-01-01T08:26:21Z"
+        },
+        {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2027-01-01T08:26:21Z",
+          "completed_at": "2027-01-01T08:27:24Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2027-01-01T08:27:24Z",
+          "completed_at": "2027-01-01T08:27:29Z"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2027-01-01T08:27:29Z",
+          "completed_at": "2027-01-01T08:27:32Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2027-01-01T08:27:32Z",
+          "completed_at": "2027-01-01T08:27:32Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2027-01-01T08:27:32Z",
+          "completed_at": "2027-01-01T08:27:32Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/wa-pis/csv-workbench/check-runs/164469423182",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000070909,
+      "runner_name": "GitHub Actions 1000070909",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 164469423198,
+      "run_id": 53112524478,
+      "workflow_name": "Desktop builds",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/runs/53112524478",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVuHgy88AAAAmSyQ8Xg",
+      "head_sha": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+      "url": "https://api.github.com/repos/wa-pis/csv-workbench/actions/jobs/164469423198",
+      "html_url": "https://github.com/wa-pis/csv-workbench/actions/runs/53112524478/job/164469423198",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2027-01-01T08:22:20Z",
+      "started_at": "2027-01-01T08:22:23Z",
+      "completed_at": "2027-01-01T08:30:29Z",
+      "name": "build (windows-2025)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2027-01-01T08:22:23Z",
+          "completed_at": "2027-01-01T08:22:24Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2027-01-01T08:22:24Z",
+          "completed_at": "2027-01-01T08:22:29Z"
+        },
+        {
+          "name": "Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2027-01-01T08:22:29Z",
+          "completed_at": "2027-01-01T08:22:32Z"
+        },
+        {
+          "name": "Install Linux Qt libraries",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2027-01-01T08:22:32Z",
+          "completed_at": "2027-01-01T08:22:32Z"
+        },
+        {
+          "name": "Install dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2027-01-01T08:22:32Z",
+          "completed_at": "2027-01-01T08:22:34Z"
+        },
+        {
+          "name": "Install macOS 14 compatible dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2027-01-01T08:22:34Z",
+          "completed_at": "2027-01-01T08:22:34Z"
+        },
+        {
+          "name": "Test desktop and shared backend",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2027-01-01T08:22:34Z",
+          "completed_at": "2027-01-01T08:29:09Z"
+        },
+        {
+          "name": "Run uv run --locked --no-sync --extra desktop --extra build python scripts/build_desktop.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2027-01-01T08:29:09Z",
+          "completed_at": "2027-01-01T08:30:18Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2027-01-01T08:30:18Z",
+          "completed_at": "2027-01-01T08:30:21Z"
+        },
+        {
+          "name": "Post Run astral-sh/setup-uv@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2027-01-01T08:30:21Z",
+          "completed_at": "2027-01-01T08:30:26Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2027-01-01T08:30:26Z",
+          "completed_at": "2027-01-01T08:30:28Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2027-01-01T08:30:28Z",
+          "completed_at": "2027-01-01T08:30:28Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/wa-pis/csv-workbench/check-runs/164469423198",
+      "labels": [
+        "windows-2025"
+      ],
+      "runner_id": 1000070908,
+      "runner_name": "GitHub Actions 1000070908",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

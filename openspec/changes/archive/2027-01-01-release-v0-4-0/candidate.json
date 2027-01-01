@@ -1,0 +1,18 @@
+{
+  "repository": "wa-pis/csv-workbench",
+  "candidate": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+  "baseline": "bb2bcca3242f5e1c3e6e2486a41569d109f7ff59",
+  "ci_run_id": 53112524478,
+  "ci_url": "https://github.com/wa-pis/csv-workbench/actions/runs/53112524478",
+  "source_control_changes_from_accepted_baseline": [
+    "pyproject.toml",
+    "src/csv_workbench/__init__.py",
+    "uv.lock"
+  ],
+  "preflight": {
+    "origin_main_at_start": "bb2bcca3242f5e1c3e6e2486a41569d109f7ff59",
+    "v0_4_0_tag_at_start": "absent",
+    "latest_release_at_start": "v0.3.0"
+  },
+  "version": "0.4.0"
+}

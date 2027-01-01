@@ -38,13 +38,13 @@ Each new file opens in a separate tab. Switching tabs preserves filters, sorting
 
 The **Session** menu lets you save or open a `.csvsession` file. It stores the absolute CSV path, open format, and view settings. If the CSV is moved, the session cannot open it at the old path.
 
-In the v0.4 development branch, save document-column changes before saving a session/workspace. New sessions verify saved column names and order when reopening; incompatible files produce an error. Sessions contain no unsaved values or schema history. Older session files remain supported.
+Save document-column changes before saving a session/workspace. New sessions verify saved column names and order when reopening; incompatible files produce an error. Sessions contain no unsaved values or schema history. Older session files remain supported.
 
 **Session → Save workspace…** stores all open tabs in one `.csvsession`: their order, active tab, file formats, and each table's view settings. Drag tabs to reorder them. **Restore workspace…** replaces the current window after all files have opened successfully. Cancellation or an error leaves the current tabs open. Unsaved cell edits are not included in the session file; use **Save** or **Save As…** for them.
 
 ## Find Action
 
-On the development branch for v0.4, press **Command+Shift+A** on macOS or **Ctrl+Shift+A** on Windows/Linux to find an application command. You can also choose **Actions → Find Action…** at the right of the tab bar, or **Edit → Find Action…** in a CSV tab. Public v0.3.0 packages do not include this feature.
+Press **Command+Shift+A** on macOS or **Ctrl+Shift+A** on Windows/Linux to find an application command. You can also choose **Actions → Find Action…** at the right of the tab bar, or **Edit → Find Action…** in a CSV tab.
 
 Type words from the command name or menu path, such as `Save As`, `Edit Undo` or `SQL`. Matching ignores case and supports Unicode. Results show the command's location and its native shortcut, when assigned. Up/Down selects a result; Enter, double-click or **Run** executes it once. Escape closes the palette and restores focus. Disabled commands remain visible with a reason and cannot run.
 
@@ -66,13 +66,13 @@ In the header context menu, **Pin Column Left** keeps a column at the left durin
 
 ### Manage columns
 
-On the v0.4 development branch, **Edit → Manage Columns…** lists all known fields, including hidden ones, with visibility and pin checkboxes. **Validation / NULL** shows the configured type and NULL policy; **Sort Values As** shows the separate sort interpretation. These are existing settings, not inferred types; use **Column Types / Validation…** or the header's **Sort Values As** menu to change them.
+**Edit → Manage Columns…** lists all known fields, including hidden ones, with visibility and pin checkboxes. **Validation / NULL** shows the configured type and NULL policy; **Sort Values As** shows the separate sort interpretation. These are existing settings, not inferred types; use **Column Types / Validation…** or the header's **Sort Values As** menu to change them.
 
 Search by name, then press Enter or **Go to Column** to navigate at the current result row. A hidden target offers **Show and Go**, which reveals it when activated. Up/Down in the search field selects a result. **Move Up/Down** or **Alt+↑/↓** (Option on macOS) swaps the selected field with the previous/next matching field; fields outside the search keep their list positions. Pinned fields still appear as a left prefix in configured order, independently of export order.
 
 **Show Matching / Hide Matching** affects only names matching the current search; an empty search matches all fields. Hiding the final visible field is rejected without changing any of the attempted fields. Hidden pins remain remembered. Visibility, pins and order are staged until **Apply** or **Go**; **Cancel/Escape** discards them. These operations preserve filters, sorting, unsaved edits and the current result row; hiding the current field selects a nearby remaining one. Switching to another tab while an accepted background refresh runs does not move focus back.
 
-Searching, inspecting and staging uses only known column metadata, including on very wide files. Pinning and navigation to a visible field do not rebuild the data query. Applying changed projection/order may refresh the full sorted selection in the background; the existing **Cancel** control stops it and leaves the accepted view available. Layout is retained in sessions and recovery for unsaved edits, while Save keeps every effective document column and row regardless of visibility. Public v0.3.0 packages retain the older visibility-only dialog.
+Searching, inspecting and staging uses only known column metadata, including on very wide files. Pinning and navigation to a visible field do not rebuild the data query. Applying changed projection/order may refresh the full sorted selection in the background; the existing **Cancel** control stops it and leaves the accepted view available. Layout is retained in sessions and recovery for unsaved edits, while Save keeps every effective document column and row regardless of visibility.
 
 <a id="текст-транспонирование-и-карточка-строки"></a>
 
@@ -217,7 +217,7 @@ For long text or line breaks, press `Shift+Enter` (or **Edit → Open in Value E
 
 ### Visualize the current view
 
-Available in the v0.4 development branch. Choose **Edit → Visualize CSV View…** or the same command in a column header's context menu. The modeless chart dock opens beside the table. Choose **Bar**, **Line** or **Histogram**, a group/X column and its interpretation, then **Calculate**. Opening or restoring settings does not start a scan automatically.
+Choose **Edit → Visualize CSV View…** or the same command in a column header's context menu. The modeless chart dock opens beside the table. Choose **Bar**, **Line** or **Histogram**, a group/X column and its interpretation, then **Calculate**. Opening or restoring settings does not start a scan automatically.
 
 Bar and line charts aggregate groups across the **entire filtered current CSV view**, including hidden/unloaded columns and unsaved cell/row/schema changes. Choose row **Count**, or **Sum / Average / Min / Max** of a numeric Y column. Distinct raw X strings remain separate groups: `01` and `1` do not silently merge. X interpretation validates and orders groups; line points are equally spaced categories, not proportional numeric/date intervals. Table sorting and number/date display formats do not alter calculations.
 
@@ -229,7 +229,7 @@ Charts display at most **1,000 groups**. Excessive cardinality is rejected by de
 
 ### Format cell display
 
-Available in the v0.4 development branch. Choose **Edit → Column Display Format…** or the same action in a column header's context menu. Select a column, review its loaded-cell raw/display preview, and use **Apply** to accept the staged preferences. **Reset** resets the selected column; **Cancel** keeps the existing settings.
+Choose **Edit → Column Display Format…** or the same action in a column header's context menu. Select a column, review its loaded-cell raw/display preview, and use **Apply** to accept the staged preferences. **Reset** resets the selected column; **Cancel** keeps the existing settings.
 
 | Display as | Presentation |
 | --- | --- |
@@ -246,7 +246,7 @@ Preferences follow column identities through rename, duplicate and schema Undo/R
 
 ### Edit document columns
 
-Available in the v0.4 development branch. **Edit → Add Column… / Rename Column… / Duplicate Column… / Delete Column…** and the header context menu change the actual document schema. Manage Columns and header dragging continue to change presentation only.
+**Edit → Add Column… / Rename Column… / Duplicate Column… / Delete Column…** and the header context menu change the actual document schema. Manage Columns and header dragging continue to change presentation only.
 
 Add appends a field containing NULL for existing rows. Duplicate appends an independent snapshot of the chosen field's current values for every document row, including unloaded rows, edits and added rows, regardless of filtering or visibility. Later changes to the original do not alter its duplicate. Names must be nonempty, contain no control characters and be unique without regard to case. The final document column cannot be deleted.
 

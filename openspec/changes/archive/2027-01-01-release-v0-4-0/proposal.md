@@ -1,6 +1,6 @@
 ## Why
 
-The five v0.4 desktop feature stages are closed in OpenSpec and pushed through `bb2bcca`. The user authorized a public GitHub v0.4.0 release with standalone Windows, Linux, macOS Intel and Apple Silicon packages, CI and download verification, and updated README/roadmap. Public downloads currently remain v0.3.0.
+The five v0.4 desktop feature stages are closed in OpenSpec and pushed through `bb2bcca`. The user authorized a public GitHub v0.4.0 release with standalone Windows, Linux, macOS Intel and Apple Silicon packages, CI and download verification, and updated README/roadmap. At candidate preparation, public downloads remained v0.3.0.
 
 ## What Changes
 
@@ -22,4 +22,4 @@ None.
 
 ## Impact
 
-Version metadata, [release notes](../../../docs/releases/v0.4.0.md), delivery evidence/tooling, current README/guides/roadmap, a GitHub tag/release and four standalone packages. Accepted runtime features and their resource measurements are retained rather than repeated for a version-only release. No TUI, new manual GUI/VoiceOver acceptance or later backlog is included. A discovered runtime defect requires a regression, new candidate SHA and fresh required CI before publication.
+Version metadata, [release notes](../../../../docs/releases/v0.4.0.md), delivery evidence/tooling, current README/guides/roadmap, a GitHub tag/release and four standalone packages. Accepted runtime features and their resource measurements are retained rather than repeated for a version-only release. No TUI, new manual GUI/VoiceOver acceptance or later backlog is included. A discovered runtime defect requires a regression, new candidate SHA and fresh required CI before publication.

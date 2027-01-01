@@ -1,0 +1,1515 @@
+{
+  "started_at_utc": "2027-01-01T08:37:28.275855+00:00",
+  "status": "passed",
+  "source_commit": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+  "ci_run_id": 53112524478,
+  "expected_manifest_sha256": "96b075d2425dc3e2b01d2bca93c7a3ff8ee2ea7dad2df45e273367fe2e495f1f",
+  "ci_run_id_source": "Reviewed expected manifest; CI is not re-queried by this downloader",
+  "downloads_authenticated": false,
+  "public_assets": [
+    {
+      "asset_id": 982710562,
+      "name": "SHA256SUMS",
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/SHA256SUMS",
+      "responses": [
+        {
+          "attempt": 1,
+          "offset": 0,
+          "requested_end": 410,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 0,
+            "end": 410,
+            "total": 411
+          },
+          "content_length": 411,
+          "bytes_received": 411,
+          "next_offset": 411,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        }
+      ],
+      "bytes": 411,
+      "sha256": "948e13145ece871561271fe775bcc5352a2b2bddf4b3a5347d5cbcff18a3b382",
+      "path": "build/release-v040/public-downloads/SHA256SUMS",
+      "matches_uploaded_asset": true,
+      "download_authenticated": false
+    },
+    {
+      "asset_id": 982710556,
+      "name": "csv-workbench-v0.4.0-linux-x64.tar.gz",
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-linux-x64.tar.gz",
+      "responses": [
+        {
+          "attempt": 1,
+          "offset": 0,
+          "requested_end": 8388607,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 0,
+            "end": 8388607,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 8388608,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 8388608,
+          "requested_end": 16777215,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 8388608,
+            "end": 16777215,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 16777216,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 16777216,
+          "requested_end": 25165823,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 16777216,
+            "end": 25165823,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 25165824,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 25165824,
+          "requested_end": 33554431,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 25165824,
+            "end": 33554431,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 33554432,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 33554432,
+          "requested_end": 41943039,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 33554432,
+            "end": 41943039,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 41943040,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 41943040,
+          "requested_end": 50331647,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 41943040,
+            "end": 50331647,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 50331648,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 50331648,
+          "requested_end": 58720255,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 50331648,
+            "end": 58720255,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 58720256,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 58720256,
+          "requested_end": 67108863,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 58720256,
+            "end": 67108863,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 67108864,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 67108864,
+          "requested_end": 75497471,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 67108864,
+            "end": 75497471,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 75497472,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 75497472,
+          "requested_end": 83886079,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 75497472,
+            "end": 83886079,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 83886080,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 83886080,
+          "requested_end": 92274687,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 83886080,
+            "end": 92274687,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 92274688,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 92274688,
+          "requested_end": 100663295,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 92274688,
+            "end": 100663295,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 100663296,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 100663296,
+          "requested_end": 109051903,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 100663296,
+            "end": 109051903,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 109051904,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 109051904,
+          "requested_end": 117440511,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 109051904,
+            "end": 117440511,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 117440512,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 117440512,
+          "requested_end": 125829119,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 117440512,
+            "end": 125829119,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 125829120,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 125829120,
+          "requested_end": 134217727,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 125829120,
+            "end": 134217727,
+            "total": 135571565
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 134217728,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 134217728,
+          "requested_end": 135571564,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 134217728,
+            "end": 135571564,
+            "total": 135571565
+          },
+          "content_length": 1353837,
+          "bytes_received": 1353837,
+          "next_offset": 135571565,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        }
+      ],
+      "bytes": 135571565,
+      "sha256": "f61d219ae7152a427d880a0973362e3b68bb12c7aa660453bf2f07f5ff8d0171",
+      "path": "build/release-v040/public-downloads/csv-workbench-v0.4.0-linux-x64.tar.gz",
+      "matches_uploaded_asset": true,
+      "download_authenticated": false
+    },
+    {
+      "asset_id": 982710564,
+      "name": "csv-workbench-v0.4.0-macos-arm64.zip",
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-macos-arm64.zip",
+      "responses": [
+        {
+          "attempt": 1,
+          "offset": 0,
+          "requested_end": 8388607,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 0,
+            "end": 8388607,
+            "total": 90647601
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 8388608,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 8388608,
+          "requested_end": 16777215,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 8388608,
+            "end": 16777215,
+            "total": 90647601
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 16777216,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 16777216,
+          "requested_end": 25165823,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 16777216,
+            "end": 25165823,
+            "total": 90647601
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 25165824,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 25165824,
+          "requested_end": 33554431,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 25165824,
+            "end": 33554431,
+            "total": 90647601
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 33554432,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 33554432,
+          "requested_end": 41943039,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 33554432,
+            "end": 41943039,
+            "total": 90647601
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 41943040,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 41943040,
+          "requested_end": 50331647,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 41943040,
+            "end": 50331647,
+            "total": 90647601
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 50331648,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 50331648,
+          "requested_end": 58720255,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 50331648,
+            "end": 58720255,
+            "total": 90647601
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 58720256,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 58720256,
+          "requested_end": 67108863,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 58720256,
+            "end": 67108863,
+            "total": 90647601
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 67108864,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 67108864,
+          "requested_end": 75497471,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 67108864,
+            "end": 75497471,
+            "total": 90647601
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 75497472,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 75497472,
+          "requested_end": 83886079,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 75497472,
+            "end": 83886079,
+            "total": 90647601
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 83886080,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 83886080,
+          "requested_end": 90647600,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 83886080,
+            "end": 90647600,
+            "total": 90647601
+          },
+          "content_length": 6761521,
+          "bytes_received": 6761521,
+          "next_offset": 90647601,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        }
+      ],
+      "bytes": 90647601,
+      "sha256": "4e9173508861710943962656bd1c6d4cc00af76b3b06501d9e96646ba1b4e6db",
+      "path": "build/release-v040/public-downloads/csv-workbench-v0.4.0-macos-arm64.zip",
+      "matches_uploaded_asset": true,
+      "download_authenticated": false
+    },
+    {
+      "asset_id": 982710558,
+      "name": "csv-workbench-v0.4.0-macos-x64.zip",
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-macos-x64.zip",
+      "responses": [
+        {
+          "attempt": 1,
+          "offset": 0,
+          "requested_end": 8388607,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 0,
+            "end": 8388607,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 8388608,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 8388608,
+          "requested_end": 16777215,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 8388608,
+            "end": 16777215,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 16777216,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 16777216,
+          "requested_end": 25165823,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 16777216,
+            "end": 25165823,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 25165824,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 25165824,
+          "requested_end": 33554431,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 25165824,
+            "end": 33554431,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 33554432,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 33554432,
+          "requested_end": 41943039,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 33554432,
+            "end": 41943039,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 41943040,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 41943040,
+          "requested_end": 50331647,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 41943040,
+            "end": 50331647,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 50331648,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 50331648,
+          "requested_end": 58720255,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 50331648,
+            "end": 58720255,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 58720256,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 58720256,
+          "requested_end": 67108863,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 58720256,
+            "end": 67108863,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 67108864,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 67108864,
+          "requested_end": 75497471,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 67108864,
+            "end": 75497471,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 75497472,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 75497472,
+          "requested_end": 83886079,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 75497472,
+            "end": 83886079,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 83886080,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 83886080,
+          "requested_end": 92274687,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 83886080,
+            "end": 92274687,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 92274688,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 92274688,
+          "requested_end": 100663295,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 92274688,
+            "end": 100663295,
+            "total": 103269037
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 100663296,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 100663296,
+          "requested_end": 103269036,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 100663296,
+            "end": 103269036,
+            "total": 103269037
+          },
+          "content_length": 2605741,
+          "bytes_received": 2605741,
+          "next_offset": 103269037,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        }
+      ],
+      "bytes": 103269037,
+      "sha256": "0b3fd385c73b0aab0c258fab7519850c3ba9e5b9a9fbee67db1cb71b4072f646",
+      "path": "build/release-v040/public-downloads/csv-workbench-v0.4.0-macos-x64.zip",
+      "matches_uploaded_asset": true,
+      "download_authenticated": false
+    },
+    {
+      "asset_id": 982710561,
+      "name": "csv-workbench-v0.4.0-windows-x64.zip",
+      "url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-windows-x64.zip",
+      "responses": [
+        {
+          "attempt": 1,
+          "offset": 0,
+          "requested_end": 8388607,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 0,
+            "end": 8388607,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 8388608,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 8388608,
+          "requested_end": 16777215,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 8388608,
+            "end": 16777215,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 16777216,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 16777216,
+          "requested_end": 25165823,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 16777216,
+            "end": 25165823,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 25165824,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 25165824,
+          "requested_end": 33554431,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 25165824,
+            "end": 33554431,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 33554432,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 33554432,
+          "requested_end": 41943039,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 33554432,
+            "end": 41943039,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 41943040,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 41943040,
+          "requested_end": 50331647,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 41943040,
+            "end": 50331647,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 50331648,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 50331648,
+          "requested_end": 58720255,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 50331648,
+            "end": 58720255,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 58720256,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 58720256,
+          "requested_end": 67108863,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 58720256,
+            "end": 67108863,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 67108864,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 67108864,
+          "requested_end": 75497471,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 67108864,
+            "end": 75497471,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 75497472,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 75497472,
+          "requested_end": 83886079,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 75497472,
+            "end": 83886079,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 83886080,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 83886080,
+          "requested_end": 92274687,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 83886080,
+            "end": 92274687,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 92274688,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 92274688,
+          "requested_end": 100663295,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 92274688,
+            "end": 100663295,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 100663296,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 100663296,
+          "requested_end": 109051903,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 100663296,
+            "end": 109051903,
+            "total": 110552624
+          },
+          "content_length": 8388608,
+          "bytes_received": 8388608,
+          "next_offset": 109051904,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        },
+        {
+          "attempt": 1,
+          "offset": 109051904,
+          "requested_end": 110552623,
+          "accepted": true,
+          "http_status": 206,
+          "mode": "validated-206",
+          "content_range": {
+            "start": 109051904,
+            "end": 110552623,
+            "total": 110552624
+          },
+          "content_length": 1500720,
+          "bytes_received": 1500720,
+          "next_offset": 110552624,
+          "redirects": [
+            {
+              "status": 302,
+              "target_host": "release-assets.githubusercontent.com"
+            }
+          ]
+        }
+      ],
+      "bytes": 110552624,
+      "sha256": "45b977a38d73d09d159bb59efef977e353d70225367dd6918b3e535f660b7ecc",
+      "path": "build/release-v040/public-downloads/csv-workbench-v0.4.0-windows-x64.zip",
+      "matches_uploaded_asset": true,
+      "download_authenticated": false
+    }
+  ],
+  "application_execution": false,
+  "static_archive_inspection": "Separate required inspector; not performed by this downloader",
+  "pre_download_metadata": {
+    "checked_at_utc": "2027-01-01T08:37:30.497740+00:00",
+    "release": {
+      "id": 506278441,
+      "html_url": "https://github.com/wa-pis/csv-workbench/releases/tag/v0.4.0",
+      "tag_name": "v0.4.0",
+      "target_commitish": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2027-01-01T08:37:25Z"
+    },
+    "tag_resolved_commit": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+    "tag_objects": [
+      {
+        "type": "commit",
+        "sha": "041291bc22ba501d81d326e2c66866d2dd1b8930"
+      }
+    ],
+    "is_latest": true,
+    "assets": [
+      {
+        "id": 982710556,
+        "name": "csv-workbench-v0.4.0-linux-x64.tar.gz",
+        "state": "uploaded",
+        "size": 135571565,
+        "digest": "sha256:f61d219ae7152a427d880a0973362e3b68bb12c7aa660453bf2f07f5ff8d0171",
+        "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-linux-x64.tar.gz"
+      },
+      {
+        "id": 982710564,
+        "name": "csv-workbench-v0.4.0-macos-arm64.zip",
+        "state": "uploaded",
+        "size": 90647601,
+        "digest": "sha256:4e9173508861710943962656bd1c6d4cc00af76b3b06501d9e96646ba1b4e6db",
+        "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-macos-arm64.zip"
+      },
+      {
+        "id": 982710558,
+        "name": "csv-workbench-v0.4.0-macos-x64.zip",
+        "state": "uploaded",
+        "size": 103269037,
+        "digest": "sha256:0b3fd385c73b0aab0c258fab7519850c3ba9e5b9a9fbee67db1cb71b4072f646",
+        "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-macos-x64.zip"
+      },
+      {
+        "id": 982710561,
+        "name": "csv-workbench-v0.4.0-windows-x64.zip",
+        "state": "uploaded",
+        "size": 110552624,
+        "digest": "sha256:45b977a38d73d09d159bb59efef977e353d70225367dd6918b3e535f660b7ecc",
+        "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-windows-x64.zip"
+      },
+      {
+        "id": 982710562,
+        "name": "SHA256SUMS",
+        "state": "uploaded",
+        "size": 411,
+        "digest": "sha256:948e13145ece871561271fe775bcc5352a2b2bddf4b3a5347d5cbcff18a3b382",
+        "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/SHA256SUMS"
+      }
+    ]
+  },
+  "checksum_file_byte_equal_to_prepared": true,
+  "post_download_metadata": {
+    "checked_at_utc": "2027-01-01T08:38:44.685976+00:00",
+    "release": {
+      "id": 506278441,
+      "html_url": "https://github.com/wa-pis/csv-workbench/releases/tag/v0.4.0",
+      "tag_name": "v0.4.0",
+      "target_commitish": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+      "draft": false,
+      "prerelease": false,
+      "published_at": "2027-01-01T08:37:25Z"
+    },
+    "tag_resolved_commit": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+    "tag_objects": [
+      {
+        "type": "commit",
+        "sha": "041291bc22ba501d81d326e2c66866d2dd1b8930"
+      }
+    ],
+    "is_latest": true,
+    "assets": [
+      {
+        "id": 982710556,
+        "name": "csv-workbench-v0.4.0-linux-x64.tar.gz",
+        "state": "uploaded",
+        "size": 135571565,
+        "digest": "sha256:f61d219ae7152a427d880a0973362e3b68bb12c7aa660453bf2f07f5ff8d0171",
+        "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-linux-x64.tar.gz"
+      },
+      {
+        "id": 982710564,
+        "name": "csv-workbench-v0.4.0-macos-arm64.zip",
+        "state": "uploaded",
+        "size": 90647601,
+        "digest": "sha256:4e9173508861710943962656bd1c6d4cc00af76b3b06501d9e96646ba1b4e6db",
+        "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-macos-arm64.zip"
+      },
+      {
+        "id": 982710558,
+        "name": "csv-workbench-v0.4.0-macos-x64.zip",
+        "state": "uploaded",
+        "size": 103269037,
+        "digest": "sha256:0b3fd385c73b0aab0c258fab7519850c3ba9e5b9a9fbee67db1cb71b4072f646",
+        "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-macos-x64.zip"
+      },
+      {
+        "id": 982710561,
+        "name": "csv-workbench-v0.4.0-windows-x64.zip",
+        "state": "uploaded",
+        "size": 110552624,
+        "digest": "sha256:45b977a38d73d09d159bb59efef977e353d70225367dd6918b3e535f660b7ecc",
+        "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/csv-workbench-v0.4.0-windows-x64.zip"
+      },
+      {
+        "id": 982710562,
+        "name": "SHA256SUMS",
+        "state": "uploaded",
+        "size": 411,
+        "digest": "sha256:948e13145ece871561271fe775bcc5352a2b2bddf4b3a5347d5cbcff18a3b382",
+        "browser_download_url": "https://github.com/wa-pis/csv-workbench/releases/download/v0.4.0/SHA256SUMS"
+      }
+    ]
+  },
+  "post_download_metadata_rechecked": true,
+  "release": {
+    "id": 506278441,
+    "html_url": "https://github.com/wa-pis/csv-workbench/releases/tag/v0.4.0",
+    "tag_name": "v0.4.0",
+    "target_commitish": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2027-01-01T08:37:25Z"
+  },
+  "tag_resolved_commit": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+  "is_latest": true,
+  "verified_at_utc": "2027-01-01T08:38:44.685999+00:00",
+  "metadata_requests": [
+    {
+      "path": "/releases/506278441",
+      "attempt": 1,
+      "http_status": 200,
+      "bytes": 14225,
+      "sha256": "ae53ca042635514c7c77d792ba1b00eb6fe039f726e908adfc966bd05e346a17"
+    },
+    {
+      "path": "/releases/tags/v0.4.0",
+      "attempt": 1,
+      "http_status": 200,
+      "bytes": 14225,
+      "sha256": "ae53ca042635514c7c77d792ba1b00eb6fe039f726e908adfc966bd05e346a17"
+    },
+    {
+      "path": "/releases/latest",
+      "attempt": 1,
+      "http_status": 200,
+      "bytes": 14225,
+      "sha256": "ae53ca042635514c7c77d792ba1b00eb6fe039f726e908adfc966bd05e346a17"
+    },
+    {
+      "path": "/git/ref/tags/v0.4.0",
+      "attempt": 1,
+      "http_status": 200,
+      "bytes": 341,
+      "sha256": "6e0619ff37c0280455a157551470734d16cbc65bda0942224145cf9a7ec53653"
+    },
+    {
+      "path": "/releases/506278441/assets?per_page=100",
+      "attempt": 1,
+      "http_status": 200,
+      "bytes": 7347,
+      "sha256": "a52216d30853d477bcda55c8707c9dce891303f4a87d64bfa3d508d1a601c89d"
+    },
+    {
+      "path": "/releases/506278441",
+      "attempt": 1,
+      "http_status": 200,
+      "bytes": 14225,
+      "sha256": "ae53ca042635514c7c77d792ba1b00eb6fe039f726e908adfc966bd05e346a17"
+    },
+    {
+      "path": "/releases/tags/v0.4.0",
+      "attempt": 1,
+      "http_status": 200,
+      "bytes": 14225,
+      "sha256": "ae53ca042635514c7c77d792ba1b00eb6fe039f726e908adfc966bd05e346a17"
+    },
+    {
+      "path": "/releases/latest",
+      "attempt": 1,
+      "http_status": 200,
+      "bytes": 14225,
+      "sha256": "ae53ca042635514c7c77d792ba1b00eb6fe039f726e908adfc966bd05e346a17"
+    },
+    {
+      "path": "/git/ref/tags/v0.4.0",
+      "attempt": 1,
+      "http_status": 200,
+      "bytes": 341,
+      "sha256": "6e0619ff37c0280455a157551470734d16cbc65bda0942224145cf9a7ec53653"
+    },
+    {
+      "path": "/releases/506278441/assets?per_page=100",
+      "attempt": 1,
+      "http_status": 200,
+      "bytes": 7347,
+      "sha256": "a52216d30853d477bcda55c8707c9dce891303f4a87d64bfa3d508d1a601c89d"
+    }
+  ]
+}

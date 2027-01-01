@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "audited_at_utc": "2027-01-01T08:40:05.125505+00:00",
+  "scope": "Independent filesystem/provenance/response-log audit of completed actual anonymous downloads; no new network requests. Separate from synthetic offline cases and static package inspection.",
+  "source_commit": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+  "ci_run_id": 53112524478,
+  "release_id": 506278441,
+  "tag": "v0.4.0",
+  "published_at_utc": "2027-01-01T08:37:25Z",
+  "verified_at_utc": "2027-01-01T08:38:44.685999+00:00",
+  "verifier_sha256": "e24e535191dbf736cdd263012612c377f3bbc44be7f68826ed67641403c100f1",
+  "verifier_matches_candidate_and_before_after_audit_hashes": true,
+  "expected_manifest_sha256": "96b075d2425dc3e2b01d2bca93c7a3ff8ee2ea7dad2df45e273367fe2e495f1f",
+  "actual_public_report_sha256": "38f4cb66e9bd2b9838a476c2e6afb664796f6431fc1f3de414242c1874443127",
+  "original_provenance_sha256": "f0cbc3280128e6c55671b4f6bdc5ac4dea983d2a104a0a50733294d452ed7929",
+  "metadata_phases": [
+    {
+      "phase": "pre_download_metadata",
+      "checked_at_utc": "2027-01-01T08:37:30.497740+00:00",
+      "release_id": 506278441,
+      "exact_target_and_tag_verified": true,
+      "latest_stable": true,
+      "exact_five_assets": true
+    },
+    {
+      "phase": "post_download_metadata",
+      "checked_at_utc": "2027-01-01T08:38:44.685976+00:00",
+      "release_id": 506278441,
+      "exact_target_and_tag_verified": true,
+      "latest_stable": true,
+      "exact_five_assets": true
+    }
+  ],
+  "successful_metadata_requests": 10,
+  "rejected_metadata_attempts": 0,
+  "files": [
+    {
+      "name": "SHA256SUMS",
+      "asset_id": 982710562,
+      "path": "build/release-v040/public-downloads/SHA256SUMS",
+      "bytes": 411,
+      "sha256": "948e13145ece871561271fe775bcc5352a2b2bddf4b3a5347d5cbcff18a3b382",
+      "fresh_path_and_distinct_inode_from_prepared": true,
+      "full_hash_matches_original_prepared_and_expected": true,
+      "accepted_response_count": 1,
+      "rejected_attempt_count": 0,
+      "accepted_status_counts": {
+        "206": 1
+      },
+      "accepted_bytes": 411,
+      "contiguous_zero_to_full_size": true
+    },
+    {
+      "name": "csv-workbench-v0.4.0-linux-x64.tar.gz",
+      "asset_id": 982710556,
+      "path": "build/release-v040/public-downloads/csv-workbench-v0.4.0-linux-x64.tar.gz",
+      "bytes": 135571565,
+      "sha256": "f61d219ae7152a427d880a0973362e3b68bb12c7aa660453bf2f07f5ff8d0171",
+      "fresh_path_and_distinct_inode_from_prepared": true,
+      "full_hash_matches_original_prepared_and_expected": true,
+      "accepted_response_count": 17,
+      "rejected_attempt_count": 0,
+      "accepted_status_counts": {
+        "206": 17
+      },
+      "accepted_bytes": 135571565,
+      "contiguous_zero_to_full_size": true
+    },
+    {
+      "name": "csv-workbench-v0.4.0-macos-arm64.zip",
+      "asset_id": 982710564,
+      "path": "build/release-v040/public-downloads/csv-workbench-v0.4.0-macos-arm64.zip",
+      "bytes": 90647601,
+      "sha256": "4e9173508861710943962656bd1c6d4cc00af76b3b06501d9e96646ba1b4e6db",
+      "fresh_path_and_distinct_inode_from_prepared": true,
+      "full_hash_matches_original_prepared_and_expected": true,
+      "accepted_response_count": 11,
+      "rejected_attempt_count": 0,
+      "accepted_status_counts": {
+        "206": 11
+      },
+      "accepted_bytes": 90647601,
+      "contiguous_zero_to_full_size": true
+    },
+    {
+      "name": "csv-workbench-v0.4.0-macos-x64.zip",
+      "asset_id": 982710558,
+      "path": "build/release-v040/public-downloads/csv-workbench-v0.4.0-macos-x64.zip",
+      "bytes": 103269037,
+      "sha256": "0b3fd385c73b0aab0c258fab7519850c3ba9e5b9a9fbee67db1cb71b4072f646",
+      "fresh_path_and_distinct_inode_from_prepared": true,
+      "full_hash_matches_original_prepared_and_expected": true,
+      "accepted_response_count": 13,
+      "rejected_attempt_count": 0,
+      "accepted_status_counts": {
+        "206": 13
+      },
+      "accepted_bytes": 103269037,
+      "contiguous_zero_to_full_size": true
+    },
+    {
+      "name": "csv-workbench-v0.4.0-windows-x64.zip",
+      "asset_id": 982710561,
+      "path": "build/release-v040/public-downloads/csv-workbench-v0.4.0-windows-x64.zip",
+      "bytes": 110552624,
+      "sha256": "45b977a38d73d09d159bb59efef977e353d70225367dd6918b3e535f660b7ecc",
+      "fresh_path_and_distinct_inode_from_prepared": true,
+      "full_hash_matches_original_prepared_and_expected": true,
+      "accepted_response_count": 14,
+      "rejected_attempt_count": 0,
+      "accepted_status_counts": {
+        "206": 14
+      },
+      "accepted_bytes": 110552624,
+      "contiguous_zero_to_full_size": true
+    }
+  ],
+  "file_count": 5,
+  "actual_fresh_bytes": 440041238,
+  "accepted_response_count": 56,
+  "rejected_transfer_attempts": 0,
+  "all_accepted_responses_cover_every_byte_once": true,
+  "checksum_file_exactly_four_names_and_hashes": true,
+  "downloads_authenticated": false,
+  "application_execution": false,
+  "limits": [
+    "No duplicate network requests or independent packet capture: anonymity/HTTP metadata are audited against the frozen executed verifier and its actual response log.",
+    "Actual fresh file bytes and distinct filesystem identities were independently re-read, hashed and compared against originals, prepared bytes, expected identities and published sums.",
+    "This audit does not execute applications or inspect executable architecture/version; separate static inspection and CI evidence cover those boundaries."
+  ]
+}

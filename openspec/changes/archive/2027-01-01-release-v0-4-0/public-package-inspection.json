@@ -1,0 +1,740 @@
+{
+  "schema_version": 1,
+  "expected_version": "0.4.0",
+  "inspection_root": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j",
+  "provenance": {
+    "python": "3.12.13 (main, Jun 11 2026, 03:55:21) [Clang 22.1.3 ]",
+    "executable": "/Users/agrudin/dev/csv-workbench/.venv/bin/python",
+    "python_magic_hex": "cb0d0d0a",
+    "pyinstaller_version": "6.22.3",
+    "carchive_reader": {
+      "path": "/Users/agrudin/dev/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/archive/readers.py",
+      "bytes": 8413,
+      "sha256": "e5cf8a33bc68ed2c94d52da68780094b5c359f4c38cf35af004edc90016a3613"
+    },
+    "pyz_reader": {
+      "path": "/Users/agrudin/dev/csv-workbench/.venv/lib/python3.12/site-packages/PyInstaller/loader/pyimod01_archive.py",
+      "bytes": 5518,
+      "sha256": "38d2c8b801b6c2165d44bc40f47bc1e230110272003da67d4d4eaa59af4ff397"
+    },
+    "helper_before": {
+      "path": "/Users/agrudin/dev/csv-workbench/openspec/changes/release-v0-4-0/support/inspect_packages.py",
+      "bytes": 18463,
+      "sha256": "395df54cd1358f66ee032579c2da3499325713f5d3adbeb5d47db57d94dc9a9b"
+    },
+    "APIs": [
+      "CArchiveReader.toc/open_embedded_archive",
+      "ZlibArchiveReader.toc/extract(raw=True)",
+      "marshal.loads",
+      "dis.get_instructions(module code only)"
+    ],
+    "helper_after": {
+      "path": "/Users/agrudin/dev/csv-workbench/openspec/changes/release-v0-4-0/support/inspect_packages.py",
+      "bytes": 18463,
+      "sha256": "395df54cd1358f66ee032579c2da3499325713f5d3adbeb5d47db57d94dc9a9b"
+    }
+  },
+  "packages": [
+    {
+      "archive": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-windows-x64.zip",
+        "bytes": 110552624,
+        "sha256": "45b977a38d73d09d159bb59efef977e353d70225367dd6918b3e535f660b7ecc"
+      },
+      "archive_after": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-windows-x64.zip",
+        "bytes": 110552624,
+        "sha256": "45b977a38d73d09d159bb59efef977e353d70225367dd6918b3e535f660b7ecc"
+      },
+      "archive_unchanged": true,
+      "extraction": {
+        "members": 227,
+        "method": {
+          "command": [
+            "ditto",
+            "-x",
+            "-k",
+            "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-windows-x64.zip",
+            "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-1"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "directory": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-1",
+        "retained": true
+      },
+      "executable": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-1/csv-workbench/csv-workbench.exe",
+        "bytes": 4732643,
+        "sha256": "6edce5af5426b07753a045051006755a0601d897fd6101569d92e82cf096eba3"
+      },
+      "header": {
+        "format": "PE32+",
+        "architectures": [
+          "x86_64"
+        ],
+        "machine": 34404,
+        "optional_header_magic": 523
+      },
+      "executable_mode": "0o777",
+      "embedded_python": {
+        "carchive_entry_count": 12,
+        "pyz_entry": "PYZ.pyz",
+        "pyz_module_count": 504,
+        "pyz_header_hex": "50595a00cb0d0d0a0041b666",
+        "python_magic_equal": true,
+        "modules": {
+          "csv_workbench": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "0.4.0",
+            "marshaled_code_bytes": 132,
+            "marshaled_code_sha256": "1a76f0333cfdd56a1e27bd69b8cbcb68c5d8cb9a23ab4444da2eae54189478a5",
+            "code_filename": "csv_workbench\\__init__.py"
+          },
+          "PySide6": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "6.12.0",
+            "marshaled_code_bytes": 6513,
+            "marshaled_code_sha256": "75e394d0ed0f0f0bcf468e401d3725e744cf7f286e0f5cc1493be0cfc434d696",
+            "code_filename": "PySide6\\__init__.py"
+          },
+          "shiboken6": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "6.12.0",
+            "marshaled_code_bytes": 631,
+            "marshaled_code_sha256": "17aaaa2f54c4bc22b927f5a54d1f04154b6664bc40d8c78d1815a2498f2b754b",
+            "code_filename": "shiboken6\\__init__.py"
+          },
+          "polars._plr": {
+            "status": "literal found",
+            "attribute": "PKG_VERSION",
+            "version": "1.44.2",
+            "marshaled_code_bytes": 3493,
+            "marshaled_code_sha256": "f30cfa48af5ac2b0fa43f66ede2d49812bd58d068dbe5983e84638385520a77d",
+            "code_filename": "polars\\_plr.py"
+          },
+          "duckdb": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 6283,
+            "marshaled_code_sha256": "195904551bebd333bf29d42a9bab00142aaa6c1cff13d80fedf1149f8e0561c6",
+            "code_filename": "duckdb\\__init__.py"
+          },
+          "re2": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 29204,
+            "marshaled_code_sha256": "2d571e44241f4ef587d06093f0308fffc3a4d29a0fe791587e7858b3bead215f",
+            "code_filename": "re2\\__init__.py"
+          },
+          "charset_normalizer": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 1685,
+            "marshaled_code_sha256": "aec4aaed542d7e05de49d02a7d96fcdd4f32560e3b45eacd08e92f4f2d972dbb",
+            "code_filename": "charset_normalizer\\__init__.py"
+          }
+        },
+        "method": "CArchive/PYZ raw extraction, marshal.loads and module-top dis literal assignment; bundled code never imported/evaluated/executed"
+      },
+      "bundled_distribution_metadata": [
+        {
+          "name": "duckdb",
+          "version": "1.5.6",
+          "file": {
+            "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-1/csv-workbench/_internal/duckdb-1.5.6.dist-info/METADATA",
+            "bytes": 4245,
+            "sha256": "7ca8c6be6ceda35157b2087d4d577b4ca3a6b757e8b27463f0c827c2447d372b"
+          }
+        }
+      ],
+      "dependency_versions": {
+        "PySide6": {
+          "version": "6.12.0",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "shiboken6": {
+          "version": "6.12.0",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "polars._plr": {
+          "version": "1.44.2",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "duckdb": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "re2": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "charset_normalizer": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "distribution:duckdb": {
+          "version": "1.5.6",
+          "evidence": "bundled dist-info/METADATA",
+          "sha256": "7ca8c6be6ceda35157b2087d4d577b4ca3a6b757e8b27463f0c827c2447d372b"
+        }
+      },
+      "macos": null,
+      "accepted": true
+    },
+    {
+      "archive": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-linux-x64.tar.gz",
+        "bytes": 135571565,
+        "sha256": "f61d219ae7152a427d880a0973362e3b68bb12c7aa660453bf2f07f5ff8d0171"
+      },
+      "archive_after": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-linux-x64.tar.gz",
+        "bytes": 135571565,
+        "sha256": "f61d219ae7152a427d880a0973362e3b68bb12c7aa660453bf2f07f5ff8d0171"
+      },
+      "archive_unchanged": true,
+      "extraction": {
+        "members": 346,
+        "method": "validated tarfile files/directories/links, original modes preserved",
+        "directory": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-2",
+        "retained": true
+      },
+      "executable": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-2/csv-workbench/csv-workbench",
+        "bytes": 4455040,
+        "sha256": "8c8081b33bc67850decf5219655a046ba8b47d2bcbbc083e9998f52a8cdd713c"
+      },
+      "header": {
+        "format": "ELF64",
+        "architectures": [
+          "x86_64"
+        ],
+        "machine": 62
+      },
+      "executable_mode": "0o755",
+      "embedded_python": {
+        "carchive_entry_count": 11,
+        "pyz_entry": "PYZ.pyz",
+        "pyz_module_count": 501,
+        "pyz_header_hex": "50595a00cb0d0d0a004206a1",
+        "python_magic_equal": true,
+        "modules": {
+          "csv_workbench": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "0.4.0",
+            "marshaled_code_bytes": 132,
+            "marshaled_code_sha256": "cc644ef41ddb02c6a94200676667c92d8a092318c7b6188cf83aa17b1915b271",
+            "code_filename": "csv_workbench/__init__.py"
+          },
+          "PySide6": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "6.12.0",
+            "marshaled_code_bytes": 6516,
+            "marshaled_code_sha256": "7246817e680e53ebb005471db6e5188bdfec8195ef94fa4a13ea507dfdf074eb",
+            "code_filename": "PySide6/__init__.py"
+          },
+          "shiboken6": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "6.12.0",
+            "marshaled_code_bytes": 631,
+            "marshaled_code_sha256": "3b88991ff92e1995ae3ceb9b85884ef8514f23641e6fe62718fbef50e98bef8c",
+            "code_filename": "shiboken6/__init__.py"
+          },
+          "polars._plr": {
+            "status": "literal found",
+            "attribute": "PKG_VERSION",
+            "version": "1.44.2",
+            "marshaled_code_bytes": 3498,
+            "marshaled_code_sha256": "3c538020b14552500b1476cfea966865f9e4cc931b927e3fdb53216b420c6c8a",
+            "code_filename": "polars/_plr.py"
+          },
+          "duckdb": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 6283,
+            "marshaled_code_sha256": "7ed0ec6d2aba44bf13fc3363d9ccbda863088dcbbda5273756ac6d6276e56b5f",
+            "code_filename": "duckdb/__init__.py"
+          },
+          "re2": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 28613,
+            "marshaled_code_sha256": "6329098bbdc0009e70ad0066f3b9d74aa1729086ee7410666fff94da4a1a39ac",
+            "code_filename": "re2/__init__.py"
+          },
+          "charset_normalizer": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 1685,
+            "marshaled_code_sha256": "0509b055674d88e4e2af27a71dae3ab7417b071573960d3e074225f33b17ade5",
+            "code_filename": "charset_normalizer/__init__.py"
+          }
+        },
+        "method": "CArchive/PYZ raw extraction, marshal.loads and module-top dis literal assignment; bundled code never imported/evaluated/executed"
+      },
+      "bundled_distribution_metadata": [
+        {
+          "name": "duckdb",
+          "version": "1.5.6",
+          "file": {
+            "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-2/csv-workbench/_internal/duckdb-1.5.6.dist-info/METADATA",
+            "bytes": 4245,
+            "sha256": "7ca8c6be6ceda35157b2087d4d577b4ca3a6b757e8b27463f0c827c2447d372b"
+          }
+        }
+      ],
+      "dependency_versions": {
+        "PySide6": {
+          "version": "6.12.0",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "shiboken6": {
+          "version": "6.12.0",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "polars._plr": {
+          "version": "1.44.2",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "duckdb": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "re2": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "charset_normalizer": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "distribution:duckdb": {
+          "version": "1.5.6",
+          "evidence": "bundled dist-info/METADATA",
+          "sha256": "7ca8c6be6ceda35157b2087d4d577b4ca3a6b757e8b27463f0c827c2447d372b"
+        }
+      },
+      "macos": null,
+      "accepted": true
+    },
+    {
+      "archive": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-macos-x64.zip",
+        "bytes": 103269037,
+        "sha256": "0b3fd385c73b0aab0c258fab7519850c3ba9e5b9a9fbee67db1cb71b4072f646"
+      },
+      "archive_after": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-macos-x64.zip",
+        "bytes": 103269037,
+        "sha256": "0b3fd385c73b0aab0c258fab7519850c3ba9e5b9a9fbee67db1cb71b4072f646"
+      },
+      "archive_unchanged": true,
+      "extraction": {
+        "members": 358,
+        "method": {
+          "command": [
+            "ditto",
+            "-x",
+            "-k",
+            "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-macos-x64.zip",
+            "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-3"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "directory": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-3",
+        "retained": true
+      },
+      "executable": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-3/csv-workbench.app/Contents/MacOS/csv-workbench",
+        "bytes": 4527600,
+        "sha256": "6cba9dfa4c86421bb11969a5af322674bfa25fda749f6200eac039f3b93c1400"
+      },
+      "header": {
+        "format": "Mach-O64",
+        "architectures": [
+          "x86_64"
+        ],
+        "cpu_type": 16777223
+      },
+      "executable_mode": "0o755",
+      "embedded_python": {
+        "carchive_entry_count": 11,
+        "pyz_entry": "PYZ.pyz",
+        "pyz_module_count": 507,
+        "pyz_header_hex": "50595a00cb0d0d0a00426890",
+        "python_magic_equal": true,
+        "modules": {
+          "csv_workbench": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "0.4.0",
+            "marshaled_code_bytes": 132,
+            "marshaled_code_sha256": "9a9d51fe62d8ccc7492a8156cd0b0d3bbc27c9f1feec5c9d88892a793cf9e742",
+            "code_filename": "csv_workbench/__init__.py"
+          },
+          "PySide6": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "6.12.1",
+            "marshaled_code_bytes": 6498,
+            "marshaled_code_sha256": "6d0fbb7268236c01fd9fb05e2fcf64a1daa79651382ccc084731f2e2a9a23a72",
+            "code_filename": "PySide6/__init__.py"
+          },
+          "shiboken6": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "6.12.1",
+            "marshaled_code_bytes": 631,
+            "marshaled_code_sha256": "47a2700e46a7665aefa4d63fc78451924d1a9de61418df1f90d1acf91036826f",
+            "code_filename": "shiboken6/__init__.py"
+          },
+          "polars._plr": {
+            "status": "literal found",
+            "attribute": "PKG_VERSION",
+            "version": "1.44.2",
+            "marshaled_code_bytes": 3493,
+            "marshaled_code_sha256": "be322cf564d97ea6123b3ea4364654a02e16657179c418930e723bacad65c42c",
+            "code_filename": "polars/_plr.py"
+          },
+          "duckdb": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 6283,
+            "marshaled_code_sha256": "939d5d14c4a74236ea97c33a175e2b18e93c353195c2a492048c622b4cb0dcfd",
+            "code_filename": "duckdb/__init__.py"
+          },
+          "re2": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 28572,
+            "marshaled_code_sha256": "7c90e7b273a4b8f6aa087484c0b662617efca0226894e16cec80558d357456c7",
+            "code_filename": "re2/__init__.py"
+          },
+          "charset_normalizer": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 1685,
+            "marshaled_code_sha256": "bdd5075dbc0205900e641305e45cf3420037aaa0697d13e3a36b168cde425bcc",
+            "code_filename": "charset_normalizer/__init__.py"
+          }
+        },
+        "method": "CArchive/PYZ raw extraction, marshal.loads and module-top dis literal assignment; bundled code never imported/evaluated/executed"
+      },
+      "bundled_distribution_metadata": [
+        {
+          "name": "duckdb",
+          "version": "1.5.6",
+          "file": {
+            "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-3/csv-workbench.app/Contents/Resources/duckdb-1.5.6.dist-info/METADATA",
+            "bytes": 4245,
+            "sha256": "7ca8c6be6ceda35157b2087d4d577b4ca3a6b757e8b27463f0c827c2447d372b"
+          }
+        },
+        {
+          "name": "duckdb",
+          "version": "1.5.6",
+          "file": {
+            "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-3/csv-workbench.app/Contents/Resources/duckdb-1.5.6.dist-info/METADATA",
+            "bytes": 4245,
+            "sha256": "7ca8c6be6ceda35157b2087d4d577b4ca3a6b757e8b27463f0c827c2447d372b"
+          }
+        }
+      ],
+      "dependency_versions": {
+        "PySide6": {
+          "version": "6.12.1",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "shiboken6": {
+          "version": "6.12.1",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "polars._plr": {
+          "version": "1.44.2",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "duckdb": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "re2": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "charset_normalizer": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "distribution:duckdb": {
+          "version": "1.5.6",
+          "evidence": "bundled dist-info/METADATA",
+          "sha256": "7ca8c6be6ceda35157b2087d4d577b4ca3a6b757e8b27463f0c827c2447d372b"
+        }
+      },
+      "macos": {
+        "bundle": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-3/csv-workbench.app",
+        "plist": {
+          "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-3/csv-workbench.app/Contents/Info.plist",
+          "bytes": 780,
+          "sha256": "179791a04c541adf3e59bd0dc1d9acddc8e4c5708c7fc739bf7da3713ffd9808"
+        },
+        "versions": {
+          "CFBundleShortVersionString": "0.4.0",
+          "CFBundleVersion": "0.4.0"
+        },
+        "signature": {
+          "command": [
+            "codesign",
+            "--verify",
+            "--deep",
+            "--strict",
+            "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-3/csv-workbench.app"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "accepted": true
+    },
+    {
+      "archive": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-macos-arm64.zip",
+        "bytes": 90647601,
+        "sha256": "4e9173508861710943962656bd1c6d4cc00af76b3b06501d9e96646ba1b4e6db"
+      },
+      "archive_after": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-macos-arm64.zip",
+        "bytes": 90647601,
+        "sha256": "4e9173508861710943962656bd1c6d4cc00af76b3b06501d9e96646ba1b4e6db"
+      },
+      "archive_unchanged": true,
+      "extraction": {
+        "members": 358,
+        "method": {
+          "command": [
+            "ditto",
+            "-x",
+            "-k",
+            "/Users/agrudin/dev/csv-workbench/build/release-v040/public-downloads/csv-workbench-v0.4.0-macos-arm64.zip",
+            "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-4"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "directory": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-4",
+        "retained": true
+      },
+      "executable": {
+        "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-4/csv-workbench.app/Contents/MacOS/csv-workbench",
+        "bytes": 4542336,
+        "sha256": "e2e495c1d9f56261d8edf14b911108de960540ff01b6de977d033cef7dcd3b8b"
+      },
+      "header": {
+        "format": "Mach-O64",
+        "architectures": [
+          "arm64"
+        ],
+        "cpu_type": 16777228
+      },
+      "executable_mode": "0o755",
+      "embedded_python": {
+        "carchive_entry_count": 11,
+        "pyz_entry": "PYZ.pyz",
+        "pyz_module_count": 507,
+        "pyz_header_hex": "50595a00cb0d0d0a00426843",
+        "python_magic_equal": true,
+        "modules": {
+          "csv_workbench": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "0.4.0",
+            "marshaled_code_bytes": 132,
+            "marshaled_code_sha256": "9a9d51fe62d8ccc7492a8156cd0b0d3bbc27c9f1feec5c9d88892a793cf9e742",
+            "code_filename": "csv_workbench/__init__.py"
+          },
+          "PySide6": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "6.12.1",
+            "marshaled_code_bytes": 6498,
+            "marshaled_code_sha256": "6d0fbb7268236c01fd9fb05e2fcf64a1daa79651382ccc084731f2e2a9a23a72",
+            "code_filename": "PySide6/__init__.py"
+          },
+          "shiboken6": {
+            "status": "literal found",
+            "attribute": "__version__",
+            "version": "6.12.1",
+            "marshaled_code_bytes": 631,
+            "marshaled_code_sha256": "47a2700e46a7665aefa4d63fc78451924d1a9de61418df1f90d1acf91036826f",
+            "code_filename": "shiboken6/__init__.py"
+          },
+          "polars._plr": {
+            "status": "literal found",
+            "attribute": "PKG_VERSION",
+            "version": "1.44.2",
+            "marshaled_code_bytes": 3493,
+            "marshaled_code_sha256": "be322cf564d97ea6123b3ea4364654a02e16657179c418930e723bacad65c42c",
+            "code_filename": "polars/_plr.py"
+          },
+          "duckdb": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 6283,
+            "marshaled_code_sha256": "939d5d14c4a74236ea97c33a175e2b18e93c353195c2a492048c622b4cb0dcfd",
+            "code_filename": "duckdb/__init__.py"
+          },
+          "re2": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 28572,
+            "marshaled_code_sha256": "7c90e7b273a4b8f6aa087484c0b662617efca0226894e16cec80558d357456c7",
+            "code_filename": "re2/__init__.py"
+          },
+          "charset_normalizer": {
+            "status": "code present; no direct static version assignment",
+            "attribute": "__version__",
+            "version": null,
+            "marshaled_code_bytes": 1685,
+            "marshaled_code_sha256": "bdd5075dbc0205900e641305e45cf3420037aaa0697d13e3a36b168cde425bcc",
+            "code_filename": "charset_normalizer/__init__.py"
+          }
+        },
+        "method": "CArchive/PYZ raw extraction, marshal.loads and module-top dis literal assignment; bundled code never imported/evaluated/executed"
+      },
+      "bundled_distribution_metadata": [
+        {
+          "name": "duckdb",
+          "version": "1.5.6",
+          "file": {
+            "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-4/csv-workbench.app/Contents/Resources/duckdb-1.5.6.dist-info/METADATA",
+            "bytes": 4245,
+            "sha256": "7ca8c6be6ceda35157b2087d4d577b4ca3a6b757e8b27463f0c827c2447d372b"
+          }
+        },
+        {
+          "name": "duckdb",
+          "version": "1.5.6",
+          "file": {
+            "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-4/csv-workbench.app/Contents/Resources/duckdb-1.5.6.dist-info/METADATA",
+            "bytes": 4245,
+            "sha256": "7ca8c6be6ceda35157b2087d4d577b4ca3a6b757e8b27463f0c827c2447d372b"
+          }
+        }
+      ],
+      "dependency_versions": {
+        "PySide6": {
+          "version": "6.12.1",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "shiboken6": {
+          "version": "6.12.1",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "polars._plr": {
+          "version": "1.44.2",
+          "evidence": "PYZ module literal",
+          "status": "literal found"
+        },
+        "duckdb": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "re2": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "charset_normalizer": {
+          "version": null,
+          "evidence": "PYZ module literal",
+          "status": "code present; no direct static version assignment"
+        },
+        "distribution:duckdb": {
+          "version": "1.5.6",
+          "evidence": "bundled dist-info/METADATA",
+          "sha256": "7ca8c6be6ceda35157b2087d4d577b4ca3a6b757e8b27463f0c827c2447d372b"
+        }
+      },
+      "macos": {
+        "bundle": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-4/csv-workbench.app",
+        "plist": {
+          "path": "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-4/csv-workbench.app/Contents/Info.plist",
+          "bytes": 780,
+          "sha256": "179791a04c541adf3e59bd0dc1d9acddc8e4c5708c7fc739bf7da3713ffd9808"
+        },
+        "versions": {
+          "CFBundleShortVersionString": "0.4.0",
+          "CFBundleVersion": "0.4.0"
+        },
+        "signature": {
+          "command": [
+            "codesign",
+            "--verify",
+            "--deep",
+            "--strict",
+            "/Users/agrudin/dev/csv-workbench/build/release-v040/static-package-inspection-otg_3v5j/package-4/csv-workbench.app"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "accepted": true
+    }
+  ],
+  "scope": "Static archive/header/PYZ/plist/signature inspection only; no bundled code launched/imported/evaluated/executed.",
+  "limitations": [
+    "Signature integrity is not Developer ID, notarization, Gatekeeper or native launch acceptance.",
+    "Dependency literals/distribution metadata establish Python package versions; native DuckDB/Polars engine versions are not independently proved.",
+    "Missing dependency version metadata is unavailable, never inferred from filenames or arbitrary strings.",
+    "Extracted evidence is retained; this helper deletes no files."
+  ],
+  "complete_matrix_required": true,
+  "complete_matrix_accepted": true,
+  "accepted": true,
+  "helper_unchanged": true
+}

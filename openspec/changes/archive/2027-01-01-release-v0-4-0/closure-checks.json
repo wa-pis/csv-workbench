@@ -1,0 +1,15 @@
+{
+  "local_markdown_targets_checked": 235,
+  "broken_targets": [],
+  "runtime_tests_build_dependency_controls_identical_to": "041291bc22ba501d81d326e2c66866d2dd1b8930",
+  "main_spec_added_requirements": 3,
+  "public_release": "https://github.com/wa-pis/csv-workbench/releases/tag/v0.4.0",
+  "automation_started": false,
+  "closure_push": "Required final action; verified separately after commit/push.",
+  "strict_openspec_after_archive": {
+    "passed": 2,
+    "failed": 0
+  },
+  "ruff": "src tests scripts passed",
+  "whitespace": "git diff --check passed"
+}
