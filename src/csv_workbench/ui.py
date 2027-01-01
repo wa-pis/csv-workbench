@@ -101,6 +101,7 @@ from csv_workbench.core import (
     save_csv,
     selection_sql,
 )
+from csv_workbench.derive_ui import DeriveDialog
 from csv_workbench.desktop_actions import ActionPalette, DesktopCommand, collect_menu_commands
 from csv_workbench.display_formats import (
     MAX_LAYOUT_CHARS,
@@ -685,6 +686,7 @@ class MainWindow(QMainWindow):
         self.range_request = None
         self.paste_dialog = None
         self.transform_dialog = None
+        self.derive_dialog = None
         self.pending_paste = None
         self.review_job = None
         self.review_request = None
@@ -807,6 +809,8 @@ class MainWindow(QMainWindow):
         self.paste_action.setShortcut(QKeySequence.StandardKey.Paste)
         self.transform_action = edit_menu.addAction('Transform Cell Values…', self.transform_values)
         self.transform_action.setEnabled(False)
+        self.derive_action = edit_menu.addAction('Derive Columns…', self.derive_columns)
+        self.derive_action.setEnabled(False)
         self.clear_action = edit_menu.addAction("Clear cells", self.clear_cells)
         self.clear_action.setShortcut(QKeySequence.StandardKey.Delete)
         self.null_action = edit_menu.addAction('Set NULL', self.clear_cells)
@@ -1249,6 +1253,7 @@ class MainWindow(QMainWindow):
         profile = None
         chart = None
         transform = None
+        derive = None
         display = None
         display_context = None
         sort_types = {}
@@ -1260,6 +1265,8 @@ class MainWindow(QMainWindow):
             chart.setEnabled(self.chart_action.isEnabled())
             transform = menu.addAction('Transform Cell Values…')
             transform.setEnabled(self.transform_action.isEnabled())
+            derive = menu.addAction('Derive Columns…')
+            derive.setEnabled(self.derive_action.isEnabled())
             display = menu.addAction('Column Display Format…')
             display.setEnabled(self.display_formats_action.isEnabled())
             display_context = self.schema_context()
@@ -1294,6 +1301,8 @@ class MainWindow(QMainWindow):
             self.show_csv_chart(name)
         elif transform is not None and action == transform:
             self.transform_values(name)
+        elif derive is not None and action == derive:
+            self.derive_columns(name)
         elif display is not None and action == display:
             try:
                 if self.schema_context_valid(display_context, active=True):
@@ -1378,11 +1387,13 @@ class MainWindow(QMainWindow):
         index = self.source_headers.index(column) if column is not None else None
         self.start_schema_view(operation=operation, column=index, name=name)
 
-    def start_schema_view(self, *, operation=None, column=None, name=None, history_target=None):
+    def start_schema_view(self, *, operation=None, column=None, name=None, history_target=None,
+                          derived_batch=None):
         context = self.schema_context()
         path, revision, selection, edits, headers = context
         fmt, snapshot = self.csv_format, self.source_snapshot
         base = Path(snapshot.name) / "source.csv" if snapshot else path
+        source_lease = [snapshot]
         target_batch = self.history[min(history_target, self.history_pos)] if history_target is not None else None
         undo = history_target is not None and history_target < self.history_pos
 
@@ -1390,7 +1401,19 @@ class MainWindow(QMainWindow):
             cancel.check()
             if file_revision(path) != revision:
                 raise ValueError("The source CSV changed; the column operation was not applied.")
-            if target_batch is None:
+            if derived_batch is not None:
+                batch = derived_batch
+                if not batch.matches_before(edits):
+                    raise ValueError('The document changed. Prepare derived columns again.')
+                after = batch.after
+                next_selection = selection
+                for end in range(len(headers) + 1, len(after.schema.headers) + 1):
+                    next_selection = schema_selection(next_selection, 'add',
+                                                      after.schema.headers[:end - 1],
+                                                      after.schema.headers[:end])
+                batch.before_selection, batch.after_selection = selection, next_selection
+                history = ('edit', batch)
+            elif target_batch is None:
                 batch = edits.schema_change(operation, headers=edits.schema.base_headers if edits.schema else headers,
                                             column=column, name=name, cancel=cancel)
                 after = batch.after
@@ -1417,22 +1440,41 @@ class MainWindow(QMainWindow):
             except BaseException:
                 if result is not None:
                     result.scratch.cleanup()
-                if target_batch is None:
+                if derived_batch is not None:
+                    derived_batch.close()
+                elif target_batch is None:
                     after.discard_unpublished(edits)
                 raise
 
         self.column_profile.invalidate('Column schema changed. Refresh after the operation.')
         self.csv_chart.invalidate('Column schema changed. Refresh the chart after the operation.')
-        self.clear_virtual_range()
+        if derived_batch is None:
+            self.clear_virtual_range()
         self.invalidate_aggregate()
         self.invalidate_validation()
         self.reset_find()
         self.cancel_completion()
         self.keyboard_target = None
         self.schema_request = context
+        # A derivation still owns only a candidate: no live edit needs rollback
+        # until apply_schema_view stages its successful first page below.
         self.refreshing_edit = False
         self.view_request = path, selection, False, None, True, fmt
-        self.view_job = self.submit(prepare)
+        def prepare_with_lease(*, cancel):
+            try:
+                return prepare(cancel=cancel)
+            finally:
+                source_lease.clear()
+
+        self.view_job = self.submit(prepare_with_lease)
+        self.view_job[1].add_done_callback(lambda _future, lease=source_lease: lease.clear())
+        if derived_batch is not None:
+            # A queued job may never enter prepare(). Keep ownership explicit
+            # even when Cancel or closing the document cancels its Future.
+            def discard_failed(future):
+                if future.cancelled() or future.exception() is not None:
+                    derived_batch.close()
+            self.view_job[1].add_done_callback(discard_failed)
         self.poll.start()
         self.update_status()
 
@@ -1444,11 +1486,22 @@ class MainWindow(QMainWindow):
         except BaseException:
             self.queue_schema_cleanup(outcome)
             raise
-        self.model.edits = after.copy()
-        self.source_headers = list(headers)
-        self.pending_history = history
-        self.view_request = self.path, selection, False, None, True, self.csv_format
-        self.apply_view(revision, page, result, headers)
+        staged = history[0] == 'edit' and hasattr(history[1], 'remap')
+        try:
+            if staged:
+                self.stage_snapshot_batch(history[1], self.next_row_id)
+                self.clear_virtual_range()
+            self.model.edits = after.copy()
+            self.source_headers = list(headers)
+            self.pending_history = history
+            self.view_request = self.path, selection, False, None, True, self.csv_format
+            self.apply_view(revision, page, result, headers)
+        except BaseException:
+            if staged:
+                if self.pending_paste is not None:
+                    self.rollback_edit()
+                self.queue_schema_cleanup(outcome)
+            raise
         if self.model.rowCount():
             self.table.setCurrentIndex(self.model.index(0, 0))
         self.focus_layout_table()
@@ -1459,7 +1512,10 @@ class MainWindow(QMainWindow):
             outcome[2].scratch.cleanup()
         operation, batch = outcome[6]
         if operation == "edit":
-            outcome[4].discard_unpublished(batch.before)
+            if hasattr(batch, 'close'):
+                batch.close()
+            else:
+                outcome[4].discard_unpublished(batch.before)
 
     def queue_schema_cleanup(self, outcome):
         self.schema_cleanup_jobs.append(self.executor.submit(self.discard_schema_outcome, outcome))
@@ -2075,6 +2131,8 @@ class MainWindow(QMainWindow):
         self.csv_chart.stop()
         if self.transform_dialog is not None:
             self.transform_dialog.stop()
+        if self.derive_dialog is not None:
+            self.derive_dialog.stop()
         if self.column_values_dialog is not None:
             self.column_values_dialog.cancel_search()
         self.keyboard_target = None
@@ -2999,7 +3057,7 @@ class MainWindow(QMainWindow):
 
     def transform_values(self, column=None):
         if (not self.transform_action.isEnabled() or self.transform_dialog is not None
-                or self.paste_dialog is not None):
+                or self.paste_dialog is not None or self.derive_dialog is not None):
             return
         if not isinstance(column, str):
             current = self.table.currentIndex()
@@ -3034,6 +3092,43 @@ class MainWindow(QMainWindow):
             dialog.deleteLater()
             if self.transform_dialog is dialog:
                 self.transform_dialog = None
+            self.update_status()
+
+    def derive_columns(self, column=None):
+        if (not self.derive_action.isEnabled() or self.derive_dialog is not None
+                or self.transform_dialog is not None or self.paste_dialog is not None):
+            return
+        if not isinstance(column, str):
+            current = self.table.currentIndex()
+            column = (self.model.headers[current.column()] if current.isValid()
+                      else self.source_headers[0])
+        try:
+            dialog = DeriveDialog(self, column)
+            self.derive_dialog = dialog
+            dialog.finished.connect(lambda result: self.finish_derive_dialog(dialog, result))
+            dialog.show()
+            self.update_status()
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, 'Derive Columns', str(exc))
+
+    def finish_derive_dialog(self, dialog, result):
+        handed_off = False
+        try:
+            if result == QDialog.DialogCode.Accepted and dialog.accepted_result is not None:
+                dialog.unchanged()
+                if not self.can_edit_columns():
+                    raise ValueError('The CSV is busy. Prepare derived columns when it is ready.')
+                self.start_schema_view(derived_batch=dialog.accepted_result)
+                handed_off = True
+        except (OSError, ValueError, RuntimeError) as exc:
+            QMessageBox.warning(self, 'Derived columns not applied', str(exc))
+        finally:
+            if not handed_off and hasattr(dialog.accepted_result, 'close'):
+                dialog.accepted_result.close()
+            dialog.shutdown_document()
+            dialog.deleteLater()
+            if self.derive_dialog is dialog:
+                self.derive_dialog = None
             self.update_status()
 
     def clear_cells(self):
@@ -3717,10 +3812,32 @@ class MainWindow(QMainWindow):
             self.saved_edits = state['saved']
             self.history[:] = state['history']
             self.history_pos, self.clean_pos, self.next_row_id = state['positions']
+            self.selection = state['selection']
+            self.source_headers = state['source_headers']
+            self.model.source_columns = self.source_headers
+            self.model.column_types = dict(state['column_types'])
+            self.model.display_formats = dict(state['display_formats'])
+            self.model.filtered_columns = state['filtered_columns']
             if self.result is not state['result'] and self.result is not None:
                 self.result.scratch.cleanup()
             self.result, self.has_more, self.identified = state['result'], state['more'], state['identified']
-            self.model.replace(state['headers'], state['rows'], state['offset'], state['row_ids'])
+            was_adjusting, self.adjusting = self.adjusting, True
+            try:
+                self.model.replace(state['headers'], state['rows'], state['offset'], state['row_ids'])
+                self.model.virtual_range = state['virtual_range']
+                self.search_controls.set_columns(state['headers'])
+                self.table.set_pins(self.selection.pinned_columns)
+                restored_selection = QItemSelection()
+                for top, left, bottom, right in state['selected']:
+                    restored_selection.select(self.model.index(top, left), self.model.index(bottom, right))
+                self.table.selectionModel().select(restored_selection, QItemSelectionModel.SelectionFlag.ClearAndSelect)
+                row, column = state['current']
+                self.table.selectionModel().setCurrentIndex(self.model.index(row, column),
+                                                           QItemSelectionModel.SelectionFlag.NoUpdate)
+                self.table.verticalScrollBar().setValue(state['scroll'][0])
+                self.table.horizontalScrollBar().setValue(state['scroll'][1])
+            finally:
+                self.adjusting = was_adjusting
             if hasattr(state.get('batch'), 'close'):
                 state['batch'].close()
             self.checkpoint_recovery()
@@ -4112,6 +4229,19 @@ class MainWindow(QMainWindow):
     def apply_paste(self, batch, next_row_id):
         if not self.model.editable or not len(batch):
             return
+        try:
+            self.stage_snapshot_batch(batch, next_row_id)
+            self.apply_replacement(batch)
+            if self.view_job is None:
+                self.finish_paste()
+        except BaseException:
+            if self.pending_paste is not None:
+                self.rollback_edit()
+            raise
+
+    def stage_snapshot_batch(self, batch, next_row_id):
+        """Keep the old accepted document alive until its replacement page succeeds."""
+        current = self.table.currentIndex()
         self.pending_paste = {
             'batch': batch,
             'next': next_row_id, 'edits': self.model.edits.copy(), 'history': self.history.copy(),
@@ -4121,6 +4251,15 @@ class MainWindow(QMainWindow):
             'headers': self.model.headers.copy(), 'rows': self.model.rows.copy(),
             'offset': self.model.offset, 'row_ids': self.model.row_ids.copy(),
             'result': self.result, 'more': self.has_more, 'identified': self.identified,
+            'selection': self.selection, 'source_headers': self.source_headers.copy(),
+            'column_types': dict(self.model.column_types),
+            'display_formats': dict(self.model.display_formats),
+            'filtered_columns': self.model.filtered_columns,
+            'virtual_range': self.model.virtual_range,
+            'current': (current.row(), current.column()),
+            'selected': [(span.top(), span.left(), span.bottom(), span.right())
+                         for span in self.table.selectionModel().selection()],
+            'scroll': (self.table.verticalScrollBar().value(), self.table.horizontalScrollBar().value()),
         }
         try:
             if hasattr(batch, 'remap'):
@@ -4139,9 +4278,6 @@ class MainWindow(QMainWindow):
                     remapped.before_selection, remapped.after_selection = item.before_selection, item.after_selection
                     remapped_history.append(remapped)
                 self.history[:] = remapped_history
-            self.apply_replacement(batch)
-            if self.view_job is None:
-                self.finish_paste()
         except BaseException:
             self.rollback_edit()
             raise
@@ -4621,6 +4757,14 @@ class MainWindow(QMainWindow):
                     TransformDialog.discard_late(future)
                     self.range_request = None
                 continue
+            if (name == 'range_job' and self.range_request is not None
+                    and self.range_request[0] == 'derive'):
+                if self.derive_dialog is not None:
+                    self.derive_dialog.collect(token, future)
+                else:
+                    DeriveDialog.discard_late(future)
+                    self.range_request = None
+                continue
             if name in ("export_job", "save_job") or (name == "range_job" and self.range_request[0] == "export"):
                 self.write_destination = None
             restoring = name == "view_job" and self.restoring_workspace
@@ -4789,8 +4933,11 @@ class MainWindow(QMainWindow):
         self.transform_action.setEnabled(
             can_edit and self.distinct is None and bool(self.model.headers)
             and self.page_job is None and self.transform_dialog is None
-            and self.paste_dialog is None
+            and self.paste_dialog is None and self.derive_dialog is None
         )
+        self.derive_action.setEnabled(self.can_edit_columns() and bool(self.source_headers)
+                                      and self.derive_dialog is None
+                                      and self.transform_dialog is None and self.paste_dialog is None)
         selected = self.table.selectionModel().hasSelection() or self.model.virtual_range is not None
         for action in (self.clear_action, self.null_action, self.empty_action, self.clone_action, self.delete_action):
             action.setEnabled(can_edit and selected)
@@ -4807,6 +4954,8 @@ class MainWindow(QMainWindow):
             self.csv_chart.sync()
             if self.transform_dialog is not None:
                 self.transform_dialog.update_actions()
+            if self.derive_dialog is not None:
+                self.derive_dialog.update_actions()
         def progress_for(job, label):
             if job is None:
                 return ""
@@ -4972,6 +5121,8 @@ class MainWindow(QMainWindow):
         self.csv_chart.shutdown()
         if self.transform_dialog is not None:
             self.transform_dialog.reject()
+        if self.derive_dialog is not None:
+            self.derive_dialog.reject()
         if self.paste_dialog is not None:
             self.paste_dialog.reject()
         self.source_poll.stop()

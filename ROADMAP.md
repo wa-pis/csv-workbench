@@ -10,7 +10,50 @@ The public release is **[v0.4.0](https://github.com/wa-pis/csv-workbench/release
 
 Implemented features include CSV/TSV opening and format configuration, a bounded table buffer, whole-file filtering and sorting, unique values with frequencies, search, SQL, editing with disk-backed Undo/Redo history, Save / Save As, view export, tabs and sessions. Large operations run in the background and can be cancelled. Detailed workflows are in the [user guide](docs/USAGE.md); development instructions are in [DEVELOPMENT.md](docs/DEVELOPMENT.md), and measurements and their limitations are in [BENCHMARK.md](BENCHMARK.md).
 
-The v0.4 desktop cycle is complete: all five feature stages and the public release are closed. The versioned candidate passed exact-SHA four-platform CI; original package provenance, architectures/versions, macOS signatures, SHA256SUMS and all five fresh anonymous public downloads passed verification. See the [v0.4.0 release verification](docs/releases/v0.4.0-verification.md). No release automation is active and no next stage is selected. Completed milestones remain below.
+The v0.4 desktop cycle is complete: all five feature stages and the public release are closed. The versioned candidate passed exact-SHA four-platform CI; original package provenance, architectures/versions, macOS signatures, SHA256SUMS and all five fresh anonymous public downloads passed verification. See the [v0.4.0 release verification](docs/releases/v0.4.0-verification.md). The v0.5 desktop cycle is below; its first milestone is in progress and the remaining milestones are proposed. No release automation is active. Completed milestones remain below.
+
+## v0.5: derive, compare and navigate data
+
+Proposed target: **v0.5.0**. Build on the released column identities, disk-backed edits, profiles and charts: create useful document columns, compare differently structured files, navigate wide records and inspect two views of one document. The derive stage is accepted and in progress; the remaining stages are proposed in order. Create a separate English OpenSpec proposal/design/tasks/delta when each stage starts.
+
+The baseline already has cell transformations, a single-key saved-file comparison, a read-only transpose snapshot of up to 10,000 buffered cells, tabs, pinned columns, SQL completion/history and saved query chains. The stages below extend those workflows. All v0.4 features remain available in the current public downloads.
+
+### Recommended order
+
+| Order | OpenSpec change | User-visible result | Acceptance criteria and boundaries | Status |
+| --- | --- | --- | --- | --- |
+| 1 | `derive-csv-columns` | Split a field into columns, combine fields and calculate a new column, such as `quantity * unit_price`. | Produce materialized document columns from an explicit recipe, with bounded preview and complete result/error counts. Initial scope is every document row, including filtered-out/unloaded rows and effective edits; state that scope in the preview. Define a small typed expression/function vocabulary, exact numeric arithmetic, NULL/empty/invalid and overflow behavior before implementation. Bind inputs by stable column identity and freeze the accepted source/edit/schema revision. Preparation is cancellable; publishing columns and values is atomic, creates one disk-backed Undo/Redo operation and participates in whole-document Save/recovery. | In progress: [OpenSpec](openspec/changes/derive-csv-columns/proposal.md). |
+| 2 | `extend-csv-comparison` | Compare files using several key columns, map differently named fields and inspect/export cell-level differences. | Extend the existing disk-backed comparison of two saved-file snapshots across all rows. Declare duplicate/missing/NULL-key rules and raw-versus-typed equality; mapping must be explicit, including ignored fields. Show added/deleted/changed records, before/after cells, bounded pages and next/previous difference navigation. Export the complete diff, including unloaded results. Cancellation, changed sources and errors reject partial results. The first stage compares saved files and produces a read-only diff. | Proposed; after stage 1. |
+| 3 | `transpose-csv-view` | Navigate the whole filtered/sorted CSV view with fields vertically and records horizontally. | Extend the existing read-only transpose workflow with a bounded window on both axes, including effective edits and unloaded records. Support Go to Row and keyboard navigation across window boundaries; preserve the ordinary table's position and settings. Cap rendered cells and Accessibility exposure explicitly rather than creating one Qt column/widget per source record. This stage is a navigable read-only CSV view; mutations continue through the existing editors and are reflected when its revision changes. | Proposed; after stage 2. |
+| 4 | `split-csv-editor-views` | Show two ordinary table panes for one CSV, with independent filters, sorting and scroll positions and shared edits. | Design shared document/history ownership separately from per-pane view/query state before implementation: current per-tab state couples both. Share stable identities, unsaved edits, Undo/Redo, Save/reload/recovery and schema state; retain each pane's selection, column layout and query independently. Commands and cancellation follow the correct active pane/operation; a late result cannot move focus or replace a newer view. Closing one pane retains the document, and closing the last view preserves unsaved-change protection. Persist pane layout/settings with backward-compatible workspace loading. Bound both buffers and retain the shared heavy-operation queue. | Proposed; largest architecture stage, scheduled last. |
+| 5 | `release-v0-5-0` | Publish the accepted desktop cycle with English guides and four standalone packages. | Close the four feature stages with their tests and relevant resource evidence. Verify exact-candidate Windows/Linux/macOS Intel/Apple Silicon source/frozen/native CI, original artifact provenance, versions/architectures/signatures, SHA256SUMS and all five fresh public downloads. Update current downloads only after acceptance; stop any finite release automation after the verified closure push. | Proposed; after stages 1–4. |
+
+### Verification and resource boundaries
+
+- **Correctness and persistence:** preserve Unicode, original row/column identities and NULL versus empty text. Derived columns use materialized values; a later edit to an input does not silently recalculate them. Save writes every document row and column; view export follows its accepted selection. Keep sessions, recovery and mixed schema/value history compatible.
+- **Responsiveness:** prepare heavy operations in the background, cancel during observed actual work, clean owned temporary data and reject stale/partial results. Split panes must remain usable while another pane calculates; closing a view must not destroy shared document state or cancel unrelated operations.
+- **Meaningful automated tests:** cover preview/Apply/Undo/Redo/Save/recovery for derived columns; complete comparison outputs, key ambiguities and mappings; navigation across both transposed window boundaries; and cross-pane edit visibility, focus, history, close ownership and workspace restoration. Include pinned/hidden fields, filtered/sorted views, schema edits and errors. Keep source/offscreen, frozen/native and any manual acceptance evidence distinct.
+- **Measurements where relevant:** derive/comparison stages need reproducible 5/20-million-row narrow and byte-wide workloads, low/high key cardinality, substantial existing edit history where relevant, independent full-result oracles, active cancellation, elapsed time, total-process peak RSS and observed temporary disk. Describe separate thousands-column fixtures explicitly. For transpose, verify bounded navigation through large logical results without unrelated full-file scans. For split panes, measure concurrent heavy work, cancellation and the combined buffers on 5/20-million-row sources. The engine's 512 MiB connection budget is not a whole-process RAM limit.
+- **Delivery:** implement each stage through OpenSpec with relevant unit/Qt tests, evidence, commit/push and successful four-platform CI on the exact implementation SHA before archiving. The current public release remains v0.4.0 throughout development until a separately verified release.
+
+### JetBrains references and our adaptation
+
+References checked against official documentation on January 1, 2027:
+
+- [Data comparison and its Diff Viewer](https://www.jetbrains.com/help/datagrip/compare-data.html): before/after data and differing-cell presentation. JetBrains documents database-object comparison and page-size limits; composite keys, explicit field mapping and full saved-CSV semantics in stage 2 are our adaptation.
+- [Transpose mode](https://www.jetbrains.com/help/datagrip/tables-view-data.html#data-view-modes): exchanging rows and columns. Our stage adds bounded navigation over a very large effective CSV view to the existing selection snapshot.
+- [Split screen with independent filtering and ordering](https://www.jetbrains.com/help/datagrip/using-code-editor.html#split-screen): two views of a table with separate filter/order settings. Our local-file design must also define shared disk-backed history, Save, recovery and cancellation ownership.
+- **Derived CSV columns** are our product extension built on existing schema/history and transformation tools. This plan does not assert that JetBrains CSV-grid mode provides the proposed split/combine/expression workflow.
+
+### After v0.5 — unselected candidates
+
+| Candidate | Scope and boundary |
+| --- | --- |
+| `query-multiple-csv-sources` | Named saved-CSV sources and read-only SQL JOIN/UNION across files. The existing editor registers only `csv_data`; retain its sandbox rather than allowing arbitrary file access. Define source formats/snapshots, names/completion, join cardinality, disk budgets and cancellation first. |
+| `highlight-csv-by-rules` | User-defined value conditions and display colors, beyond current validation/find/error highlighting. Reuse typed predicates against effective raw values, evaluate only the bounded visible buffer, define color precedence and persist by column identity. This is our proposed extension, not a verified JetBrains CSV feature. |
+| `merge-csv-comparison-changes` | Review selected differences and apply them to an edited document as one disk-backed Undo operation. Depends on accepted comparison/key semantics and explicit source-revision/conflict checks. |
+
+These later candidates are unselected; no implementation or automation is scheduled for them.
 
 ## v0.4: desktop workflow and document structure — released
 
@@ -46,16 +89,6 @@ These are workflow references, checked against official documentation. Database 
 - [Data editor presentation settings](https://www.jetbrains.com/help/datagrip/settings-tools-database-data-views.html): custom number and date presentation. Our contract explicitly protects raw CSV values.
 - [Charts in the data editor](https://www.jetbrains.com/help/datagrip/tables-view-data.html#visualize-data): chart/table split for DSV files and image export. Our full-view aggregation and rendering bounds are specific acceptance requirements for large files.
 
-### After v0.4 — unselected desktop candidates
-
-| Candidate | Scope and boundary |
-| --- | --- |
-| `derive-csv-columns` | Split/combine columns and materialize calculated values into new document columns, with preview and one disk-backed Undo. Depends on stable schema/history; define a bounded expression language instead of arbitrary Python execution. Existing SQL result tabs remain separate. |
-| `extend-csv-comparison` | Extend the existing single-key saved-file comparison with composite keys, explicit column mapping and cell-level differences. Define duplicate/NULL-key rules and snapshot semantics before including unsaved edits or filtered views. [JetBrains grid comparison](https://www.jetbrains.com/help/datagrip/compare-data.html) is a workflow reference; composite-key/full-CSV semantics are our adaptation. |
-| `transpose-csv-view` | Extend the existing buffered selection viewer into a navigable transposed view with bounded row/column windows. Keep the record panel and existing transpose action; do not turn millions of source rows into Qt columns. |
-| `split-csv-editor-views` | Two panes over one document with independent filters/scroll positions and shared edits/history. Define focus, selection and cancellation ownership before implementation. [JetBrains split editor](https://www.jetbrains.com/help/datagrip/using-code-editor.html#split-screen) is the interaction reference. |
-
-These candidates remain outside the completed v0.4 release; no implementation or automation is scheduled for them.
 
 ## v0.3: desktop data tools — released
 
@@ -94,7 +127,7 @@ Profile histograms render aggregated buckets only. High-cardinality values remai
 
 ### Follow-up desktop planning
 
-The former post-v0.3 candidates shipped in v0.4.0: Find Action, the extended column manager, document-column editing, display formats and charts are closed, together with the verified public release. See [v0.4.0 release verification](docs/releases/v0.4.0-verification.md). Later candidates remain unselected.
+The former post-v0.3 candidates shipped in v0.4.0: Find Action, the extended column manager, document-column editing, display formats and charts are closed, together with the verified public release. See [v0.4.0 release verification](docs/releases/v0.4.0-verification.md). The proposed next desktop cycle is described in the v0.5 section above.
 
 ### JetBrains references and scope
 

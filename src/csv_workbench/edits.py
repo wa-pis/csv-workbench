@@ -15,6 +15,22 @@ from csv_workbench.schema import MAX_COLUMN_ID, MAX_SCHEMA_REVISION, DocumentSch
 
 MISSING = object()
 NEW_ROW = 1 << 62
+PATCH_BATCH_BYTES = 4 * 2**20
+
+
+def bounded_patch_batches(rows, *, maximum_rows, value_index):
+    """Bound retained text and its worst-case JSON escaping, allowing one large cell."""
+    batch, size = [], 0
+    for row in rows:
+        value = row[value_index]
+        cost = 128 + (6 * len(value) if isinstance(value, str) else 0)
+        if batch and (len(batch) >= maximum_rows or size + cost > PATCH_BATCH_BYTES):
+            yield batch
+            batch, size = [], 0
+        batch.append(row)
+        size += cost
+    if batch:
+        yield batch
 
 
 class EditStore:
@@ -97,10 +113,10 @@ class EditStore:
             if ordered:
                 sql += " ORDER BY rid,col"
             cursor = db.execute(sql, params)
-            while batch := cursor.fetchmany(2048):
+            for row in cursor:
                 if cancel is not None:
                     cancel.check()
-                yield from batch
+                yield row
 
 
 class DiskEdits(MutableMapping):
@@ -249,25 +265,49 @@ class DiskEdits(MutableMapping):
         self.versions, self.count, self.writable = (), 0, False
         self._active_count = 0 if self.schema is not None else None
 
-    def updated(self, changes, *, cancel):
+    def updated(self, changes, *, cancel, appended_columns=()):
         """Build a new generation transactionally; never modify the caller's snapshot."""
+        appended = set(appended_columns)
+        if any(type(column) is not int or column < 0 for column in appended):
+            raise ValueError('Appended columns need nonnegative stable identities.')
+        if appended and (self.schema is None or not appended.issubset(
+            column.id for column in self.schema.columns if column.source_index is None
+        )):
+            raise ValueError('Appended identities must belong to generated columns in this schema.')
         result = self.copy()
         with self.store.connection(cancel) as db, db:
+            if appended and db.execute('''
+                SELECT 1 FROM versions v,json_each(v.columns) c
+                WHERE v.id IN (SELECT value FROM json_each(?))
+                AND c.value IN (SELECT value FROM json_each(?)) LIMIT 1
+            ''', (json.dumps(self.versions), json.dumps(sorted(appended)))).fetchone():
+                raise ValueError('Appended column identities already contain edits.')
             version = result._version(db)
             columns, structural, written = set(), False, 0
             rows = ((version, *self._stable_key(key), None if value is MISSING else value, value is MISSING)
                     for key, value in changes)
-            while batch := list(islice(rows, 2048)):
+            if appended:
+                batches = bounded_patch_batches(rows, maximum_rows=2048, value_index=3)
+            else:
+                batches = iter(lambda: list(islice(rows, 2048)), [])
+            for batch in batches:
                 cancel.check()
+                if appended and any(row[2] not in appended or row[4] for row in batch):
+                    raise ValueError('Appended edits must set only fresh column identities.')
                 written += len(batch)
                 columns.update(row[2] for row in batch)
                 structural = structural or any(row[1] >= NEW_ROW or row[2] == -1 for row in batch)
-                db.execute("""
-                    INSERT OR REPLACE INTO patches
+                conflict = '' if appended else 'OR REPLACE'
+                db.execute(f"""
+                    INSERT {conflict} INTO patches
                     SELECT value->>0,value->>1,value->>2,value->>3,value->>4 FROM json_each(?)
                 """, (json.dumps(batch, ensure_ascii=False),))
             cancel.check()
-            if not self.count and len(result.versions) == 1:
+            if appended:
+                # Strict INSERT guarantees unique new addresses. No latest-generation
+                # regroup of tens of millions of new column cells is necessary.
+                count = self.count + written
+            elif not self.count and len(result.versions) == 1:
                 count = db.execute(
                     "SELECT count(*) FROM patches WHERE version=? AND NOT missing", (version,),
                 ).fetchone()[0]
@@ -330,14 +370,13 @@ class DiskEdits(MutableMapping):
                         root = Path(temporary)
                         with self.store.connection(cancel) as db:
                             cursor = db.execute('SELECT rid,col,val,missing FROM patches WHERE version=?', (version,))
-                            part = 0
-                            while batch := cursor.fetchmany(32768):
+                            batches = bounded_patch_batches(cursor, maximum_rows=32768, value_index=2)
+                            for part, batch in enumerate(batches):
                                 cancel.check()
                                 frame = pl.DataFrame(batch, orient='row', schema={
                                     'rid': pl.Int64, 'col': pl.Int32, 'val': pl.String, 'missing': pl.Int32,
                                 }).with_columns(pl.lit(version, dtype=pl.Int64).alias('generation'))
                                 frame.write_parquet(root / f'{part}.parquet')
-                                part += 1
                         cancel.check()
                         root.rename(directory)
             paths.extend(str(path) for path in directory.glob('*.parquet'))

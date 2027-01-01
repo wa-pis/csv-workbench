@@ -96,6 +96,7 @@ def _run(diagnostics) -> int:
         from csv_workbench.charts import chart_csv_view
         from csv_workbench.column_profile import profile_csv_column
         from csv_workbench.core import save_csv
+        from csv_workbench.derive import DeriveRecipe, prepare_derivation
         from csv_workbench.display_formats import CellFormat
         from csv_workbench.edits import NEW_ROW, DiskEdits
         from csv_workbench.paste import PasteData, encode_mime, parse_clipboard, preview_paste
@@ -298,6 +299,48 @@ def _run(diagnostics) -> int:
             uppercase.close()
             print("Verified transformation smoke: original sorted targets, Unicode edits, "
                   "virtual range, NULL/empty, disk history and whole-document Save", flush=True)
+            derive_source = source.with_name('derive.csv')
+            derive_headers = ['id', 'code', 'quantity', 'price']
+            derive_rows = [('001', 'ёж|', '2', '1.25'), ('002', None, '4', '0.10'),
+                           ('003', 'a|b|c', '3', '2')]
+            write_csv_records(derive_headers, derive_rows, derive_source, CsvFormat(), Cancellation())
+            derive_bytes = derive_source.read_bytes()
+            derive_revision = file_revision(derive_source)
+            derive_edits = DiskEdits().updated([((2, 1), 'х|у|z')], cancel=Cancellation())
+            effective = [*derive_rows[:2], ('003', 'х|у|z', '3', '2')]
+            for recipe, outputs in (
+                (DeriveRecipe('split', ('code',), ('first', 'rest'), separator='|'),
+                 [('ёж', ''), (None, None), ('х', 'у|z')]),
+                (DeriveRecipe('combine', ('code', 'id'), ('combined',), separator=':'),
+                 [('ёж|:001',), (None,), ('х|у|z:003',)]),
+                (DeriveRecipe('calculate', (), ('amount',),
+                              expression='col("quantity") * col("price") + 0.1'),
+                 [('2.6',), ('0.5',), ('6.1',)]),
+            ):
+                candidate = prepare_derivation(derive_source, derive_edits, recipe)
+                derived = None
+                try:
+                    if candidate.scanned_rows != 3 or candidate.errors:
+                        return 1
+                    derived = candidate.prepare(derive_edits)
+                    for snapshot, headers, expected in (
+                        (derived.after, [*derive_headers, *recipe.names],
+                         [(*row, *value) for row, value in zip(effective, outputs, strict=True)]),
+                        (derived.before, derive_headers, effective),
+                        (derived.after, [*derive_headers, *recipe.names],
+                         [(*row, *value) for row, value in zip(effective, outputs, strict=True)]),
+                    ):
+                        save_csv(derive_source, saved, snapshot, derive_revision)
+                        if read_page(saved, 0) != (headers, expected, False):
+                            return 1
+                finally:
+                    candidate.close()
+                    if derived is not None:
+                        derived.close()
+            if derive_source.read_bytes() != derive_bytes:
+                return 1
+            print('Verified derived-column smoke: split/combine/exact decimals, Unicode, '
+                  'NULL/empty, effective edits, disk Undo/Redo and whole-document Save', flush=True)
             columns = [f"n{index}" for index in range(4000)]
             rows = [(key, None, "", *(["ёж"] * 3997)) for key in ("a", "b")]
             write_csv_records(columns, rows, source, CsvFormat(), Cancellation())

@@ -30,6 +30,81 @@ def test_uniform_utf8_stays_on_direct_path(tmp_path, monkeypatch):
                                                          ('002', 'last')], False)
 
 
+def record_error(size=2_400_006):
+    return duckdb.InvalidInputException(
+        f'CSV Error on Line: 1\nMaximum line size of 2000000 bytes exceeded. Actual Size:{size} bytes.')
+
+
+@pytest.mark.parametrize('failure', ['native', 'native-unicode'])
+@pytest.mark.parametrize('size,limit', [(2_400_006, 4_194_304),
+                                      (csv_lines.MAX_RECORD_BUFFER - 1, csv_lines.MAX_RECORD_BUFFER)])
+def test_oversized_record_retry_changes_only_scoped_buffer_options(tmp_path, failure, size, limit):
+    path = tmp_path / 'source.csv'
+    path.write_text('a\n1\n')
+    calls = []
+
+    @csv_lines.retry_csv_read
+    def operation():
+        with csv_lines.source_read(path, Cancellation(), CsvFormat()):
+            calls.append(CsvFormat().source)
+            if len(calls) == 1:
+                error = record_error(size)
+                if failure == 'native-unicode':
+                    message = str(error).encode('utf-8') + b'\xff'
+                    raise UnicodeDecodeError('utf-8', message, len(message) - 1, len(message), 'invalid')
+                raise error
+            return CsvFormat().source
+
+    result = operation()
+    assert len(calls) == 2 and 'buffer_size' not in calls[0]
+    assert f'max_line_size = {limit}, buffer_size = {limit}' in result
+    assert csv_lines._read.get() is None and 'buffer_size' not in CsvFormat().source
+
+
+@pytest.mark.parametrize('change', ['cancel', 'source', 'limit'])
+def test_oversized_retry_rechecks_cancellation_revision_and_hard_cap(tmp_path, change):
+    path = tmp_path / 'source.csv'
+    path.write_text('a\n1\n')
+    cancel = Cancellation()
+    calls = []
+
+    @csv_lines.retry_csv_read
+    def operation():
+        with csv_lines.source_read(path, cancel, CsvFormat()):
+            calls.append(True)
+            if change == 'cancel':
+                cancel.cancel()
+            elif change == 'source':
+                path.write_text('a\nchanged\n')
+            raise record_error(csv_lines.MAX_RECORD_BUFFER if change == 'limit' else 2_400_006)
+
+    expected = CancelledError if change == 'cancel' else ValueError
+    with pytest.raises(expected) as info:
+        operation()
+    assert len(calls) == 1 and csv_lines._read.get() is None
+    if change == 'source':
+        assert 'source CSV changed' in str(info.value)
+    elif change == 'limit':
+        assert str(info.value) == 'CSV record read buffers are limited to 67,108,864 bytes (64 MiB).'
+
+
+@pytest.mark.parametrize('error', [
+    duckdb.InvalidInputException('Unrelated database error'),
+    UnicodeDecodeError('utf-8', b'\xff', 0, 1, 'invalid byte'),
+])
+def test_unrelated_native_or_decoding_errors_are_not_retried(error):
+    calls = []
+
+    @csv_lines.retry_csv_read
+    def operation():
+        calls.append(True)
+        raise error
+
+    with pytest.raises(type(error)) as info:
+        operation()
+    assert info.value is error and calls == [True] and csv_lines._read.get() is None
+
+
 @pytest.mark.parametrize('ending', [b'\r', b'\r\n'])
 def test_late_mixed_records_cover_schema_pages_count_sql_sort_and_unique(
     tmp_path, monkeypatch, ending,

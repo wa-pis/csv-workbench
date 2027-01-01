@@ -256,6 +256,24 @@ Save / Save As writes the complete changed document schema and every row in sour
 
 For files without a header, names are live/recovery aliases: Save preserves the headerless format and reopening regenerates names. To persist custom names in the CSV or a bound session, export with a header and reopen that file; clear filters and show all columns first when exporting the whole document. Crash recovery retains aliases and schema history. Cell-only changes review is unavailable while column identities differ from the original schema; use Undo or Save and reopen before reviewing cell changes.
 
+### Derive document columns (v0.5 development)
+
+**Edit → Derive Columns…**, also available in an ordinary or pinned CSV header, creates new materialized columns. Choose a recipe and new names, then explicitly **Preview**. The scope is **every document row**, including filtered-out and unloaded rows and unsaved edits; selected cells, filters, sorting and hidden columns do not restrict it. Deleted rows are excluded and inserted rows are included. Hidden inputs are available in the controls. The current public v0.4.0 download predates this workflow.
+
+| Recipe | Behavior |
+| --- | --- |
+| Split | Choose one input, a nonempty literal separator and one to sixteen output names, one per line. The final output keeps the unsplit remainder. Missing parts become NULL; empty parts remain empty strings. A NULL input produces NULL outputs. |
+| Combine | Check two to sixteen input fields and arrange them with **Move Up/Down**. Join them with the literal separator, which may be empty. Any NULL input produces NULL; empty strings remain values. |
+| Calculate | Use references such as `col("quantity") * col("unit_price")`, finite decimal literals, parentheses, unary `+`/`-` and `+ - * /`. Choose one output name. NULL references propagate NULL. Empty/invalid numbers, division by zero and exceeded limits are errors. |
+
+Arithmetic uses decimal values rather than binary floating point. Addition, subtraction and multiplication are exact within the supported bounds. Each division rounds ties to even at the chosen **Division decimal places** (0–12); subsequent arithmetic uses that rounded result. Outputs use decimal text without insignificant fractional zeros. For example, `col("quantity") * col("unit_price")` with `2` and `1.25` produces `2.5`. Numeric inputs allow a sign and exponent, but no surrounding whitespace. Calculate does not support arbitrary functions, Python code or SQL.
+
+Preview scans the complete document, stages the outputs on temporary disk and shows complete row/output/NULL/error counts. At most 100 preview rows are displayed, with long text visibly abbreviated and its full length marked; a later invalid row is surfaced in the preview. The NULL output count covers valid rows; error rows show “Not generated (row error)”. Errors anywhere in the document block **Apply Columns**. Names must be nonempty, free of control characters and unique without regard to case across the complete document. Expressions are limited to 4,096 UTF-8 bytes, 128 syntax nodes, nesting depth 24 and sixteen referenced inputs; decimals have bounded 1,024-digit coefficients/exponents. A generated cell is limited to 1,048,576 UTF-8 bytes; separators and individual output names are limited to 65,536 UTF-8 bytes in the backend, with bounded desktop text controls. Exceeded limits fail explicitly rather than truncating saved values. Opening a CSV whose record exceeds DuckDB’s normal size retries with scoped read buffers up to 64 MiB, so accepted long derived rows can be saved and reopened. Ordinary records keep their existing read settings.
+
+**Apply Columns** uses the staged result after rechecking the document and preparing its new view. All added columns and values form one disk-backed Undo/Redo step, alongside earlier edits; cancelling or failing publication leaves the accepted document intact. Existing filters, sorting, pins and field settings remain bound to their original columns. New fields start with default settings and become visible. Changing a source cell later does not recalculate these materialized outputs: undo/reapply a recipe to derive them again.
+
+**Cancel calculation**, the main **Cancel** button, dialog close and document shutdown discard unpublished work. Other tabs remain available while work runs. Changing recipe, view, source, edits or schema requires a fresh preview. Save / Save As writes every effective document row and column; view export still follows the chosen filter/order/columns. Crash recovery retains derived schema, values and history. Headerless names have the same live/recovery alias limitations as other document-column edits. Materialization and cloning existing history require temporary disk proportional to data and history size; see the [measured workloads](../BENCHMARK.md).
+
 <a id="автодополнение-значения-ячейки"></a>
 
 ### Cell value completion

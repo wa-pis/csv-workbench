@@ -154,7 +154,8 @@ class TransformBatch(DiskBatch):
             raise ValueError('Use an open transformation batch and a disk edit snapshot.')
         if snapshot.store is not self.before.store and snapshot.store is not self._origin_store:
             raise ValueError('This edit snapshot belongs to another document.')
-        return DiskEdits(self.before.store, snapshot.versions, snapshot.count, schema=snapshot.schema)
+        return DiskEdits(self.before.store, snapshot.versions, snapshot.count, schema=snapshot.schema,
+                         active_count=snapshot._active_count)
 
     def accept(self):
         """Transfer the cloned store to accepted history and release the origin."""

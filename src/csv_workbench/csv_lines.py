@@ -2,6 +2,7 @@
 
 import csv
 import io
+import re
 from contextlib import ExitStack, closing, contextmanager
 from contextvars import ContextVar
 from functools import wraps
@@ -11,6 +12,8 @@ import duckdb
 from csv_workbench.csv_cache import normalized_sources
 
 _read = ContextVar("csv_line_endings_read", default=None)
+MAX_RECORD_BUFFER = 64 * 2**20
+_RECORD_SIZE = re.compile(rb'\nMaximum line size of [0-9]+ bytes exceeded\. Actual Size:([0-9]+) bytes\.')
 
 
 def source_options(fmt):
@@ -18,9 +21,40 @@ def source_options(fmt):
     # Headerless leading blank records are NULL cells, never a preamble to
     # discard during automatic CSV sniffing, with any accepted line ending.
     skip = ", skip = 0" if not fmt.header else ""
+    if state is not None and (limit := state.get('record_limit')):
+        skip += f", max_line_size = {limit}, buffer_size = {limit}"
     if state is None or not state["canonical"]:
         return skip
     return ", new_line = '\\n'" + skip
+
+
+def grow_record_buffer(state, error):
+    """Retry only DuckDB's native oversized-record diagnostic, within a hard cap."""
+    from csv_workbench.core import file_revision
+
+    # DuckDB can truncate a quoted Unicode row in the middle of a UTF-8 code
+    # point while constructing its diagnostic. The native error is still in
+    # UnicodeDecodeError.object; unrelated decoding errors must propagate.
+    message = error.object if isinstance(error, UnicodeDecodeError) else str(error).encode('utf-8')
+    match = _RECORD_SIZE.search(message)
+    if match is None or b'CSV Error on Line:' not in message:
+        return False
+    for (path, _fmt), (cancel, revision) in state['sources'].items():
+        cancel.check()
+        try:
+            unchanged = file_revision(path) == revision
+        except OSError as exc:
+            raise ValueError('The source CSV changed before retrying its record size.') from exc
+        if not unchanged:
+            raise ValueError('The source CSV changed before retrying its record size.')
+    size = int(match[1])
+    limit = 1 << size.bit_length()  # Round size + one terminator byte up to a power of two.
+    if limit > MAX_RECORD_BUFFER:
+        raise ValueError('CSV record read buffers are limited to 67,108,864 bytes (64 MiB).')
+    if limit <= state.get('record_limit', 0):
+        return False
+    state['record_limit'] = limit
+    return True
 
 
 @contextmanager
@@ -138,7 +172,11 @@ def retry_csv_read(operation):
                 while True:
                     try:
                         return operation(*args, **kwargs)
-                    except duckdb.InvalidInputException as error:
+                    except (duckdb.InvalidInputException, UnicodeDecodeError) as error:
+                        if grow_record_buffer(state, error):
+                            continue
+                        if isinstance(error, UnicodeDecodeError):
+                            raise
                         if "csv" not in str(error).lower():
                             raise
                         converted = False
